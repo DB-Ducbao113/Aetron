@@ -41,3 +41,6 @@ The 56-page terminology checkpoint a5b80dbe remains in history. The active 59-pa
 
 ## Equation-to-code verification revision
 The 66-page manuscript replaces four isolated snippets with 17 contiguous verified Dart excerpts. Adds Jacobian, gain, Joseph covariance, innovation processing, motion corroboration, environment classification, source selection and interval accounting. Eleven actual host component tests pass on b30d0fa2; Chapter 4 compares independent numerical references to observed outputs. Seven historical table files and all RO/RQ remain unchanged. No production source modification; final Record verification and field trials remain pending.
+
+## Deployed ERD and citation correction
+At owner review, 18 actual foreign keys were verified using the linked deployed Supabase catalog; three ERDs replace the earlier partial measurement view. Move 45 original internal evidence records to a separate register (20 formerly cited keys); cite original dataset and scholarly sources, retain DOI access, and enforce no Aetron project links in external References. 66 pages, eight diagrams, 38 external cited keys. No data/schema or application changes.

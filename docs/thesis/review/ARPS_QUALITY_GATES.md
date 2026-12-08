@@ -48,3 +48,6 @@ Mathematical reference calculations pass independently; current Dart execution r
 
 ## Equation-to-code checkpoint
 Eleven deterministic Dart tests PASS at the inspected design revision, 17 excerpts verified. Historical and document verification PASS. G3 remains limited by absent final Record and physical outcomes; G8 remains partial for this 66-page PDF. Independent scientific review remains outstanding.
+
+## ERD and citation correction
+38 external cited keys resolve; internal evidence links remain 45/45. G2 still partial for full claim-level scientific verification; G5 scoped ERD correction verified against live catalog; G8 scoped review of changed pages, not whole-document acceptance. G3/RQ5 physical validation pending.

@@ -106,3 +106,6 @@ Historical tables have moved into Appendix B without any change to the seven tab
 
 ## Equation-to-code checkpoint
 New deterministic host component evidence: b30d0fa2, Flutter 3.47.1, Dart 3.13.1, 11 passing cases, numeric tolerance 1e-8. Recorded outputs and test-harness hash in field_math_dart_validation.json. This does not change historical benchmark evidence or establish performance on the final recording build.
+
+## Source taxonomy and deployed database correction
+Internal records moved without altering the original revision/path roster. The bibliography and project evidence register are now distinct. The deployed catalog is a read-only metadata snapshot; no user rows, credentials or DDL. Existing mathematical test receipts and historical benchmark assertions remain unchanged.

@@ -1,0 +1,26 @@
+# Deployed Supabase schema review
+
+Source: read-only queries to the linked project, 2026-12-08; PostgreSQL pg_class, pg_attribute, pg_constraint and pg_indexes. The catalog contains 19 public base tables and the auth.users identity, 18 public FK constraints. No row data, credentials or project identifier was collected in this receipt. This is a deployed-schema snapshot, not a claim that all legacy tables are used by the active app.
+
+| Child table | FK column | Referenced table | Key | Parents per child | Children per parent | Delete rule |
+|---|---|---|---|---|---|---|
+| gps_points | workout_id | public.workouts | id | 1 | 0..* | ON DELETE CASCADE |
+| gps_tracks | workout_id | public.workouts | id | 0..1 | 0..* | ON DELETE CASCADE |
+| raw_gps_future_observations | workout_id | public.workout_sessions | id | 1 | 0..* | ON DELETE CASCADE |
+| raw_gps_points | workout_id | public.workout_sessions | id | 1 | 0..* | ON DELETE CASCADE |
+| raw_step_intervals | workout_id | public.workout_sessions | id | 1 | 0..* | ON DELETE CASCADE |
+| recovery_email_verifications | user_id | auth.users | id | 1 | 0..* | ON DELETE CASCADE |
+| step_sessions | workout_id | public.workouts | id | 1 | 0..* | ON DELETE CASCADE |
+| user_goals | user_id | auth.users | id | 1 | 0..1 | ON DELETE CASCADE |
+| user_profiles | user_id | auth.users | id | 1 | 0..1 | ON DELETE CASCADE |
+| user_recovery_emails | user_id | auth.users | id | 1 | 0..1 | ON DELETE CASCADE |
+| workout_ai_insights | user_id | auth.users | id | 1 | 0..* | ON DELETE CASCADE |
+| workout_ai_insights | workout_id | public.workout_sessions | id | 1 | 0..* | ON DELETE CASCADE |
+| workout_processing_jobs | workout_id | public.workout_sessions | id | 1 | 0..* | ON DELETE CASCADE |
+| workout_processing_logs | job_id | public.workout_processing_jobs | id | 0..1 | 0..* | ON DELETE SET NULL |
+| workout_processing_logs | workout_id | public.workout_sessions | id | 1 | 0..* | ON DELETE CASCADE |
+| workout_segment_audits | workout_id | public.workout_sessions | id | 1 | 0..* | ON DELETE CASCADE |
+| workout_sessions | user_id | auth.users | id | 1 | 0..* | ON DELETE CASCADE |
+| workouts | user_id | public.users | id | 0..1 | 0..* | ON DELETE CASCADE |
+
+Figures: current workout = 10 FK constraints; accounts = 4; legacy = 4. The two unconnected public tables are api_rate_limits and spatial_ref_sys. The deployed public.users has no FK to auth.users. gps_tracks.workout_id and workouts.user_id are nullable. workout_processing_logs.job_id is nullable with ON DELETE SET NULL; its separate workout_id is required. Partial job uniqueness applies to queued/running status only. Raw GPS and step unique indexes enforce sample/interval keys; no uniqueness is assumed for workout_ai_insights.workout_id. Full column/constraint/index metadata: SUPABASE_SCHEMA_CATALOG.json. The migration 202612070001_raw_gps_device_metadata.sql is not assumed deployed merely because it exists in Git; compare live columns before claiming it.

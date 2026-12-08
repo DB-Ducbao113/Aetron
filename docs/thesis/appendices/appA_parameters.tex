@@ -1,6 +1,6 @@
 \chapter{Measurement Configurations and Parameter Provenance}
 \label{app:A-parameters}
-Table~\ref{tab:app-parameters} records historical configurations~\cite{aetron2026finalparameters,aetron2026freeze}. Chapter~\ref{ch3:design} specifies the current adaptive extended Kalman filter.
+Table~\ref{tab:app-parameters} records historical configurations. The companion parameter registry documents the project-specific numerical choices (Appendix~\ref{app:D-traceability}). Chapter~\ref{ch3:design} specifies the current adaptive extended Kalman filter.
 
 \begingroup\small\singlespacing
 \begin{longtable}{@{}L{.22\textwidth}L{.33\textwidth}L{.36\textwidth}@{}}
@@ -9,26 +9,26 @@ Table~\ref{tab:app-parameters} records historical configurations~\cite{aetron202
 \midrule\endfirsthead
 \toprule Item & Value / rule & Attribution \\
 \midrule\endhead\bottomrule\endfoot
-Walking state & $[p,v]^T$, $F=[1,\Delta t;0,1]$, $H=[1,0]$ & Selected source state mechanism with metre-axis adaptation. \\
-Walking process noise & $Q=[36,12;12,4]$ & Published terms; retained per causal update. \\
+Walking state & $[p,v]^T$, $F=[1,\Delta t;0,1]$, $H=[1,0]$ & Caramaschi et al.~\cite{caramaschi2024outdoor6mwt}; metre-axis adaptation. \\
+Walking process noise & $Q=[36,12;12,4]$ & Historical project parameterization of the published filter; see companion registry. \\
 Walking observation & $R=a^2$ & Source uncertainty mechanism; eligible reported accuracy input. \\
 Walking initialization & $v_0=0$, $P_0=\operatorname{diag}(a_0^2,4)$ & Engineering adaptation. \\
 Walking sampling & Latest actual observation after at least one observed second & Engineering causal timing; actual $\Delta t$, no filler samples. \\
 Projection / polar handling & Local east/north, wrapped longitude, reanchor at $|\varphi_0|\ge89.999^\circ$ & Engineering unit and numerical adapter. \\
 Uncertainty refinement & Tested standard scales $0.5,1,2$; retained $1$ & Exposed formative sensitivity; alternatives rejected by guards. \\
-Running filter & Two second-order Butterworth stages & Published cascade motivation; engineering coefficient realization. \\
+Running filter & Two second-order Butterworth stages & Biernacki~\cite{biernacki2023running}; engineering coefficient realization. \\
 Running cutoff & $\min(0.1,0.4/\Delta t)$ Hz & Engineering smoothing period / Nyquist cap, not fitted author coefficients. \\
-Running reset & Observed speed change $\ge3/3.6$ m/s & Published trigger adapted to available speed. \\
+Running reset & Observed speed change $\ge3/3.6$ m/s & Biernacki~\cite{biernacki2023running}; adapted to available speed. \\
 Running distance & Filtered speed times actual eligible interval & Engineering backward-rectangle integration; one authority. \\
-Cycling subset & Reject speed $>25$ m/s or accuracy $>50$ m & Selected publication's compatible causal subset. \\
+Cycling subset & Reject speed $>25$ m/s or accuracy $>50$ m & Li\ss ner and Huber~\cite{lissner2021bicycle}; adapted causal subset. \\
 Geographic radius & $6{,}378{,}137$ m & Existing spherical arithmetic convention. \\
-Walking fallback estimate & $0.415H$ or $0.413H$ & Pratama et al., Eq.~(3); original population derivation and applicability unverified. \\
-Running fallback model & $\ell=H(af+b)+c$ & Aetron fit to Fukuchi running biomechanics data using Renaudin model form; supported on either native platform. \\
+Walking fallback estimate & $0.415H$ or $0.413H$ & Pratama et al.~\cite{pratama2012pdr}, Eq.~(3); original population derivation and applicability unverified. \\
+Running fallback model & $\ell=H(af+b)+c$ & Aetron fit to Fukuchi data~\cite{fukuchi2017public} using Renaudin model form~\cite{renaudin2012step}; supported on either native platform. \\
 Running model coefficients & $a=0.3210564550962659$, $b=0.7252540911327735$, $c=-1.680950042382748$ m & Empirically fitted development values; not Renaudin published parameters. \\
 Running model input domain & Height $162.7$--$187.2$ cm; native cadence $143$--$223$ steps/min & Development-domain guard; no height or cadence is invented. \\
 Optional personal refinement & Measured calibration metres / synchronized native count & Aetron effective coefficient where supported; no personal physical profile installed. \\
 Native metre fallback & Actual captured native metre differences & Platform observation, not a synthetic fallback. \\
-Environment daylight & $2{,}000$ lux plus independent corroboration & Source-motivated threshold in adapted rule system. \\
+Environment daylight & $2{,}000$ lux plus independent corroboration & Aetron threshold and corroboration rule; inspired by IODetector~\cite{zhou2012iodetector}. \\
 Temporal magnetic default & Variance of ten contiguous one-Hz means & Empirical feature in $\mu\mathrm{T}^2$, distinct from optional profile features. \\
 Temporal bounds & $V^*=5.586760182306787\,\mu\mathrm{T}^2$, $G^*=10$ m & Development values selected on the ADVIO fitting partition; validation reported once. \\
 Temporal timing & Two-second gap reset; known GPS outage at five seconds & Engineering acquisition constraints. \\

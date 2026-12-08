@@ -19,7 +19,8 @@ listing_options = re.findall(r'\\begin\{lstlisting\}\[([^\n]*)\]', source)
 for options in listing_options:
     labels.extend(re.findall(r'(?:^|,)\s*label\s*=\s*\{([^}]+)\}', options))
 references = re.findall(r'\\(?:ref|eqref|pageref)\{([^}]+)\}', source)
-keys = re.findall(r'(?m)^@\w+\{([^,]+)', (root / 'references.bib').read_text())
+academic_bib = (root / 'references.bib').read_text()
+keys = re.findall(r'(?m)^@\w+\{([^,]+)', academic_bib)
 citations = {k.strip() for group in re.findall(r'\\cite\w*\{([^}]+)\}', source) for k in group.split(',')}
 duplicate_labels = [k for k, count in Counter(labels).items() if count > 1]
 duplicate_keys = [k for k, count in Counter(keys).items() if count > 1]
@@ -31,6 +32,7 @@ for match in re.finditer(r'\\(?:input|include)\{([^}]+)\}', source):
 checks = {
     'duplicate_labels': duplicate_labels,
     'duplicate_bibliography_keys': duplicate_keys,
+    'project_self_references_in_academic_bibliography': re.findall(r'https?://github\.com/DB-Ducbao113/Aetron(?:/[^}\s]*)?', academic_bib, re.I),
     'undefined_references': sorted(set(references) - set(labels)),
     'undefined_citations': sorted(citations - set(keys)),
     'missing_inputs': missing_inputs,

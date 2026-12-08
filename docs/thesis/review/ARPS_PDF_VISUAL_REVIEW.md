@@ -54,3 +54,6 @@ PDF 59 pages, SHA-256 0eb69d603a5952b7c7166b3006949267fcd3411438c63a8dc5ccbcf232
 
 ## Equation-to-code checkpoint
 66-page PDF rendered at 1.5x. Source listings and result-table pages inspected on intermediate/final renders. Repaired split listings and caption-only page break by floating complete excerpts; shortened Appendix D to avoid sparse final continuation. Final scoped review covers pages 27, 29, 31, 33, 34, 36, 42–44 and 66. Whole-document visual acceptance remains pending. No global font/margin changes.
+
+## ERD and citation correction
+Final 66-page PDF: ef70a2b61e001b155c9db40815e50e40ea73eca63170da43e916524aa6621532. Viewed ERD pages 39–40, bibliography pages and appendix pages during iterations; repaired overlapping boxes, overly long table name and sparse Appendix D continuation. Final build has no overfull boxes; full manuscript visual acceptance not claimed.

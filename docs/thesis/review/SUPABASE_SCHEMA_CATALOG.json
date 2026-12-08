@@ -1,0 +1,1863 @@
+{
+  "columns": [
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "auth",
+      "table_name": "users"
+    },
+    {
+      "column_name": "scope",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "api_rate_limits"
+    },
+    {
+      "column_name": "key_hash",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "api_rate_limits"
+    },
+    {
+      "column_name": "window_started_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "api_rate_limits"
+    },
+    {
+      "column_name": "request_count",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "api_rate_limits"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "timestamp",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "location",
+      "data_type": "geography(Point,4326)",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "altitude",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "speed",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "accuracy",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "heading",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": false,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": false,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "column_name": "latitude",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "column_name": "longitude",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "column_name": "recorded_at",
+      "data_type": "timestamp without time zone",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp without time zone",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "raw_gps_future_observations"
+    },
+    {
+      "column_name": "timestamp",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "raw_gps_future_observations"
+    },
+    {
+      "column_name": "latitude",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "raw_gps_future_observations"
+    },
+    {
+      "column_name": "longitude",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "raw_gps_future_observations"
+    },
+    {
+      "column_name": "is_recovery",
+      "data_type": "boolean",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "raw_gps_future_observations"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "timestamp",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "latitude",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "longitude",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "altitude",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "speed",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "accuracy",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "heading",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "device_source",
+      "data_type": "text",
+      "not_null": false,
+      "ordinal": 10,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "ingested_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 11,
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "column_name": "interval_start",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "column_name": "interval_end",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "column_name": "steps_count",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "column_name": "device_source",
+      "data_type": "text",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "column_name": "ingested_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "column_name": "recovery_email",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "column_name": "code_hash",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "column_name": "expires_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "column_name": "consumed_at",
+      "data_type": "timestamp with time zone",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "column_name": "attempt_count",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "column_name": "srid",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "spatial_ref_sys"
+    },
+    {
+      "column_name": "auth_name",
+      "data_type": "character varying(256)",
+      "not_null": false,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "spatial_ref_sys"
+    },
+    {
+      "column_name": "auth_srid",
+      "data_type": "integer",
+      "not_null": false,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "spatial_ref_sys"
+    },
+    {
+      "column_name": "srtext",
+      "data_type": "character varying(2048)",
+      "not_null": false,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "spatial_ref_sys"
+    },
+    {
+      "column_name": "proj4text",
+      "data_type": "character varying(2048)",
+      "not_null": false,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "spatial_ref_sys"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "column_name": "interval_start",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "column_name": "interval_end",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "column_name": "steps_count",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "column_name": "goal_type",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "column_name": "target_value",
+      "data_type": "numeric(10,2)",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "column_name": "period",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "weight_kg",
+      "data_type": "numeric(5,2)",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "height_m",
+      "data_type": "numeric(4,2)",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "age",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "gender",
+      "data_type": "character varying(10)",
+      "not_null": true,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "avatar_url",
+      "data_type": "text",
+      "not_null": false,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "height_cm",
+      "data_type": "numeric(5,1)",
+      "not_null": false,
+      "ordinal": 10,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "date_of_birth",
+      "data_type": "date",
+      "not_null": false,
+      "ordinal": 11,
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "column_name": "recovery_email",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "column_name": "verified_at",
+      "data_type": "timestamp with time zone",
+      "not_null": false,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "column_name": "name",
+      "data_type": "text",
+      "not_null": false,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "column_name": "gender",
+      "data_type": "text",
+      "not_null": false,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "column_name": "age",
+      "data_type": "integer",
+      "not_null": false,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "column_name": "weight_kg",
+      "data_type": "numeric",
+      "not_null": false,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "column_name": "height_cm",
+      "data_type": "numeric",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp without time zone",
+      "not_null": false,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "source",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "confidence",
+      "data_type": "numeric(3,2)",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "insight_json",
+      "data_type": "jsonb",
+      "not_null": true,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "payload_hash",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "fallback_reason",
+      "data_type": "text",
+      "not_null": false,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "job_type",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "attempt_count",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "started_at",
+      "data_type": "timestamp with time zone",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "finished_at",
+      "data_type": "timestamp with time zone",
+      "not_null": false,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "error_message",
+      "data_type": "text",
+      "not_null": false,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "dispatch_attempt_count",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 10,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "dispatch_after",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 11,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "last_dispatch_request_id",
+      "data_type": "bigint",
+      "not_null": false,
+      "ordinal": 12,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "dispatch_nonce",
+      "data_type": "uuid",
+      "not_null": false,
+      "ordinal": 13,
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "job_id",
+      "data_type": "uuid",
+      "not_null": false,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "log_level",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "event_type",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "message",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "payload",
+      "data_type": "jsonb",
+      "not_null": true,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "source",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "column_name": "id",
+      "data_type": "bigint",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "workout_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "segment_index",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "started_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "ended_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "duration_sec",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "distance_m",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "pace_sec_per_km",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "avg_speed_kmh",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "max_speed_kmh",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 10,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "avg_accuracy_m",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 11,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "status",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 12,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "reason",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 13,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "features",
+      "data_type": "jsonb",
+      "not_null": true,
+      "ordinal": 14,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 15,
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "activity_type",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "started_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "ended_at",
+      "data_type": "timestamp with time zone",
+      "not_null": false,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "duration_sec",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "distance_km",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "steps",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "avg_speed_kmh",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "calories_kcal",
+      "data_type": "double precision",
+      "not_null": true,
+      "ordinal": 10,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "mode",
+      "data_type": "text",
+      "not_null": false,
+      "ordinal": 11,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 12,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "lap_splits",
+      "data_type": "jsonb",
+      "not_null": true,
+      "ordinal": 13,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "moving_time_sec",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 14,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "processing_status",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 15,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "data_quality_score",
+      "data_type": "numeric(5,2)",
+      "not_null": false,
+      "ordinal": 16,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "metrics_version",
+      "data_type": "integer",
+      "not_null": true,
+      "ordinal": 17,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "filtered_route_json",
+      "data_type": "jsonb",
+      "not_null": true,
+      "ordinal": 18,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "matched_route_json",
+      "data_type": "jsonb",
+      "not_null": true,
+      "ordinal": 19,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "route_match_status",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 20,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "route_match_confidence",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 21,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "route_distance_source",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 22,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "matched_distance_km",
+      "data_type": "double precision",
+      "not_null": false,
+      "ordinal": 23,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "route_match_metrics_json",
+      "data_type": "jsonb",
+      "not_null": true,
+      "ordinal": 24,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "updated_at",
+      "data_type": "timestamp with time zone",
+      "not_null": true,
+      "ordinal": 25,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "client_research_result_json",
+      "data_type": "jsonb",
+      "not_null": false,
+      "ordinal": 26,
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "column_name": "id",
+      "data_type": "uuid",
+      "not_null": true,
+      "ordinal": 1,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "user_id",
+      "data_type": "uuid",
+      "not_null": false,
+      "ordinal": 2,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "activity_type",
+      "data_type": "text",
+      "not_null": true,
+      "ordinal": 3,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "started_at",
+      "data_type": "timestamp without time zone",
+      "not_null": true,
+      "ordinal": 4,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "ended_at",
+      "data_type": "timestamp without time zone",
+      "not_null": false,
+      "ordinal": 5,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "distance_km",
+      "data_type": "numeric",
+      "not_null": false,
+      "ordinal": 6,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "duration_min",
+      "data_type": "numeric",
+      "not_null": false,
+      "ordinal": 7,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "avg_speed_kmh",
+      "data_type": "numeric",
+      "not_null": false,
+      "ordinal": 8,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "calories",
+      "data_type": "numeric",
+      "not_null": false,
+      "ordinal": 9,
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "column_name": "created_at",
+      "data_type": "timestamp without time zone",
+      "not_null": false,
+      "ordinal": 10,
+      "schema_name": "public",
+      "table_name": "workouts"
+    }
+  ],
+  "constraints": [
+    {
+      "constraint_name": "api_rate_limits_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (scope, key_hash)",
+      "schema_name": "public",
+      "table_name": "api_rate_limits"
+    },
+    {
+      "constraint_name": "gps_points_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workouts(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "constraint_name": "gps_points_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "gps_points"
+    },
+    {
+      "constraint_name": "gps_tracks_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workouts(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "constraint_name": "gps_tracks_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "gps_tracks"
+    },
+    {
+      "constraint_name": "raw_gps_future_observations_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workout_sessions(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "raw_gps_future_observations"
+    },
+    {
+      "constraint_name": "raw_gps_future_observations_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (workout_id, \"timestamp\", latitude, longitude, is_recovery)",
+      "schema_name": "public",
+      "table_name": "raw_gps_future_observations"
+    },
+    {
+      "constraint_name": "raw_gps_points_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workout_sessions(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "constraint_name": "raw_gps_points_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "raw_gps_points"
+    },
+    {
+      "constraint_name": "raw_step_intervals_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workout_sessions(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "constraint_name": "raw_step_intervals_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "raw_step_intervals"
+    },
+    {
+      "constraint_name": "recovery_email_verifications_user_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "constraint_name": "recovery_email_verifications_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "recovery_email_verifications"
+    },
+    {
+      "constraint_name": "spatial_ref_sys_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (srid)",
+      "schema_name": "public",
+      "table_name": "spatial_ref_sys"
+    },
+    {
+      "constraint_name": "step_sessions_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workouts(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "constraint_name": "step_sessions_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "step_sessions"
+    },
+    {
+      "constraint_name": "user_goals_user_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "constraint_name": "user_goals_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "constraint_name": "user_goals_user_id_unique",
+      "constraint_type": "u",
+      "definition": "UNIQUE (user_id)",
+      "schema_name": "public",
+      "table_name": "user_goals"
+    },
+    {
+      "constraint_name": "user_profiles_user_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "constraint_name": "user_profiles_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "constraint_name": "user_profiles_user_id_key",
+      "constraint_type": "u",
+      "definition": "UNIQUE (user_id)",
+      "schema_name": "public",
+      "table_name": "user_profiles"
+    },
+    {
+      "constraint_name": "user_recovery_emails_user_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "constraint_name": "user_recovery_emails_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "constraint_name": "user_recovery_emails_user_id_unique",
+      "constraint_type": "u",
+      "definition": "UNIQUE (user_id)",
+      "schema_name": "public",
+      "table_name": "user_recovery_emails"
+    },
+    {
+      "constraint_name": "users_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "users"
+    },
+    {
+      "constraint_name": "workout_ai_insights_user_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "constraint_name": "workout_ai_insights_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workout_sessions(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "constraint_name": "workout_ai_insights_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "workout_ai_insights"
+    },
+    {
+      "constraint_name": "workout_processing_jobs_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workout_sessions(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "constraint_name": "workout_processing_jobs_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "workout_processing_jobs"
+    },
+    {
+      "constraint_name": "workout_processing_logs_job_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (job_id) REFERENCES workout_processing_jobs(id) ON DELETE SET NULL",
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "constraint_name": "workout_processing_logs_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workout_sessions(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "constraint_name": "workout_processing_logs_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "workout_processing_logs"
+    },
+    {
+      "constraint_name": "workout_segment_audits_workout_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (workout_id) REFERENCES workout_sessions(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "constraint_name": "workout_segment_audits_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "constraint_name": "workout_segment_audits_workout_id_segment_index_key",
+      "constraint_type": "u",
+      "definition": "UNIQUE (workout_id, segment_index)",
+      "schema_name": "public",
+      "table_name": "workout_segment_audits"
+    },
+    {
+      "constraint_name": "workout_sessions_user_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "constraint_name": "workout_sessions_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "workout_sessions"
+    },
+    {
+      "constraint_name": "workouts_user_id_fkey",
+      "constraint_type": "f",
+      "definition": "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE",
+      "schema_name": "public",
+      "table_name": "workouts"
+    },
+    {
+      "constraint_name": "workouts_pkey",
+      "constraint_type": "p",
+      "definition": "PRIMARY KEY (id)",
+      "schema_name": "public",
+      "table_name": "workouts"
+    }
+  ],
+  "indexes": [
+    {
+      "indexdef": "CREATE UNIQUE INDEX api_rate_limits_pkey ON public.api_rate_limits USING btree (scope, key_hash)",
+      "indexname": "api_rate_limits_pkey",
+      "schemaname": "public",
+      "tablename": "api_rate_limits"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX gps_points_pkey ON public.gps_points USING btree (id)",
+      "indexname": "gps_points_pkey",
+      "schemaname": "public",
+      "tablename": "gps_points"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX gps_tracks_pkey ON public.gps_tracks USING btree (id)",
+      "indexname": "gps_tracks_pkey",
+      "schemaname": "public",
+      "tablename": "gps_tracks"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX raw_gps_future_observations_pkey ON public.raw_gps_future_observations USING btree (workout_id, \"timestamp\", latitude, longitude, is_recovery)",
+      "indexname": "raw_gps_future_observations_pkey",
+      "schemaname": "public",
+      "tablename": "raw_gps_future_observations"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX idx_raw_gps_points_unique_sample ON public.raw_gps_points USING btree (workout_id, \"timestamp\", latitude, longitude)",
+      "indexname": "idx_raw_gps_points_unique_sample",
+      "schemaname": "public",
+      "tablename": "raw_gps_points"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX raw_gps_points_pkey ON public.raw_gps_points USING btree (id)",
+      "indexname": "raw_gps_points_pkey",
+      "schemaname": "public",
+      "tablename": "raw_gps_points"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX idx_raw_step_intervals_unique_interval ON public.raw_step_intervals USING btree (workout_id, interval_start, interval_end)",
+      "indexname": "idx_raw_step_intervals_unique_interval",
+      "schemaname": "public",
+      "tablename": "raw_step_intervals"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX raw_step_intervals_pkey ON public.raw_step_intervals USING btree (id)",
+      "indexname": "raw_step_intervals_pkey",
+      "schemaname": "public",
+      "tablename": "raw_step_intervals"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX recovery_email_verifications_pkey ON public.recovery_email_verifications USING btree (id)",
+      "indexname": "recovery_email_verifications_pkey",
+      "schemaname": "public",
+      "tablename": "recovery_email_verifications"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX spatial_ref_sys_pkey ON public.spatial_ref_sys USING btree (srid)",
+      "indexname": "spatial_ref_sys_pkey",
+      "schemaname": "public",
+      "tablename": "spatial_ref_sys"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX step_sessions_pkey ON public.step_sessions USING btree (id)",
+      "indexname": "step_sessions_pkey",
+      "schemaname": "public",
+      "tablename": "step_sessions"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX user_goals_pkey ON public.user_goals USING btree (id)",
+      "indexname": "user_goals_pkey",
+      "schemaname": "public",
+      "tablename": "user_goals"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX user_goals_user_id_unique ON public.user_goals USING btree (user_id)",
+      "indexname": "user_goals_user_id_unique",
+      "schemaname": "public",
+      "tablename": "user_goals"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX user_profiles_pkey ON public.user_profiles USING btree (id)",
+      "indexname": "user_profiles_pkey",
+      "schemaname": "public",
+      "tablename": "user_profiles"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX user_profiles_user_id_key ON public.user_profiles USING btree (user_id)",
+      "indexname": "user_profiles_user_id_key",
+      "schemaname": "public",
+      "tablename": "user_profiles"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX user_recovery_emails_lower_email_unique ON public.user_recovery_emails USING btree (lower(recovery_email))",
+      "indexname": "user_recovery_emails_lower_email_unique",
+      "schemaname": "public",
+      "tablename": "user_recovery_emails"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX user_recovery_emails_pkey ON public.user_recovery_emails USING btree (id)",
+      "indexname": "user_recovery_emails_pkey",
+      "schemaname": "public",
+      "tablename": "user_recovery_emails"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX user_recovery_emails_user_id_unique ON public.user_recovery_emails USING btree (user_id)",
+      "indexname": "user_recovery_emails_user_id_unique",
+      "schemaname": "public",
+      "tablename": "user_recovery_emails"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)",
+      "indexname": "users_pkey",
+      "schemaname": "public",
+      "tablename": "users"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX workout_ai_insights_pkey ON public.workout_ai_insights USING btree (id)",
+      "indexname": "workout_ai_insights_pkey",
+      "schemaname": "public",
+      "tablename": "workout_ai_insights"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX idx_workout_processing_jobs_one_active ON public.workout_processing_jobs USING btree (workout_id, job_type) WHERE (status = ANY (ARRAY['queued'::text, 'running'::text]))",
+      "indexname": "idx_workout_processing_jobs_one_active",
+      "schemaname": "public",
+      "tablename": "workout_processing_jobs"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX workout_processing_jobs_pkey ON public.workout_processing_jobs USING btree (id)",
+      "indexname": "workout_processing_jobs_pkey",
+      "schemaname": "public",
+      "tablename": "workout_processing_jobs"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX workout_processing_logs_pkey ON public.workout_processing_logs USING btree (id)",
+      "indexname": "workout_processing_logs_pkey",
+      "schemaname": "public",
+      "tablename": "workout_processing_logs"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX workout_segment_audits_pkey ON public.workout_segment_audits USING btree (id)",
+      "indexname": "workout_segment_audits_pkey",
+      "schemaname": "public",
+      "tablename": "workout_segment_audits"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX workout_segment_audits_workout_id_segment_index_key ON public.workout_segment_audits USING btree (workout_id, segment_index)",
+      "indexname": "workout_segment_audits_workout_id_segment_index_key",
+      "schemaname": "public",
+      "tablename": "workout_segment_audits"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX workout_sessions_pkey ON public.workout_sessions USING btree (id)",
+      "indexname": "workout_sessions_pkey",
+      "schemaname": "public",
+      "tablename": "workout_sessions"
+    },
+    {
+      "indexdef": "CREATE UNIQUE INDEX workouts_pkey ON public.workouts USING btree (id)",
+      "indexname": "workouts_pkey",
+      "schemaname": "public",
+      "tablename": "workouts"
+    }
+  ],
+  "authpk": [
+    {
+      "definition": "PRIMARY KEY (id)"
+    }
+  ],
+  "scope": "Read-only deployed Supabase catalog inspection, 2026-12-08; public base tables and auth.users identity only; no application rows or credentials."
+}

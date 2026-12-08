@@ -19,3 +19,5 @@ The immutable pre-condensation comparison checkpoint is `c5f2526394dadcfa0ed1936
 The active evaluation prioritizes equation-to-code verification and independently referenced field trials; the seven historical benchmark tables remain in Appendix B. See [field recording handoff](FIELD_RECORD_HANDOFF.md).
 
 The implementation verification includes 17 exact source excerpts and 11 passing deterministic Dart component tests at b30d0fa2. The final recording build and physical field validation remain pending.
+
+The deployed database ERD and source-attribution correction retain the 66-page manuscript. See review/EDITORIAL_CORRECTIVE_ACTIONS.md and review/SUPABASE_ERD_TRACEABILITY.md (under docs/thesis/). External References and project evidence are separate; the latter remains verifiable.

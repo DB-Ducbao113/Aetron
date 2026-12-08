@@ -87,7 +87,7 @@ def verify(quality_root):
         raise ValueError('Selection table still splits environmental conditions into engines')
     if 'Native Pedometer Fallback &' not in selection:
         raise ValueError('Consolidated native-pedometer fallback selection is missing')
-    bibliography = (THESIS / 'references.bib').read_text()
+    bibliography = (THESIS / 'references.bib').read_text() + '\n' + (THESIS / 'review/internal_evidence.bib').read_text()
     evidence_links = re.findall(
         r'https://github\.com/DB-Ducbao113/Aetron/blob/([^/}\s]+)/([^}\s]+)',
         bibliography)

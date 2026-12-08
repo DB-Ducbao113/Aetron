@@ -1,15 +1,28 @@
+\begin{tikzpicture}[font=\small,
+ ent/.style={draw=aetronblue,rounded corners=2pt,align=left,inner sep=5pt,text width=5.1cm,fill=white},
+ rel/.style={draw=aetronblue,thick},
+ card/.style={font=\footnotesize,fill=white,inner sep=1pt}]
 
-\begin{tikzpicture}[font=\small, entity/.style={draw=aetronblue,rounded corners=2pt,align=left,inner sep=6pt,text width=4.1cm,minimum height=1.6cm},link/.style={draw=aetronblue,thick}]
-\node[entity,text width=4cm] (u) at (0,0) {\textbf{\texttt{auth.users}}\\PK: id};
-\node[entity,text width=5cm] (w) at (0,-2.65) {\textbf{\texttt{workout\_sessions}}\\PK: id\\FK: user\_id\\activity, time, distance, steps};
-\node[entity] (g) at (-4.8,-6.0) {\textbf{\texttt{raw\_gps\_points}}\\PK: id\\FK: workout\_id\\timestamp, coordinates};
-\node[entity] (s) at (0,-6.0) {\textbf{\texttt{raw\_step\_intervals}}\\PK: id\\FK: workout\_id\\interval, steps\_count};
-\node[entity] (j) at (4.8,-6.0) {\textbf{\texttt{workout\_processing}\_\\\texttt{jobs}}\\PK: id\\FK: workout\_id\\job\_type, status};
-\draw[link] (u.south) -- node[right,pos=.15]{1} node[right,pos=.65]{$0..*$} (w.north);
-\draw[link] (w.south) -- ++(0,-.65) coordinate (b) -|  (g.north);
-\draw[link] (b) -- node[right,pos=.65]{$0..*$} (s.north);
-\draw[link] (b) -|  (j.north);
-\node[anchor=south east,font=\footnotesize] at ([yshift=2mm]g.north) {$0..*$};
-\node[anchor=south west,font=\footnotesize] at ([yshift=2mm]j.north) {$0..*$};
-\node[anchor=north west,font=\footnotesize] at ([yshift=-1mm]w.south) {1};
+\node[ent] (auth) at (0,0) {\textbf{\texttt{auth.users}}\\PK: id};
+\node[ent] (session) at (0,-3.4) {\textbf{\texttt{workout\_sessions}}\\PK: id\\FK: user\_id};
+\node[ent] (ai) at (8.8,0) {\textbf{\texttt{workout\_ai\_insights}}\\PK: id\\FK: workout\_id, user\_id};
+\node[ent] (gps) at (8.8,-2.25) {\textbf{\texttt{raw\_gps\_points}}\\PK: id\\FK: workout\_id};
+\node[ent] (future) at (8.8,-4.65) {\textbf{\texttt{raw\_gps\_future}}\\\textbf{\texttt{\_observations}}\\Composite PK:\\workout\_id (FK), timestamp,\\latitude, longitude, is\_recovery};
+\node[ent] (steps) at (8.8,-7.05) {\textbf{\texttt{raw\_step\_intervals}}\\PK: id\\FK: workout\_id};
+\node[ent] (audit) at (8.8,-9.25) {\textbf{\texttt{workout\_segment\_audits}}\\PK: id; FK: workout\_id\\UQ: workout\_id,\\segment\_index};
+\node[ent] (job) at (0,-11.55) {\textbf{\texttt{workout\_processing\_jobs}}\\PK: id\\FK: workout\_id};
+\node[ent] (logs) at (8.8,-11.55) {\textbf{\texttt{workout\_processing\_logs}}\\PK: id; FK: workout\_id\\Nullable FK: job\_id};
+\draw[rel] (auth.south)--node[card,left,pos=.12]{1}node[card,left,pos=.88]{$0..*$}(session.north);
+\draw[rel] (auth.east)--node[card,above,pos=.12]{1}node[card,above,pos=.88]{$0..*$}(ai.west);
+\draw[rel] (session.east)--node[card,above,pos=.20]{1} (4.4,-3.4);
+\draw[rel] (4.4,-1.18)--(4.4,-10.55);
+\draw[rel] (4.4,-1.18)-|(ai.south);
+\node[card,anchor=west] at ([yshift=-2mm]ai.south) {$0..*$};
+\draw[rel] (4.4,-2.25)--node[card,above,pos=.83]{$0..*$}(gps.west);
+\draw[rel] (4.4,-4.65)--node[card,above,pos=.83]{$0..*$}(future.west);
+\draw[rel] (4.4,-7.05)--node[card,above,pos=.83]{$0..*$}(steps.west);
+\draw[rel] (4.4,-9.25)--node[card,above,pos=.83]{$0..*$}(audit.west);
+\draw[rel] (4.4,-10.55)-|node[card,above,pos=.68]{$0..*$}(logs.north);
+\draw[rel] (session.south)--node[card,left,pos=.08]{1}node[card,left,pos=.94]{$0..*$}(job.north);
+\draw[rel] (job.east)--node[card,above,pos=.14]{$0..1$}node[card,above,pos=.88]{$0..*$}(logs.west);
 \end{tikzpicture}

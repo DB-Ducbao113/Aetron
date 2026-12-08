@@ -13,3 +13,10 @@ Use `./build.sh release` to verify the historical evidence and compile the docum
 The 84-page baseline is immutable in Git. Global editorial condensation is preserved in history; the current 66-page manuscript prioritizes Software Engineering design, mathematical verification and field assessment; final scientific acceptance and physical evaluation remain outstanding.
 
 The implementation verification includes 17 exact source excerpts and 11 passing deterministic Dart component tests at b30d0fa2. The final recording build and physical field validation remain pending.
+
+## Mandatory safeguards after owner review
+
+- Use the original paper or scholarly book for mathematical and methodological claims; use publisher dataset records for data provenance and official platform documentation for API semantics. Check author, title, DOI, and the relevant equation/section before attributing a method or a numerical parameter. Distinguish bibliographic identity checks, abstracts and full-content verification. If a source cannot be read, state the limit or label the parameter as project-specific.
+- Project GitHub records are not scholarly literature. Keep the project evidence register in review/internal_evidence.bib and the claim map separately; never use its citations as external scientific support. Do not replace a measured Aetron result with a citation to a paper that did not report that result. The release validator rejects project URLs in references.bib.
+- ERDs of the deployed database require read-only catalog verification (PK/FK/unique/index constraints and nullability), not merely a migration file or similarly named IDs. Mark active and legacy tables separately; derive cardinalities from constraints. Do not invent FK edges or claim the migrations have all been deployed. Record the schema snapshot and query scope; do not export user rows or credentials.
+- Before committing, verify the original evidence link roster, numerical table values, citations, diagram semantics and readable PDF layout. A successful compilation alone is not full academic verification.

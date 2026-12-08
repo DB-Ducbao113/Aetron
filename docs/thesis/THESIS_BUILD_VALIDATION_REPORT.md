@@ -81,3 +81,6 @@ Release build exit 0. PDF 59 pages; six editable diagrams, four appendices, 16 t
 
 ## Equation-to-code checkpoint
 Release build PASS; PDF 66 pages, 5 chapters, 4 appendices, 6 figures, 16 tables, 50 cited keys and 69 labels. The document validator now recognizes listings-package option labels, retaining duplicate and unresolved reference checks. Original historical checker and seven table files unchanged. PDF SHA-256 ba87f1df4d94cb88dd3fa6b3d0d84961d9a7b27eb3a60cea0ba95d9b48de3203. Eleven host Dart tests pass; final Record and physical evaluation pending.
+
+## ERD and citation correction
+Release PASS; 66 pages, 8 editable figures, 38 cited keys, 71 labels. All seven historical numerical table files unchanged; 45 original internal evidence links verified. No unresolved citations, references, overfull boxes, missing glyphs or project URLs in academic bibliography. PDF SHA-256 ef70a2b61e001b155c9db40815e50e40ea73eca63170da43e916524aa6621532. Scoped visual review of ERDs and bibliography; independent academic/physical review remains pending.
