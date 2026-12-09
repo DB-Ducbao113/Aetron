@@ -1,10 +1,10 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/legal/presentation/screens/privacy_policy_screen.dart';
 import 'package:fitness_exercise_application/features/legal/presentation/screens/terms_of_service_screen.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/helpers/account_deletion_flow.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
@@ -744,82 +744,20 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     if (confirmed == true && context.mounted) {
       final user = _getSafeUser();
       if (user != null) {
-        showDialog<void>(
+        await executeAccountDeletionWithDialog(
           context: context,
-          barrierDismissible: false,
-          builder: (ctx) => PopScope(
-            canPop: false,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40),
-                child: KineticCard(
-                  useLiquidGlass: true,
-                  borderRadius: 21,
-                  borderColor: colors.error.withValues(alpha: 0.4),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 24,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularProgressIndicator(color: colors.error),
-                      const SizedBox(height: KineticTokens.spaceLG),
-                      Text(
-                        isVi ? 'Đang xóa tài khoản...' : 'Deleting account...',
-                        style: KineticTypography.bodyLarge.copyWith(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          lang: lang,
+          onDelete: () async {
+            ref.invalidate(workoutListProvider);
+            ref.invalidate(userProfileProvider(user.id));
+            ref.invalidate(currentAvatarDisplayProvider);
+            ref.invalidate(userGoalProvider);
+
+            await ref
+                .read(userProfileRepositoryProvider)
+                .deleteAccount(user.id);
+          },
         );
-
-        try {
-          ref.invalidate(workoutListProvider);
-          ref.invalidate(userProfileProvider(user.id));
-          ref.invalidate(currentAvatarDisplayProvider);
-          ref.invalidate(userGoalProvider);
-
-          await ref.read(userProfileRepositoryProvider).deleteAccount(user.id);
-
-          if (context.mounted) {
-            Navigator.of(context, rootNavigator: true).pop();
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const AuthWrapper()),
-              (route) => false,
-            );
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  isVi
-                      ? 'Tài khoản và toàn bộ dữ liệu đã được xóa thành công.'
-                      : 'Account and all data deleted successfully.',
-                ),
-              ),
-            );
-          }
-        } catch (e) {
-          if (context.mounted) {
-            Navigator.of(context, rootNavigator: true).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                backgroundColor: colors.error,
-                content: Text(
-                  isVi
-                      ? 'Lỗi khi xóa tài khoản: $e'
-                      : 'Error deleting account: $e',
-                ),
-              ),
-            );
-          }
-        }
       }
     }
   }
