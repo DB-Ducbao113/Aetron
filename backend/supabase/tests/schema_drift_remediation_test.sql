@@ -43,13 +43,19 @@ insert into public.workout_sessions(id,user_id,activity_type,mode,started_at,dur
  ('db030000-0000-4000-8000-000000000011','db030000-0000-4000-8000-000000000001','running','outdoor',now(),0,0,0,0,0),
  ('db030000-0000-4000-8000-000000000022','db030000-0000-4000-8000-000000000002','walking','outdoor',now(),1,1,1,1,1);
 -- The old schema can reference the legacy user mirror rather than auth.users.
--- Seed both parents so the same fixture works on either FK graph.
-insert into public.users(id,name,gender,age,weight_kg,height_cm) values
- ('db030000-0000-4000-8000-000000000001','Synthetic A','male',25,60,170),
- ('db030000-0000-4000-8000-000000000002','Synthetic B','female',26,70,180);
-insert into public.workouts(id,user_id,activity_type,started_at,distance_km) values
- ('db030000-0000-4000-8000-000000000031','db030000-0000-4000-8000-000000000001','running',now(),1),
- ('db030000-0000-4000-8000-000000000032','db030000-0000-4000-8000-000000000002','walking',now(),2);
+-- Seed both parents only while the retired legacy tables still exist.
+do $$ begin
+  if to_regclass('public.users') is not null and to_regclass('public.workouts') is not null then
+    execute $seed$
+      insert into public.users(id,name,gender,age,weight_kg,height_cm) values
+       ('db030000-0000-4000-8000-000000000001','Synthetic A','male',25,60,170),
+       ('db030000-0000-4000-8000-000000000002','Synthetic B','female',26,70,180);
+      insert into public.workouts(id,user_id,activity_type,started_at,distance_km) values
+       ('db030000-0000-4000-8000-000000000031','db030000-0000-4000-8000-000000000001','running',now(),1),
+       ('db030000-0000-4000-8000-000000000032','db030000-0000-4000-8000-000000000002','walking',now(),2);
+    $seed$;
+  end if;
+end $$;
 -- Every negative canonical metric must fail with its own named constraint.
 do $$
 declare metric text; violated text;
@@ -111,23 +117,35 @@ begin
   delete from public.workout_sessions where id='db030000-0000-4000-8000-000000000022';
   get diagnostics n=row_count;
   if n<>0 then raise exception 'Foreign session DELETE accepted'; end if;
-  if (select count(*) from public.workouts where id in ('db030000-0000-4000-8000-000000000031','db030000-0000-4000-8000-000000000032'))<>1 then
-    raise exception 'Legacy workout SELECT isolation lost';
-  end if;
-  -- Fresh installations have no legacy UPDATE policy. Older installations
-  -- retain that policy, including its implicit WITH CHECK semantics.
-  if exists(select 1 from pg_policies where schemaname='public' and tablename='workouts'
-      and policyname='Users can update their own workouts') then
-    update public.workouts set distance_km=3 where id='db030000-0000-4000-8000-000000000031';
-    get diagnostics n=row_count;
-    if n<>1 then raise exception 'Legacy owner UPDATE lost'; end if;
-    update public.workouts set distance_km=4 where id='db030000-0000-4000-8000-000000000032';
-    get diagnostics n=row_count;
-    if n<>0 then raise exception 'Legacy foreign UPDATE accepted'; end if;
-    begin
-      update public.workouts set user_id='db030000-0000-4000-8000-000000000002' where id='db030000-0000-4000-8000-000000000031';
-      raise exception 'Legacy UPDATE owner check lost';
-    exception when insufficient_privilege then null; end;
+  if to_regclass('public.workouts') is not null then
+    execute $legacy_select$
+      select count(*) from public.workouts
+      where id in ('db030000-0000-4000-8000-000000000031','db030000-0000-4000-8000-000000000032')
+    $legacy_select$ into n;
+    if n <> 1 then
+      raise exception 'Legacy workout SELECT isolation lost';
+    end if;
+    -- Fresh installations have no legacy UPDATE policy. Older installations
+    -- retain that policy, including its implicit WITH CHECK semantics.
+    if exists(select 1 from pg_policies where schemaname='public' and tablename='workouts'
+        and policyname='Users can update their own workouts') then
+      execute $legacy_upd_1$
+        update public.workouts set distance_km=3 where id='db030000-0000-4000-8000-000000000031'
+      $legacy_upd_1$;
+      get diagnostics n=row_count;
+      if n<>1 then raise exception 'Legacy owner UPDATE lost'; end if;
+      execute $legacy_upd_2$
+        update public.workouts set distance_km=4 where id='db030000-0000-4000-8000-000000000032'
+      $legacy_upd_2$;
+      get diagnostics n=row_count;
+      if n<>0 then raise exception 'Legacy foreign UPDATE accepted'; end if;
+      begin
+        execute $legacy_upd_3$
+          update public.workouts set user_id='db030000-0000-4000-8000-000000000002' where id='db030000-0000-4000-8000-000000000031'
+        $legacy_upd_3$;
+        raise exception 'Legacy UPDATE owner check lost';
+      exception when insufficient_privilege then null; end;
+    end if;
   end if;
   begin
     insert into public.workout_sessions(id,user_id,activity_type,mode,started_at)
