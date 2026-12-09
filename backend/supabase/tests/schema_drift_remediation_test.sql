@@ -36,9 +36,9 @@ end $$;
 insert into auth.users(id,aud,role,email) values
  ('db030000-0000-4000-8000-000000000001','authenticated','authenticated','schema-a@aetron.local'),
  ('db030000-0000-4000-8000-000000000002','authenticated','authenticated','schema-b@aetron.local');
-insert into public.user_profiles(user_id,weight_kg,height_m,height_cm,age,gender,updated_at) values
- ('db030000-0000-4000-8000-000000000001',60,1.70,170,25,'male','2000-01-01'),
- ('db030000-0000-4000-8000-000000000002',70,1.80,180,26,'female','2000-01-01');
+insert into public.user_profiles(user_id,weight_kg,height_cm,date_of_birth,gender,updated_at) values
+ ('db030000-0000-4000-8000-000000000001',60,170,date '2001-01-01','male','2000-01-01'),
+ ('db030000-0000-4000-8000-000000000002',70,180,date '2000-01-01','female','2000-01-01');
 insert into public.workout_sessions(id,user_id,activity_type,mode,started_at,duration_sec,distance_km,avg_speed_kmh,steps,calories_kcal) values
  ('db030000-0000-4000-8000-000000000011','db030000-0000-4000-8000-000000000001','running','outdoor',now(),0,0,0,0,0),
  ('db030000-0000-4000-8000-000000000022','db030000-0000-4000-8000-000000000002','walking','outdoor',now(),1,1,1,1,1);
@@ -87,8 +87,8 @@ do $$ begin
     raise exception 'Raw uncertainty evidence changed';
   end if;
   begin
-    insert into public.user_profiles(user_id,weight_kg,height_m,height_cm,age,gender)
-    values ('db030000-0000-4000-8000-000000000001',60,1.7,170,25,'male');
+    insert into public.user_profiles(user_id,weight_kg,height_cm,date_of_birth,gender)
+    values ('db030000-0000-4000-8000-000000000001',60,170,date '2001-01-01','male');
     raise exception 'Profile owner uniqueness lost';
   exception when unique_violation then null; end;
   begin

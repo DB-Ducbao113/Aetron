@@ -68,5 +68,23 @@ begin
       raise exception 'Canonical business table missing: public.%', tbl_name;
     end if;
   end loop;
+
+  if exists (
+    select 1 from pg_attribute
+    where attrelid = 'public.user_profiles'::regclass
+      and attname in ('height_m', 'age')
+      and not attisdropped
+  ) then
+    raise exception 'Deprecated compatibility columns still exist on public.user_profiles';
+  end if;
+
+  if (
+    select count(*) from pg_attribute
+    where attrelid = 'public.user_profiles'::regclass
+      and attname in ('height_cm', 'date_of_birth')
+      and not attisdropped
+  ) <> 2 then
+    raise exception 'Canonical biometric columns missing on public.user_profiles';
+  end if;
 end $$;
 rollback;
