@@ -67,6 +67,19 @@ insert into public.raw_gps_points (
   ('10000000-0000-4000-8000-000000000011', now(), 10.762622, 106.660172),
   ('20000000-0000-4000-8000-000000000022', now(), 10.762623, 106.660173);
 
+-- Trusted cache fixtures are created by the effective server role.
+set local role service_role;
+insert into public.workout_ai_insights (
+  workout_id, user_id, source, confidence, insight_json, payload_hash, fallback_reason
+) values
+  ('10000000-0000-4000-8000-000000000011',
+   '10000000-0000-4000-8000-000000000001', 'fallback_rule', 1,
+   '{"summary":"RLS integration fixture A"}'::jsonb, repeat('a', 64), 'none'),
+  ('20000000-0000-4000-8000-000000000022',
+   '20000000-0000-4000-8000-000000000002', 'fallback_rule', 1,
+   '{"summary":"RLS integration fixture B"}'::jsonb, repeat('b', 64), 'none');
+reset role;
+
 set local role authenticated;
 select set_config(
   'request.jwt.claims',
@@ -179,23 +192,26 @@ begin
     when insufficient_privilege then null;
   end;
 
-  insert into public.workout_ai_insights (
-    workout_id,
-    user_id,
-    source,
-    confidence,
-    insight_json,
-    payload_hash,
-    fallback_reason
-  ) values (
-    '10000000-0000-4000-8000-000000000011',
-    '10000000-0000-4000-8000-000000000001',
-    'fallback_rule',
-    1,
-    '{"summary":"RLS integration fixture"}'::jsonb,
-    repeat('a', 64),
-    'none'
-  );
+  if (select count(*) from public.workout_ai_insights) <> 1
+    or not exists (select 1 from public.workout_ai_insights
+      where workout_id = '10000000-0000-4000-8000-000000000011'
+        and cache_provenance = 'server')
+    or exists (select 1 from public.workout_ai_insights
+      where workout_id = '20000000-0000-4000-8000-000000000022') then
+    raise exception 'RLS failure: trusted owner cache read';
+  end if;
+
+  begin
+    insert into public.workout_ai_insights (
+      workout_id, user_id, source, confidence, insight_json, payload_hash, fallback_reason
+    ) values (
+      '10000000-0000-4000-8000-000000000011',
+      '10000000-0000-4000-8000-000000000001', 'fallback_rule', 1,
+      '{"summary":"ordinary forgery"}'::jsonb, repeat('c', 64), 'none'
+    );
+    raise exception 'RLS failure: ordinary owner AI insight insert was accepted';
+  exception when insufficient_privilege then null;
+  end;
 
   begin
     insert into public.workout_ai_insights (

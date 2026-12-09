@@ -35,8 +35,7 @@ begin
   end if;
 end $$;
 
-set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"db080000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+set local role service_role;
 insert into public.workout_ai_insights (workout_id, user_id, source, insight_json, payload_hash, cache_key)
 values ('db080000-0000-4000-8000-000000000011', 'db080000-0000-4000-8000-000000000001',
         'fallback_rule', '{"headline":"first"}', 'sql-fixture-hash', null);
@@ -48,7 +47,8 @@ on conflict (user_id, workout_id, cache_key) do nothing;
 do $$ begin
   if (select count(*) from public.workout_ai_insights where payload_hash = 'sql-fixture-hash') <> 1 or
      not exists (select 1 from public.workout_ai_insights
-       where cache_key = 'sql-fixture-hash' and insight_json->>'headline' = 'first') then
+       where cache_key = 'sql-fixture-hash' and cache_provenance = 'server'
+         and insight_json->>'headline' = 'first') then
     raise exception 'Cache conflict changed canonical identity/content';
   end if;
   begin
@@ -57,6 +57,23 @@ do $$ begin
             'fallback_rule', '{}', 'sql-fixture-hash', 'forged');
     raise exception 'Forged key bypassed cache deduplication';
   exception when unique_violation then null;
+  end;
+end $$;
+
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"db080000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+do $$ begin
+  if not exists (select 1 from public.workout_ai_insights
+      where payload_hash = 'sql-fixture-hash' and insight_json->>'headline' = 'first') then
+    raise exception 'Owner cannot read trusted cache';
+  end if;
+  begin
+    insert into public.workout_ai_insights (workout_id, user_id, source, insight_json, payload_hash)
+    values ('db080000-0000-4000-8000-000000000011', 'db080000-0000-4000-8000-000000000001',
+            'llm', '{}', 'ordinary-forgery');
+    raise exception 'Ordinary owner cache insert was accepted';
+  exception when insufficient_privilege then null;
   end;
 end $$;
 
@@ -73,8 +90,20 @@ do $$ begin
       'idx_user_profiles_user_id', 'idx_user_goals_user_id', 'idx_user_recovery_emails_user_id')) then
     raise exception 'Redundant owner indexes remain';
   end if;
-  if (select count(*) from pg_catalog.pg_constraint where contype = 'u' and conname in (
-      'user_profiles_user_id_unique', 'user_goals_user_id_unique', 'user_recovery_emails_user_id_unique')) <> 3 then
+  -- Legacy installations can name an equivalent owner constraint differently.
+  if (select count(distinct c.conrelid)
+      from pg_catalog.pg_constraint c
+      join pg_catalog.pg_attribute a on a.attrelid = c.conrelid
+        and a.attname = 'user_id' and not a.attisdropped
+      join pg_catalog.pg_index i on i.indexrelid = c.conindid
+      where c.conrelid in ('public.user_profiles'::regclass,
+        'public.user_goals'::regclass, 'public.user_recovery_emails'::regclass)
+        and c.contype = 'u' and c.convalidated and not c.condeferrable
+        and c.conkey = array[a.attnum]
+        and i.indrelid = c.conrelid and i.indisunique and i.indisvalid and i.indisready
+        and i.indimmediate
+        and i.indnkeyatts = 1 and i.indkey[0] = a.attnum
+        and i.indpred is null and i.indexprs is null) <> 3 then
     raise exception 'Owner uniqueness constraints missing';
   end if;
 end $$;

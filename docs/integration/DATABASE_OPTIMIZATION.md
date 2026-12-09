@@ -1,63 +1,47 @@
-# Database optimization — 2026-12-08
+# Database optimization and remediation — 2026-12-08
 
-Prepared on `integration/final-system-rc`; no hosted database migration or application deployment was performed.
+Prepared on `integration/final-system-rc`. The historical optimization migration 001 is unchanged. The corrective migrations 002 and 003 extend the migration chain to 43 files. Local validation is not evidence of hosted deployment or production approval.
 
-## Changes
+## Current contract
 
-- AI insights have one canonical cache entry per owner, workout and payload hash. An insert trigger derives the key even for older clients. Concurrent insert-or-ignore requests read back the stored winner without replacing its content. Historical duplicates remain intact with unkeyed archive rows; the earliest `created_at,id` row is canonical.
-- History reads retain canonical routes, laps, metrics, coverage, eligibility and optional legacy GPS analysis. A PostgreSQL computed field removes only the client archive's `filtered_route`, `reconstructed_route` and `lap_splits`, which the decoder already discards. Explicit JSON null, absent keys and malformed values retain their meanings. Clients fall back to the original full query when the new computed fields are unavailable during rollout.
-- Three redundant explicit owner indexes are removed only after verifying an equivalent valid unique index: `idx_user_profiles_user_id`, `idx_user_goals_user_id`, `idx_user_recovery_emails_user_id`.
+- Migration `202612080001_database_optimization.sql` introduced the cache key, compact history computed fields and guarded redundant-index removal. Its historical earliest-row canonicalization is superseded by 002; it is not a trust policy.
+- Migration `202612080002_insight_cache_trust.sql` restricts insight creation to the service role and requires a matching workout owner. Existing unverified insights retain their original content and identifiers but have no active cache key. An existing server marker is not sufficient evidence of trust on a partially migrated schema. The Edge reader returns only trusted server cache entries; concurrent insert-or-ignore requests read the same persisted winner without replacing its content. See [ADR-0001](../adr/ADR-0001-workout-insight-cache-authority.md).
+- Migration `202612080003_schema_drift_remediation.sql` reconciles only the named, verified equivalent indexes, policies and triggers and adds the five baseline nonnegative metric checks. Unexpected definitions or invalid existing values cause an atomic rejection rather than silent repair or deletion.
+- History reads retain canonical routes, laps, metrics, coverage, eligibility and optional legacy GPS analysis. The computed field omits only the client archive geometry and splits already discarded by the decoder. Explicit JSON null, absent keys and malformed values retain their meanings. The mobile history reader can fall back to the original full query when computed fields are unavailable.
+- The existing compatibility tables, profile fields and Isar schema remain. External legacy consumers have not been cleared for removal. No retention period, incremental-sync policy or metric-authority change is introduced.
 
-The existing `users`/`workouts` compatibility tables, profile height/age fields and Isar schema remain. Current profile code still reads/writes compatibility fields; deployed legacy data dependencies have not been cleared for removal. No incremental-sync or metric-authority change is introduced.
+## Local verification
 
-## Validation
+The original optimization evidence is retained under `tasks/2026-12-08-database-optimization/`. The remediation evidence is under `tasks/2026-12-08-database-remediation/`. These are local task artifacts.
 
-Dedicated localhost Supabase stacks used PostgreSQL17.11 and PostgREST16.4. Both an exact clean replay of 41 migrations and a schema containing optional legacy `gps_analysis` were exercised. Nine SQL suites passed; rollback/reapply preserved all original insight columns; a missing equivalent unique index caused an atomic rejection. Eight simultaneous writes, including calls through the actual Edge cache helper, converged on the same stored ID. Three pre-existing duplicate insights retained all original content.
+A separate fresh disposable stack replayed all 43 migrations, with matching source and ledger identities. Developer validation passed 12 SQL suites, 26 real local Auth/PostgREST smoke checks, 20 Deno tests and 65 targeted Flutter tests. The local Edge HTTP fixture used simulated providers and real local Auth/REST, not a live AI provider. The historical optimization fixture exercised eight concurrent cache helper requests, nine JSON parity variants and a reduction from 264,661 to 132,580 bytes. These fixture measurements do not establish production latency, capacity or scientific validity.
 
-The long-route synthetic response decreased from 264,778 to 132,675 UTF-8 JSON bytes (about 50%). Canonical geometry was preserved. Nine actual HTTP JSON variants and full decoded entity parity were checked, including explicit null coverage and optional GPS audit. This measures transfer size on the fixture, not production latency or database capacity.
-
-Focused Flutter tests, Deno tests, Flutter analysis, Edge lint/type-check and a web compilation were run. The exact final counts and independent review are recorded in the local task artifacts under `tasks/2026-12-08-database-optimization/`. Database lint found no errors; two existing volatility warnings remain in `is_valid_workout_credit_contract_v1`, outside this change.
-
-Reproduce in a disposable local workspace. To reproduce the duplicate-before-migration case, start the fixture from the parent revision's migration set before adding the new migration:
+For historical reproduction, prepare a dedicated disposable localhost stack using exactly the 40 migrations preceding 001. Do not use a linked or hosted project. The actual Docker service port bindings must be loopback-only; disable the local dispatcher and verify no destinations or pending HTTP requests before the harness runs. Run the separate stages in order:
 
 ```sh
 cd backend
-python3 tests/prepare_http_qa.py .aetron-e2e-db-opt-review --port-prefix 577
 python3 tests/database_optimization_qa.py .aetron-e2e-db-opt-review --prepare
-python3 tests/database_optimization_qa.py .aetron-e2e-db-opt-review --apply --verify
+python3 tests/database_optimization_qa.py .aetron-e2e-db-opt-review --apply
+python3 tests/database_optimization_qa.py .aetron-e2e-db-opt-review --verify
+python3 tests/database_optimization_qa.py .aetron-e2e-db-opt-review --apply-final
+python3 tests/database_optimization_qa.py .aetron-e2e-db-opt-review --verify-final
 ```
 
-When creating the workspace from the completed revision, the new migration is already applied; the permanent `supabase/tests/database_optimization_test.sql` runs directly against it. The `--prepare` harness intentionally rejects an already optimized schema. `--legacy-gps` with `--apply --verify` also exercises the optional manual-schema column. Synthetic local sessions are renewed without sending email. No external AI calls are required.
+A fresh stack initialized from the current 43-file chain is already migrated. Use the permanent SQL suites there, not the historical preparation/application stages. Local fixtures use synthetic accounts; no external AI calls are required.
 
-## Applying later
+## Conditional hosted rollout
 
-1. Inspect the target's migration state, schema drift, cache row count/size and lock activity. Save a verified restorable backup before any authorized live change. No production backup or live timing is claimed here.
-2. Apply `202612080001_database_optimization.sql` before deploying the updated insight function. The transaction uses a 5-second lock timeout and 60-second statement timeout. A timeout or missing unique owner index aborts the transaction; do not bypass the guard. Larger installations may need a separately reviewed migration window/strategy.
-3. Confirm the PostgREST schema reload, the two computed fields and cache unique constraint. Deploy the Edge Function, then the application. Verify own-history/detail parity, owner isolation and duplicate-request readback in that environment.
+1. Verify the explicitly authorized target, current migration ledger, exact candidate, ownership of all release actions, and current read-only preflight. Obtain independently verified recovery evidence for the complete managed target, not just public-schema reconstruction. The recorded test-project physical-backup inventory was empty and PITR was disabled; complete managed recovery remains unproven.
+2. Disable and verify containment of dispatchers, external destinations and outstanding requests. Before applying the trust migration, deploy a reader that fails closed on missing trust schema or contain the affected endpoint until the safe reader and schema are both verified. An old reader that accepts payload-hash-only entries must not serve unverified content.
+3. Apply pending migrations in ledger order, only after the required independent gates and release authorization are recorded. Preserve bounded lock/statement timeouts; do not bypass drift rejection.
+4. Verify the PostgREST schema reload, computed history fields, cache ownership/provenance/ACLs, metric constraints, trusted cache readback and owner isolation in the authorized environment. Do not resume dispatchers or open the endpoint merely because SQL succeeded.
 
-The nullable key is an operational canonical marker, not a new scientific result. Uniqueness prevents duplicate persisted cache entries; it does not guarantee that only one concurrent request invokes an external model.
+No hosted mutation or production rollout is authorized by this document. Local recovery of the public schema and historical ledger does not prove recovery of managed Auth, Storage, Vault or cron state.
 
-## Rollback
+## Recovery and rollback
 
-Redeploy the previous insight function first. The mobile history reader can fall back if computed fields are removed. Keeping the additive schema is normally sufficient; if a schema rollback is required, the following sequence was rehearsed in the disposable database and preserved original insight content:
+Prefer a reviewed forward repair while maintaining the service-only creation boundary and fail-closed reader. If an endpoint cannot meet the current trust contract, keep it contained. Do not restore an old payload-hash-only reader, reinstate ordinary-client insight inserts, remove the trust marker or key constraint, or reclassify historical content as trusted.
 
-```sql
-begin;
-set local lock_timeout = '5s';
-set local statement_timeout = '60s';
-create index if not exists idx_user_profiles_user_id on public.user_profiles(user_id);
-create index if not exists idx_user_goals_user_id on public.user_goals(user_id);
-create index if not exists idx_user_recovery_emails_user_id on public.user_recovery_emails(user_id);
-drop trigger if exists set_workout_insight_cache_key on public.workout_ai_insights;
-drop function if exists public.set_workout_insight_cache_key();
-alter table public.workout_ai_insights drop constraint if exists workout_ai_insights_cache_key_unique;
-alter table public.workout_ai_insights drop column if exists cache_key;
-drop function if exists public.workout_history_client_result(public.workout_sessions);
-drop function if exists public.workout_history_gps_analysis(public.workout_sessions);
-notify pgrst, 'reload schema';
-commit;
-```
-
-Use the normal migration-ledger repair/forward-migration procedure for the target after an authorized rollback; do not edit historical applied migrations. No original table or user-content column is dropped by the optimization.
+A full restore requires a separately authorized, verified recoverable backup and revalidation of the restored security boundary before serving traffic. A historical 001-only rollback is not a safe rollback for the 002 trust contract. Preserve the applied migration files and use the authorized migration-ledger recovery procedure; do not edit historical migrations or delete user data to make a migration pass.
 
 Sources: [PostgreSQL unique indexes](https://www.postgresql.org/docs/17/indexes-unique.html), [INSERT ON CONFLICT](https://www.postgresql.org/docs/17/sql-insert.html), [PostgREST computed fields](https://docs.postgrest.org/en/v13/references/api/computed_fields.html).

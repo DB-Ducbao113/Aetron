@@ -704,7 +704,7 @@ Deno.serve(async (req: Request) => {
 
     // Save generated insight to DB
     const { data: inserted, error: insertError } = await persistCachedInsight(
-      supabase,
+      createServiceClient(),
       {
         workout_id: workout.id,
         user_id: user.id,

@@ -10,6 +10,8 @@ const payload = {
 const winner = {
   ...payload,
   id: "stored-winner",
+  cache_provenance: "server",
+  cache_key: "hash",
   insight_json: { headline: "first result" },
 };
 
@@ -43,6 +45,9 @@ Deno.test("cache conflict uses DO NOTHING and returns owner/workout winner witho
           ) {
             throw new Error("Cache winner could be overwritten");
           }
+          if (JSON.parse(String(init?.body)).cache_provenance !== "server") {
+            throw new Error("Missing explicit server provenance");
+          }
           return response([]);
         }
         for (
@@ -50,6 +55,7 @@ Deno.test("cache conflict uses DO NOTHING and returns owner/workout winner witho
             user_id: "owner",
             workout_id: "workout",
             cache_key: "hash",
+            cache_provenance: "server",
           })
         ) {
           if (url.searchParams.get(key) !== "eq." + value) {
@@ -74,34 +80,70 @@ Deno.test("cache conflict uses DO NOTHING and returns owner/workout winner witho
   }
 });
 
-Deno.test("legacy cache lookup is deterministic and scoped when additive column is absent", async () => {
-  let reads = 0;
+for (const missing of ["cache_key", "cache_provenance"]) {
+  for (const code of ["42703", "PGRST204"]) {
+    Deno.test(`missing ${missing} (${code}) never falls back to legacy hash`, async () => {
+      let reads = 0;
+      const client = createClient("http://example.invalid", "test-only-key", {
+        auth: { persistSession: false, autoRefreshToken: false },
+        global: {
+          fetch: (input) => {
+            const url = new URL(String(input));
+            reads++;
+            if (url.searchParams.has(missing)) {
+              return Promise.resolve(response({
+                code,
+                message: `column workout_ai_insights.${missing} does not exist`,
+              }, 400));
+            }
+            return Promise.resolve(response([{
+              ...winner,
+              cache_provenance: "legacy_unverified",
+            }]));
+          },
+        },
+      });
+      const result = await findCachedInsight(
+        client,
+        "owner",
+        "workout",
+        "hash",
+      );
+      if (result.error?.code !== code || result.data !== null || reads !== 1) {
+        throw new Error("Missing schema bypassed trusted cache lookup");
+      }
+    });
+  }
+}
+
+Deno.test("trusted lookup filters provenance and identity before returning a hit", async () => {
   const client = createClient("http://example.invalid", "test-only-key", {
     auth: { persistSession: false, autoRefreshToken: false },
     global: {
-      fetch: async (input) => {
+      fetch: (input) => {
         const url = new URL(String(input));
-        reads++;
-        if (url.searchParams.has("cache_key")) {
-          return response({
-            code: "42703",
-            message: "column workout_ai_insights.cache_key does not exist",
-          }, 400);
+        for (
+          const [key, value] of Object.entries({
+            user_id: "owner",
+            workout_id: "workout",
+            cache_key: "hash",
+            cache_provenance: "server",
+          })
+        ) {
+          if (url.searchParams.get(key) !== "eq." + value) {
+            return Promise.resolve(response([{
+              ...winner,
+              cache_provenance: "legacy_unverified",
+            }]));
+          }
         }
-        if (
-          url.searchParams.get("user_id") !== "eq.owner" ||
-          url.searchParams.get("workout_id") !== "eq.workout" ||
-          url.searchParams.get("payload_hash") !== "eq.hash" ||
-          url.searchParams.get("order") !== "created_at.asc,id.asc" ||
-          url.searchParams.get("limit") !== "1"
-        ) throw new Error("Unsafe legacy cache lookup");
-        return response([winner]);
+        return Promise.resolve(response([winner]));
       },
     },
   });
   const result = await findCachedInsight(client, "owner", "workout", "hash");
-  if (result.error || result.data?.id !== winner.id || reads !== 2) {
-    throw new Error("Legacy cache fallback failed");
+  if (result.error || result.data?.cache_provenance !== "server") {
+    throw new Error("Trusted cache filter missing");
   }
 });
 
