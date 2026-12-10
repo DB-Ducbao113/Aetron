@@ -14,11 +14,9 @@ class ActivityTopScrim extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final height = MediaQuery.viewPaddingOf(context).top + 48.0;
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
+    return SizedBox(
       height: height,
+      width: double.infinity,
       child: const IgnorePointer(
         child: DecoratedBox(
           decoration: BoxDecoration(

@@ -47,9 +47,15 @@ class ActivityCompactLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     final isVi = currentLang == AppLanguage.vi;
     return Stack(
+      fit: StackFit.expand,
       children: [
         Positioned.fill(child: mapLayer),
-        ActivityTopScrim(visible: showTopScrim),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: ActivityTopScrim(visible: showTopScrim),
+        ),
         Positioned(
           top: 0,
           left: 0,
@@ -137,9 +143,15 @@ class ActivitySplitMapPane extends StatelessWidget {
     final isVi = currentLang == AppLanguage.vi;
     return ClipRect(
       child: Stack(
+        fit: StackFit.expand,
         children: [
           Positioned.fill(child: mapLayer),
-          ActivityTopScrim(visible: showTopScrim),
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ActivityTopScrim(visible: showTopScrim),
+          ),
           Positioned(
             top: 0,
             left: 12,
