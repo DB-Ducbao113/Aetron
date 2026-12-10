@@ -151,6 +151,17 @@ class KineticGlassDialog extends StatelessWidget {
       insideGlass: !useOpaque,
     );
     if (useNativeGlass) {
+      final rimOverlay = Positioned.fill(
+        child: IgnorePointer(
+          child: CustomPaint(
+            foregroundPainter: OpticalEdgePainter(
+              radius: KineticTokens.radiusPartialSheet,
+              dark: colors.isDark,
+            ),
+            child: DecoratedBox(decoration: ShapeDecoration(shape: shape)),
+          ),
+        ),
+      );
       return ConstrainedBox(
         constraints: const BoxConstraints(
           maxWidth: KineticTokens.dialogMaxWidth,
@@ -160,6 +171,7 @@ class KineticGlassDialog extends StatelessWidget {
           children: [
             backdrop,
             ClipRSuperellipse(borderRadius: radius, child: scopedBody),
+            rimOverlay,
           ],
         ),
       );
@@ -257,10 +269,7 @@ class KineticGlassDialog extends StatelessWidget {
               ? AlignmentDirectional.centerEnd
               : Alignment.center,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: 240.0,
-              maxWidth: maxWidth,
-            ),
+            constraints: BoxConstraints(minWidth: 240.0, maxWidth: maxWidth),
             child: Material(type: MaterialType.transparency, child: dialogCard),
           ),
         ),

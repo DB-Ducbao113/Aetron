@@ -152,6 +152,10 @@ Future<bool?> showHomeDiscardWorkoutDialog(
         onTap: () => Navigator.of(ctx).pop(true),
       );
       return KineticGlassDialog(
+        borderColor: resolveDestructiveDialogBorderColor(
+          palette,
+          highContrast: highContrast,
+        ),
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,

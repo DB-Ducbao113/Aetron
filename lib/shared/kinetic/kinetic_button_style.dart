@@ -20,21 +20,10 @@ class KineticButtonStyleSpec {
   final List<BoxShadow>? shadows;
   final Gradient? gradient;
 
-  static Color destructiveInk(KineticColors colors) =>
-      colors.isDark || colors.highContrast
-      ? colors.dangerText
-      : const Color(0xFFAD0012);
+  static Color destructiveInk(KineticColors colors) => colors.dangerText;
 
-  static Color destructiveTintFill(KineticColors colors) {
-    final base = colors.isDark
-        ? colors.destructiveFill
-        : const Color(0xFFFF3B30);
-    final tint = base.withValues(alpha: colors.isDark ? 0.22 : 0.14);
-    final backing = colors.surface1.withValues(
-      alpha: colors.isDark ? 0.76 : 0.56,
-    );
-    return Color.alphaBlend(tint, backing);
-  }
+  static Color destructiveTintFill(KineticColors colors) =>
+      colors.destructiveFill.withValues(alpha: colors.isDark ? 0.22 : 0.12);
 
   static KineticButtonStyleSpec resolve({
     required KineticButtonVariant variant,
@@ -133,7 +122,7 @@ class KineticButtonStyleSpec {
     } else if (insideGlass) {
       bgColor = isDark
           ? Colors.white.withValues(alpha: 0.10)
-          : Colors.white.withValues(alpha: 0.56);
+          : Colors.white.withValues(alpha: 0.28);
     } else if (!canBlur) {
       bgColor = isDark ? const Color(0x2E787880) : const Color(0x14787880);
     } else {
@@ -207,7 +196,7 @@ class KineticButtonStyleSpec {
     if (insideGlass) {
       return isDark
           ? Colors.white.withValues(alpha: 0.18)
-          : const Color.fromRGBO(60, 60, 67, 0.12);
+          : const Color.fromRGBO(60, 60, 67, 0.15);
     }
     return isDark
         ? Colors.white.withValues(alpha: 0.16)
@@ -233,14 +222,13 @@ class KineticButtonStyleSpec {
         ? tinted
         : Color.alphaBlend(tinted, colors.surface1);
     final fgColor = destructiveInk(colors);
-    final subtleBorder = colors.isDark
-        ? colors.dangerText.withValues(alpha: 0.52)
-        : const Color(0xFFFF3B30).withValues(alpha: 0.36);
-    final borderColor = highContrast ? colors.dangerText : subtleBorder;
+    final borderColor = highContrast
+        ? colors.dangerText
+        : colors.dangerText.withValues(alpha: 0.65);
     return KineticButtonStyleSpec(
       bgColor: bgColor,
       fgColor: fgColor,
-      border: BorderSide(color: borderColor, width: highContrast ? 1.5 : 0.85),
+      border: BorderSide(color: borderColor, width: highContrast ? 1.5 : 1.0),
     );
   }
 }

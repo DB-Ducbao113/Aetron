@@ -196,6 +196,8 @@ class AetronConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     final accent = destructive
         ? KineticButtonStyleSpec.destructiveInk(colors)
@@ -204,6 +206,12 @@ class AetronConfirmDialog extends StatelessWidget {
         ? KineticButtonStyleSpec.destructiveTintFill(colors)
         : colors.primary.withValues(alpha: 0.14);
     return KineticGlassDialog(
+      borderColor: destructive
+          ? resolveDestructiveDialogBorderColor(
+              colors,
+              highContrast: highContrast,
+            )
+          : null,
       padding: const EdgeInsets.all(20),
       highLegibility: highLegibility,
       child: Column(

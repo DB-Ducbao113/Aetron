@@ -109,8 +109,12 @@ LinearGradient buildKineticModalGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
-        const Color(0xFF3A3A40).withValues(alpha: isDialog ? 0.56 : 0.48),
-        const Color(0xFF2C2C32).withValues(alpha: isDialog ? 0.46 : 0.38),
+        const Color(0xFF3A3A40).withValues(
+          alpha: isDialog ? KineticTokens.scaleGlassAlpha(0.64) : 0.48,
+        ),
+        const Color(0xFF2C2C32).withValues(
+          alpha: isDialog ? KineticTokens.scaleGlassAlpha(0.52) : 0.38,
+        ),
       ],
     );
   }
@@ -118,9 +122,15 @@ LinearGradient buildKineticModalGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Colors.white.withValues(alpha: isDialog ? 0.72 : 0.54),
-      Colors.white.withValues(alpha: isDialog ? 0.68 : 0.44),
-      const Color(0xFFF2F6FC).withValues(alpha: isDialog ? 0.70 : 0.50),
+      Colors.white.withValues(
+        alpha: isDialog ? KineticTokens.scaleGlassAlpha(0.72) : 0.54,
+      ),
+      Colors.white.withValues(
+        alpha: isDialog ? KineticTokens.scaleGlassAlpha(0.56) : 0.44,
+      ),
+      const Color(0xFFF2F6FC).withValues(
+        alpha: isDialog ? KineticTokens.scaleGlassAlpha(0.64) : 0.50,
+      ),
     ],
     stops: const [0.0, 0.55, 1.0],
   );
@@ -137,9 +147,9 @@ Color resolveKineticModalPanelTint(
         : Colors.white.withValues(alpha: 0.78);
   }
   if (colors.isDark) {
-    return const Color(0xFF2C2C32).withValues(alpha: isDialog ? 0.52 : 0.34);
+    return const Color(0xFF2C2C32).withValues(alpha: isDialog ? 0.28 : 0.34);
   }
-  return Colors.white.withValues(alpha: isDialog ? 0.68 : 0.36);
+  return Colors.white.withValues(alpha: isDialog ? 0.32 : 0.36);
 }
 
 Widget buildKineticModalBackdrop({
@@ -192,10 +202,14 @@ Color resolveKineticModalBorderColor(
   required bool opaque,
 }) {
   if (highContrast) {
-    return colors.borderControl;
+    return override != null && override.a >= 0.999
+        ? override
+        : colors.borderControl;
   }
   if (opaque) {
-    return colors.borderSubtle;
+    return override != null
+        ? Color.alphaBlend(override, colors.surface1)
+        : colors.borderSubtle;
   }
   if (override != null) {
     return override;
@@ -204,3 +218,10 @@ Color resolveKineticModalBorderColor(
       ? Colors.white.withValues(alpha: 0.16)
       : const Color.fromRGBO(60, 60, 67, 0.14);
 }
+
+Color resolveDestructiveDialogBorderColor(
+  KineticColors colors, {
+  required bool highContrast,
+}) => highContrast
+    ? colors.dangerText
+    : colors.dangerText.withValues(alpha: 0.36);

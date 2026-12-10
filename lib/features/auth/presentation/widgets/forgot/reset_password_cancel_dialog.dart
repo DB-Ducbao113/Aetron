@@ -185,6 +185,10 @@ Widget _buildCancelDialogBody(BuildContext dialogContext, bool isVi) {
     autofocus: true,
     skipTraversal: true,
     child: KineticGlassDialog(
+      borderColor: resolveDestructiveDialogBorderColor(
+        dialogColors,
+        highContrast: highContrast,
+      ),
       title: Text(
         titleText,
         style: KineticTypography.headlineMedium.copyWith(

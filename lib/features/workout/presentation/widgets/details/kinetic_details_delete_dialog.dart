@@ -122,6 +122,8 @@ class _KineticDetailsDeleteDialogState
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
     final lang = widget.currentLang;
     final isVi = lang == AppLanguage.vi;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
@@ -132,6 +134,10 @@ class _KineticDetailsDeleteDialogState
     final confirmLabel = isVi ? 'Xóa' : 'Delete';
 
     return KineticGlassDialog(
+      borderColor: resolveDestructiveDialogBorderColor(
+        colors,
+        highContrast: highContrast,
+      ),
       padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
       child: Semantics(
         namesRoute: true,

@@ -252,17 +252,11 @@ class _KineticButtonState extends State<KineticButton>
         !isDisabled &&
         widget.variant != KineticButtonVariant.ghost &&
         widget.variant != KineticButtonVariant.tinted;
-    final suppressGlassRim =
-        insideGlass &&
-        (widget.variant == KineticButtonVariant.danger ||
-            widget.variant == KineticButtonVariant.secondary);
     final finished = finishEnabled
         ? KineticSurfaceFinish(
             radius: KineticTokens.radiusPill,
             emphasis: widget.variant == KineticButtonVariant.primary,
             pressed: _pressed,
-            contentSurface: suppressGlassRim,
-            scaleOnPress: false,
             child: shadowed,
           )
         : shadowed;

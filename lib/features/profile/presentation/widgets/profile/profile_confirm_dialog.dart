@@ -70,6 +70,8 @@ Future<bool?> showProfileConfirmDialog({
         : const Duration(milliseconds: 220),
     pageBuilder: (ctx, _, _) {
       final colors = ctx.kinetic;
+      final highContrast =
+          colors.highContrast || NativeLiquidGlass.increaseContrastOf(ctx);
       final accent = isDestructive
           ? KineticButtonStyleSpec.destructiveInk(colors)
           : colors.primary;
@@ -82,6 +84,12 @@ Future<bool?> showProfileConfirmDialog({
       final textScale = MediaQuery.textScalerOf(ctx).scale(1.0);
       final stacked = textScale >= 1.35 || MediaQuery.sizeOf(ctx).width < 340;
       return KineticGlassDialog(
+        borderColor: isDestructive
+            ? resolveDestructiveDialogBorderColor(
+                colors,
+                highContrast: highContrast,
+              )
+            : null,
         padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
         child: SingleChildScrollView(
           child: Column(

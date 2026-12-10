@@ -111,6 +111,8 @@ Widget _buildConfirmContent({
   required bool isDestructive,
 }) {
   final colors = context.kinetic;
+  final highContrast =
+      colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
   final accent = isDestructive
       ? KineticButtonStyleSpec.destructiveInk(colors)
       : colors.primary;
@@ -124,6 +126,12 @@ Widget _buildConfirmContent({
   final textScale = rawScale.isFinite ? rawScale : 1.0;
   final stacked = textScale >= 1.35 || MediaQuery.sizeOf(context).width < 340.0;
   return KineticGlassDialog(
+    borderColor: isDestructive
+        ? resolveDestructiveDialogBorderColor(
+            colors,
+            highContrast: highContrast,
+          )
+        : null,
     padding: const EdgeInsets.fromLTRB(22.0, 22.0, 22.0, 20.0),
     child: SingleChildScrollView(
       child: Column(

@@ -62,6 +62,9 @@ Widget _buildDialogSurface({
   required String confirmLabel,
 }) {
   final colors = dialogContext.kinetic;
+  final highContrast =
+      colors.highContrast ||
+      NativeLiquidGlass.increaseContrastOf(dialogContext);
   final accent = KineticButtonStyleSpec.destructiveInk(colors);
   final badgeFill = KineticButtonStyleSpec.destructiveTintFill(colors);
   final textScale = MediaQuery.textScalerOf(dialogContext).scale(1.0);
@@ -69,6 +72,10 @@ Widget _buildDialogSurface({
       textScale >= 1.35 || MediaQuery.sizeOf(dialogContext).width < 340;
 
   return KineticGlassDialog(
+    borderColor: resolveDestructiveDialogBorderColor(
+      colors,
+      highContrast: highContrast,
+    ),
     padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
     child: SingleChildScrollView(
       child: Column(

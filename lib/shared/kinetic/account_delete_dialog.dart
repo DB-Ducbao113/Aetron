@@ -64,6 +64,8 @@ class AccountDeleteDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
     final isVi = language == AppLanguage.vi;
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final narrow = MediaQuery.sizeOf(context).width < 340;
@@ -78,6 +80,10 @@ class AccountDeleteDialog extends StatelessWidget {
     final handleConfirm = onConfirm ?? () => Navigator.of(context).pop(true);
 
     return KineticGlassDialog(
+      borderColor: resolveDestructiveDialogBorderColor(
+        colors,
+        highContrast: highContrast,
+      ),
       padding: const EdgeInsets.fromLTRB(22, 22, 22, 20),
       child: SingleChildScrollView(
         child: Column(
@@ -199,9 +205,15 @@ RawDialogRoute<void> _buildDeletingOverlayRoute(
     transitionDuration: Duration.zero,
     pageBuilder: (ctx, _, _) {
       final colors = ctx.kinetic;
+      final highContrast =
+          colors.highContrast || NativeLiquidGlass.increaseContrastOf(ctx);
       return PopScope(
         canPop: false,
         child: KineticGlassDialog(
+          borderColor: resolveDestructiveDialogBorderColor(
+            colors,
+            highContrast: highContrast,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
           child: Semantics(
             liveRegion: true,
