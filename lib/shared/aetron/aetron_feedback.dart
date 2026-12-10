@@ -1,7 +1,49 @@
-import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
+import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart'
+    show BladeIcon, BladeIconName;
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_button_style.dart'
+    show KineticButtonStyleSpec;
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_sf_symbol.dart';
+import 'package:flutter/cupertino.dart' show CupertinoLocalizations;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final Animatable<double> _confirmEnterScaleTween = Tween<double>(
+  begin: 0.92,
+  end: 1.0,
+).chain(CurveTween(curve: Curves.easeOutBack));
+
+final Animatable<double> _confirmExitScaleTween = Tween<double>(
+  begin: 0.95,
+  end: 1.0,
+).chain(CurveTween(curve: Curves.easeInCubic));
 
 enum AetronNoticeTone { info, success, error }
+
+KineticToastVariant _mapNoticeTone(AetronNoticeTone tone) => switch (tone) {
+  AetronNoticeTone.success => KineticToastVariant.success,
+  AetronNoticeTone.error => KineticToastVariant.error,
+  AetronNoticeTone.info => KineticToastVariant.info,
+};
+
+String _resolveBarrierDismissLabel(BuildContext context, bool isIOS) {
+  if (isIOS) {
+    final cupertinoLabel = Localizations.of<CupertinoLocalizations>(
+      context,
+      CupertinoLocalizations,
+    )?.modalBarrierDismissLabel;
+    if (cupertinoLabel != null) {
+      return cupertinoLabel;
+    }
+  }
+  return Localizations.of<MaterialLocalizations>(
+        context,
+        MaterialLocalizations,
+      )?.modalBarrierDismissLabel ??
+      'Dismiss';
+}
 
 Future<bool> showAetronConfirmDialog(
   BuildContext context, {
@@ -9,24 +51,57 @@ Future<bool> showAetronConfirmDialog(
   required String message,
   required String confirmLabel,
   String? cancelLabel,
-  IconData icon = Icons.help_outline_rounded,
+  IconData? icon,
   bool destructive = false,
+  bool highLegibility = false,
 }) async {
-  return await showDialog<bool>(
-        context: context,
-        barrierColor: Colors.black.withValues(alpha: 0.74),
-        builder: (dialogContext) => AetronConfirmDialog(
-          title: title,
-          message: message,
-          confirmLabel: confirmLabel,
-          cancelLabel: cancelLabel,
-          icon: icon,
-          destructive: destructive,
-          onCancel: () => Navigator.of(dialogContext).pop(false),
-          onConfirm: () => Navigator.of(dialogContext).pop(true),
-        ),
-      ) ??
-      false;
+  final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+  final isDark = context.kinetic.isDark;
+  final rawIcon = icon ?? BladeIcon.iconDataFor(BladeIconName.info);
+  final reduceMotion = NativeLiquidGlass.reduceMotionOf(context);
+  final barrierLabel =
+      cancelLabel ?? _resolveBarrierDismissLabel(context, isIOS);
+  final result = await showGeneralDialog<bool>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: barrierLabel,
+    barrierColor: Colors.black.withValues(alpha: isDark ? 0.38 : 0.22),
+    transitionDuration: reduceMotion
+        ? Duration.zero
+        : const Duration(milliseconds: 240),
+    pageBuilder: (dialogContext, _, _) => AetronConfirmDialog(
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      cancelLabel: cancelLabel,
+      icon: rawIcon,
+      destructive: destructive,
+      highLegibility: highLegibility,
+      onCancel: () {
+        if (ModalRoute.of(dialogContext)?.isCurrent ?? false) {
+          Navigator.of(dialogContext).pop(false);
+        }
+      },
+      onConfirm: () {
+        if (ModalRoute.of(dialogContext)?.isCurrent ?? false) {
+          Navigator.of(dialogContext).pop(true);
+        }
+      },
+    ),
+    transitionBuilder: (_, animation, _, child) {
+      if (reduceMotion) {
+        return child;
+      }
+      final tween = animation.status == AnimationStatus.reverse
+          ? _confirmExitScaleTween
+          : _confirmEnterScaleTween;
+      return FadeTransition(
+        opacity: animation,
+        child: ScaleTransition(scale: animation.drive(tween), child: child),
+      );
+    },
+  );
+  return result ?? false;
 }
 
 void showAetronNotice(
@@ -34,19 +109,7 @@ void showAetronNotice(
   required String message,
   AetronNoticeTone tone = AetronNoticeTone.info,
 }) {
-  final messenger = ScaffoldMessenger.of(context);
-  messenger.hideCurrentSnackBar();
-  messenger.showSnackBar(
-    SnackBar(
-      behavior: SnackBarBehavior.floating,
-      elevation: 0,
-      backgroundColor: Colors.transparent,
-      padding: EdgeInsets.zero,
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-      duration: const Duration(seconds: 4),
-      content: AetronNotice(message: message, tone: tone),
-    ),
-  );
+  KineticToast.show(context, message, variant: _mapNoticeTone(tone));
 }
 
 class AetronConfirmDialog extends StatelessWidget {
@@ -58,6 +121,7 @@ class AetronConfirmDialog extends StatelessWidget {
     this.cancelLabel,
     required this.icon,
     required this.destructive,
+    this.highLegibility = false,
     required this.onCancel,
     required this.onConfirm,
   });
@@ -68,109 +132,128 @@ class AetronConfirmDialog extends StatelessWidget {
   final String? cancelLabel;
   final IconData icon;
   final bool destructive;
+  final bool highLegibility;
   final VoidCallback onCancel;
   final VoidCallback onConfirm;
 
+  String _resolveCancelLabel(BuildContext context) {
+    if (cancelLabel != null) return cancelLabel!;
+    final scope = context
+        .findAncestorWidgetOfExactType<UncontrolledProviderScope>();
+    if (scope != null) {
+      return AppTranslations.get(
+        'cancel',
+        scope.container.read(appLanguageProvider),
+      );
+    }
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      final cupertinoCancel = Localizations.of<CupertinoLocalizations>(
+        context,
+        CupertinoLocalizations,
+      )?.cancelButtonLabel;
+      if (cupertinoCancel != null) {
+        return cupertinoCancel;
+      }
+    }
+    final isVi = Localizations.maybeLocaleOf(context)?.languageCode == 'vi';
+    return AppTranslations.get(
+      'cancel',
+      isVi ? AppLanguage.vi : AppLanguage.en,
+    );
+  }
+
+  Widget _buildActionButtons(BuildContext context) {
+    final cancelButton = KineticButton(
+      label: _resolveCancelLabel(context),
+      variant: KineticButtonVariant.secondary,
+      height: 48,
+      onPressed: onCancel,
+    );
+    final confirmButton = KineticButton(
+      label: confirmLabel,
+      variant: destructive
+          ? KineticButtonVariant.danger
+          : KineticButtonVariant.primary,
+      height: 48,
+      onPressed: onConfirm,
+    );
+    if (MediaQuery.textScalerOf(context).scale(1.0) >= 1.35) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [confirmButton, const SizedBox(height: 10), cancelButton],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: cancelButton),
+        const SizedBox(width: 10),
+        Expanded(child: confirmButton),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final accent = destructive ? AetronColors.danger : AetronColors.cyan;
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 420),
-        child: Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AetronColors.panel,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: accent.withValues(alpha: 0.55)),
-            boxShadow: [
-              BoxShadow(
-                color: accent.withValues(alpha: 0.15),
-                blurRadius: 30,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final colors = context.kinetic;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final accent = destructive
+        ? KineticButtonStyleSpec.destructiveInk(colors)
+        : colors.primary;
+    final badgeFill = destructive
+        ? KineticButtonStyleSpec.destructiveTintFill(colors)
+        : colors.primary.withValues(alpha: 0.14);
+    return KineticGlassDialog(
+      padding: const EdgeInsets.all(20),
+      highLegibility: highLegibility,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: accent, size: 22),
+              Container(
+                width: 42,
+                height: 42,
+                decoration: ShapeDecoration(
+                  color: badgeFill,
+                  shape: KineticTokens.squircleBorder(KineticTokens.radiusMD),
+                ),
+                child: Center(
+                  child: buildNativeMappedIcon(
+                    isIOS: isIOS,
+                    icon: icon,
+                    size: 22,
+                    color: accent,
+                    strokeWidth: 1.8,
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      title,
-                      style: const TextStyle(
-                        color: AetronColors.text,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Text(
-                message,
-                style: const TextStyle(
-                  color: AetronColors.muted,
-                  fontSize: 14,
-                  height: 1.4,
-                  fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 22),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: onCancel,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        foregroundColor: AetronColors.text,
-                        side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.16),
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(cancelLabel ?? 'Cancel'),
-                    ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  textAlign: TextAlign.start,
+                  style: KineticTypography.headlineSmall.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: onConfirm,
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        backgroundColor: accent,
-                        foregroundColor: AetronColors.space,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(confirmLabel),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: 14),
+          Text(
+            message,
+            textAlign: TextAlign.start,
+            style: KineticTypography.bodyMedium.copyWith(
+              color: colors.textSecondary,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 22),
+          _buildActionButtons(context),
+        ],
       ),
     );
   }
@@ -183,44 +266,6 @@ class AetronNotice extends StatelessWidget {
   final AetronNoticeTone tone;
 
   @override
-  Widget build(BuildContext context) {
-    final (color, icon) = switch (tone) {
-      AetronNoticeTone.success => (
-        AetronColors.mint,
-        Icons.check_circle_rounded,
-      ),
-      AetronNoticeTone.error => (
-        AetronColors.danger,
-        Icons.error_outline_rounded,
-      ),
-      AetronNoticeTone.info => (AetronColors.cyan, Icons.info_outline_rounded),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      decoration: BoxDecoration(
-        color: AetronColors.panel,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.48)),
-        boxShadow: [
-          BoxShadow(color: color.withValues(alpha: 0.13), blurRadius: 20),
-        ],
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 20),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              message,
-              style: const TextStyle(
-                color: AetronColors.text,
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      KineticToastPill(message: message, variant: _mapNoticeTone(tone));
 }

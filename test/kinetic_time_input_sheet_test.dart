@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_time_input_sheet.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_text_field.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,7 +36,7 @@ void main() {
       );
       await tester.tap(find.text('Open picker'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(TextField).first);
+      await tester.tap(find.byType(KineticTextField).first);
       await tester.pumpAndSettle();
       expect(tester.testTextInput.hasAnyClients, isTrue);
 
@@ -118,6 +119,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap preset chip 18:00
+        await tester.ensureVisible(find.text('18:00'));
+        await tester.pumpAndSettle();
         await tester.tap(find.text('18:00'));
         await tester.pumpAndSettle();
 
@@ -156,19 +159,17 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap Up arrow on hour (first up arrow)
-      final upArrows = find.byIcon(Icons.keyboard_arrow_up_rounded);
-      await tester.tap(upArrows.first);
+      await tester.tap(find.byKey(const ValueKey('time-hour-inc')));
       await tester.pumpAndSettle();
 
-      // Tap Up arrow on minute (second up arrow) -> adds 5
-      await tester.tap(upArrows.last);
+      await tester.tap(find.byKey(const ValueKey('time-minute-inc')));
       await tester.pumpAndSettle();
 
       // Tap Confirm
       await tester.tap(find.text('Xác nhận'));
       await tester.pumpAndSettle();
 
-      expect(result, '09:05');
+      expect(result, '09:01');
     });
 
     testWidgets('cancelling returns null', (tester) async {

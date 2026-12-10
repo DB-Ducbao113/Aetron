@@ -133,7 +133,8 @@ void main() {
     await tester.tap(find.text('Hướng dẫn').first);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('Lộ trình huấn luyện từng bước'), findsOneWidget);
+    expect(find.text('Lộ trình huấn luyện từng bước'), findsNothing);
+    expect(find.text('Tiến trình các hiệp chạy'), findsOneWidget);
   });
 
   testWidgets('RunningProgramsScreen renders on 360pt width Android phone without overflow', (tester) async {

@@ -162,7 +162,7 @@ void main() {
 
         expect(find.text('62 kcal'), findsNothing);
         expect(find.text('Calories'), findsOneWidget);
-        expect(find.text('--'), findsWidgets);
+        expect(find.text('—'), findsWidgets);
       },
     );
 
@@ -277,7 +277,18 @@ void main() {
           ),
         );
 
-        expect(find.text('0 kcal'), findsOneWidget);
+        final caloriesTile = find.ancestor(
+          of: find.text('Calories'),
+          matching: find.byType(Column),
+        );
+        expect(
+          find.descendant(of: caloriesTile.first, matching: find.text('0')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: caloriesTile.first, matching: find.text('kcal')),
+          findsOneWidget,
+        );
       },
     );
   });
@@ -301,12 +312,12 @@ void main() {
           ),
         );
 
-        expect(find.text('Max speed'), findsOneWidget);
+        expect(find.text('Max speed'), findsNothing);
+        expect(find.text('Duration'), findsOneWidget);
         expect(find.text('20.0'), findsOneWidget);
         // Must NEVER synthesize 20.0 * 1.35 = 27.0
         expect(find.text('27.0'), findsNothing);
         expect(find.text('Peak estimate'), findsNothing);
-        expect(find.text('--'), findsOneWidget);
       },
     );
   });
@@ -633,7 +644,7 @@ void main() {
         expect(find.text('Moving time'), findsOneWidget);
         expect(find.text('10m'), findsNothing);
         expect(find.text('Elapsed: 10m'), findsOneWidget);
-        expect(find.text('--'), findsOneWidget);
+        expect(find.text('—'), findsNWidgets(2));
         // Must not compute cadence from fallback 600 s (80 spm)
         expect(find.textContaining('80 spm'), findsNothing);
       },
@@ -696,6 +707,8 @@ void main() {
         );
 
         expect(find.text('Rest Time'), findsNothing);
+        await tester.tap(find.text('Recording details'));
+        await tester.pumpAndSettle();
         expect(find.text('Stationary'), findsOneWidget);
         // Only confirmed_stationary_ms = 100s (1m 40s), NOT 600-200=400s (6m 40s)!
         expect(find.text('1m 40s'), findsOneWidget);
@@ -743,6 +756,8 @@ void main() {
             ),
           ),
         );
+        await tester.tap(find.text('Recording details'));
+        await tester.pumpAndSettle();
         expect(find.text('150 spm'), findsOneWidget);
 
         // Extreme cadence clamped to 270 spm (1000 steps in 20 s = 3000 -> 270)
@@ -1098,7 +1113,7 @@ void main() {
         expect(find.text('20.0'), findsNothing);
         expect(find.text('30.0'), findsNothing);
         expect(find.text('200'), findsNothing);
-        expect(find.text('--'), findsNWidgets(4));
+        expect(find.text('—'), findsNWidgets(4));
       },
     );
 

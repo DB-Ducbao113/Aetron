@@ -11,8 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Grey Shimmer Skeleton Views Tests', () {
-    testWidgets('HomeSkeletonView renders AetronShimmer and skeleton boxes',
-        (tester) async {
+    testWidgets('HomeSkeletonView renders AetronShimmer and skeleton boxes', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.darkTheme,
@@ -25,53 +26,60 @@ void main() {
       expect(find.byType(AetronSkeletonCard), findsWidgets);
     });
 
-    testWidgets('CalendarSkeletonView renders AetronShimmer and scrollable skeleton cards',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: const Scaffold(body: CalendarSkeletonView()),
-        ),
-      );
+    testWidgets(
+      'CalendarSkeletonView renders AetronShimmer and scrollable skeleton cards',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: const Scaffold(body: CalendarSkeletonView()),
+          ),
+        );
 
-      expect(find.byType(AetronShimmer), findsOneWidget);
-      expect(find.byType(AetronSkeletonBox), findsWidgets);
-      expect(find.byType(AetronSkeletonCard), findsWidgets);
-      expect(find.byType(ListView), findsOneWidget);
-    });
+        expect(find.byType(AetronShimmer), findsOneWidget);
+        expect(find.byType(AetronSkeletonBox), findsWidgets);
+        expect(find.byType(AetronSkeletonCard), findsWidgets);
+        expect(find.byType(ListView), findsOneWidget);
+      },
+    );
 
-    testWidgets('AnalyticsSkeletonView renders AetronShimmer and telemetry skeletons',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: const Scaffold(body: AnalyticsSkeletonView()),
-        ),
-      );
+    testWidgets(
+      'AnalyticsSkeletonView renders AetronShimmer and telemetry skeletons',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: const Scaffold(body: AnalyticsSkeletonView()),
+          ),
+        );
 
-      expect(find.byType(AetronShimmer), findsOneWidget);
-      expect(find.byType(AetronSkeletonBox), findsWidgets);
-      expect(find.byType(AetronSkeletonCard), findsWidgets);
-      expect(find.byType(ListView), findsOneWidget);
-    });
+        expect(find.byType(AetronShimmer), findsOneWidget);
+        expect(find.byType(AetronSkeletonBox), findsWidgets);
+        expect(find.byType(AetronSkeletonCard), findsWidgets);
+        expect(find.byType(ListView), findsOneWidget);
+      },
+    );
 
-    testWidgets('ProfileSkeletonView renders athlete and biometrics skeletons',
-        (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: const Scaffold(body: ProfileSkeletonView()),
-        ),
-      );
+    testWidgets(
+      'ProfileSkeletonView renders athlete and biometrics skeletons',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: const Scaffold(body: ProfileSkeletonView()),
+          ),
+        );
 
-      expect(find.byType(AetronShimmer), findsOneWidget);
-      expect(find.byType(AetronSkeletonBox), findsWidgets);
-      expect(find.byType(AetronSkeletonCard), findsWidgets);
-      expect(find.byType(ListView), findsOneWidget);
-    });
+        expect(find.byType(AetronShimmer), findsOneWidget);
+        expect(find.byType(AetronSkeletonBox), findsWidgets);
+        expect(find.byType(AetronSkeletonCard), findsWidgets);
+        expect(find.byType(ListView), findsOneWidget);
+      },
+    );
 
-    testWidgets('ActivitySkeletonView renders 3 activity cards skeletons',
-        (tester) async {
+    testWidgets('ActivitySkeletonView renders 3 activity cards skeletons', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.darkTheme,
@@ -85,8 +93,9 @@ void main() {
       expect(find.byType(ListView), findsOneWidget);
     });
 
-    testWidgets('SettingsSkeletonView renders grouped settings skeletons',
-        (tester) async {
+    testWidgets('SettingsSkeletonView renders grouped settings skeletons', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.darkTheme,
@@ -113,7 +122,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(RefreshIndicator), findsOneWidget);
+      expect(find.byType(KineticPullToRefresh), findsOneWidget);
     });
 
     testWidgets('StatsScreen integrates RefreshIndicator', (tester) async {
@@ -129,7 +138,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(RefreshIndicator), findsOneWidget);
+      expect(find.byType(KineticPullToRefresh), findsOneWidget);
     });
 
     testWidgets('ActivityScreen renders map-first start experience cleanly', (

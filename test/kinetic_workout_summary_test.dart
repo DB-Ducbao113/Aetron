@@ -97,7 +97,10 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.ios_share_rounded), findsNothing);
+      expect(
+        find.byIcon(BladeIcon.iconDataFor(BladeIconName.share)),
+        findsNothing,
+      );
     });
   });
 
@@ -156,10 +159,14 @@ void main() {
     });
   });
 
-  testWidgets('explains each route quality state in the summary', (tester) async {
+  testWidgets('explains each route quality state in the summary', (
+    tester,
+  ) async {
     const explanations = {
-      WorkoutValidityFlag.verified: 'Route data passed the app’s quality checks.',
-      WorkoutValidityFlag.partial: 'Some route data had gaps or lower confidence.',
+      WorkoutValidityFlag.verified:
+          'Route data passed the app’s quality checks.',
+      WorkoutValidityFlag.partial:
+          'Some route data had gaps or lower confidence.',
       WorkoutValidityFlag.unverified: 'Route data could not be verified.',
     };
     for (final entry in explanations.entries) {
@@ -178,13 +185,17 @@ void main() {
     }
   });
 
-  testWidgets('Cycling summary splits show speed in the selected units', (tester) async {
+  testWidgets('Cycling summary splits show speed in the selected units', (
+    tester,
+  ) async {
     for (final (metric, label) in [(true, '30 km/h'), (false, '19 mph')]) {
       await tester.pumpWidget(
         ProviderScope(
           key: ValueKey(metric),
           overrides: [
-            appLanguageProvider.overrideWith((_) => _MockLanguageNotifier(AppLanguage.en)),
+            appLanguageProvider.overrideWith(
+              (_) => _MockLanguageNotifier(AppLanguage.en),
+            ),
             metricUnitsPreferenceProvider.overrideWith((_) async => metric),
           ],
           child: MaterialApp(
@@ -199,7 +210,12 @@ void main() {
               avgSpeedKmh: 30,
               calories: 0,
               lapSplits: [
-                WorkoutLapSplit(index: 1, distanceKm: .5, durationSeconds: 60, paceMinPerKm: 2),
+                WorkoutLapSplit(
+                  index: 1,
+                  distanceKm: .5,
+                  durationSeconds: 60,
+                  paceMinPerKm: 2,
+                ),
               ],
             ),
           ),
@@ -208,18 +224,42 @@ void main() {
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byType(KineticSummarySplitsCard));
       expect(find.text('1 split'), findsOneWidget);
-      expect(find.descendant(of: find.byType(KineticSummarySplitsCard), matching: find.text(label)), findsOneWidget);
-      expect(find.descendant(of: find.byType(KineticSummarySplitsCard), matching: find.textContaining('/km')), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(KineticSummarySplitsCard),
+          matching: find.text(label),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(KineticSummarySplitsCard),
+          matching: find.textContaining('/km'),
+        ),
+        findsNothing,
+      );
     }
   });
 
-  testWidgets('a cycling split with unavailable speed cannot show as fastest', (tester) async {
+  testWidgets('a cycling split with unavailable speed cannot show as fastest', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       buildTestable(
         const KineticSummarySplitsCard(
           lapSplits: [
-            WorkoutLapSplit(index: 1, distanceKm: 1, durationSeconds: 120, paceMinPerKm: 2),
-            WorkoutLapSplit(index: 2, distanceKm: 1, durationSeconds: 0, paceMinPerKm: 1),
+            WorkoutLapSplit(
+              index: 1,
+              distanceKm: 1,
+              durationSeconds: 120,
+              paceMinPerKm: 2,
+            ),
+            WorkoutLapSplit(
+              index: 2,
+              distanceKm: 1,
+              durationSeconds: 0,
+              paceMinPerKm: 1,
+            ),
           ],
           useMetricUnits: true,
           currentLang: AppLanguage.en,
@@ -227,10 +267,12 @@ void main() {
         ),
       ),
     );
-    final bars = tester.widgetList<FractionallySizedBox>(find.byType(FractionallySizedBox));
+    final bars = tester.widgetList<FractionallySizedBox>(
+      find.byType(FractionallySizedBox),
+    );
     expect(bars.map((bar) => bar.widthFactor), [1.0, 0.2]);
     expect(find.text('Fastest'), findsOneWidget);
-    expect(find.text('--'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
   });
 
   group('KineticSummaryTelemetryGrid Widget Tests', () {
@@ -253,11 +295,11 @@ void main() {
         );
 
         expect(find.text('Thời gian di chuyển'), findsOneWidget);
-        expect(find.text('Nhịp độ trung bình'), findsOneWidget);
-        expect(find.text('Năng lượng'), findsOneWidget);
+        expect(find.text('Nhịp độ TB'), findsOneWidget);
+        expect(find.text('Calo'), findsOneWidget);
         expect(find.text('320'), findsOneWidget);
-        expect(find.text('Tổng số bước'), findsOneWidget);
-        expect(find.text('4200'), findsOneWidget);
+        expect(find.text('Số bước'), findsOneWidget);
+        expect(find.text('4,200'), findsOneWidget);
       },
     );
 
@@ -280,8 +322,27 @@ void main() {
       expect(find.text('Tốc độ TB'), findsOneWidget);
       expect(find.text('25.0'), findsOneWidget);
       expect(find.text('km/h'), findsWidgets);
+      expect(find.text('Thời gian'), findsOneWidget);
+      expect(find.text('Vận tốc tối đa'), findsNothing);
+      expect(find.text('Số bước'), findsNothing);
+
+      await tester.pumpWidget(
+        buildTestable(
+          const KineticSummaryTelemetryGrid(
+            activityType: 'cycling',
+            durationSeconds: 3600,
+            movingTimeSeconds: 3600,
+            avgSpeedKmh: 25.0,
+            maxSpeedKmh: 38.5,
+            calories: 600,
+            steps: 0,
+            useMetricUnits: true,
+            currentLang: AppLanguage.vi,
+          ),
+        ),
+      );
       expect(find.text('Vận tốc tối đa'), findsOneWidget);
-      expect(find.text('TỔNG SỐ BƯỚC'), findsNothing);
+      expect(find.text('38.5'), findsOneWidget);
     });
   });
 
@@ -424,7 +485,10 @@ void main() {
       expect(find.text('360'), findsOneWidget);
       // Exactly 1 share button on the screen (the prominent action dock button)
       expect(find.text('Chia sẻ buổi tập'), findsOneWidget);
-      expect(find.byIcon(Icons.ios_share_rounded), findsOneWidget);
+      expect(
+        find.byIcon(BladeIcon.iconDataFor(BladeIconName.share)),
+        findsOneWidget,
+      );
       expect(find.text('Hoàn thành'), findsOneWidget);
       expect(find.text('Xem chi tiết kỹ thuật'), findsOneWidget);
     });

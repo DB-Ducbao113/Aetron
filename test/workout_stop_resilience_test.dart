@@ -13,132 +13,147 @@ void main() {
   }
 
   group('Stop Workout Resilience & UX Tests', () {
-    testWidgets('KineticLiveControlDock shows saving spinner and label when isSaving is true', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          KineticLiveControlDock(
-            isPaused: false,
-            isLocked: false,
-            isSaving: true,
-            canToggle: true,
-            isVi: true,
-            onPauseResume: () {},
-            onStop: () {},
-            onToggleLock: () {},
-          ),
-        ),
-      );
-
-      // Verify the saving text and progress spinner are visible
-      expect(find.text('Đang lưu'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      // Main stop icon should not be rendered while saving
-      expect(find.byIcon(Icons.stop_rounded), findsNothing);
-    });
-
-    testWidgets('KineticLiveControlDock shows SAVING in English when isSaving is true', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          KineticLiveControlDock(
-            isPaused: false,
-            isLocked: false,
-            isSaving: true,
-            canToggle: true,
-            isVi: false,
-            onPauseResume: () {},
-            onStop: () {},
-            onToggleLock: () {},
-          ),
-        ),
-      );
-
-      expect(find.text('Saving'), findsOneWidget);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-    });
-
-    testWidgets('KineticWorkoutStopSheet confirms stop when primary button is tapped', (tester) async {
-      bool? confirmedResult;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: Scaffold(
-            body: Builder(
-              builder: (context) {
-                return ElevatedButton(
-                  onPressed: () async {
-                    confirmedResult = await showKineticWorkoutStopConfirmation(
-                      context,
-                      distanceMeters: 4200,
-                      durationSeconds: 1200,
-                      caloriesBurned: 300,
-                      speedKmh: 12.6,
-                      activityType: 'running',
-                      useMetricUnits: true,
-                      isVi: true,
-                    );
-                  },
-                  child: const Text('Open Stop Sheet'),
-                );
-              },
+    testWidgets(
+      'KineticLiveControlDock shows saving spinner and label when isSaving is true',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticLiveControlDock(
+              isPaused: false,
+              isLocked: false,
+              isSaving: true,
+              canToggle: true,
+              isVi: true,
+              onPauseResume: () {},
+              onStop: () {},
+              onToggleLock: () {},
             ),
           ),
-        ),
-      );
+        );
 
-      // Open the sheet
-      await tester.tap(find.text('Open Stop Sheet'));
-      await tester.pumpAndSettle();
+        // Verify the saving text and progress spinner are visible
+        expect(find.text('Đang lưu'), findsOneWidget);
+        expect(find.byType(KineticActivitySpinner), findsOneWidget);
+        // Main stop icon should not be rendered while saving
+        expect(find.byIcon(Icons.stop_rounded), findsNothing);
+        expect(find.text('Tạm dừng'), findsNothing);
+      },
+    );
 
-      expect(find.text('Kết thúc & lưu bài tập'), findsOneWidget);
-      expect(find.text('Tiếp tục tập luyện'), findsOneWidget);
-
-      // Tapping the primary button confirms stop
-      await tester.tap(find.text('Kết thúc & lưu bài tập'));
-      await tester.pumpAndSettle();
-
-      expect(confirmedResult, isTrue);
-    });
-
-    testWidgets('KineticWorkoutStopSheet cancels stop when secondary button is tapped', (tester) async {
-      bool? confirmedResult;
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: Scaffold(
-            body: Builder(
-              builder: (context) {
-                return ElevatedButton(
-                  onPressed: () async {
-                    confirmedResult = await showKineticWorkoutStopConfirmation(
-                      context,
-                      distanceMeters: 4200,
-                      durationSeconds: 1200,
-                      caloriesBurned: 300,
-                      speedKmh: 12.6,
-                      activityType: 'running',
-                      useMetricUnits: true,
-                      isVi: true,
-                    );
-                  },
-                  child: const Text('Open Stop Sheet'),
-                );
-              },
+    testWidgets(
+      'KineticLiveControlDock shows SAVING in English when isSaving is true',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticLiveControlDock(
+              isPaused: false,
+              isLocked: false,
+              isSaving: true,
+              canToggle: true,
+              isVi: false,
+              onPauseResume: () {},
+              onStop: () {},
+              onToggleLock: () {},
             ),
           ),
-        ),
-      );
+        );
 
-      // Open the sheet
-      await tester.tap(find.text('Open Stop Sheet'));
-      await tester.pumpAndSettle();
+        expect(find.text('Saving'), findsOneWidget);
+        expect(find.byType(KineticActivitySpinner), findsOneWidget);
+      },
+    );
 
-      // Tapping the secondary button cancels stop
-      await tester.tap(find.text('Tiếp tục tập luyện'));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'KineticWorkoutStopSheet confirms stop when primary button is tapped',
+      (tester) async {
+        bool? confirmedResult;
 
-      expect(confirmedResult, isFalse);
-    });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) {
+                  return ElevatedButton(
+                    onPressed: () async {
+                      confirmedResult =
+                          await showKineticWorkoutStopConfirmation(
+                            context,
+                            distanceMeters: 4200,
+                            durationSeconds: 1200,
+                            caloriesBurned: 300,
+                            speedKmh: 12.6,
+                            activityType: 'running',
+                            useMetricUnits: true,
+                            isVi: true,
+                          );
+                    },
+                    child: const Text('Open Stop Sheet'),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+
+        // Open the sheet
+        await tester.tap(find.text('Open Stop Sheet'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Kết thúc & lưu bài tập'), findsOneWidget);
+        expect(find.text('Tiếp tục tập luyện'), findsOneWidget);
+
+        // Tapping the primary button confirms stop
+        await tester.tap(find.text('Kết thúc & lưu bài tập'));
+        await tester.pumpAndSettle();
+
+        expect(confirmedResult, isTrue);
+      },
+    );
+
+    testWidgets(
+      'KineticWorkoutStopSheet cancels stop when secondary button is tapped',
+      (tester) async {
+        bool? confirmedResult;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) {
+                  return ElevatedButton(
+                    onPressed: () async {
+                      confirmedResult =
+                          await showKineticWorkoutStopConfirmation(
+                            context,
+                            distanceMeters: 4200,
+                            durationSeconds: 1200,
+                            caloriesBurned: 300,
+                            speedKmh: 12.6,
+                            activityType: 'running',
+                            useMetricUnits: true,
+                            isVi: true,
+                          );
+                    },
+                    child: const Text('Open Stop Sheet'),
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+
+        // Open the sheet
+        await tester.tap(find.text('Open Stop Sheet'));
+        await tester.pumpAndSettle();
+
+        // Tapping the secondary button cancels stop
+        await tester.tap(find.text('Tiếp tục tập luyện'));
+        await tester.pumpAndSettle();
+
+        expect(confirmedResult, isFalse);
+      },
+    );
   });
 }

@@ -12,6 +12,7 @@ import 'package:fitness_exercise_application/features/settings/presentation/prov
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -122,7 +123,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
+      expect(find.byType(KineticOfflineBanner), findsOneWidget);
     });
   });
 
@@ -246,7 +247,12 @@ void main() {
       );
 
       expect(find.text('Bắt đầu buổi tập'), findsOneWidget);
-      expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is BladeIcon && w.name == BladeIconName.hist,
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets(

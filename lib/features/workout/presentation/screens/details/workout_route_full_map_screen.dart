@@ -1,10 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_visual_spec.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/workout_clear_map_hud_button.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/workout_full_map_hud.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/workout_route_map_overlays.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/tracking_map_widget.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_summary_chrome_bar.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_route_recap_components.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 class WorkoutRouteFullMapScreen extends StatefulWidget {
@@ -29,19 +37,90 @@ class WorkoutRouteFullMapScreen extends StatefulWidget {
 }
 
 class _WorkoutRouteFullMapScreenState extends State<WorkoutRouteFullMapScreen> {
-  AppMapType _fallbackMapType = AppMapType.satellite;
+  static const EdgeInsets _mapPadding = EdgeInsets.fromLTRB(28, 112, 28, 128);
 
-  IconData get _activityIcon => switch (widget.activityType.toLowerCase()) {
-    'running' => Icons.directions_run_rounded,
-    'cycling' => Icons.directions_bike_rounded,
-    'walking' => Icons.directions_walk_rounded,
-    _ => Icons.bolt_rounded,
-  };
+  final MapController _mapController = MapController();
+  AppMapType _fallbackMapType = AppMapType.satellite;
+  LatLngBounds? _routeBounds;
+  bool _mapReady = false;
+  bool _showHint = true;
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
+
+  void _dismissHint() {
+    if (_showHint && mounted) {
+      setState(() => _showHint = false);
+    }
+  }
+
+  void _zoomBy(double delta) {
+    _dismissHint();
+    if (!_mapReady || _routeBounds == null) {
+      return;
+    }
+    final camera = _mapController.camera;
+    if (!isValidRouteLatLng(camera.center)) {
+      return;
+    }
+    final rawZoom = camera.zoom + delta;
+    final nextZoom = rawZoom.isFinite
+        ? rawZoom.clamp(4.0, 22.0).toDouble()
+        : 16.0;
+    _mapController.move(camera.center, nextZoom);
+  }
+
+  void _recenterRoute() {
+    _dismissHint();
+    final bounds = _routeBounds;
+    if (!_mapReady || bounds == null) {
+      return;
+    }
+    _mapController.fitCamera(
+      CameraFit.bounds(bounds: bounds, padding: _mapPadding, maxZoom: 20.5),
+    );
+  }
+
+  Widget _buildHintSlot(bool isSplit, double leftPaneBudget) {
+    final hint = WorkoutFullMapExploreHint(
+      visible: _showHint,
+      currentLang: widget.currentLang,
+    );
+    final bounded = isSplit
+        ? ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: leftPaneBudget),
+            child: hint,
+          )
+        : hint;
+    return Padding(
+      padding: EdgeInsets.only(right: isSplit ? 0 : 56, bottom: 8),
+      child: bounded,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final isVietnamese = widget.currentLang == AppLanguage.vi;
+    final isVi = widget.currentLang == AppLanguage.vi;
+    final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
+    final topPad = MediaQuery.paddingOf(context).top;
+    final leftInset = MediaQuery.viewPaddingOf(context).left;
+    final metrics = KineticAdaptiveLayout.of(context);
+    final leftPaneBudget = math.max(
+      120.0,
+      metrics.primaryPaneExtent - hPad - leftInset,
+    );
+    final spec = ActivityVisualSpec.resolve(
+      widget.activityType,
+      colors: colors,
+      lang: widget.currentLang,
+    );
+    final titleMaxWidth = metrics.isSplitHorizontal
+        ? math.max(120.0, leftPaneBudget - 64.0)
+        : 420.0;
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -52,192 +131,168 @@ class _WorkoutRouteFullMapScreenState extends State<WorkoutRouteFullMapScreen> {
               routePoints: widget.routePoints,
               routeSegments: widget.routeSegments,
               activityType: widget.activityType,
-              icon: _activityIcon,
-              accentColor: colors.primary,
-              glowColor: colors.primary.withValues(alpha: 0.24),
-              highlightColor: colors.textPrimary.withValues(alpha: 0.80),
-              startColor: colors.primary,
-              endColor: colors.error,
+              iconName: spec.icon,
               interactive: true,
-              mapPadding: const EdgeInsets.fromLTRB(28, 112, 28, 120),
+              mapPadding: _mapPadding,
               showMapTiles: widget.showMapTiles,
               fallbackMapType: _fallbackMapType,
+              mapController: _mapController,
+              onMapReady: () {
+                if (mounted) {
+                  _mapReady = true;
+                }
+              },
+              onBoundsResolved: (bounds) => _routeBounds = bounds,
+              onUserMapInteraction: _dismissHint,
             ),
           ),
-          // V4: top scrim for legibility over the full-bleed map.
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            height: 130,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: KineticGradients.scrimTop(colors),
-                ),
-              ),
+            height: topPad + 116.0,
+            child: AetronMapTypeBuilder(
+              fallbackType: _fallbackMapType,
+              builder: (context, mapType) {
+                final isSatellite = mapType == AppMapType.satellite;
+                final useDarkOverlay = isSatellite || colors.isDark;
+                final overlayFg = useDarkOverlay
+                    ? Colors.white
+                    : colors.textPrimary;
+                final titleShadow = useDarkOverlay
+                    ? const Color(0xBF000000)
+                    : const Color(0xD9FFFFFF);
+                return Stack(
+                  children: [
+                    buildFullMapTopScrim(
+                      colors,
+                      topPad,
+                      isSatellite: isSatellite,
+                    ),
+                    SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(hPad, 10, hPad, 0),
+                        child: Row(
+                          children: [
+                            WorkoutClearMapHudButton(
+                              tooltip: isVi ? 'Quay lại' : 'Back',
+                              sfSymbol: BladeIcon.sfSymbolFor(
+                                BladeIconName.chevL,
+                              ),
+                              foregroundColor: overlayFg,
+                              forceDark: isSatellite,
+                              icon: BladeIcon(
+                                BladeIconName.chevL,
+                                size: 18,
+                                color: overlayFg,
+                                strokeWidth: 1.8,
+                              ),
+                              onPressed: () =>
+                                  popCurrentWorkoutRoute(context, mounted),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    maxWidth: titleMaxWidth,
+                                  ),
+                                  child: Text(
+                                    isVi
+                                        ? 'Toàn bộ cung đường'
+                                        : 'Full route map',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: KineticTypography.headlineMedium
+                                        .copyWith(
+                                          color: overlayFg,
+                                          fontWeight: FontWeight.w700,
+                                          shadows: [
+                                            Shadow(
+                                              color: titleShadow,
+                                              blurRadius: 10,
+                                              offset: const Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            WorkoutClearMapHudButton(
+                              buttonKey: const Key('full-map-layer-btn'),
+                              tooltip: isVi
+                                  ? 'Chọn kiểu bản đồ'
+                                  : 'Select map style',
+                              sfSymbol: BladeIcon.sfSymbolFor(
+                                BladeIconName.layers,
+                                active: isSatellite,
+                              ),
+                              foregroundColor: overlayFg,
+                              forceDark: isSatellite,
+                              isHighlighted: isSatellite,
+                              icon: BladeIcon(
+                                BladeIconName.layers,
+                                size: 19,
+                                color: overlayFg,
+                              ),
+                              onPressed: () => showAetronMapStylePicker(
+                                context: context,
+                                currentType: mapType,
+                                currentLang: widget.currentLang,
+                                onFallbackSelect: (selected) {
+                                  if (mounted) {
+                                    setState(() => _fallbackMapType = selected);
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
           SafeArea(
+            top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Row(
+              padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 16),
+              child: Stack(
                 children: [
-                  _MapOverlayButton(
-                    tooltip: isVietnamese ? 'Quay lại' : 'Back',
-                    icon: Icons.arrow_back_rounded,
-                    iconWidget: BladeIcon(
-                      BladeIconName.chevL,
-                      size: 18,
-                      color: colors.textSecondary,
-                      strokeWidth: 1.7,
-                    ),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Container(
-                      height: 48,
-                      alignment: Alignment.centerLeft,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        gradient: KineticGradients.hudSurface(colors),
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusPill,
+                  Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHintSlot(
+                          metrics.isSplitHorizontal,
+                          leftPaneBudget,
                         ),
-                        border: Border.all(
-                          color: colors.borderSubtle.withValues(alpha: 0.8),
-                        ),
-                      ),
-                      child: Text(
-                        isVietnamese ? 'Toàn bộ cung đường' : 'Full route map',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: KineticTypography.label.copyWith(
-                          color: colors.textPrimary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
+                        WorkoutFullMapLegend(currentLang: widget.currentLang),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  AetronMapTypeBuilder(
-                    fallbackType: _fallbackMapType,
-                    builder: (context, mapType) {
-                      final isSatellite = mapType == AppMapType.satellite;
-                      return _MapOverlayButton(
-                        buttonKey: const Key('full-map-layer-btn'),
-                        tooltip: isVietnamese
-                            ? 'Chọn kiểu bản đồ'
-                            : 'Select map style',
-                        icon: Icons.layers_rounded,
-                        iconWidget: BladeIcon(
-                          BladeIconName.layers,
-                          size: 20,
-                          color: isSatellite
-                              ? colors.primary
-                              : colors.textPrimary,
-                        ),
-                        isHighlighted: isSatellite,
-                        onPressed: () => showAetronMapStylePicker(
-                          context: context,
-                          currentType: mapType,
-                          currentLang: widget.currentLang,
-                          onFallbackSelect: (selected) {
-                            if (mounted) {
-                              setState(() => _fallbackMapType = selected);
-                            }
-                          },
-                        ),
-                      );
-                    },
+                  Align(
+                    alignment: Alignment.bottomRight,
+                    child: WorkoutFullMapZoomStack(
+                      currentLang: widget.currentLang,
+                      onZoomIn: () => _zoomBy(1.0),
+                      onZoomOut: () => _zoomBy(-1.0),
+                      onRecenter: _recenterRoute,
+                    ),
                   ),
                 ],
               ),
             ),
           ),
-          SafeArea(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: IgnorePointer(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      gradient: KineticGradients.hudSurface(colors),
-                      borderRadius: BorderRadius.circular(
-                        KineticTokens.radiusPill,
-                      ),
-                      border: Border.all(
-                        color: colors.borderSubtle.withValues(alpha: 0.8),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.pan_tool_alt_rounded,
-                          size: 17,
-                          color: colors.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            isVietnamese
-                                ? 'Kéo để khám phá • Chụm để thu phóng'
-                                : 'Drag to explore • Pinch to zoom',
-                            textAlign: TextAlign.center,
-                            style: KineticTypography.bodySmall.copyWith(
-                              color: colors.textSecondary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
         ],
-      ),
-    );
-  }
-}
-
-class _MapOverlayButton extends StatelessWidget {
-  const _MapOverlayButton({
-    this.buttonKey,
-    required this.tooltip,
-    required this.icon,
-    this.iconWidget,
-    this.isHighlighted = false,
-    required this.onPressed,
-  });
-
-  final Key? buttonKey;
-  final String tooltip;
-  final IconData icon;
-  final Widget? iconWidget;
-  final bool isHighlighted;
-  final VoidCallback onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return KeyedSubtree(
-      key: buttonKey,
-      child: KineticGlassIconButton(
-        label: tooltip,
-        icon: iconWidget ?? Icon(icon, size: 18),
-        active: isHighlighted,
-        size: 37,
-        visualSize: 37,
-        onPressed: onPressed,
       ),
     );
   }

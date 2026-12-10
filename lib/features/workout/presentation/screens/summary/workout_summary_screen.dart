@@ -1,18 +1,18 @@
-import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'dart:async';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
-import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_action_dock.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_header.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_hero_distance.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_route_recap.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_splits_card.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_grid.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_share_card.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/utils/workout_telemetry_resolver.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_action_dock.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_summary_body.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_summary_chrome_bar.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,39 +27,26 @@ WorkoutSummaryRoutePreview resolveWorkoutSummaryRoutePreview({
   required List<LatLng> routePoints,
   required List<List<LatLng>> routeSegments,
 }) {
-  final validRouteSegments = routeSegments
+  final valid = routeSegments
       .where((segment) => segment.length >= 2)
       .toList(growable: false);
-  final effectiveRouteSegments = validRouteSegments.isNotEmpty
-      ? validRouteSegments
-      : (routePoints.length >= 2
-            ? <List<LatLng>>[routePoints]
-            : const <List<LatLng>>[]);
-
+  final List<List<LatLng>> effective;
+  if (valid.isNotEmpty) {
+    effective = valid;
+  } else if (routePoints.length >= 2) {
+    effective = <List<LatLng>>[routePoints];
+  } else {
+    effective = const <List<LatLng>>[];
+  }
   return (
-    points: effectiveRouteSegments.isNotEmpty
-        ? effectiveRouteSegments.expand((segment) => segment).toList()
+    points: effective.isNotEmpty
+        ? effective.expand((segment) => segment).toList()
         : routePoints,
-    segments: effectiveRouteSegments,
+    segments: effective,
   );
 }
 
-class WorkoutSummaryScreen extends ConsumerWidget {
-  final String sessionId;
-  final String activityType;
-  final String trackingMode;
-  final int durationSeconds;
-  final int movingTimeSeconds;
-  final double distanceMeters;
-  final double avgSpeedKmh;
-  final int calories;
-  final String? routeMatchMetricsJson;
-  final int steps;
-  final WorkoutGpsAnalysis gpsAnalysis;
-  final List<LatLng> routePoints;
-  final List<List<LatLng>> routeSegments;
-  final List<WorkoutLapSplit> lapSplits;
-
+class WorkoutSummaryScreen extends ConsumerStatefulWidget {
   const WorkoutSummaryScreen({
     super.key,
     required this.sessionId,
@@ -76,203 +63,233 @@ class WorkoutSummaryScreen extends ConsumerWidget {
     this.routePoints = const [],
     this.routeSegments = const [],
     this.lapSplits = const [],
+    this.isSynced = false,
   });
 
-  void _navigateToHome(BuildContext context) {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const MainShell()),
+  final String sessionId;
+  final String activityType;
+  final String trackingMode;
+  final int durationSeconds;
+  final int movingTimeSeconds;
+  final double distanceMeters;
+  final double avgSpeedKmh;
+  final int calories;
+  final String? routeMatchMetricsJson;
+  final int steps;
+  final WorkoutGpsAnalysis gpsAnalysis;
+  final List<LatLng> routePoints;
+  final List<List<LatLng>> routeSegments;
+  final List<WorkoutLapSplit> lapSplits;
+  final bool isSynced;
+
+  @override
+  ConsumerState<WorkoutSummaryScreen> createState() =>
+      _WorkoutSummaryScreenState();
+}
+
+class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
+    with WorkoutSplitScrollEdgeMixin<WorkoutSummaryScreen> {
+  bool _shareSheetActive = false;
+
+  bool get _isRouteCurrent =>
+      mounted && (ModalRoute.of(context)?.isCurrent ?? false);
+
+  void _navigateToHome() {
+    if (!_isRouteCurrent) return;
+    final navigator = Navigator.of(context);
+    if (!navigator.mounted) return;
+    if (navigator.canPop()) {
+      navigator.popUntil((route) => route.isFirst);
+      return;
+    }
+    navigator.pushAndRemoveUntil(
+      buildKineticAdaptiveRoute<void>(context, (_) => const MainShell()),
       (_) => false,
     );
   }
 
-  void _openShareSheet(
-    BuildContext context, {
-    required double effectiveDistanceKm,
-    required MeasurementCoverageResolution measurement,
-    required bool useMetricUnits,
-    required AppLanguage currentLang,
-  }) {
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (_) => WorkoutShareCardSheet(
-        activityType: activityType,
-        distanceKm: effectiveDistanceKm,
-        durationSeconds: durationSeconds,
-        avgSpeedKmh: avgSpeedKmh,
-        calories: calories,
-        coverage: measurement.coverage,
-        isCoverageMalformed: measurement.isMalformed,
-        steps: steps,
-        useMetricUnits: useMetricUnits,
-        currentLang: currentLang,
+  WorkoutSession? _findCachedWorkout() {
+    final sessions = ref.read(workoutListProvider).valueOrNull;
+    if (sessions == null) return null;
+    for (final session in sessions) {
+      if (session.id == widget.sessionId) return session;
+    }
+    return null;
+  }
+
+  void _navigateToDetails() {
+    if (!_isRouteCurrent) return;
+    Navigator.of(context).push(
+      buildKineticAdaptiveRoute<void>(
+        context,
+        (_) => WorkoutDetailsScreen(
+          workoutId: widget.sessionId,
+          initialWorkout: _findCachedWorkout(),
+        ),
       ),
     );
   }
 
-  void _navigateToDetails(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => WorkoutDetailsScreen(workoutId: sessionId),
-      ),
+  void _handleOpenFullMap(
+    WorkoutSummaryRoutePreview preview,
+    AppLanguage lang,
+  ) {
+    if (!_isRouteCurrent) return;
+    openWorkoutSummaryFullMap(
+      context,
+      routePoints: preview.points,
+      routeSegments: preview.segments,
+      activityType: widget.activityType,
+      currentLang: lang,
     );
+  }
+
+  Future<void> _handleShare(
+    double distanceKm,
+    MeasurementCoverageResolution measurement,
+    bool useMetric,
+    AppLanguage lang,
+  ) async {
+    if (_shareSheetActive || !_isRouteCurrent) return;
+    _shareSheetActive = true;
+    try {
+      await presentWorkoutShareSheet(
+        context,
+        activityType: widget.activityType,
+        distanceKm: distanceKm,
+        durationSeconds: widget.durationSeconds,
+        avgSpeedKmh: widget.avgSpeedKmh,
+        calories: widget.calories,
+        measurement: measurement,
+        steps: widget.steps,
+        useMetricUnits: useMetric,
+        currentLang: lang,
+      );
+    } finally {
+      _shareSheetActive = false;
+    }
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final currentLang = ref.watch(appLanguageProvider);
-    final useMetricUnits =
-        ref.watch(metricUnitsPreferenceProvider).value ?? true;
-
-    final routePreview = resolveWorkoutSummaryRoutePreview(
-      routePoints: routePoints,
-      routeSegments: routeSegments,
+    final lang = ref.watch(appLanguageProvider);
+    final useMetric = ref.watch(
+      metricUnitsPreferenceProvider.select(
+        (value) => value.valueOrNull ?? true,
+      ),
     );
-    final effectiveRouteSegments = routePreview.segments;
-    final effectiveRoutePoints = routePreview.points;
-
-    final distanceKm = distanceMeters / 1000;
+    final preview = resolveWorkoutSummaryRoutePreview(
+      routePoints: widget.routePoints,
+      routeSegments: widget.routeSegments,
+    );
+    final distanceKm = widget.distanceMeters.isFinite
+        ? widget.distanceMeters / 1000.0
+        : double.nan;
     final measurement = ScientificResultMetadata.resolveCoverage(
-      routeMatchMetricsJson,
-      storedDurationSec: durationSeconds,
-      storedMovingTimeSec: movingTimeSeconds,
-      activityType: activityType,
+      widget.routeMatchMetricsJson,
+      storedDurationSec: widget.durationSeconds,
+      storedMovingTimeSec: widget.movingTimeSeconds,
+      activityType: widget.activityType,
     );
-
+    final usesGps = ScientificResultMetadata.usesRecordedGpsDistance(
+      widget.routeMatchMetricsJson,
+    );
+    final telemetry = WorkoutTelemetryResolver.resolve(
+      activityType: widget.activityType,
+      durationSeconds: widget.durationSeconds,
+      movingTimeSeconds: widget.movingTimeSeconds,
+      avgSpeedKmh: widget.avgSpeedKmh,
+      distanceKm: distanceKm,
+      caloriesKcal: widget.calories.toDouble(),
+      steps: widget.steps,
+      coverage: measurement.coverage,
+      isCoverageMalformed: measurement.isMalformed,
+      usesRecordedGpsDistance: usesGps,
+      useMetricUnits: useMetric,
+      currentLang: lang,
+    );
+    final isSplit = KineticAdaptiveLayout.of(context).isSplitHorizontal;
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    void onShare() =>
+        unawaited(_handleShare(distanceKm, measurement, useMetric, lang));
 
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) {
-          _navigateToHome(context);
-        }
+        if (!didPop) _navigateToHome();
       },
       child: Scaffold(
         backgroundColor: colors.background,
-        body: KineticGlasslineScaffoldBody(
-          showBottomScrim: false,
-          child: SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                // Header
-                Padding(
-                  padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 8),
-                  child: KineticSummaryHeader(
-                    activityType: activityType,
-                    trackingMode: trackingMode,
-                    currentLang: currentLang,
-                    onBackToHome: () => _navigateToHome(context),
-                  ),
-                ),
-
-                // Scrollable Telemetry Body
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: EdgeInsets.fromLTRB(
-                      hPad,
-                      16,
-                      hPad,
-                      bottomInset + 24,
-                    ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // 1. Route Map Recap (Outdoor GPS routes) — board order: map first
-                      if (effectiveRoutePoints.length >= 2) ...[
-                        KineticEntrance(
-                          index: 0,
-                          child: KineticSummaryRouteRecap(
-                            routePoints: effectiveRoutePoints,
-                            routeSegments: effectiveRouteSegments,
-                            activityType: activityType,
-                            currentLang: currentLang,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-
-                      // 2. Hero distance
-                      KineticEntrance(
-                        index: 1,
-                        child: KineticSummaryHeroDistance(
-                          distanceKm: distanceKm,
-                          activityType: activityType,
-                          useMetricUnits: useMetricUnits,
-                          validityFlag: gpsAnalysis.validityFlag,
-                          currentLang: currentLang,
-                          distanceAvailability:
-                              measurement.coverage?.metricAvailability.distance,
-                          isCoverageMalformed: measurement.isMalformed,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // 3. Telemetry Grid (flat 2x2, hairline dividers)
-                      KineticEntrance(
-                        index: 2,
-                        child: KineticSummaryTelemetryGrid(
-                          activityType: activityType,
-                          durationSeconds: durationSeconds,
-                          movingTimeSeconds: movingTimeSeconds,
-                          avgSpeedKmh: avgSpeedKmh,
-                          distanceKm: measurement.coverage == null
-                              ? null
-                              : distanceKm,
-                          coverage: measurement.coverage,
-                          isCoverageMalformed: measurement.isMalformed,
-                          effectivePaceSecPerKm:
-                              gpsAnalysis.effectivePaceSecPerKm,
-                          calories: calories,
-                          steps: steps,
-                          useMetricUnits: useMetricUnits,
-                          currentLang: currentLang,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // 4. Lap Splits Breakdown (If available)
-                      if (lapSplits.isNotEmpty) ...[
-                        KineticEntrance(
-                          index: 3,
-                          child: KineticSummarySplitsCard(
-                            lapSplits: lapSplits,
-                            useMetricUnits: useMetricUnits,
-                            showSpeed: activityType.toLowerCase() == 'cycling',
-                            currentLang: currentLang,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-
-                      // 5. Action Dock (Share, Done, Details)
-                      KineticEntrance(
-                        index: 4,
-                        child: KineticSummaryActionDock(
-                          currentLang: currentLang,
-                          onShare: () => _openShareSheet(
-                            context,
-                            effectiveDistanceKm: distanceKm,
-                              measurement: measurement,
-                            useMetricUnits: useMetricUnits,
-                            currentLang: currentLang,
-                          ),
-                          onDone: () => _navigateToHome(context),
-                          onViewDetails: () => _navigateToDetails(context),
-                        ),
-                      ),
-                    ],
-                  ),
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: IgnorePointer(
+                child: RepaintBoundary(
+                  child: KineticGlasslineBackdrop(isDark: colors.isDark),
                 ),
               ),
-            ],
-          ),
-        ),
+            ),
+            Positioned.fill(
+              child: WorkoutSummaryBody(
+                scrollController: primaryScrollController,
+                onSecondaryScroll: handleSecondaryScroll,
+                sessionId: widget.sessionId,
+                activityType: widget.activityType,
+                trackingMode: widget.trackingMode,
+                durationSeconds: widget.durationSeconds,
+                movingTimeSeconds: widget.movingTimeSeconds,
+                distanceKm: distanceKm,
+                avgSpeedKmh: widget.avgSpeedKmh,
+                calories: widget.calories,
+                steps: widget.steps,
+                validityFlag: widget.gpsAnalysis.validityFlag,
+                routePoints: preview.points,
+                routeSegments: preview.segments,
+                lapSplits: widget.lapSplits,
+                isSynced: widget.isSynced,
+                measurement: measurement,
+                usesRecordedGps: usesGps,
+                telemetry: telemetry,
+                currentLang: lang,
+                useMetricUnits: useMetric,
+                isSplit: isSplit,
+                horizontalPadding: hPad,
+                topInset: MediaQuery.paddingOf(context).top + 68.0,
+                onBackToHome: _navigateToHome,
+                onShare: onShare,
+                onViewDetails: _navigateToDetails,
+                onOpenFullMap: () => _handleOpenFullMap(preview, lang),
+              ),
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: WorkoutSummaryChromeBar(
+                currentLang: lang,
+                isSplit: isSplit,
+                scrolled: scrollEdgeActive,
+                horizontalPadding: hPad,
+                onBackToHome: _navigateToHome,
+                onShare: onShare,
+              ),
+            ),
+            if (!isSplit)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: KineticSummaryActionDock(
+                  currentLang: lang,
+                  compactSticky: true,
+                  horizontalPadding: hPad,
+                  onShare: onShare,
+                  onDone: _navigateToHome,
+                  onViewDetails: _navigateToDetails,
+                ),
+              ),
+          ],
         ),
       ),
     );

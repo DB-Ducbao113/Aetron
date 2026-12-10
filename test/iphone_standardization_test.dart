@@ -80,18 +80,34 @@ Future<void> _loadAppFonts() async {
     'fonts/BeVietnamPro-Bold.ttf',
     'fonts/BeVietnamPro-ExtraBold.ttf',
   ];
-  final beLoader = FontLoader('BeVietnamPro');
-  var loadedBe = false;
+  final beBytes = <Uint8List>[];
   for (final path in beVietnamPaths) {
     final f = File(path);
     if (f.existsSync()) {
-      beLoader.addFont(
-        Future.value(ByteData.sublistView(await f.readAsBytes())),
-      );
-      loadedBe = true;
+      beBytes.add(await f.readAsBytes());
     }
   }
-  if (loadedBe) await beLoader.load();
+  if (beBytes.isNotEmpty) {
+    for (final family in const [
+      'BeVietnamPro',
+      'CupertinoSystemText',
+      'CupertinoSystemDisplay',
+    ]) {
+      final loader = FontLoader(family);
+      for (final bytes in beBytes) {
+        loader.addFont(Future.value(ByteData.sublistView(bytes)));
+      }
+      await loader.load();
+    }
+  }
+
+  final spaceGrotesk = File('fonts/SpaceGrotesk-Variable.ttf');
+  if (spaceGrotesk.existsSync()) {
+    final sgBytes = await spaceGrotesk.readAsBytes();
+    final sgLoader = FontLoader('SpaceGrotesk');
+    sgLoader.addFont(Future.value(ByteData.sublistView(sgBytes)));
+    await sgLoader.load();
+  }
 
   final home = Platform.environment['HOME'] ?? '';
   final lucidePaths = [

@@ -126,8 +126,10 @@ import flutter_local_notifications
           if #available(iOS 12.0, *) {
             options.insert(.providesAppNotificationSettings)
           }
-          UNUserNotificationCenter.current().requestAuthorization(options: options) { _, _ in
-            openSystemPage()
+          UNUserNotificationCenter.current().requestAuthorization(options: options) { _, error in
+            DispatchQueue.main.async {
+              result(error == nil)
+            }
           }
         } else {
           openSystemPage()

@@ -1,15 +1,18 @@
-import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/helpers/password_validator.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_adaptive_shell.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_error_sanitizer.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/force_upgrade_actions.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/force_upgrade_form_card.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show TextInput;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ForcePasswordUpgradeScreen extends ConsumerStatefulWidget {
-  const ForcePasswordUpgradeScreen({super.key});
+  const ForcePasswordUpgradeScreen({super.key, this.onUpgraded});
+
+  final VoidCallback? onUpgraded;
 
   @override
   ConsumerState<ForcePasswordUpgradeScreen> createState() =>
@@ -21,397 +24,266 @@ class _ForcePasswordUpgradeScreenState
   final _formKey = GlobalKey<FormState>();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  final _passwordFocus = FocusNode();
+  final _confirmFocus = FocusNode();
+  final _scrollController = ScrollController();
 
   bool _isLoading = false;
+  bool _isSigningOut = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _didUpgradePassword = false;
+  bool _didComplete = false;
+  bool _didPop = false;
+  String? _upgradedUserId;
   String? _errorMessage;
+
+  bool get _isBusy => _isLoading || _isSigningOut;
 
   @override
   void dispose() {
     _passwordController.dispose();
     _confirmPasswordController.dispose();
+    _passwordFocus.dispose();
+    _confirmFocus.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
-  Future<void> _logout() async {
-    await Supabase.instance.client.auth.signOut();
-    if (!mounted) return;
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const AuthWrapper()),
-      (_) => false,
-    );
+  ForceUpgradeContextSnapshot _captureSnapshot() => ForceUpgradeContextSnapshot(
+    isVi: ref.read(appLanguageProvider) == AppLanguage.vi,
+    navigator: Navigator.of(context),
+    route: ModalRoute.of(context),
+    overlay: Overlay.maybeOf(context, rootOverlay: true),
+    container: ProviderScope.containerOf(context, listen: false),
+  );
+
+  void _setError(String message) {
+    if (mounted && !_didPop) {
+      setState(() => _errorMessage = message);
+    }
   }
 
-  Future<void> _updatePassword() async {
-    if (!_formKey.currentState!.validate()) return;
+  void _reportFailure(
+    ForceUpgradeContextSnapshot snap,
+    String message,
+    KineticToastVariant variant,
+  ) {
+    _setError(message);
+    reportForceUpgradeToast(snap.overlay, message, variant);
+  }
 
-    final currentLang = ref.read(appLanguageProvider);
-    final colors = context.kinetic;
+  void _navigateToAuthWrapper(ForceUpgradeContextSnapshot snap) {
+    if (!mounted || _didPop) {
+      return;
+    }
+    if (pushForceUpgradeAuthWrapper(snap.navigator, snap.route)) {
+      _didPop = true;
+    }
+  }
 
+  void _invokeOnUpgraded(VoidCallback callback) {
+    if (!mounted || _didPop) {
+      return;
+    }
+    _didPop = true;
+    if (!invokeForceUpgradeCallback(callback)) {
+      _didPop = false;
+    }
+  }
+
+  Future<void> _logout() async {
+    if (_isBusy || _didComplete || _didPop) {
+      return;
+    }
+    final snap = _captureSnapshot();
+    final failMessage = forceUpgradeLogoutFailedText(snap.isVi);
+    final auth = safeForceUpgradeAuth();
+    if (auth == null) {
+      _reportFailure(snap, failMessage, KineticToastVariant.error);
+      return;
+    }
+    final initialUserId = auth.currentUser?.id;
+    setState(() {
+      _isSigningOut = true;
+      _errorMessage = null;
+    });
+    try {
+      final ok = await performForceUpgradeSignOut(auth, 'signOut failed');
+      if (!ok || auth.currentUser != null) {
+        _reportFailure(snap, failMessage, KineticToastVariant.error);
+        return;
+      }
+      clearForceUpgradeAccountState(snap.container, userId: initialUserId);
+      _navigateToAuthWrapper(snap);
+    } finally {
+      if (mounted && !_didPop) {
+        setState(() => _isSigningOut = false);
+      }
+    }
+  }
+
+  Future<bool> _signOutUpgradedUser(
+    GoTrueClient auth,
+    ForceUpgradeContextSnapshot snap,
+  ) async {
+    final ok = await performForceUpgradeSignOut(
+      auth,
+      'post-upgrade signOut failed',
+    );
+    if (!ok || auth.currentUser != null) {
+      _reportFailure(
+        snap,
+        forceUpgradePostSignOutFailedText(snap.isVi),
+        KineticToastVariant.warning,
+      );
+      return false;
+    }
+    return true;
+  }
+
+  void _completeAfterSignOut(ForceUpgradeContextSnapshot snap, String? userId) {
+    clearForceUpgradeAccountState(snap.container, userId: userId);
+    _didComplete = true;
+    reportForceUpgradeToast(
+      snap.overlay,
+      forceUpgradeSuccessText(snap.isVi),
+      KineticToastVariant.success,
+    );
+    final callback = widget.onUpgraded;
+    if (callback != null) {
+      _invokeOnUpgraded(callback);
+      return;
+    }
+    if (mounted) {
+      _navigateToAuthWrapper(snap);
+    }
+  }
+
+  Future<void> _finishUpgrade(
+    GoTrueClient auth,
+    ForceUpgradeContextSnapshot snap,
+    String? initialUserId,
+  ) async {
+    final postUserId = auth.currentUser?.id;
+    if (postUserId != null && postUserId != initialUserId) {
+      return;
+    }
+    TextInput.finishAutofillContext();
+    if (postUserId != null && !await _signOutUpgradedUser(auth, snap)) {
+      return;
+    }
+    _completeAfterSignOut(snap, initialUserId);
+  }
+
+  Future<void> _withLoading(Future<void> Function() task) async {
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
-
     try {
-      await Supabase.instance.client.auth.updateUser(
-        UserAttributes(
-          password: _passwordController.text,
-          data: {'password_upgraded_v1': true},
-        ),
-      );
-
-      // Sign out so user logs in with new credentials
-      await Supabase.instance.client.auth.signOut();
-
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            currentLang == AppLanguage.vi
-                ? 'Đã nâng cấp mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.'
-                : 'Password upgraded successfully! Please log in with your new password.',
-            style: KineticTypography.bodySmall.copyWith(color: colors.onPrimary),
-          ),
-          backgroundColor: colors.secondary,
-          duration: const Duration(seconds: 4),
-        ),
-      );
-
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AuthWrapper()),
-        (_) => false,
-      );
-    } on AuthException catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = e.message;
-        _isLoading = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = currentLang == AppLanguage.vi
-            ? 'Không thể cập nhật mật khẩu. Vui lòng thử lại.'
-            : 'Could not update password. Please try again.';
-        _isLoading = false;
-      });
+      await task();
+    } finally {
+      if (mounted && !_didPop) {
+        setState(() => _isLoading = false);
+      }
     }
   }
 
+  Future<void> _runPasswordUpdate(
+    GoTrueClient auth,
+    ForceUpgradeContextSnapshot snap,
+    String initialUserId,
+    String nextPassword,
+  ) async {
+    final fallback = forceUpgradeGenericErrorText(snap.isVi);
+    try {
+      await auth.updateUser(
+        UserAttributes(
+          password: nextPassword,
+          data: {'password_upgraded_v1': true},
+        ),
+      );
+      _didUpgradePassword = true;
+      _upgradedUserId = initialUserId;
+      await _finishUpgrade(auth, snap, initialUserId);
+    } on AuthException catch (error) {
+      _setError(
+        mapPasswordUpdateAuthError(
+          error.message,
+          isVi: snap.isVi,
+          fallback: fallback,
+        ),
+      );
+    } catch (error) {
+      logForceUpgradeError('update', error);
+      _setError(fallback);
+    }
+  }
+
+  Future<void> _updatePassword() async {
+    if (_isBusy || _didComplete || _didPop) {
+      return;
+    }
+    final snap = _captureSnapshot();
+    final auth = safeForceUpgradeAuth();
+    if (_didUpgradePassword) {
+      if (auth == null) {
+        _setError(forceUpgradeSessionExpiredText(snap.isVi));
+        return;
+      }
+      await _withLoading(() => _finishUpgrade(auth, snap, _upgradedUserId));
+      return;
+    }
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    final session = auth?.currentSession;
+    final initialUserId = auth?.currentUser?.id ?? session?.user.id;
+    if (auth == null || session == null || initialUserId == null) {
+      _setError(forceUpgradeSessionExpiredText(snap.isVi));
+      return;
+    }
+    final nextPassword = _passwordController.text;
+    await _withLoading(
+      () => _runPasswordUpdate(auth, snap, initialUserId, nextPassword),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final kinetic = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
-    final currentUser = Supabase.instance.client.auth.currentUser;
-    final username = (currentUser?.userMetadata?['username'] as String?) ??
-        currentUser?.email?.split('@').first;
+    final isVi = currentLang == AppLanguage.vi;
+    final username = resolveForceUpgradeUsername(safeForceUpgradeAuth());
 
-    final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-
-    return Scaffold(
-      backgroundColor: kinetic.background,
-      body: KineticGlasslineScaffoldBody(
-        showBottomScrim: false,
-        child: SafeArea(
-          bottom: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(hPad, 18, hPad, bottomInset + 28),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Top Row Header with Logout Button
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    TextButton.icon(
-                      onPressed: _logout,
-                      icon: BladeIcon(
-                        BladeIconName.logout,
-                        color: kinetic.error,
-                        size: 18,
-                      ),
-                      label: Text(
-                        currentLang == AppLanguage.vi
-                            ? 'Đăng xuất'
-                            : 'Log out',
-                        style: KineticTypography.label.copyWith(
-                          color: kinetic.error,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    TextButton.icon(
-                      onPressed: () {
-                        final next = currentLang == AppLanguage.vi
-                            ? AppLanguage.en
-                            : AppLanguage.vi;
-                        ref
-                            .read(appLanguageProvider.notifier)
-                            .setLanguage(next);
-                      },
-                      icon: Text(
-                        currentLang == AppLanguage.vi ? '🇻🇳' : '🇬🇧',
-                        style: const TextStyle(fontSize: 14),
-                      ),
-                      label: Text(
-                        currentLang == AppLanguage.vi ? 'Tiếng Việt' : 'English',
-                        style: KineticTypography.label.copyWith(
-                          color: kinetic.primary,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-
-                // Tertiary-tint medallion (board v2/v3: shield in a tint circle)
-                Center(
-                  child: Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: kinetic.tertiary.withValues(alpha: 0.12),
-                    ),
-                    child: BladeIcon(
-                      BladeIconName.shield,
-                      color: kinetic.tertiary,
-                      size: 30,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Security Title
-                Text(
-                  AppTranslations.get('mandatory_password_upgrade_title', currentLang).isEmpty
-                      ? (currentLang == AppLanguage.vi
-                          ? 'Yêu cầu nâng cấp mật khẩu'
-                          : 'Mandatory password upgrade')
-                      : AppTranslations.get('mandatory_password_upgrade_title', currentLang),
-                  textAlign: TextAlign.center,
-                  style: KineticTypography.headlineSmall.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: kinetic.textPrimary,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 8),
-
-                // Security Description Card
-                KineticCard(
-                  useLiquidGlass: true,
-                  borderRadius: 21,
-                  padding: const EdgeInsets.all(14),
-                  borderColor: kinetic.tertiary.withValues(alpha: 0.35),
-                  child: Text(
-                    currentLang == AppLanguage.vi
-                        ? 'Mật khẩu hiện tại của bạn chưa đủ mạnh. Để bảo vệ tài khoản theo quy chuẩn mới, bạn phải tạo mật khẩu mới (chữ hoa, chữ thường, số & ký tự đặc biệt) trước khi truy cập ứng dụng.'
-                        : 'Your current password does not meet the new security standards. Please create a new strong password (uppercase, lowercase, number & special char) before proceeding.',
-                    textAlign: TextAlign.center,
-                    style: KineticTypography.bodySmall.copyWith(
-                      color: kinetic.textSecondary,
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                KineticCard(
-                  useLiquidGlass: true,
-                  borderRadius: 21,
-                  padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                    // New Password Input
-                    _FieldLabel(
-                      currentLang == AppLanguage.vi ? 'Mật khẩu mới' : 'New password',
-                      color: kinetic.primary,
-                    ),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _passwordController,
-                      obscureText: _obscurePassword,
-                      onChanged: (_) => setState(() {}),
-                      style: KineticTypography.bodyMedium.copyWith(
-                        color: kinetic.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      validator: (val) =>
-                          validatePasswordStrict(val, currentLang, username: username),
-                      decoration: _inputDecoration(
-                        hintText: '••••••••',
-                        prefixIcon: BladeIconName.lock,
-                        kinetic: kinetic,
-                        suffixIcon: IconButton(
-                          icon: BladeIcon(
-                            BladeIconName.eye,
-                            color: kinetic.primary,
-                            size: 20,
-                          ),
-                          onPressed: () {
-                            setState(() => _obscurePassword = !_obscurePassword);
-                          },
-                        ),
-                      ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: kinetic.surface2,
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusLG,
-                        ),
-                        border: Border.all(color: kinetic.borderSubtle),
-                      ),
-                      child: PasswordSecurityMeter(
-                        password: _passwordController.text,
-                        lang: currentLang,
-                        username: username,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Confirm Password Input
-                    _FieldLabel(
-                      currentLang == AppLanguage.vi
-                          ? 'Xác nhận mật khẩu mới'
-                          : 'Confirm new password',
-                      color: kinetic.primary,
-                    ),
-                    const SizedBox(height: 8),
-                    TextFormField(
-                      controller: _confirmPasswordController,
-                      obscureText: _obscureConfirmPassword,
-                      style: KineticTypography.bodyMedium.copyWith(
-                        color: kinetic.textPrimary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      validator: (val) {
-                        if (val != _passwordController.text) {
-                          return AppTranslations.get('password_mismatch', currentLang);
-                        }
-                        return null;
-                      },
-                      decoration: _inputDecoration(
-                        hintText: '••••••••',
-                        prefixIcon: BladeIconName.lock,
-                        kinetic: kinetic,
-                        suffixIcon: IconButton(
-                          icon: BladeIcon(
-                            BladeIconName.eye,
-                            color: kinetic.primary,
-                            size: 20,
-                          ),
-                          onPressed: () {
-                            setState(
-                                () => _obscureConfirmPassword = !_obscureConfirmPassword);
-                          },
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    if (_errorMessage != null) ...[
-                      Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: kinetic.error.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: kinetic.error.withValues(alpha: 0.4)),
-                        ),
-                        child: Text(
-                          _errorMessage!,
-                          style: KineticTypography.bodySmall.copyWith(
-                            color: kinetic.error,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                    ],
-
-                    // Submit Button
-                    KineticButton(
-                      label: currentLang == AppLanguage.vi
-                          ? 'CẬP NHẬT & ĐĂNG NHẬP LẠI →'
-                          : 'UPDATE & LOG IN AGAIN →',
-                      icon: Icons.shield_rounded,
-                      isLoading: _isLoading,
-                      variant: KineticButtonVariant.primary,
-                      onPressed: _isLoading ? null : _updatePassword,
-                    ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        ),
+    return AuthAdaptiveShell(
+      eyebrow: isVi ? 'Bảo mật tài khoản' : 'Account security',
+      title: resolveForceUpgradeTitle(currentLang, isVi),
+      leadingAction: ForceUpgradeLogoutAction(
+        isVi: isVi,
+        enabled: !_isBusy && !_didComplete,
+        onLogout: _logout,
       ),
-    );
-  }
-
-  InputDecoration _inputDecoration({
-    required String hintText,
-    required BladeIconName prefixIcon,
-    required KineticColors kinetic,
-    Widget? suffixIcon,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-      hintStyle: TextStyle(
-        color: kinetic.textMuted.withValues(alpha: 0.5),
-        fontSize: 14,
-      ),
-      filled: true,
-      fillColor: kinetic.background,
-      prefixIcon: BladeIcon(prefixIcon, color: kinetic.primary, size: 20),
-      suffixIcon: suffixIcon,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: kinetic.borderSubtle),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: kinetic.primary, width: 1.5),
-      ),
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: kinetic.error),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: kinetic.error, width: 1.5),
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text, {required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: KineticTypography.unitLabel.copyWith(
-        color: color,
-        letterSpacing: 1.5,
+      scrollController: _scrollController,
+      child: ForceUpgradeFormCard(
+        formKey: _formKey,
+        passwordController: _passwordController,
+        confirmPasswordController: _confirmPasswordController,
+        passwordFocus: _passwordFocus,
+        confirmFocus: _confirmFocus,
+        lang: currentLang,
+        username: username,
+        isLoading: _isLoading,
+        isBusy: _isBusy,
+        didComplete: _didComplete,
+        obscurePassword: _obscurePassword,
+        obscureConfirmPassword: _obscureConfirmPassword,
+        errorMessage: _errorMessage,
+        onTogglePassword: () =>
+            setState(() => _obscurePassword = !_obscurePassword),
+        onToggleConfirmPassword: () =>
+            setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
+        onSubmit: _updatePassword,
       ),
     );
   }

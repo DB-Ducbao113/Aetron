@@ -1,33 +1,14 @@
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/kinetic_live_dock_buttons.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/kinetic_native_live_dock.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_hud_formatters.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_surface_helpers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// V5 control section of the record screen's flat bottom panel.
-/// The panel surface / top radius / top border are provided by
-/// RecordScreen; this widget renders only the controls row.
-///
-/// Layout (V5 board grammar):
-/// - Running: round lock button · one wide flat primary "Pause" ·
-///   round finish (flag) button. All pre-existing actions stay reachable.
-/// - Paused: round lock button · primary "Resume" · secondary "Finish"
-///   side by side.
-/// Every callback, haptic, semantics label and disabled condition is
-/// identical to the previous dock — presentation only.
 class KineticLiveControlDock extends StatelessWidget {
-  final bool isPaused;
-  final bool isLocked;
-  final bool isSaving;
-  final bool canToggle;
-  final bool isVi;
-  final VoidCallback onPauseResume;
-  final VoidCallback onStop;
-  final VoidCallback onToggleLock;
-  final bool isLargeMetricsMode;
-  final VoidCallback? onToggleMetricsMode;
-
   const KineticLiveControlDock({
     super.key,
     required this.isPaused,
@@ -40,403 +21,269 @@ class KineticLiveControlDock extends StatelessWidget {
     required this.onToggleLock,
     this.isLargeMetricsMode = false,
     this.onToggleMetricsMode,
+    this.controlHeight = KineticTokens.liveMotionControlMin,
   });
+
+  final bool isPaused;
+  final bool isLocked;
+  final bool isSaving;
+  final bool canToggle;
+  final bool isVi;
+  final VoidCallback onPauseResume;
+  final VoidCallback onStop;
+  final VoidCallback onToggleLock;
+  final bool isLargeMetricsMode;
+  final VoidCallback? onToggleMetricsMode;
+  final double controlHeight;
+
+  double get _effectiveHeight => controlHeight >= KineticTokens.minTouchTarget
+      ? controlHeight
+      : KineticTokens.liveMotionControlMin;
+
+  String _lockSemanticLabel() {
+    if (isVi) {
+      return isLocked ? 'Mở khóa màn hình' : 'Khóa màn hình';
+    }
+    return isLocked ? 'Unlock screen' : 'Lock screen';
+  }
+
+  String _finishSemanticLabel() {
+    if (isSaving) {
+      return isVi ? 'Đang lưu bài tập' : 'Saving workout';
+    }
+    return isVi ? 'Kết thúc bài tập' : 'Finish workout';
+  }
+
+  String _finishTextLabel() {
+    if (isSaving) {
+      return isVi ? 'Đang lưu' : 'Saving';
+    }
+    return isVi ? 'Kết thúc' : 'Finish';
+  }
+
+  void _triggerPauseResume() {
+    HapticFeedback.mediumImpact();
+    onPauseResume();
+  }
+
+  void _triggerStop() {
+    HapticFeedback.heavyImpact();
+    onStop();
+  }
+
+  void _triggerLock() {
+    HapticFeedback.heavyImpact();
+    onToggleLock();
+  }
+
+  Color _dockFill(
+    BuildContext context,
+    KineticColors colors, {
+    bool subtle = false,
+  }) {
+    final opaque =
+        colors.highContrast ||
+        NativeLiquidGlass.increaseContrastOf(context) ||
+        NativeLiquidGlass.reduceTransparencyOf(context);
+    if (!opaque && GlassSurfaceScope.isInsideGlass(context)) {
+      return colors.glassInnerSurface(context, subtle: subtle);
+    }
+    return subtle ? colors.surface3 : colors.surface2;
+  }
+
+  Widget _buildLockCircle(BuildContext context, bool highContrast) {
+    final colors = context.kinetic;
+    final lockedBg = colors.glassInnerTint(
+      context,
+      colors.primary,
+      opaqueFallback: colors.primaryTint,
+    );
+    final bg = isLocked ? lockedBg : _dockFill(context, colors);
+    final defaultBorder = highContrast
+        ? colors.borderControl
+        : colors.glassInnerBorder(context);
+    final border = isLocked ? colors.primary : defaultBorder;
+    return RecordDockCircleButton(
+      size: _effectiveHeight,
+      semanticLabel: _lockSemanticLabel(),
+      backgroundColor: bg,
+      borderColor: border,
+      borderWidth: highContrast || isLocked ? 1.4 : 0.5,
+      emphasis: isLocked,
+      onTap: _triggerLock,
+      icon: BladeIcon(
+        BladeIconName.lock,
+        size: 20,
+        color: isLocked ? colors.primary : colors.textPrimary,
+      ),
+    );
+  }
+
+  Widget _buildFinishCircle(BuildContext context, bool highContrast) {
+    final colors = context.kinetic;
+    final dangerInk = resolveRecordDangerInk(
+      colors,
+      highContrast: highContrast,
+    );
+    final label = _finishSemanticLabel();
+    final border = highContrast ? dangerInk : dangerInk.withValues(alpha: 0.45);
+    return RecordDockCircleButton(
+      size: _effectiveHeight,
+      semanticLabel: label,
+      tooltip: label,
+      backgroundColor: _dockFill(context, colors),
+      borderColor: border,
+      borderWidth: highContrast ? 1.5 : 0.5,
+      onTap: isSaving ? null : _triggerStop,
+      icon: isSaving
+          ? KineticActivitySpinner(color: dangerInk, size: 18)
+          : BladeIcon(BladeIconName.flag, size: 20, color: dangerInk),
+    );
+  }
+
+  Widget _buildPauseCapsule(BuildContext context, bool highContrast) {
+    final colors = context.kinetic;
+    final enabled = canToggle && !isSaving;
+    final bg = _dockFill(context, colors, subtle: !enabled);
+    final fg = enabled ? colors.textPrimary : colors.textSecondary;
+    final border = highContrast
+        ? colors.borderControl
+        : colors.glassInnerBorder(context, strong: true);
+    return RecordDockCapsuleButton(
+      height: _effectiveHeight,
+      label: isVi ? 'Tạm dừng' : 'Pause',
+      semanticLabel: isVi ? 'Tạm dừng bài tập' : 'Pause workout',
+      backgroundColor: bg,
+      foregroundColor: fg,
+      borderColor: border,
+      borderWidth: highContrast ? 1.5 : 0.5,
+      leading: BladeIcon(BladeIconName.pause, size: 20, color: fg),
+      onTap: enabled ? _triggerPauseResume : null,
+    );
+  }
+
+  Widget _buildResumeCapsule(BuildContext context, bool highContrast) {
+    final colors = context.kinetic;
+    final enabled = canToggle && !isSaving;
+    final bg = enabled
+        ? colors.accentFill
+        : _dockFill(context, colors, subtle: true);
+    final fg = enabled ? const Color(0xFFFFFFFF) : colors.textSecondary;
+    final baseBorder = enabled ? bg : colors.glassInnerBorder(context);
+    final border = highContrast ? colors.borderControl : baseBorder;
+    return RecordDockCapsuleButton(
+      height: _effectiveHeight,
+      label: isVi ? 'Tiếp tục' : 'Resume',
+      semanticLabel: isVi ? 'Tiếp tục bài tập' : 'Resume workout',
+      backgroundColor: bg,
+      foregroundColor: fg,
+      borderColor: border,
+      borderWidth: highContrast ? 1.5 : 0.5,
+      leading: BladeIcon(BladeIconName.play, size: 20, color: fg),
+      onTap: enabled ? _triggerPauseResume : null,
+    );
+  }
+
+  Widget _buildFinishCapsule(BuildContext context, bool highContrast) {
+    final colors = context.kinetic;
+    final dangerInk = resolveRecordDangerInk(
+      colors,
+      highContrast: highContrast,
+    );
+    final border = highContrast ? dangerInk : dangerInk.withValues(alpha: 0.48);
+    return RecordDockCapsuleButton(
+      height: _effectiveHeight,
+      label: _finishTextLabel(),
+      semanticLabel: _finishSemanticLabel(),
+      backgroundColor: _dockFill(context, colors),
+      foregroundColor: dangerInk,
+      borderColor: border,
+      borderWidth: highContrast ? 1.5 : 0.5,
+      withTouchFinish: true,
+      leading: isSaving
+          ? KineticActivitySpinner(color: dangerInk, size: 18)
+          : BladeIcon(BladeIconName.flag, size: 19, color: dangerInk),
+      onTap: isSaving ? null : _triggerStop,
+    );
+  }
+
+  Widget _buildPausedActions(
+    BuildContext context,
+    bool highContrast, {
+    required bool stacked,
+  }) {
+    final resume = _buildResumeCapsule(context, highContrast);
+    final finish = _buildFinishCapsule(context, highContrast);
+    if (stacked) {
+      return Expanded(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [resume, const SizedBox(height: 8), finish],
+        ),
+      );
+    }
+    return Expanded(
+      child: Row(
+        children: [
+          Expanded(flex: 3, child: resume),
+          const SizedBox(width: 12),
+          Expanded(flex: 2, child: finish),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-
-    if (NativeLiquidGlass.enabledOf(context) && !isSaving) {
-      return _buildNativeDock(context, colors);
-    }
-
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Row(
-          children: [
-            // 1. Sweat-proof Screen Lock Button (round icon button)
-            _buildLockButton(colors),
-            const SizedBox(width: 10),
-
-            if (isSaving) ...[
-              Expanded(child: _buildFinishButton(colors)),
-            ] else if (!isPaused) ...[
-              // 2. One wide flat primary Pause button
-              Expanded(child: _buildPauseButton(colors)),
-              const SizedBox(width: 10),
-
-              // 3. Finish as a round icon button while running
-              _buildFinishIconButton(colors),
-            ] else ...[
-              // 2'. Primary Resume
-              Expanded(flex: 3, child: _buildResumeButton(colors)),
-              const SizedBox(width: 10),
-
-              // 3'. Secondary Finish (labeled) while paused
-              Expanded(flex: 2, child: _buildFinishButton(colors)),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNativeDock(BuildContext context, KineticColors colors) {
-    Widget action({
-      required String label,
-      required String symbol,
-      required VoidCallback onTap,
-      bool prominent = false,
-      bool destructive = false,
-      bool enabled = true,
-      int flex = 1,
-    }) {
-      final button = SizedBox(
-        height: KineticTokens.liveControlHeight,
-        child: NativeGlassControl(
-          properties: {
-            'kind': 'action',
-            'label': label,
-            'symbol': symbol,
-            'prominent': prominent,
-            'destructive': destructive,
-            'enabled': enabled,
-            'accent': colors.primary.toARGB32(),
-            'foreground': destructive
-                ? colors.tertiary.toARGB32()
-                : colors.textPrimary.toARGB32(),
-            'dark': colors.isDark,
-            'reduceMotion': KineticTokens.reduceMotionOf(context),
-          },
-          onTap: (_) => onTap(),
-        ),
+    final canUseNative =
+        !colors.highContrast &&
+        NativeLiquidGlass.enabledOf(context) &&
+        !GlassSurfaceScope.isInsideGlass(context) &&
+        !isSaving;
+    if (canUseNative) {
+      return KineticNativeLiveDock(
+        isPaused: isPaused,
+        isLocked: isLocked,
+        canToggle: canToggle,
+        isVi: isVi,
+        controlHeight: _effectiveHeight,
+        onPauseResume: onPauseResume,
+        onStop: onStop,
+        onToggleLock: onToggleLock,
       );
-      return flex == 1 ? button : Expanded(flex: flex, child: button);
     }
-
-    final lock = KineticGlassIconButton(
-      label: isVi
-          ? (isLocked ? 'Mở khóa màn hình' : 'Khóa màn hình')
-          : (isLocked ? 'Unlock screen' : 'Lock screen'),
-      icon: BladeIcon(
-        BladeIconName.lock,
-        size: 18,
-        color: isLocked ? colors.primary : colors.textPrimary,
-      ),
-      active: isLocked,
-      size: KineticTokens.liveControlHeight,
-      onPressed: () {
-        HapticFeedback.heavyImpact();
-        onToggleLock();
-      },
-    );
-
-    final finishIcon = KineticGlassIconButton(
-      label: isVi ? 'Kết thúc bài tập' : 'Finish workout',
-      icon: BladeIcon(BladeIconName.flag, size: 18, color: colors.tertiary),
-      size: KineticTokens.liveControlHeight,
-      onPressed: () {
-        HapticFeedback.heavyImpact();
-        onStop();
-      },
-    );
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
+    final shouldStack = shouldStackRecordActions(context);
 
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-        child: Row(
-          children: [
-            lock,
-            const SizedBox(width: 10),
-            if (!isPaused) ...[
-              Expanded(
-                child: action(
-                  label: isVi ? 'Tạm dừng' : 'Pause',
-                  symbol: 'pause.fill',
-                  prominent: true,
-                  enabled: canToggle,
-                  onTap: () {
-                    if (!canToggle) return;
-                    HapticFeedback.mediumImpact();
-                    onPauseResume();
-                  },
-                ),
-              ),
-              const SizedBox(width: 10),
-              finishIcon,
-            ] else ...[
-              action(
-                label: isVi ? 'Tiếp tục' : 'Resume',
-                symbol: 'play.fill',
-                prominent: true,
-                enabled: canToggle,
-                flex: 3,
-                onTap: () {
-                  if (!canToggle) return;
-                  HapticFeedback.mediumImpact();
-                  onPauseResume();
-                },
-              ),
-              const SizedBox(width: 10),
-              action(
-                label: isVi ? 'Kết thúc' : 'Finish',
-                symbol: 'flag.fill',
-                destructive: true,
-                flex: 2,
-                onTap: () {
-                  HapticFeedback.heavyImpact();
-                  onStop();
-                },
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLockButton(KineticColors colors) {
-    return Semantics(
-      label: isVi
-          ? (isLocked ? 'Mở khóa màn hình' : 'Khóa màn hình')
-          : (isLocked ? 'Unlock screen' : 'Lock screen'),
-      button: true,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.heavyImpact();
-            onToggleLock();
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final stackPaused = shouldStack || constraints.maxWidth < 308;
+            return Row(
+              children: [
+                _buildLockCircle(context, highContrast),
+                const SizedBox(width: 12),
+                if (isSaving)
+                  Expanded(child: _buildFinishCapsule(context, highContrast))
+                else if (!isPaused) ...[
+                  Expanded(child: _buildPauseCapsule(context, highContrast)),
+                  const SizedBox(width: 12),
+                  _buildFinishCircle(context, highContrast),
+                ] else
+                  _buildPausedActions(
+                    context,
+                    highContrast,
+                    stacked: stackPaused,
+                  ),
+              ],
+            );
           },
-          customBorder: const CircleBorder(),
-          child: KineticTouchFinish(
-            radius: KineticTokens.liveControlHeight / 2,
-            emphasis: isLocked,
-            child: Container(
-              width: KineticTokens.liveControlHeight,
-              height: KineticTokens.liveControlHeight,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isLocked
-                    ? colors.primary.withValues(alpha: 0.2)
-                    : colors.surface2,
-                border: Border.all(
-                  color: isLocked ? colors.primary : colors.borderSubtle,
-                  width: 1.2,
-                ),
-              ),
-              child: Center(
-                child: BladeIcon(
-                  BladeIconName.lock,
-                  size: 18,
-                  color: isLocked ? colors.primary : colors.textPrimary,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPauseButton(KineticColors colors) {
-    return SizedBox(
-      height: KineticTokens.liveControlHeight,
-      child: Semantics(
-        label: isVi ? 'Tạm dừng bài tập' : 'Pause workout',
-        button: true,
-        child: ElevatedButton.icon(
-          onPressed: canToggle && !isSaving
-              ? () {
-                  HapticFeedback.mediumImpact();
-                  onPauseResume();
-                }
-              : null,
-          icon: BladeIcon(
-            BladeIconName.pause,
-            size: 20,
-            color: colors.onPrimary,
-          ),
-          label: Text(
-            isVi ? 'Tạm dừng' : 'Pause',
-            style: KineticTypography.unitLabel.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.0,
-            ),
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: colors.primary,
-            foregroundColor: colors.onPrimary,
-            elevation: 0,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildResumeButton(KineticColors colors) {
-    return SizedBox(
-      height: KineticTokens.liveControlHeight,
-      child: Semantics(
-        label: isVi ? 'Tiếp tục bài tập' : 'Resume workout',
-        button: true,
-        child: ElevatedButton.icon(
-          onPressed: canToggle && !isSaving
-              ? () {
-                  HapticFeedback.mediumImpact();
-                  onPauseResume();
-                }
-              : null,
-          icon: BladeIcon(
-            BladeIconName.play,
-            size: 20,
-            color: colors.onPrimary,
-          ),
-          label: Text(
-            isVi ? 'Tiếp tục' : 'Resume',
-            style: KineticTypography.unitLabel.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.0,
-            ),
-          ),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: colors.primary,
-            foregroundColor: colors.onPrimary,
-            elevation: 0,
-            shadowColor: Colors.transparent,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFinishIconButton(KineticColors colors) {
-    return Semantics(
-      label: isVi ? 'Kết thúc bài tập' : 'Finish workout',
-      button: true,
-      excludeSemantics: true,
-      child: Tooltip(
-        message: isVi ? 'Kết thúc bài tập' : 'Finish workout',
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: isSaving
-                ? null
-                : () {
-                    HapticFeedback.heavyImpact();
-                    onStop();
-                  },
-            customBorder: const CircleBorder(),
-            child: KineticTouchFinish(
-              radius: 27,
-              enabled: !isSaving,
-              child: Container(
-                width: KineticTokens.liveControlHeight,
-                height: KineticTokens.liveControlHeight,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.surface2,
-                  border: Border.all(color: colors.tertiary, width: 1.4),
-                ),
-                child: Center(
-                  child: isSaving
-                      ? SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.2,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              colors.tertiary,
-                            ),
-                          ),
-                        )
-                      : BladeIcon(
-                          BladeIconName.flag,
-                          size: 18,
-                          color: colors.tertiary,
-                        ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFinishButton(KineticColors colors) {
-    return SizedBox(
-      height: KineticTokens.liveControlHeight,
-      child: Semantics(
-        label: isVi ? 'Kết thúc bài tập' : 'Finish workout',
-        button: true,
-        excludeSemantics: true,
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: isSaving
-                ? null
-                : () {
-                    HapticFeedback.heavyImpact();
-                    onStop();
-                  },
-            borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-            child: KineticTouchFinish(
-              radius: KineticTokens.radiusPill,
-              enabled: !isSaving,
-              child: AnimatedContainer(
-                duration: KineticTokens.motionTab,
-                decoration: BoxDecoration(
-                  color: colors.surface2,
-                  borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-                  border: Border.all(color: colors.borderStrong, width: 1.5),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (isSaving)
-                      SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            colors.tertiary,
-                          ),
-                        ),
-                      )
-                    else
-                      BladeIcon(
-                        BladeIconName.flag,
-                        size: 18,
-                        color: colors.tertiary,
-                      ),
-                    const SizedBox(width: 6),
-                    Text(
-                      isSaving
-                          ? (isVi ? 'Đang lưu' : 'Saving')
-                          : (isVi ? 'Kết thúc' : 'Finish'),
-                      style: KineticTypography.unitLabel.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: colors.tertiary,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
         ),
       ),
     );

@@ -4,10 +4,10 @@
     "start_url": "/",
     "scope": "/",
     "display": "standalone",
-    "background_color": "#0A0D1C",
-    "theme_color": "#0A0D1C",
+    "background_color": "#EEF2F8",
+    "theme_color": "#0E58BE",
     "description": "Aetron, a modern fitness tracking app for workouts, goals, history, and progress.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

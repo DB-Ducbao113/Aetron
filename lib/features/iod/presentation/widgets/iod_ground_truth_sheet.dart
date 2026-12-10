@@ -1,19 +1,27 @@
+import 'dart:async';
+
+import 'package:fitness_exercise_application/features/iod/domain/models/indoor_outdoor_state.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod/iod_qa_mode_banner.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod_ground_truth_components.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../domain/models/indoor_outdoor_state.dart';
-import '../providers/iod_controller.dart';
+const EdgeInsets _kSheetPadding = EdgeInsets.fromLTRB(
+  KineticTokens.spaceMD,
+  KineticTokens.spaceSM,
+  KineticTokens.spaceMD,
+  KineticTokens.spaceLG,
+);
 
-/// Interactive modal sheet to manually tag ground truth during real-world field trials.
 class IodGroundTruthSheet extends ConsumerStatefulWidget {
-  final bool isVi;
+  const IodGroundTruthSheet({super.key, this.isVi = true});
 
-  const IodGroundTruthSheet({
-    super.key,
-    this.isVi = true,
-  });
+  final bool isVi;
 
   @override
   ConsumerState<IodGroundTruthSheet> createState() =>
@@ -23,6 +31,7 @@ class IodGroundTruthSheet extends ConsumerStatefulWidget {
 class _IodGroundTruthSheetState extends ConsumerState<IodGroundTruthSheet> {
   final TextEditingController _noteController = TextEditingController();
   bool _isExporting = false;
+  bool _isClosing = false;
 
   @override
   void dispose() {
@@ -30,345 +39,236 @@ class _IodGroundTruthSheetState extends ConsumerState<IodGroundTruthSheet> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final iodState = ref.watch(iodControllerProvider);
-    final prediction = iodState.currentPrediction;
-    final activeGt = iodState.activeGroundTruth;
-    final snapshot = iodState.latestSnapshot;
-    final sensorReadings = [
-      if (snapshot?.top4Cn0DbHz case final cn0?)
-        'GNSS ${cn0.toStringAsFixed(0)} dB-Hz',
-      if (snapshot?.horizontalAccuracy case final accuracy?)
-        'GPS ±${accuracy.toStringAsFixed(0)} m',
-      if (snapshot?.ambientLux case final light?)
-        'LUX ${light.toStringAsFixed(0)} lx',
-      if (snapshot?.pressureHpa case final pressure?)
-        '${pressure.toStringAsFixed(1)} hPa',
-    ];
+  void _closeSheet() {
+    if (_isClosing || !mounted) {
+      return;
+    }
+    final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
+    final navigator = Navigator.of(context);
+    if (!isCurrent || !navigator.mounted || !navigator.canPop()) {
+      return;
+    }
+    _isClosing = true;
+    navigator.pop();
+  }
 
-    return KineticGlassBottomSheet(
-      floating: true,
-      borderRadius: 26,
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Title
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  widget.isVi
-                      ? 'Đánh dấu Môi trường (Ground Truth)'
-                      : 'Mark Ground Truth Environment',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.close, color: Colors.white54, size: 20),
-                onPressed: () => Navigator.of(context).pop(),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-
-          // Diagnostic Card
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1E212A),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: prediction.state.color.withValues(alpha: 0.3),
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'AI: ${prediction.state.localizedLabel(widget.isVi)} (${(prediction.confidence * 100).toStringAsFixed(0)}%)',
-                      style: TextStyle(
-                        color: prediction.state.color,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13,
-                      ),
-                    ),
-                    Text(
-                      '${prediction.inferenceLatencyMs}ms | ${iodState.totalSamplesCount} samples',
-                      style: const TextStyle(color: Colors.white54, fontSize: 11),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  prediction.reasoningSummary,
-                  style: const TextStyle(
-                    color: Colors.white70,
-                    fontSize: 11,
-                    fontFamily: 'monospace',
-                  ),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (sensorReadings.isNotEmpty) ...[
-                  const SizedBox(height: KineticTokens.spaceXXS),
-                  Text(
-                    sensorReadings.join(' · '),
-                    style: KineticTypography.bodySmall.copyWith(
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Quick Label Chips
-          Text(
-            widget.isVi
-                ? 'CHỌN NHÃN MÔI TRƯỜNG THỰC TẾ:'
-                : 'SELECT REFERENCE GROUND TRUTH:',
-            style: TextStyle(
-              color: Colors.white.withValues(alpha: 0.5),
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.5,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              _buildGroundTruthChip(
-                env: GroundTruthEnvironment.indoor,
-                icon: Icons.roofing_rounded,
-                color: const Color(0xFF3B82F6),
-                activeGt: activeGt,
-              ),
-              _buildGroundTruthChip(
-                env: GroundTruthEnvironment.outdoor,
-                icon: Icons.wb_sunny_rounded,
-                color: const Color(0xFF10B981),
-                activeGt: activeGt,
-              ),
-              _buildGroundTruthChip(
-                env: GroundTruthEnvironment.transition,
-                icon: Icons.door_sliding_rounded,
-                color: const Color(0xFFF59E0B),
-                activeGt: activeGt,
-              ),
-              _buildGroundTruthChip(
-                env: GroundTruthEnvironment.urbanCanyon,
-                icon: Icons.location_city_rounded,
-                color: const Color(0xFF8B5CF6),
-                activeGt: activeGt,
-              ),
-              _buildGroundTruthChip(
-                env: GroundTruthEnvironment.nearWindow,
-                icon: Icons.window_rounded,
-                color: const Color(0xFF06B6D4),
-                activeGt: activeGt,
-              ),
-              _buildGroundTruthChip(
-                env: GroundTruthEnvironment.coveredOutdoor,
-                icon: Icons.deck_rounded,
-                color: const Color(0xFF14B8A6),
-                activeGt: activeGt,
-              ),
-              _buildGroundTruthChip(
-                env: GroundTruthEnvironment.stationary,
-                icon: Icons.pause_circle_outline_rounded,
-                color: const Color(0xFFEC4899),
-                activeGt: activeGt,
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Note Field
-          TextField(
-            controller: _noteController,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
-            decoration: InputDecoration(
-              hintText: widget.isVi
-                  ? 'Ghi chú bổ sung (VD: Qua cửa kính, xuống hầm)'
-                  : 'Add context note (e.g. glass door, basement)',
-              hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
-              filled: true,
-              fillColor: const Color(0xFF1E212A),
-              isDense: true,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Action Buttons: Export & Close
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _isExporting ? null : _exportData,
-                  icon: _isExporting
-                      ? const SizedBox(
-                          width: 14,
-                          height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.share_rounded, size: 16),
-                  label: Text(
-                    widget.isVi ? 'Xuất CSV / JSON' : 'Export Data',
-                    style: const TextStyle(fontSize: 12),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF10B981),
-                    side: const BorderSide(color: Color(0xFF10B981)),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF3B82F6),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                  child: Text(
-                    widget.isVi ? 'Hoàn tất' : 'Done',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    ),
+  void _selectGroundTruth(GroundTruthEnvironment env) {
+    final trimmed = _noteController.text.trim();
+    unawaited(
+      ref
+          .read(iodControllerProvider.notifier)
+          .markGroundTruth(env, note: trimmed.isNotEmpty ? trimmed : null),
     );
   }
 
-  Widget _buildGroundTruthChip({
-    required GroundTruthEnvironment env,
-    required IconData icon,
-    required Color color,
-    required GroundTruthEnvironment? activeGt,
-  }) {
-    final isSelected = activeGt == env;
+  Rect _fallbackShareOrigin() {
+    final viewport = MediaQuery.sizeOf(context);
+    final cx = viewport.width.isFinite && viewport.width > 0.0
+        ? viewport.width / 2.0
+        : 0.5;
+    final cy = viewport.height.isFinite && viewport.height > 0.0
+        ? viewport.height / 2.0
+        : 0.5;
+    return Rect.fromCenter(center: Offset(cx, cy), width: 1.0, height: 1.0);
+  }
 
-    return InkWell(
-      onTap: () {
-        ref.read(iodControllerProvider.notifier).markGroundTruth(
-              env,
-              note: _noteController.text.trim().isNotEmpty
-                  ? _noteController.text.trim()
-                  : null,
-            );
-      },
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? color.withValues(alpha: 0.3)
-              : const Color(0xFF1E212A),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected ? color : Colors.white.withValues(alpha: 0.1),
-            width: isSelected ? 1.5 : 1.0,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              size: 14,
-              color: isSelected ? color : Colors.white60,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              env.localizedLabel(widget.isVi),
-              style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white70,
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+  Rect _resolveShareOrigin() {
+    final renderObject = context.findRenderObject();
+    if (renderObject is RenderBox && renderObject.hasSize) {
+      final size = renderObject.size;
+      final hasArea =
+          size.width.isFinite &&
+          size.height.isFinite &&
+          size.width > 0.0 &&
+          size.height > 0.0;
+      if (hasArea) {
+        final origin = renderObject.localToGlobal(Offset.zero);
+        if (origin.dx.isFinite && origin.dy.isFinite) {
+          return origin & size;
+        }
+      }
+    }
+    return _fallbackShareOrigin();
+  }
+
+  void _showToast(
+    OverlayState? overlay,
+    String message,
+    KineticToastVariant variant,
+  ) {
+    if (overlay == null || !overlay.mounted) {
+      return;
+    }
+    KineticToast.showOnOverlay(overlay, message, variant: variant);
+  }
+
+  void _addExportFile(List<XFile> files, String? path) {
+    if (path != null && path.isNotEmpty) {
+      files.add(XFile(path));
+    }
+  }
+
+  Future<List<XFile>?> _collectExportFiles() async {
+    final notifier = ref.read(iodControllerProvider.notifier);
+    final csvPath = await notifier.exportCsv();
+    if (!mounted || _isClosing) {
+      return null;
+    }
+    final jsonPath = await notifier.exportJson();
+    if (!mounted || _isClosing) {
+      return null;
+    }
+    final files = <XFile>[];
+    _addExportFile(files, csvPath);
+    _addExportFile(files, jsonPath);
+    return files;
   }
 
   Future<void> _exportData() async {
+    if (_isExporting || _isClosing) {
+      return;
+    }
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final shareOrigin = _resolveShareOrigin();
+    final emptyMsg = widget.isVi
+        ? 'Chưa có dữ liệu phiên để xuất.'
+        : 'No session data to export yet.';
+    final errorMsg = widget.isVi
+        ? 'Không thể xuất dữ liệu. Vui lòng thử lại.'
+        : 'Unable to export data. Please try again.';
     setState(() => _isExporting = true);
     try {
-      final csvPath =
-          await ref.read(iodControllerProvider.notifier).exportCsv();
-      final jsonPath =
-          await ref.read(iodControllerProvider.notifier).exportJson();
-
-      final files = <XFile>[];
-      if (csvPath != null) files.add(XFile(csvPath));
-      if (jsonPath != null) files.add(XFile(jsonPath));
-
-      if (files.isNotEmpty) {
-        await Share.shareXFiles(
-          files,
-          text: 'Aetron IOD Benchmark Dataset (${files.length} files)',
-        );
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                widget.isVi
-                    ? 'Chưa có dữ liệu phiên để xuất.'
-                    : 'No session data to export yet.',
-              ),
-            ),
-          );
-        }
+      final files = await _collectExportFiles();
+      if (files == null) {
+        return;
       }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Export error: $e')),
-        );
+      if (files.isEmpty) {
+        _showToast(overlay, emptyMsg, KineticToastVariant.info);
+        return;
       }
+      await Share.shareXFiles(
+        files,
+        text: 'Aetron Benchmark Dataset (${files.length})',
+        sharePositionOrigin: shareOrigin,
+      );
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('IOD export failed: ${error.runtimeType}');
+      }
+      _showToast(overlay, errorMsg, KineticToastVariant.error);
     } finally {
-      if (mounted) setState(() => _isExporting = false);
+      if (mounted) {
+        setState(() => _isExporting = false);
+      }
     }
+  }
+
+  Widget _buildActions(BuildContext context, double maxWidth) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final stackVertically =
+        maxWidth < 340.0 || (textScale.isFinite && textScale >= 1.35);
+    final exportBtn = KineticButton(
+      label: widget.isVi ? 'Xuất CSV / JSON' : 'Export Data',
+      icon: BladeIcon.iconDataFor(BladeIconName.share),
+      variant: KineticButtonVariant.secondary,
+      isLoading: _isExporting,
+      preferNativeGlass: false,
+      onPressed: _isExporting ? null : _exportData,
+    );
+    final doneBtn = KineticButton(
+      label: widget.isVi ? 'Hoàn tất' : 'Done',
+      variant: KineticButtonVariant.primary,
+      preferNativeGlass: false,
+      onPressed: _closeSheet,
+    );
+    if (stackVertically) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          doneBtn,
+          const SizedBox(height: KineticTokens.spaceXS),
+          exportBtn,
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: exportBtn),
+        const SizedBox(width: KineticTokens.spaceSM),
+        Expanded(child: doneBtn),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.kinetic;
+    final title = widget.isVi
+        ? 'Đánh dấu Môi trường (Ground Truth)'
+        : 'Mark Ground Truth Environment';
+    final sectionLabel = widget.isVi
+        ? 'CHỌN NHÃN MÔI TRƯỜNG THỰC TẾ:'
+        : 'SELECT REFERENCE GROUND TRUTH:';
+    final noteHint = widget.isVi
+        ? 'Ghi chú bổ sung (VD: Qua cửa kính, xuống hầm)'
+        : 'Add context note (e.g. glass door, basement)';
+
+    return KineticGlassBottomSheet(
+      floating: true,
+      borderRadius: KineticTokens.radiusPartialSheet,
+      showCloseButton: true,
+      onClose: _closeSheet,
+      padding: _kSheetPadding,
+      child: LayoutBuilder(
+        builder: (context, constraints) => SingleChildScrollView(
+          primary: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              IodQaModeBanner(isVi: widget.isVi),
+              const SizedBox(height: KineticTokens.spaceXS),
+              Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  style: KineticTypography.sectionTitle.copyWith(
+                    color: colors.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(height: KineticTokens.spaceXS),
+              IodLiveDiagnosticSection(isVi: widget.isVi),
+              const SizedBox(height: KineticTokens.spaceMD),
+              Semantics(
+                header: true,
+                child: Text(
+                  sectionLabel,
+                  style: KineticTypography.sectionEyebrow.copyWith(
+                    color: colors.textMutedOnGlass,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+              ),
+              const SizedBox(height: KineticTokens.spaceXS),
+              IodGroundTruthChipSelector(
+                isVi: widget.isVi,
+                onSelect: _selectGroundTruth,
+              ),
+              const SizedBox(height: KineticTokens.spaceSM),
+              KineticTextField(
+                controller: _noteController,
+                placeholder: noteHint,
+                semanticsLabel: noteHint,
+                clearable: true,
+                borderRadius: KineticTokens.radiusMD,
+              ),
+              const SizedBox(height: KineticTokens.spaceMD),
+              _buildActions(context, constraints.maxWidth),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

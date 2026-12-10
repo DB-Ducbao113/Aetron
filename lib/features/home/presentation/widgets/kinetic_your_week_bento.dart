@@ -1,9 +1,10 @@
+import 'package:fitness_exercise_application/features/home/presentation/widgets/streak_week_strip.dart';
+import 'package:fitness_exercise_application/features/home/presentation/widgets/weekly_goal_progress_bar.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_lucide/flutter_lucide.dart';
 
 class KineticYourWeekBento extends StatelessWidget {
   final double weeklyDistanceKm;
@@ -12,14 +13,10 @@ class KineticYourWeekBento extends StatelessWidget {
   final int targetWorkoutCount;
   final String dateRangeText;
   final VoidCallback? onSetGoalTap;
+  final VoidCallback? onWeekStripTap;
   final bool isVi;
   final bool useMetricUnits;
-
-  /// Active ISO weekdays (`DateTime.monday == 1` .. `DateTime.sunday == 7`)
-  /// completed during the current week.
   final Set<int> activeWeekdays;
-
-  /// Optional goal-aligned display override (when goal is workouts or calories).
   final double? goalCurrent;
   final bool goalUnavailable;
   final double? goalTarget;
@@ -33,6 +30,7 @@ class KineticYourWeekBento extends StatelessWidget {
     this.targetWorkoutCount = 5,
     required this.dateRangeText,
     this.onSetGoalTap,
+    this.onWeekStripTap,
     this.isVi = true,
     this.useMetricUnits = true,
     this.activeWeekdays = const <int>{},
@@ -42,40 +40,151 @@ class KineticYourWeekBento extends StatelessWidget {
     this.goalUnit,
   });
 
+  String _goalSubtitle(String unit) => switch (unit.trim().toLowerCase()) {
+    'kcal' => isVi ? 'Calo tuần này' : "This week's calories",
+    'buổi' ||
+    'sessions' ||
+    'session' => isVi ? 'Số buổi tuần này' : "This week's workouts",
+    _ => isVi ? 'Quãng đường tuần này' : "This week's distance",
+  };
+
+  Widget _responsivePair(
+    bool stacked,
+    Widget leading,
+    Widget trailing, {
+    bool expandTrailing = false,
+  }) {
+    if (stacked) {
+      return Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [leading, trailing],
+      );
+    }
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Flexible(
+          flex: 3,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            child: leading,
+          ),
+        ),
+        if (expandTrailing) Flexible(flex: 2, child: trailing) else trailing,
+      ],
+    );
+  }
+
+  Widget _buildHeader(
+    KineticColors colors,
+    TargetPlatform platform,
+    bool stacked,
+    int percent,
+  ) {
+    final title = Semantics(
+      header: true,
+      child: Text(
+        isVi ? 'Mục tiêu tuần' : 'Weekly goal',
+        style: KineticTypography.sectionTitleOf(colors),
+      ),
+    );
+    final rawStatus = isVi ? '$percent% hoàn thành' : '$percent% complete';
+    final statusText = goalUnavailable ? '—' : rawStatus;
+    final unavailableLabel = isVi
+        ? 'Tiến độ chưa có dữ liệu'
+        : 'Progress unavailable';
+    final status = Semantics(
+      label: goalUnavailable ? unavailableLabel : statusText,
+      child: ExcludeSemantics(
+        child: Text(
+          statusText,
+          textAlign: stacked ? TextAlign.start : TextAlign.end,
+          style: KineticTypography.tabular(
+            KineticTypography.caption.copyWith(
+              color: colors.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+            platform: platform,
+          ),
+        ),
+      ),
+    );
+    return _responsivePair(stacked, title, status, expandTrailing: true);
+  }
+
+  Widget _buildAdjustButton(KineticColors colors) {
+    final label = isVi ? 'Điều chỉnh' : 'Adjust';
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: onSetGoalTap != null,
+      label: label,
+      child: KineticPressable(
+        onTap: onSetGoalTap,
+        pressedOpacity: 0.48,
+        minWidth: KineticTokens.minTouchTarget,
+        minHeight: KineticTokens.minTouchTarget,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        borderRadius: BorderRadius.circular(KineticTokens.radiusSM),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(
+              child: Text(
+                label,
+                style: KineticTypography.label.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+            BladeIcon(BladeIconName.chevR, size: 14, color: colors.primary),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-
-    final displayCurrent = goalUnavailable
-        ? 0.0
-        : goalCurrent ??
-              (useMetricUnits
-                  ? weeklyDistanceKm
-                  : WorkoutFormatters.kmToMi(weeklyDistanceKm));
-    final displayTarget =
-        goalTarget ??
-        (useMetricUnits
-            ? targetDistanceKm
-            : WorkoutFormatters.kmToMi(targetDistanceKm));
-    final unit = goalUnit ?? (useMetricUnits ? 'km' : 'mi');
-
-    final progress = displayTarget > 0
-        ? (displayCurrent / displayTarget).clamp(0.0, 1.0)
-        : 0.0;
-    final percent = displayTarget > 0
-        ? ((displayCurrent / displayTarget) * 100).round().clamp(0, 999)
-        : 0;
-
-    final targetStr = (unit == 'km' || unit == 'mi')
-        ? displayTarget.toStringAsFixed(0)
-        : displayTarget.round().toString();
-
-    final todayWeekday = DateTime.now().weekday;
-    final dayLabels = isVi
-        ? const ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
-        : const ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-
+    final platform = Theme.of(context).platform;
+    final stacked = MediaQuery.textScalerOf(context).scale(1.0) >= 1.8;
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
+    final baseCurrent = useMetricUnits
+        ? weeklyDistanceKm
+        : WorkoutFormatters.kmToMi(weeklyDistanceKm);
+    final current = goalUnavailable ? 0.0 : (goalCurrent ?? baseCurrent);
+    final baseTarget = useMetricUnits
+        ? targetDistanceKm
+        : WorkoutFormatters.kmToMi(targetDistanceKm);
+    final target = goalTarget ?? baseTarget;
+    final unit = goalUnit ?? (useMetricUnits ? 'km' : 'mi');
+    final ratio = target > 0 ? current / target : 0.0;
+    final progress = ratio.clamp(0.0, 1.0);
+    final percent = (ratio * 100).round().clamp(0, 999);
+    final subtitle = _goalSubtitle(unit);
+    final range = dateRangeText.trim();
+    final headingText = range.isEmpty ? subtitle : '$subtitle · $range';
+    final subtitleWidget = Text(
+      headingText,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: KineticTypography.tabular(
+        KineticTypography.caption.copyWith(
+          color: colors.textSecondary,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
+        platform: platform,
+      ),
+    );
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -85,284 +194,48 @@ class KineticYourWeekBento extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section Header Row OUTSIDE & ABOVE the card (Glassline V3 layout)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  isVi ? 'Mục tiêu tuần' : 'Weekly goal',
-                  style: KineticTypography.sectionTitleOf(colors),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: GestureDetector(
-                  onTap: onSetGoalTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: Text(
-                    goalUnavailable
-                        ? '—'
-                        : (isVi
-                              ? '$percent% hoàn thành'
-                              : '$percent% complete'),
-                    style: KineticTypography.linkActionOf(colors),
-                    textAlign: TextAlign.end,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-
+          _buildHeader(colors, platform, stacked, percent),
+          const SizedBox(height: KineticTokens.spaceXS),
           KineticCard(
-            useLiquidGlass: true,
-            padding: const EdgeInsets.all(17),
-            borderRadius: 21,
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            borderRadius: KineticTokens.radiusHero,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // 1. Inside-Card Top Row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        isVi ? 'Quãng đường tuần này' : "This week's distance",
-                        style: KineticTypography.caption.copyWith(
-                          color: colors.isDark
-                              ? const Color(0xFFA6B6C9)
-                              : colors.textMuted,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Material(
-                      color: Colors.transparent,
-                      child: InkWell(
-                        onTap: onSetGoalTap,
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusSM,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                            vertical: 2,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                isVi ? 'Điều chỉnh' : 'Adjust',
-                                style: KineticTypography.label.copyWith(
-                                  color: colors.primary,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 11.5,
-                                ),
-                              ),
-                              const SizedBox(width: 2),
-                              BladeIcon(
-                                BladeIconName.chevR,
-                                size: 13,
-                                color: colors.primary,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                _responsivePair(
+                  stacked,
+                  subtitleWidget,
+                  _buildAdjustButton(colors),
                 ),
-                const SizedBox(height: 8),
-
-                // 2. Hero Distance / Target Figure
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    KineticCountUp(
-                      value: displayCurrent,
-                      formatter: goalUnavailable ? (_) => '—' : null,
-                      decimals: (unit == 'km' || unit == 'mi') ? 1 : 0,
-                      style: KineticTypography.displayLarge.copyWith(
-                        color: colors.isDark
-                            ? const Color(0xFFF3F8FF)
-                            : colors.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 33,
-                        letterSpacing: -1.4,
-                        height: 1.05,
-                        fontFeatures: KineticTypography.tabularFigures,
-                      ),
-                    ),
-                    Text(
-                      ' / $targetStr $unit',
-                      style: KineticTypography.headlineMedium.copyWith(
-                        color: colors.isDark
-                            ? const Color(0xFFA6B6C9)
-                            : colors.textMuted,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: KineticTypography.tabularFigures,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 2),
+                WeeklyGoalHeroMetric(
+                  subtitle: subtitle,
+                  current: current,
+                  target: target,
+                  unit: unit,
+                  unavailable: goalUnavailable,
+                  isVi: isVi,
                 ),
-                const SizedBox(height: 13),
-
-                // 3. Linear Progress Bar (Glassline V3 translucent inset groove + glowing fill)
-                Container(
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: colors.isDark
-                        ? const Color(0x2995BDE4)
-                        : const Color(0x295490CB),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: colors.isDark
-                          ? const Color(0x21B6D3F2)
-                          : const Color(0x42A1CFF8),
-                      width: 1.0,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: AnimatedFractionallySizedBox(
-                        duration: const Duration(milliseconds: 500),
-                        curve: Curves.easeOutCubic,
-                        widthFactor: progress,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFF398BF6),
-                                Color(0xFF71B6FC),
-                                Color(0xFFACE9F7),
-                              ],
-                              stops: [0.0, 0.56, 1.0],
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x6353A6F3),
-                                blurRadius: 10,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                const SizedBox(height: 12),
+                WeeklyGoalProgressBar(
+                  label: subtitle,
+                  progress: progress,
+                  percent: percent,
+                  unavailable: goalUnavailable,
+                  isVi: isVi,
                 ),
-                const SizedBox(height: 15),
-
-                // 4. 7-Day Activity Strip (T2 - CN)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    for (int i = 0; i < 7; i++)
-                      _DayCheckItem(
-                        label: dayLabels[i],
-                        isActive: activeWeekdays.contains(i + 1),
-                        isToday: todayWeekday == (i + 1),
-                      ),
-                  ],
+                const SizedBox(height: 12),
+                StreakWeekStrip.compact(
+                  activeWeekdays: activeWeekdays,
+                  todayWeekday: DateTime.now().weekday,
+                  isVi: isVi,
+                  onTap: onWeekStripTap,
                 ),
               ],
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _DayCheckItem extends StatelessWidget {
-  final String label;
-  final bool isActive;
-  final bool isToday;
-
-  const _DayCheckItem({
-    required this.label,
-    required this.isActive,
-    required this.isToday,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          label,
-          style: KineticTypography.caption.copyWith(
-            color: isToday
-                ? colors.textPrimary
-                : (colors.isDark ? const Color(0xFFA6B7CB) : colors.textMuted),
-            fontWeight: isToday ? FontWeight.w700 : FontWeight.w600,
-            fontSize: 10,
-          ),
-        ),
-        const SizedBox(height: 7),
-        Container(
-          width: 22,
-          height: 22,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: isActive
-                ? LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: colors.isDark
-                        ? const [Color(0xF066B0FB), Color(0xE8206AD9)]
-                        : const [Color(0xEE7DC5FF), Color(0xE81669DB)],
-                  )
-                : null,
-            color: isActive
-                ? null
-                : (isToday
-                      ? colors.primaryTint
-                      : (colors.isDark
-                            ? const Color(0x2E6C92B9)
-                            : const Color(0x217199C5))),
-            border: isActive
-                ? Border.all(
-                    color: colors.isDark
-                        ? const Color(0x70A4D7FF)
-                        : const Color(0xABC0E1FF),
-                    width: 1.0,
-                  )
-                : Border.all(
-                    color: isToday
-                        ? colors.primary
-                        : (colors.isDark
-                              ? const Color(0x2498C4EA)
-                              : const Color(0x479EC8F3)),
-                    width: isToday ? 1.3 : 1.0,
-                  ),
-            boxShadow: isActive
-                ? const [
-                    BoxShadow(
-                      color: Color(0x3B1D78DF),
-                      blurRadius: 8,
-                      offset: Offset(0, 3),
-                    ),
-                  ]
-                : null,
-          ),
-          alignment: Alignment.center,
-          child: isActive
-              ? const Icon(LucideIcons.check, size: 12, color: Colors.white)
-              : null,
-        ),
-      ],
     );
   }
 }

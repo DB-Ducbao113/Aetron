@@ -81,8 +81,11 @@ void main() {
               .dy,
         ),
       );
+      expect(find.textContaining('%'), findsNothing);
       expect(
-        tester.getRect(find.textContaining('%')).bottom,
+        tester
+            .getRect(find.byKey(const ValueKey('aetron-globe-progress')))
+            .bottom,
         lessThanOrEqualTo(safeRect.bottom),
       );
       expect(tester.takeException(), isNull);
@@ -116,9 +119,11 @@ void main() {
   testWidgets('reduced motion idle globe settles', (tester) async {
     await show(tester, const Size(390, 844), EdgeInsets.zero, reduced: true);
     await tester.pumpAndSettle();
-    expect(find.text('18%'), findsOneWidget);
+    expect(find.textContaining('%'), findsNothing);
+    expect(find.byKey(const ValueKey('aetron-globe-progress')), findsOneWidget);
+    expect(find.text('Loading...'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
-    expect(find.text('18%'), findsOneWidget);
+    expect(find.text('Loading...'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -152,9 +157,11 @@ void main() {
     expect(completed, 1);
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('100%'), findsNothing);
-    final first = tester.widget<Text>(find.textContaining('%')).data;
+    expect(find.textContaining('%'), findsNothing);
+    final pill = find.byKey(const ValueKey('aetron-globe-indeterminate-pill'));
+    final firstLeft = tester.getTopLeft(pill).dx;
     await tester.pump(const Duration(milliseconds: 200));
-    expect(tester.widget<Text>(find.textContaining('%')).data, isNot(first));
+    expect(tester.getTopLeft(pill).dx, isNot(firstLeft));
     expect(completed, 1);
     expect(tester.takeException(), isNull);
   });

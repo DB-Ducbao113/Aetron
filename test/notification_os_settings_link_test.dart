@@ -1,8 +1,9 @@
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/settings_screen.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/settings/settings_permission_status.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -191,17 +192,27 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(NotificationSettingsScreen), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BladeIcon && w.name == BladeIconName.chevL,
+          ),
+        );
         await tester.pumpAndSettle();
 
-        // First CupertinoSwitch in Privacy & Access is Notifications (reflecting OS authorized = true)
-        final notifSwitchFinder = find.byType(CupertinoSwitch).first;
-        await tester.ensureVisible(notifSwitchFinder);
+        final notifRowFinder = find.byKey(
+          const ValueKey('settings-permission-notifications'),
+        );
+        await tester.ensureVisible(notifRowFinder);
         await tester.pumpAndSettle();
-        expect(tester.widget<CupertinoSwitch>(notifSwitchFinder).value, isTrue);
+        final badge = tester.widget<SettingsPermissionStatusBadge>(
+          find.descendant(
+            of: notifRowFinder,
+            matching: find.byType(SettingsPermissionStatusBadge),
+          ),
+        );
+        expect(badge.isGranted, isTrue);
 
-        // Toggling OFF an OS-granted permission opens iPhone/OS Notification Settings directly
-        await tester.tap(notifSwitchFinder);
+        await tester.tap(notifRowFinder);
         await tester.pumpAndSettle();
 
         expect(invokedMethods, contains('openNotificationSettings'));

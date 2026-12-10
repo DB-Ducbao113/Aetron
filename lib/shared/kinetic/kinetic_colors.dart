@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+export 'kinetic_semantic_colors.dart';
+
 @immutable
 class KineticColors extends ThemeExtension<KineticColors> {
   final Color background;
@@ -11,20 +13,22 @@ class KineticColors extends ThemeExtension<KineticColors> {
   final Color secondary;
   final Color tertiary;
   final Color error;
+  final Color onError;
   final Color textPrimary;
   final Color textSecondary;
   final Color textMuted;
+  final Color textMutedOnGlass;
   final Color borderSubtle;
   final Color borderAccent;
-
-  /// Stronger edge tier (board v3): large containers, switches, inputs.
   final Color borderStrong;
-
-  /// The cyan fill (#A8DCE7) in BOTH themes — fills, washes, the primary
-  /// button gradient. In the light "Morning" identity, [primary] becomes
-  /// deep teal for text, so cyan fills must come from here instead.
+  final Color borderControl;
   final Color accentFill;
   final Color glow;
+  final Color successText;
+  final Color tertiaryText;
+  final Color dangerText;
+  final Color destructiveFill;
+  final bool highContrast;
 
   const KineticColors({
     required this.background,
@@ -44,61 +48,134 @@ class KineticColors extends ThemeExtension<KineticColors> {
     required this.borderStrong,
     required this.accentFill,
     required this.glow,
+    this.onError = const Color(0xFFFFFFFF),
+    this.textMutedOnGlass = const Color(0xFF4A596B),
+    this.borderControl = const Color(0xFF7B8B9E),
+    this.successText = const Color(0xFF166534),
+    this.tertiaryText = const Color(0xFF92400E),
+    this.dangerText = const Color(0xFFB91C1C),
+    this.destructiveFill = const Color(0xFFB91C1C),
+    this.highContrast = false,
   });
 
-  /// Aetron Dark (Nightfall) — Liquid Glass Midnight Sapphire (#0C1420) + Ice Azure (#93BFFF)
   static const dark = KineticColors(
-    background: Color(0xFF0C1420),
-    surface1: Color(0xFF192736),
-    surface2: Color(0xFF213245),
-    surface3: Color(0xFF2B3E52),
-    primary: Color(0xFF93BFFF),
-    onPrimary: Color(0xFF061426),
-    secondary: Color(0xFF4B94F6),
-    tertiary: Color(0xFFEFCB82),
-    error: Color(0xFFF87171),
-    textPrimary: Color(0xFFF1F6FF),
-    textSecondary: Color(0xFFB1C0D1),
-    textMuted: Color(0xFF9FB0C5),
-    borderSubtle: Color(0xFF2D4054),
-    borderAccent: Color(0x4793BFFF),
-    borderStrong: Color(0xFF34495F),
-    accentFill: Color(0xFF276CC5),
-    glow: Color(0x3393BFFF),
+    background: Color(0xFF000000),
+    surface1: Color(0xFF1C1C1E),
+    surface2: Color(0xFF2C2C2E),
+    surface3: Color(0xFF3A3A3C),
+    primary: Color(0xFF64B5FF),
+    onPrimary: Color(0xFF041120),
+    secondary: Color(0xFF5AC8FA),
+    tertiary: Color(0xFFFFD60A),
+    error: Color(0xFFFF453A),
+    onError: Color(0xFF1F0909),
+    textPrimary: Color(0xFFF5F5F7),
+    textSecondary: Color(0xB8EBEBF5),
+    textMuted: Color(0x99EBEBF5),
+    textMutedOnGlass: Color(0xC7EBEBF5),
+    borderSubtle: Color(0x1AFFFFFF),
+    borderAccent: Color(0x4D0A84FF),
+    borderStrong: Color(0x2EFFFFFF),
+    borderControl: Color(0xFF636366),
+    accentFill: Color(0xFF1A6AC4),
+    glow: Color(0x380A84FF),
+    successText: Color(0xFF30D158),
+    tertiaryText: Color(0xFFFFD60A),
+    dangerText: Color(0xFFFF6961),
+    destructiveFill: Color(0xFFB91C1C),
   );
 
-  /// Aetron Light (Primary) — Clean Athletic White + Electric Azure Blue (#1166DB)
   static const light = KineticColors(
-    background: Color(0xFFEEF2F8),
+    background: Color(0xFFF2F2F7),
     surface1: Color(0xFFFFFFFF),
-    surface2: Color(0xFFE5ECF6),
-    surface3: Color(0xFFDBE4F0),
-    primary: Color(0xFF1166DB),
+    surface2: Color(0xFFE9ECF2),
+    surface3: Color(0xFFDCE1EA),
+    primary: Color(0xFF0066CC),
     onPrimary: Color(0xFFFFFFFF),
-    secondary: Color(0xFF2563EB),
-    tertiary: Color(0xFFF59E0B),
+    secondary: Color(0xFF34AADC),
+    tertiary: Color(0xFFFF9500),
     error: Color(0xFFDC2626),
-    textPrimary: Color(0xFF172436),
-    textSecondary: Color(0xFF627387),
-    textMuted: Color(0xFF8291A3),
-    borderSubtle: Color(0xFFE7EDF4),
-    borderAccent: Color(0x331166DB),
-    borderStrong: Color(0xFFCAD6E4),
-    accentFill: Color(0xFF1166DB),
-    glow: Color(0x261166DB),
+    onError: Color(0xFFFFFFFF),
+    textPrimary: Color(0xFF1C1C1E),
+    textSecondary: Color(0xFF48484A),
+    textMuted: Color(0xFF636366),
+    textMutedOnGlass: Color(0xFF3A3A3C),
+    borderSubtle: Color(0x1F3C3C43),
+    borderAccent: Color(0x33007AFF),
+    borderStrong: Color(0x2E3C3C43),
+    borderControl: Color(0xFF7B8B9E),
+    accentFill: Color(0xFF0066CC),
+    glow: Color(0x26007AFF),
+    successText: Color(0xFF1B7F37),
+    tertiaryText: Color(0xFF9A5000),
+    dangerText: Color(0xFFC62828),
+    destructiveFill: Color(0xFFD92D20),
+  );
+
+  static const darkHighContrast = KineticColors(
+    background: Color(0xFF060B12),
+    surface1: Color(0xFF13202E),
+    surface2: Color(0xFF1D2F42),
+    surface3: Color(0xFF2A4056),
+    primary: Color(0xFFB8D6FF),
+    onPrimary: Color(0xFF040C18),
+    secondary: Color(0xFF93C5FD),
+    tertiary: Color(0xFFF6DB9E),
+    error: Color(0xFFFECACA),
+    onError: Color(0xFF140404),
+    textPrimary: Color(0xFFFFFFFF),
+    textSecondary: Color(0xFFDCE6F2),
+    textMuted: Color(0xFFC9D6E5),
+    textMutedOnGlass: Color(0xFFDCE6F2),
+    borderSubtle: Color(0xFF6B8299),
+    borderAccent: Color(0x80B8D6FF),
+    borderStrong: Color(0xFF9FB0C5),
+    borderControl: Color(0xFF9FB0C5),
+    accentFill: Color(0xFF1E5AA8),
+    glow: Color(0x4DB8D6FF),
+    successText: Color(0xFF86EFAC),
+    tertiaryText: Color(0xFFF6DB9E),
+    dangerText: Color(0xFFFECACA),
+    destructiveFill: Color(0xFF991B1B),
+    highContrast: true,
+  );
+
+  static const lightHighContrast = KineticColors(
+    background: Color(0xFFF4F7FB),
+    surface1: Color(0xFFFFFFFF),
+    surface2: Color(0xFFE3EBF5),
+    surface3: Color(0xFFD2DDEA),
+    primary: Color(0xFF093E8A),
+    onPrimary: Color(0xFFFFFFFF),
+    secondary: Color(0xFF1E3A8A),
+    tertiary: Color(0xFFD97706),
+    error: Color(0xFF991B1B),
+    onError: Color(0xFFFFFFFF),
+    textPrimary: Color(0xFF0B1524),
+    textSecondary: Color(0xFF2C3B4D),
+    textMuted: Color(0xFF374657),
+    textMutedOnGlass: Color(0xFF2C3B4D),
+    borderSubtle: Color(0xFF556476),
+    borderAccent: Color(0x66093E8A),
+    borderStrong: Color(0xFF475769),
+    borderControl: Color(0xFF475769),
+    accentFill: Color(0xFF093E8A),
+    glow: Color(0x33093E8A),
+    successText: Color(0xFF14532D),
+    tertiaryText: Color(0xFF78350F),
+    dangerText: Color(0xFF991B1B),
+    destructiveFill: Color(0xFF991B1B),
+    highContrast: true,
   );
 
   bool get isDark => background.computeLuminance() < 0.2;
 
-  /// Soft brand tint for subtle pills, streak badges, and active chips.
   Color get primaryTint =>
       isDark ? const Color(0xFF16283E) : const Color(0xFFEAF3FF);
 
-  /// Semantic positive status color (GPS lock, growth delta, PR achieved).
   Color get success =>
       isDark ? const Color(0xFF22C55E) : const Color(0xFF16A34A);
 
-  /// Soft success pill fill.
   Color get successTint =>
       isDark ? const Color(0xFF102A1A) : const Color(0xFFDCFCE7);
 
@@ -113,14 +190,22 @@ class KineticColors extends ThemeExtension<KineticColors> {
     Color? secondary,
     Color? tertiary,
     Color? error,
+    Color? onError,
     Color? textPrimary,
     Color? textSecondary,
     Color? textMuted,
+    Color? textMutedOnGlass,
     Color? borderSubtle,
     Color? borderAccent,
     Color? borderStrong,
+    Color? borderControl,
     Color? accentFill,
     Color? glow,
+    Color? successText,
+    Color? tertiaryText,
+    Color? dangerText,
+    Color? destructiveFill,
+    bool? highContrast,
   }) {
     return KineticColors(
       background: background ?? this.background,
@@ -132,20 +217,30 @@ class KineticColors extends ThemeExtension<KineticColors> {
       secondary: secondary ?? this.secondary,
       tertiary: tertiary ?? this.tertiary,
       error: error ?? this.error,
+      onError: onError ?? this.onError,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       textMuted: textMuted ?? this.textMuted,
+      textMutedOnGlass: textMutedOnGlass ?? this.textMutedOnGlass,
       borderSubtle: borderSubtle ?? this.borderSubtle,
       borderAccent: borderAccent ?? this.borderAccent,
       borderStrong: borderStrong ?? this.borderStrong,
+      borderControl: borderControl ?? this.borderControl,
       accentFill: accentFill ?? this.accentFill,
       glow: glow ?? this.glow,
+      successText: successText ?? this.successText,
+      tertiaryText: tertiaryText ?? this.tertiaryText,
+      dangerText: dangerText ?? this.dangerText,
+      destructiveFill: destructiveFill ?? this.destructiveFill,
+      highContrast: highContrast ?? this.highContrast,
     );
   }
 
   @override
   KineticColors lerp(ThemeExtension<KineticColors>? other, double t) {
-    if (other is! KineticColors) return this;
+    if (other is! KineticColors) {
+      return this;
+    }
     return KineticColors(
       background: Color.lerp(background, other.background, t)!,
       surface1: Color.lerp(surface1, other.surface1, t)!,
@@ -156,19 +251,44 @@ class KineticColors extends ThemeExtension<KineticColors> {
       secondary: Color.lerp(secondary, other.secondary, t)!,
       tertiary: Color.lerp(tertiary, other.tertiary, t)!,
       error: Color.lerp(error, other.error, t)!,
+      onError: Color.lerp(onError, other.onError, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       textMuted: Color.lerp(textMuted, other.textMuted, t)!,
+      textMutedOnGlass: Color.lerp(
+        textMutedOnGlass,
+        other.textMutedOnGlass,
+        t,
+      )!,
       borderSubtle: Color.lerp(borderSubtle, other.borderSubtle, t)!,
       borderAccent: Color.lerp(borderAccent, other.borderAccent, t)!,
       borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
+      borderControl: Color.lerp(borderControl, other.borderControl, t)!,
       accentFill: Color.lerp(accentFill, other.accentFill, t)!,
       glow: Color.lerp(glow, other.glow, t)!,
+      successText: Color.lerp(successText, other.successText, t)!,
+      tertiaryText: Color.lerp(tertiaryText, other.tertiaryText, t)!,
+      dangerText: Color.lerp(dangerText, other.dangerText, t)!,
+      destructiveFill: Color.lerp(destructiveFill, other.destructiveFill, t)!,
+      highContrast: t < 0.5 ? highContrast : other.highContrast,
     );
   }
 }
 
 extension KineticThemeContext on BuildContext {
-  KineticColors get kinetic =>
-      Theme.of(this).extension<KineticColors>() ?? KineticColors.dark;
+  KineticColors get kinetic {
+    final theme = Theme.of(this);
+    final ext = theme.extension<KineticColors>();
+    if (ext != null) {
+      return ext;
+    }
+    final isDark = theme.brightness == Brightness.dark;
+    final highContrast = MediaQuery.maybeHighContrastOf(this) ?? false;
+    if (highContrast) {
+      return isDark
+          ? KineticColors.darkHighContrast
+          : KineticColors.lightHighContrast;
+    }
+    return isDark ? KineticColors.dark : KineticColors.light;
+  }
 }

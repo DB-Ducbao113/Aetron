@@ -282,11 +282,11 @@ void main() {
                 reason: 'GPS-only Cycling does not need native steps',
               );
               expect(probe.starts, ['Cycling']);
-              expect(find.text('ENABLE MOTION DATA'), findsNothing);
+              expect(find.text('Enable motion data'), findsNothing);
             } else {
               expect(permissionCalls, contains('checkPermissionStatus'));
               expect(probe.starts, isEmpty);
-              expect(find.text('ENABLE MOTION DATA'), findsOneWidget);
+              expect(find.text('Enable motion data'), findsOneWidget);
             }
           } finally {
             await tester.pumpWidget(const SizedBox.shrink());

@@ -1,40 +1,49 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/analytics_period_utils.dart';
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/analytics_view_cache.dart';
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/key_telemetry_metric_cell.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 
 class KineticKeyTelemetryBento extends StatelessWidget {
-  final List<WorkoutSession> workouts;
-  final bool useMetricUnits;
-  final bool isVi;
-
   const KineticKeyTelemetryBento({
     super.key,
     required this.workouts,
     required this.useMetricUnits,
     required this.isVi,
+    this.coverageById,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
+  final List<WorkoutSession> workouts;
+  final bool useMetricUnits;
+  final bool isVi;
+  final Map<String, CachedWorkoutCoverage>? coverageById;
 
-    // Aggregate statistics
-    double totalDistKm = 0.0;
-    int totalDurationMs = 0;
+  (double, int, int?) _aggregate() {
+    var totalDistKm = 0.0;
+    var totalDurationMs = 0;
     int? totalCalories = 0;
-
-    for (final w in workouts) {
-      totalDistKm += w.distanceKm;
-      totalDurationMs += w.elapsedActiveMs;
-      final calories = w.displayCaloriesKcal;
-      totalCalories = calories != null && totalCalories != null
+    for (final workout in workouts) {
+      final cached = matchingCachedCoverage(workout, coverageById);
+      totalDistKm += displayableDistanceKm(workout, coverageById) ?? 0.0;
+      totalDurationMs += cached?.elapsedActiveMs ?? workout.elapsedActiveMs;
+      final calories = cached != null
+          ? cached.displayCaloriesKcal
+          : workout.displayCaloriesKcal;
+      final validCalories = calories != null && calories.isFinite;
+      totalCalories = validCalories && totalCalories != null
           ? totalCalories + calories.round()
           : null;
     }
+    return (totalDistKm, totalDurationMs, totalCalories);
+  }
 
+  List<KeyTelemetryMetricCell> _buildCells(KineticColors colors) {
+    final (totalDistKm, totalDurationMs, totalCalories) = _aggregate();
     final displayDistance = useMetricUnits
         ? totalDistKm
         : WorkoutFormatters.kmToMi(totalDistKm);
@@ -45,178 +54,159 @@ class KineticKeyTelemetryBento extends StatelessWidget {
     final durationStr = totalDurationSec > 0
         ? WorkoutFormatters.formatDurationFromSeconds(totalDurationSec)
         : '00:00';
-
-    final caloriesStr = totalCalories != null && totalCalories > 0
-        ? totalCalories.toString().replaceAllMapped(
-            RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-            (m) => '${m[1]},',
-          )
+    final hasCalories = totalCalories != null && totalCalories > 0;
+    final caloriesStr = hasCalories
+        ? formatWholeNumberWithCommas(totalCalories)
         : '—';
+    final lang = isVi ? AppLanguage.vi : AppLanguage.en;
+    final timeAccent = colors.isDark ? colors.secondary : colors.goalSkyText;
+    final unavailable = isVi ? 'Chưa có dữ liệu' : 'Unavailable';
 
+    return [
+      KeyTelemetryMetricCell(
+        label: isVi ? 'Quãng đường' : 'Distance',
+        value: displayDistance > 0 ? displayDistance.toStringAsFixed(1) : '—',
+        numericValue: displayDistance > 0 ? displayDistance : null,
+        decimalPlaces: 1,
+        unit: displayDistance > 0 ? distanceUnit : '',
+        unavailableLabel: unavailable,
+        icon: BladeIconName.route,
+        accentColor: colors.primary,
+      ),
+      KeyTelemetryMetricCell(
+        label: AppTranslations.get('elapsed_time', lang),
+        value: durationStr,
+        unit: '',
+        unavailableLabel: unavailable,
+        icon: BladeIconName.clock,
+        accentColor: timeAccent,
+      ),
+      KeyTelemetryMetricCell(
+        label: isVi ? 'Năng lượng' : 'Calories',
+        value: caloriesStr,
+        numericValue: hasCalories ? totalCalories : null,
+        formatter: formatWholeNumberWithCommas,
+        unit: hasCalories ? 'kcal' : '',
+        unavailableLabel: unavailable,
+        icon: BladeIconName.flame,
+        accentColor: colors.mixWalkText,
+      ),
+      KeyTelemetryMetricCell(
+        label: isVi ? 'Buổi tập' : 'Sessions',
+        value: formatWholeNumberWithCommas(workouts.length),
+        numericValue: workouts.length,
+        formatter: formatWholeNumberWithCommas,
+        unit: isVi ? 'buổi' : 'workouts',
+        unavailableLabel: unavailable,
+        icon: BladeIconName.target,
+        accentColor: colors.primary,
+      ),
+    ];
+  }
+
+  Widget _buildSingleColumn(List<KeyTelemetryMetricCell> cells) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          isVi ? 'Chỉ số tổng hợp' : 'Key telemetry',
-          style: KineticTypography.cardEyebrowOf(colors),
+        for (var i = 0; i < cells.length; i++) ...[
+          if (i > 0) const KineticHairline(),
+          Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: KineticTokens.spaceMD,
+              vertical: KineticTokens.spaceSM,
+            ),
+            child: cells[i],
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPairRow(
+    KeyTelemetryMetricCell left,
+    KeyTelemetryMetricCell right, {
+    required EdgeInsets leftPadding,
+    required EdgeInsets rightPadding,
+    required double topIndent,
+    required double bottomIndent,
+  }) {
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Padding(padding: leftPadding, child: left),
+          ),
+          KineticHairline(
+            axis: Axis.vertical,
+            indent: topIndent,
+            endIndent: bottomIndent,
+          ),
+          Expanded(
+            child: Padding(padding: rightPadding, child: right),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTwoByTwo(List<KeyTelemetryMetricCell> cells) {
+    return Column(
+      children: [
+        _buildPairRow(
+          cells[0],
+          cells[1],
+          leftPadding: const EdgeInsets.fromLTRB(16, 12, 12, 14),
+          rightPadding: const EdgeInsets.fromLTRB(12, 12, 16, 14),
+          topIndent: 8,
+          bottomIndent: 0,
         ),
-        const SizedBox(height: KineticTokens.spaceXS),
-        Row(
-          children: [
-            Expanded(
-              child: _TelemetryCard(
-                label: isVi ? 'Quãng đường' : 'Distance',
-                value: displayDistance > 0
-                    ? displayDistance.toStringAsFixed(1)
-                    : '—',
-                numericValue: displayDistance > 0 ? displayDistance : null,
-                decimalPlaces: 1,
-                unit: displayDistance > 0 ? distanceUnit.toUpperCase() : '',
-                icon: Icons.route_rounded,
-                accentColor: colors.primary,
-              ),
-            ),
-            const SizedBox(width: KineticTokens.spaceXS),
-            Expanded(
-              child: _TelemetryCard(
-                label: AppTranslations.get(
-                  'elapsed_time',
-                  isVi ? AppLanguage.vi : AppLanguage.en,
-                ),
-                value: durationStr,
-                unit: '',
-                icon: Icons.timer_rounded,
-                accentColor: colors.secondary,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: KineticTokens.spaceXS),
-        Row(
-          children: [
-            Expanded(
-              child: _TelemetryCard(
-                label: isVi ? 'Năng lượng' : 'Calories',
-                value: caloriesStr,
-                numericValue: totalCalories != null && totalCalories > 0
-                    ? totalCalories
-                    : null,
-                decimalPlaces: 0,
-                unit: totalCalories != null && totalCalories > 0 ? 'kcal' : '',
-                icon: Icons.local_fire_department_rounded,
-                accentColor: colors.tertiary,
-              ),
-            ),
-            const SizedBox(width: KineticTokens.spaceXS),
-            Expanded(
-              child: _TelemetryCard(
-                label: isVi ? 'Buổi tập' : 'Sessions',
-                value: '${workouts.length}',
-                numericValue: workouts.length,
-                decimalPlaces: 0,
-                unit: isVi ? 'buổi' : 'workouts',
-                icon: Icons.sports_score_rounded,
-                accentColor: colors.primary,
-              ),
-            ),
-          ],
+        const KineticHairline(indent: 16, endIndent: 16),
+        _buildPairRow(
+          cells[2],
+          cells[3],
+          leftPadding: const EdgeInsets.fromLTRB(16, 14, 12, 16),
+          rightPadding: const EdgeInsets.fromLTRB(12, 14, 16, 16),
+          topIndent: 0,
+          bottomIndent: 8,
         ),
       ],
     );
   }
-}
-
-class _TelemetryCard extends StatelessWidget {
-  final String label;
-  final String value;
-  final num? numericValue;
-  final int decimalPlaces;
-  final String unit;
-  final IconData icon;
-  final Color accentColor;
-
-  const _TelemetryCard({
-    required this.label,
-    required this.value,
-    this.numericValue,
-    this.decimalPlaces = 0,
-    required this.unit,
-    required this.icon,
-    required this.accentColor,
-  });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final cells = _buildCells(colors);
+    final baseFont = KineticTypography.bodySmall.fontSize ?? 12.0;
+    final textScale =
+        MediaQuery.textScalerOf(context).scale(baseFont) / baseFont;
 
     return KineticCard(
-      useLiquidGlass: true,
-      padding: const EdgeInsets.all(KineticTokens.spaceMD),
-      borderRadius: 21,
+      useLiquidGlass: false,
+      padding: EdgeInsets.zero,
+      borderRadius: KineticTokens.radiusCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: KineticTypography.unitLabel.copyWith(
-                    color: colors.textSecondary,
-                    letterSpacing: 0.6,
-                  ),
-                ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Semantics(
+              header: true,
+              child: Text(
+                isVi ? 'Chỉ số chính' : 'Key metrics',
+                style: KineticTypography.cardEyebrowOf(
+                  colors,
+                  color: colors.textSecondary,
+                ).copyWith(fontWeight: FontWeight.w600, letterSpacing: 0.15),
               ),
-              const SizedBox(width: KineticTokens.spaceXXS),
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: accentColor.withValues(alpha: 0.12),
-                ),
-                child: Icon(icon, size: 15, color: accentColor),
-              ),
-            ],
-          ),
-          const SizedBox(height: KineticTokens.spaceXS),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              children: [
-                if (numericValue != null)
-                  KineticCountUp(
-                    value: numericValue!,
-                    decimalPlaces: decimalPlaces,
-                    style: KineticTypography.metricCompact.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  )
-                else
-                  Text(
-                    value,
-                    style: KineticTypography.metricCompact.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                if (unit.isNotEmpty) ...[
-                  const SizedBox(width: KineticTokens.spaceXXS),
-                  Text(
-                    unit,
-                    style: KineticTypography.unitLabel.copyWith(
-                      color: accentColor,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ],
-              ],
             ),
+          ),
+          LayoutBuilder(
+            builder: (context, constraints) =>
+                constraints.maxWidth <= 300 && textScale >= 1.8
+                ? _buildSingleColumn(cells)
+                : _buildTwoByTwo(cells),
           ),
         ],
       ),

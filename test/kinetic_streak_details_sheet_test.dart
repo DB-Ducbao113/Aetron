@@ -83,7 +83,7 @@ void main() {
 
       // Verify single primary CTA exists
       expect(find.byType(KineticButton), findsOneWidget);
-      expect(find.text('Bắt đầu tập để giữ chuỗi 🔥'), findsOneWidget);
+      expect(find.text('Bắt đầu tập để giữ chuỗi'), findsOneWidget);
     });
 
     testWidgets('renders seamlessly in light mode with adaptive tokens', (
