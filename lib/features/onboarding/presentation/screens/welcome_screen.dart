@@ -4,9 +4,10 @@ import 'package:fitness_exercise_application/core/localization/app_translations.
 import 'package:fitness_exercise_application/features/onboarding/presentation/widgets/welcome_page_data.dart';
 import 'package:fitness_exercise_application/features/onboarding/presentation/widgets/welcome_page_item.dart';
 import 'package:fitness_exercise_application/features/onboarding/presentation/widgets/welcome_split_layout.dart';
+import 'package:fitness_exercise_application/shared/aetron/globe/globe_math_utils.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
-import 'package:flutter/material.dart' show Scaffold;
+import 'package:flutter/material.dart' show Scaffold, Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -178,8 +179,16 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     try {
       await widget.onNext();
       _didNavigate = true;
-      if (mounted && (route?.isCurrent ?? false) && _isNavigating) {
+      final staysCurrent = mounted && (route?.isCurrent ?? false);
+      if (staysCurrent && _isNavigating) {
         setState(() => _isNavigating = false);
+      }
+      if (staysCurrent) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && (route?.isCurrent ?? false) && _didNavigate) {
+            setState(() => _didNavigate = false);
+          }
+        });
       }
     } catch (error) {
       _handleFinishError(error, isVi: isVi, route: route, overlay: overlay);
@@ -218,9 +227,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     final safeIndex = _currentPage.clamp(0, pages.length - 1);
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final hPad = KineticTokens.horizontalPagePaddingOf(context);
-    final isSplit = KineticAdaptiveLayout.of(context).isSplitHorizontal;
+    final layout = KineticAdaptiveLayout.of(context);
+    final isDualPane = layout.isSplitHorizontal || layout.isTabletop;
     final compactExtra = MediaQuery.sizeOf(context).height < 720.0 ? 8.0 : 16.0;
-    final pageView = _buildPageView(pages, !isSplit, hPad);
+    final pageView = _buildPageView(pages, !isDualPane, hPad);
     final controls = WelcomeBottomControls(
       isVi: isVi,
       isLastPage: safeIndex == pages.length - 1,
@@ -229,11 +239,11 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
       didNavigate: _didNavigate,
       leftPad: hPad,
       rightPad: hPad,
-      bottomPad: bottomInset + (isSplit ? 14.0 : compactExtra),
+      bottomPad: bottomInset + (isDualPane ? 14.0 : compactExtra),
       onNext: _goNext,
       onSelectPage: _navigateToPage,
     );
-    if (isSplit) {
+    if (isDualPane) {
       return WelcomeSplitLayout(
         activePage: pages[safeIndex],
         animation: _controller,
@@ -242,6 +252,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
         isVi: isVi,
         canGoBack: safeIndex > 0,
         isProcessing: _isLocked,
+        isTabletop: layout.isTabletop,
         horizontalPadding: hPad,
         bottomInset: bottomInset,
         onBack: _goPrevious,
@@ -262,6 +273,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
 
   @override
   Widget build(BuildContext context) {
+    final colors = resolveAetronContextColors(context);
     return CallbackShortcuts(
       bindings: buildWelcomeShortcuts(
         context,
@@ -272,11 +284,14 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
       child: Focus(
         autofocus: true,
         skipTraversal: true,
-        child: Scaffold(
-          backgroundColor: context.kinetic.background,
-          body: KineticGlasslineScaffoldBody(
-            showBottomScrim: false,
-            child: _buildContent(context),
+        child: Theme(
+          data: applyAetronEffectiveColors(Theme.of(context), colors),
+          child: Scaffold(
+            backgroundColor: colors.background,
+            body: KineticGlasslineScaffoldBody(
+              showBottomScrim: false,
+              child: Builder(builder: _buildContent),
+            ),
           ),
         ),
       ),

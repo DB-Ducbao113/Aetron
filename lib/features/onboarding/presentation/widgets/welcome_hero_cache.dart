@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 class WelcomeHeroCache {
+  static const int _routeSampleCount = 120;
   static const List<double> ringScales = [0.72, 1.0, 1.28];
   static const List<double> glowStops = [0.0, 0.42, 0.76, 1.0];
   static const List<double> routeMarkerOffsets = [0.0, 0.42, 0.78];
@@ -49,6 +50,7 @@ class WelcomeHeroCache {
   final Path routePath = Path();
   final Path chartPath = Path();
   final Path starPath = Path();
+  final List<Offset> routeSamples = <Offset>[];
 
   Size _size = Size.zero;
   Color? _primary;
@@ -145,12 +147,14 @@ class WelcomeHeroCache {
 
     if (size.isEmpty || !size.width.isFinite || !size.height.isFinite) {
       _releaseShaders();
+      routeSamples.clear();
       ready = false;
       return;
     }
     final nextRadius = math.min(size.width, size.height) * 0.29;
     if (!nextRadius.isFinite || nextRadius <= 1.0) {
       _releaseShaders();
+      routeSamples.clear();
       ready = false;
       return;
     }
@@ -185,13 +189,54 @@ class WelcomeHeroCache {
         center.dx + nextRadius * 1.08,
         center.dy - nextRadius * 0.34,
       );
+    _populateRouteSamples();
     ready = true;
+  }
+
+  void _populateRouteSamples() {
+    routeSamples.clear();
+    final iterator = routePath.computeMetrics(forceClosed: false).iterator;
+    if (!iterator.moveNext()) {
+      return;
+    }
+    final metric = iterator.current;
+    final length = metric.length;
+    if (!length.isFinite || length <= 0.0) {
+      return;
+    }
+    const lastIndex = _routeSampleCount - 1;
+    for (var i = 0; i < _routeSampleCount; i++) {
+      final tangent = metric.getTangentForOffset((length * i) / lastIndex);
+      if (tangent != null) {
+        routeSamples.add(tangent.position);
+      }
+    }
+  }
+
+  Offset sampleRouteMarker(double fraction) {
+    final count = routeSamples.length;
+    if (count == 0) {
+      return center;
+    }
+    if (count == 1) {
+      return routeSamples.first;
+    }
+    final safe = fraction.isFinite ? fraction : 0.0;
+    final t = safe - safe.floorToDouble();
+    final scaled = t * (count - 1);
+    final lower = scaled.floor().clamp(0, count - 1);
+    final upper = math.min(lower + 1, count - 1);
+    final localT = scaled - lower;
+    final a = routeSamples[lower];
+    final b = routeSamples[upper];
+    return Offset(a.dx + (b.dx - a.dx) * localT, a.dy + (b.dy - a.dy) * localT);
   }
 
   void dispose() {
     ready = false;
     _size = Size.zero;
     _releaseShaders();
+    routeSamples.clear();
     routePath.reset();
     chartPath.reset();
     starPath.reset();

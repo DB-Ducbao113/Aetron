@@ -126,6 +126,7 @@ class WelcomeSplitLayout extends StatelessWidget {
     required this.bottomInset,
     required this.onBack,
     required this.onSkip,
+    this.isTabletop = false,
   });
 
   final WelcomePageData activePage;
@@ -139,19 +140,39 @@ class WelcomeSplitLayout extends StatelessWidget {
   final double bottomInset;
   final VoidCallback onBack;
   final VoidCallback onSkip;
+  final bool isTabletop;
+
+  Widget _buildTrailingActions() {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const AuthLanguageToggle(),
+        const SizedBox(width: 6.0),
+        Flexible(
+          child: WelcomeSkipButton(
+            isVi: isVi,
+            isProcessing: isProcessing,
+            onSkip: onSkip,
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final headerPadding = EdgeInsets.fromLTRB(
+      horizontalPadding,
+      10.0,
+      horizontalPadding,
+      6.0,
+    );
+    final heroBottomPadding = isTabletop ? 8.0 : bottomInset + 16.0;
     final primaryPane = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            10.0,
-            horizontalPadding,
-            6.0,
-          ),
+          padding: headerPadding,
           child: Row(
             children: [
               if (canGoBack) ...[
@@ -171,6 +192,10 @@ class WelcomeSplitLayout extends StatelessWidget {
                   ),
                 ),
               ),
+              if (isTabletop) ...[
+                const SizedBox(width: 8.0),
+                _buildTrailingActions(),
+              ],
             ],
           ),
         ),
@@ -180,7 +205,7 @@ class WelcomeSplitLayout extends StatelessWidget {
               horizontalPadding,
               8.0,
               horizontalPadding,
-              bottomInset + 16.0,
+              heroBottomPadding,
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -211,28 +236,14 @@ class WelcomeSplitLayout extends StatelessWidget {
     final secondaryPane = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            10.0,
-            horizontalPadding,
-            6.0,
+        if (!isTabletop)
+          Padding(
+            padding: headerPadding,
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: _buildTrailingActions(),
+            ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              const AuthLanguageToggle(),
-              const SizedBox(width: 6.0),
-              Flexible(
-                child: WelcomeSkipButton(
-                  isVi: isVi,
-                  isProcessing: isProcessing,
-                  onSkip: onSkip,
-                ),
-              ),
-            ],
-          ),
-        ),
         Expanded(child: pageView),
         bottomControls,
       ],

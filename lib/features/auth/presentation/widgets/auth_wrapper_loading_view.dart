@@ -108,11 +108,100 @@ class AuthWrapperLoadingView extends StatelessWidget {
 
   final bool isVi;
 
+  Widget _buildLoadingCard(
+    KineticColors colors,
+    String label,
+    String caption, {
+    required bool includeMark,
+  }) => Semantics(
+    liveRegion: true,
+    container: true,
+    label: label,
+    excludeSemantics: true,
+    child: KineticCard(
+      borderRadius: KineticTokens.radiusXXL,
+      padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 28.0),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (includeMark) ...[
+            AetronBrandMark(
+              size: 48.0,
+              color: colors.highContrast ? colors.primary : null,
+              forceDark: colors.isDark,
+            ),
+            const SizedBox(height: KineticTokens.spaceMD),
+          ],
+          KineticActivitySpinner(color: colors.primary, size: 22.0),
+          const SizedBox(height: KineticTokens.spaceSM),
+          Text(
+            caption,
+            style: KineticTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _buildBrandPane(KineticColors colors, double hPad) => Center(
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: hPad),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: AetronBrandMark(
+          size: 52.0,
+          color: colors.highContrast ? colors.primary : null,
+          forceDark: colors.isDark,
+        ),
+      ),
+    ),
+  );
+
+  Widget _buildCardPane(Widget card, double hPad) {
+    final padding = EdgeInsets.symmetric(
+      horizontal: hPad,
+      vertical: KineticTokens.spaceMD,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxHeight.isFinite
+            ? constraints.maxHeight - padding.vertical
+            : 0.0;
+        final resolvedMin = available > 0.0 ? available : 0.0;
+        return SingleChildScrollView(
+          primary: false,
+          padding: padding,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: resolvedMin),
+            child: Center(child: card),
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = resolveAetronContextColors(context);
+    final layout = KineticAdaptiveLayout.of(context);
+    final hPad = KineticTokens.horizontalPagePaddingOf(context);
     final label = isVi ? 'Đang tải tài khoản' : 'Loading account';
     final caption = isVi ? 'Đang tải...' : 'Loading...';
+    final content = layout.isTabletop || shouldUseAetronSplitLayout(layout)
+        ? KineticAdaptiveSplitPane(
+            spacing: KineticTokens.spaceMD,
+            primary: _buildBrandPane(colors, hPad),
+            secondary: _buildCardPane(
+              _buildLoadingCard(colors, label, caption, includeMark: false),
+              hPad,
+            ),
+          )
+        : _buildCardPane(
+            _buildLoadingCard(colors, label, caption, includeMark: true),
+            hPad,
+          );
     return Theme(
       data: applyAetronEffectiveColors(Theme.of(context), colors),
       child: Scaffold(
@@ -121,45 +210,7 @@ class AuthWrapperLoadingView extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             KineticGlasslineBackdrop(isDark: colors.isDark),
-            SafeArea(
-              child: Center(
-                child: Semantics(
-                  liveRegion: true,
-                  container: true,
-                  label: label,
-                  excludeSemantics: true,
-                  child: KineticCard(
-                    borderRadius: KineticTokens.radiusXXL,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 32.0,
-                      vertical: 28.0,
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AetronBrandMark(
-                          size: 48.0,
-                          color: colors.highContrast ? colors.primary : null,
-                          forceDark: colors.isDark,
-                        ),
-                        const SizedBox(height: KineticTokens.spaceMD),
-                        KineticActivitySpinner(
-                          color: colors.primary,
-                          size: 22.0,
-                        ),
-                        const SizedBox(height: KineticTokens.spaceSM),
-                        Text(
-                          caption,
-                          style: KineticTypography.bodySmall.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            SafeArea(child: content),
           ],
         ),
       ),

@@ -39,9 +39,24 @@ class _WelcomeHeroViewState extends State<WelcomeHeroView> {
     WelcomeHeroType.achievements => colors.primary,
   };
 
+  Widget _buildBackdrop(Color tint, bool isDark) => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: RadialGradient(
+        radius: 0.50,
+        stops: const [0.0, 0.52, 1.0],
+        colors: [
+          tint.withValues(alpha: isDark ? 0.22 : 0.16),
+          tint.withValues(alpha: isDark ? 0.08 : 0.05),
+          tint.withValues(alpha: 0.0),
+        ],
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final isDark = colors.isDark;
     final highContrast =
         colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
     final flatGlow =
@@ -49,11 +64,29 @@ class _WelcomeHeroViewState extends State<WelcomeHeroView> {
     final safeHeight = widget.height.isFinite
         ? math.max(88.0, widget.height)
         : 160.0;
-    final ringAlpha = colors.isDark ? 0.34 : 0.24;
     final ringColor = highContrast
         ? colors.borderControl
-        : colors.primary.withValues(alpha: ringAlpha);
-    final tint = _resolveTint(colors);
+        : colors.primary.withValues(alpha: isDark ? 0.34 : 0.24);
+    final backdrop = flatGlow
+        ? const SizedBox.shrink()
+        : _buildBackdrop(_resolveTint(colors), isDark);
+    final discDecoration = BoxDecoration(
+      shape: BoxShape.circle,
+      color: flatGlow
+          ? colors.surface1
+          : colors.surface1.withValues(alpha: 0.90),
+      border: Border.all(color: ringColor, width: highContrast ? 1.5 : 1.0),
+    );
+    final painter = _WelcomeHeroPainter(
+      cache: _cache,
+      animation: widget.animation,
+      heroType: widget.data.heroType,
+      primary: colors.primary,
+      secondary: colors.secondary,
+      tertiary: colors.tertiaryText,
+      ringColor: ringColor,
+      flatGlow: flatGlow,
+    );
 
     return ExcludeSemantics(
       child: IgnorePointer(
@@ -65,28 +98,25 @@ class _WelcomeHeroViewState extends State<WelcomeHeroView> {
                 final minSide = math.min(constraints.maxWidth, safeHeight);
                 final safeSide = minSide.isFinite ? minSide : safeHeight;
                 final iconSize = (safeSide * 0.145).clamp(24.0, 52.0);
+                final discSize = (iconSize * 1.72).clamp(44.0, 84.0);
                 return Stack(
                   fit: StackFit.expand,
                   children: [
-                    if (!flatGlow)
-                      Positioned.fill(child: SceneBackdrop(tint: tint)),
-                    CustomPaint(
-                      painter: _WelcomeHeroPainter(
-                        cache: _cache,
-                        animation: widget.animation,
-                        heroType: widget.data.heroType,
-                        primary: colors.primary,
-                        secondary: colors.secondary,
-                        tertiary: colors.tertiaryText,
-                        ringColor: ringColor,
-                        flatGlow: flatGlow,
-                      ),
-                    ),
+                    Positioned.fill(child: backdrop),
+                    CustomPaint(painter: painter),
                     Center(
-                      child: BladeIcon(
-                        widget.data.centerIcon,
-                        size: iconSize,
-                        color: colors.primary,
+                      child: SizedBox.square(
+                        dimension: discSize,
+                        child: DecoratedBox(
+                          decoration: discDecoration,
+                          child: Center(
+                            child: BladeIcon(
+                              widget.data.centerIcon,
+                              size: iconSize,
+                              color: colors.primary,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -153,7 +183,7 @@ class _WelcomeHeroPainter extends CustomPainter {
       case WelcomeHeroType.runner:
         _paintStride(canvas, center, radius, progress);
       case WelcomeHeroType.tracking:
-        _paintRoute(canvas, center, radius, progress);
+        _paintRoute(canvas, progress);
       case WelcomeHeroType.analysis:
         _paintChart(canvas, center, radius, progress);
       case WelcomeHeroType.achievements:
@@ -190,16 +220,18 @@ class _WelcomeHeroPainter extends CustomPainter {
     }
   }
 
-  void _paintRoute(Canvas c, Offset center, double radius, double progress) {
+  void _paintRoute(Canvas c, double progress) {
     c.drawPath(cache.routePath, cache.routeHaloPaint);
     c.drawPath(cache.routePath, cache.routePaint);
+    if (cache.routeSamples.isEmpty) {
+      return;
+    }
     for (final offset in WelcomeHeroCache.routeMarkerOffsets) {
-      final angle = (offset + progress) * math.pi * 2.0;
-      final marker = Offset(
-        center.dx + math.cos(angle) * radius,
-        center.dy + math.sin(angle) * radius * 0.55,
+      c.drawCircle(
+        cache.sampleRouteMarker(offset + progress),
+        4.0,
+        cache.dotPaint,
       );
-      c.drawCircle(marker, 4.0, cache.dotPaint);
     }
   }
 
@@ -233,9 +265,10 @@ class _WelcomeHeroPainter extends CustomPainter {
     double progress,
   ) {
     cache.starPath.reset();
+    final wobble = math.sin(progress * math.pi * 2.0) * 0.14;
     for (var i = 0; i < 10; i++) {
       final r = i.isEven ? radius * 0.56 : radius * 0.28;
-      final angle = -math.pi * 0.5 + i * math.pi / 5.0 + progress * 0.25;
+      final angle = -math.pi * 0.5 + i * math.pi / 5.0 + wobble;
       final dx = center.dx + math.cos(angle) * r;
       final dy = center.dy + math.sin(angle) * r;
       if (i == 0) {

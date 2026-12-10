@@ -188,7 +188,9 @@ class _AetronLogoDrawScreenState extends State<AetronLogoDrawScreen>
 
   Color _resolveBackground(bool isDark, bool highContrast) {
     if (!isDark) {
-      return KineticColors.light.surface1;
+      return highContrast
+          ? KineticColors.lightHighContrast.background
+          : KineticColors.light.background;
     }
     return highContrast
         ? KineticColors.darkHighContrast.background

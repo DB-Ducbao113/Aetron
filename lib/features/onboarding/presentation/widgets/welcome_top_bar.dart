@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_language_toggle.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/widgets.dart';
 
 class WelcomeTopBar extends StatelessWidget {
@@ -23,46 +26,94 @@ class WelcomeTopBar extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onSkip;
 
+  static const double _toggleBaseFontSize = 12.0;
+  static const double _toggleBaseWidth = 98.0;
+  static const double _toggleMaxWidth = 156.0;
+
   bool _shouldHideBrand(double width, double safeScale) {
-    if (width >= 360.0) {
-      return false;
+    if (width < 360.0) {
+      return safeScale >= 2.0 || (canGoBack && safeScale >= 1.35);
     }
-    return safeScale >= 2.0 || (canGoBack && safeScale >= 1.5);
+    return width < 410.0 && safeScale >= 2.0;
   }
 
-  List<Widget> _buildBrandChildren({
+  double _estimateToggleWidth(TextScaler scaler) {
+    final raw = scaler.scale(_toggleBaseFontSize) / _toggleBaseFontSize;
+    final scale = raw.isFinite ? raw : 1.0;
+    final extraScale = (scale - 1.0).clamp(0.0, 1.5);
+    return (_toggleBaseWidth + extraScale * 36.0).clamp(
+      _toggleBaseWidth,
+      _toggleMaxWidth,
+    );
+  }
+
+  List<Widget> _buildRowContent({
     required bool hideBrand,
     required bool isTight,
+    required double? maxRowWidth,
+    required double toggleWidth,
   }) {
+    final skipButton = WelcomeSkipButton(
+      isVi: isVi,
+      isProcessing: isProcessing,
+      onSkip: onSkip,
+    );
     if (hideBrand) {
-      return const <Widget>[];
-    }
-    if (isTight) {
       return <Widget>[
-        WelcomeBrandBadge(condensed: true, canGoBack: canGoBack),
-        const SizedBox(width: 6.0),
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AuthLanguageToggle(),
+                const SizedBox(width: 4.0),
+                Flexible(child: skipButton),
+              ],
+            ),
+          ),
+        ),
       ];
     }
+    final backFootprint = canGoBack ? KineticTokens.minTouchTarget + 6.0 : 0.0;
+    final boundedSkip = maxRowWidth == null
+        ? skipButton
+        : ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.max(
+                0.0,
+                maxRowWidth - backFootprint - toggleWidth - 10.0,
+              ),
+            ),
+            child: skipButton,
+          );
     return <Widget>[
       Expanded(
-        flex: 3,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child: WelcomeBrandBadge(condensed: false, canGoBack: canGoBack),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: WelcomeBrandBadge(condensed: isTight, canGoBack: canGoBack),
+          ),
         ),
       ),
       const SizedBox(width: 6.0),
+      const AuthLanguageToggle(),
+      const SizedBox(width: 4.0),
+      boundedSkip,
     ];
   }
 
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final scale = MediaQuery.textScalerOf(context).scale(13.0) / 13.0;
+    final scaler = MediaQuery.textScalerOf(context);
+    final scale = scaler.scale(13.0) / 13.0;
     final safeScale = scale.isFinite ? scale : 1.0;
     final isTight = width < 360.0 || safeScale >= 1.5;
     final hideBrand = _shouldHideBrand(width, safeScale);
-    final skipFlex = !hideBrand && !isTight ? 2 : 1;
+    final toggleWidth = _estimateToggleWidth(scaler);
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -75,31 +126,31 @@ class WelcomeTopBar extends StatelessWidget {
         constraints: const BoxConstraints(
           minHeight: KineticTokens.minTouchTarget,
         ),
-        child: Row(
-          children: [
-            if (canGoBack) ...[
-              WelcomeBackButton(
-                isVi: isVi,
-                isProcessing: isProcessing,
-                onBack: onBack,
-              ),
-              const SizedBox(width: 6.0),
-            ],
-            ..._buildBrandChildren(hideBrand: hideBrand, isTight: isTight),
-            const AuthLanguageToggle(),
-            const SizedBox(width: 4.0),
-            Expanded(
-              flex: skipFlex,
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: WelcomeSkipButton(
-                  isVi: isVi,
-                  isProcessing: isProcessing,
-                  onSkip: onSkip,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final maxRowWidth =
+                constraints.hasBoundedWidth && constraints.maxWidth.isFinite
+                ? constraints.maxWidth
+                : null;
+            return Row(
+              children: [
+                if (canGoBack) ...[
+                  WelcomeBackButton(
+                    isVi: isVi,
+                    isProcessing: isProcessing,
+                    onBack: onBack,
+                  ),
+                  const SizedBox(width: 6.0),
+                ],
+                ..._buildRowContent(
+                  hideBrand: hideBrand,
+                  isTight: isTight,
+                  maxRowWidth: maxRowWidth,
+                  toggleWidth: toggleWidth,
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
@@ -118,35 +169,24 @@ class WelcomeBackButton extends StatelessWidget {
   final bool isProcessing;
   final VoidCallback onBack;
 
-  static void _noop() {}
-
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final label = isVi ? 'Quay lại' : 'Back';
-    final button = KineticGlassIconButton(
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
+    final iconColor = isProcessing
+        ? colors.textPrimary.withValues(alpha: highContrast ? 0.62 : 0.45)
+        : colors.textPrimary;
+    return KineticGlassIconButton(
       size: KineticTokens.minTouchTarget,
       visualSize: KineticTokens.iconControlVisualSize,
-      label: label,
-      onPressed: isProcessing ? _noop : onBack,
+      label: isVi ? 'Quay lại' : 'Back',
+      onPressed: isProcessing ? null : onBack,
       icon: BladeIcon(
         BladeIconName.chevL,
-        color: colors.textPrimary,
+        color: iconColor,
         size: 18.0,
         strokeWidth: 1.8,
-      ),
-    );
-    if (!isProcessing) {
-      return button;
-    }
-    return Semantics(
-      button: true,
-      enabled: false,
-      label: label,
-      child: ExcludeFocus(
-        child: ExcludeSemantics(
-          child: IgnorePointer(child: Opacity(opacity: 0.42, child: button)),
-        ),
       ),
     );
   }

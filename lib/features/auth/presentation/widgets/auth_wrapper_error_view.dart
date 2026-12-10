@@ -67,7 +67,7 @@ class AuthWrapperErrorView extends StatelessWidget {
           KineticButton(
             label: signOutLabel,
             icon: BladeIcon.iconDataFor(BladeIconName.logout),
-            variant: KineticButtonVariant.tinted,
+            variant: KineticButtonVariant.secondary,
             height: KineticTokens.buttonHeightHero,
             isLoading: isSigningOut,
             semanticLabel: signOutSemantics,
@@ -77,6 +77,21 @@ class AuthWrapperErrorView extends StatelessWidget {
       ),
     );
   }
+
+  Widget _buildBrandPane(KineticColors colors, double hPad) => Center(
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: hPad),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: AetronBrandLockup(
+          markSize: 38.0,
+          wordmarkHeight: 24.0,
+          accentColor: colors.highContrast ? colors.primary : null,
+          wordmarkColor: colors.highContrast ? colors.textPrimary : null,
+        ),
+      ),
+    ),
+  );
 
   Widget _buildCenteredScroll(
     double minHeight,
@@ -113,6 +128,22 @@ class AuthWrapperErrorView extends StatelessWidget {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
+              if (layout.isTabletop) {
+                return KineticAdaptiveSplitPane(
+                  spacing: KineticTokens.spaceMD,
+                  primary: _buildBrandPane(colors, hPad),
+                  secondary: LayoutBuilder(
+                    builder: (context, paneConstraints) => _buildCenteredScroll(
+                      paneConstraints.maxHeight,
+                      EdgeInsets.symmetric(
+                        horizontal: hPad,
+                        vertical: KineticTokens.spaceMD,
+                      ),
+                      primary: false,
+                    ),
+                  ),
+                );
+              }
               if (shouldUseAetronSplitLayout(layout)) {
                 final bounds = resolveAetronSplitBounds(
                   layout: layout,
@@ -123,24 +154,7 @@ class AuthWrapperErrorView extends StatelessWidget {
                   children: [
                     SizedBox(
                       width: bounds.primaryWidth,
-                      child: Center(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: hPad),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: AetronBrandLockup(
-                              markSize: 38.0,
-                              wordmarkHeight: 24.0,
-                              accentColor: colors.highContrast
-                                  ? colors.primary
-                                  : null,
-                              wordmarkColor: colors.highContrast
-                                  ? colors.textPrimary
-                                  : null,
-                            ),
-                          ),
-                        ),
-                      ),
+                      child: _buildBrandPane(colors, hPad),
                     ),
                     SizedBox(width: bounds.gap),
                     SizedBox(
