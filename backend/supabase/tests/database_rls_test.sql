@@ -31,10 +31,10 @@ insert into auth.users (
     now()
   );
 
-insert into public.user_profiles (user_id, weight_kg)
+insert into public.user_profiles (user_id, weight_kg, gender)
 values
-  ('10000000-0000-4000-8000-000000000001', 60),
-  ('20000000-0000-4000-8000-000000000002', 70);
+  ('10000000-0000-4000-8000-000000000001', 60, 'female'),
+  ('20000000-0000-4000-8000-000000000002', 70, 'male');
 
 insert into public.workout_sessions (
   id,
