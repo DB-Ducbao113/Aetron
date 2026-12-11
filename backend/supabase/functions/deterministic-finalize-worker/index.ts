@@ -151,7 +151,22 @@ if (import.meta.main) {
   Deno.serve(handleRequest);
 }
 
-export async function handleRequest(req: Request): Promise<Response> {
+export function createWorkerHandler(stages: {
+  compute?: typeof computeCanonicalMetrics;
+  evaluate?: typeof evaluateWorkoutCredit;
+  prepare?: typeof prepareMetrics;
+} = {}) {
+  return (req: Request) => handleRequestWithStages(req, stages);
+}
+
+export function handleRequest(req: Request): Promise<Response> {
+  return handleRequestWithStages(req, {});
+}
+
+async function handleRequestWithStages(
+  req: Request,
+  stages: NonNullable<Parameters<typeof createWorkerHandler>[0]>,
+): Promise<Response> {
   try {
     if (req.method !== "POST") {
       return json({ error: "Method not allowed" }, 405);
@@ -222,12 +237,12 @@ export async function handleRequest(req: Request): Promise<Response> {
           raw_step_interval_count: rawStepIntervals.length,
         };
       } else {
-        metrics = computeCanonicalMetrics({
+        metrics = (stages.compute ?? computeCanonicalMetrics)({
           workout, rawGpsPoints, rawStepIntervals, userProfile,
           clientFilteredRoute: workout.filtered_route_json,
         });
-        const eligibility = evaluateWorkoutCredit(workout, rawGpsPoints, rawStepIntervals, metrics);
-        result = prepareMetrics(metrics, {
+        const eligibility = (stages.evaluate ?? evaluateWorkoutCredit)(workout, rawGpsPoints, rawStepIntervals, metrics);
+        result = (stages.prepare ?? prepareMetrics)(metrics, {
           ...eligibility,
           evidence: { ...eligibility.evidence, source: JOB_TYPE, job_id: job.id },
         });

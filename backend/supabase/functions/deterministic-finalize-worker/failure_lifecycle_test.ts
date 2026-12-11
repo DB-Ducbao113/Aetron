@@ -1,4 +1,10 @@
-import { computeCanonicalMetrics, handleRequest } from "./index.ts";
+import {
+  computeCanonicalMetrics,
+  createWorkerHandler,
+  handleRequest,
+} from "./index.ts";
+import { validateAdaptiveCanonical } from "./adaptive_canonical_contract.ts";
+import { extractMeasurementCoverage } from "../_shared/measurement_coverage_contract.ts";
 import { AdaptiveCanonicalInvalid } from "./adaptive_canonical_invalid.ts";
 
 Deno.test("all three canonical rejection sites produce the trusted type", async () => {
@@ -20,10 +26,24 @@ Deno.test("all three canonical rejection sites produce the trusted type", async 
     }
     if (site === "malformed coverage") claim.coverage = "invalid";
     if (site === "coverage disagreement") {
-      claim.coverage.elapsed_active_ms -= 1000;
-      claim.coverage.unknown_active_ms -= 1000;
+      claim.coverage.manual_paused_ms += 1;
       claim.audit.coverage = structuredClone(claim.coverage);
-      workout.duration_sec -= 1;
+    }
+    if (site !== "validator" && !validateAdaptiveCanonical(workout)) {
+      throw new Error("adaptive prerequisite");
+    }
+    if (
+      site === "coverage disagreement" &&
+      (extractMeasurementCoverage(claim).status !== "valid" ||
+        extractMeasurementCoverage(claim.audit).status !== "valid")
+    ) throw new Error("coverage prerequisite");
+    if (site === "validator") {
+      try {
+        validateAdaptiveCanonical(workout);
+        throw new Error("validator accepted");
+      } catch (error) {
+        if (!(error instanceof AdaptiveCanonicalInvalid)) throw error;
+      }
     }
     try {
       computeCanonicalMetrics({
@@ -190,6 +210,46 @@ for (
       reason: "processing_unavailable",
       exhausted: false,
     },
+    ...["success", "incomplete"].flatMap((failure) =>
+      ["error", "timeout", "surprise"].map((outcome) => ({
+        name: `${failure} ${outcome}`,
+        failure,
+        attempt: 0,
+        outcome,
+        status: 500,
+        reason: "processing_unavailable",
+        exhausted: false,
+      }))
+    ),
+    ...["compute", "evaluate", "prepare", "forged"].flatMap((stage) =>
+      [0, 1, 2].map((attempt) => ({
+        name: `${stage} attempt ${attempt + 1}`,
+        failure: `stage_${stage}`,
+        attempt,
+        outcome: attempt === 2 ? "failed" : "deferred",
+        status: 200,
+        reason: "processing_error",
+        exhausted: attempt === 2,
+      }))
+    ),
+    {
+      name: "response serialization",
+      failure: "response",
+      attempt: 0,
+      outcome: "completed",
+      status: 500,
+      reason: "processing_unavailable",
+      exhausted: false,
+    },
+    {
+      name: "claim uncertain after modeled write",
+      failure: "claim_after",
+      attempt: 0,
+      outcome: "deferred",
+      status: 500,
+      reason: "processing_unavailable",
+      exhausted: false,
+    },
     {
       name: "claim uncertain",
       failure: "claim",
@@ -204,6 +264,10 @@ for (
   Deno.test(`fenced lifecycle: ${scenario.name}`, async () => {
     const oldFetch = globalThis.fetch;
     const oldError = console.error;
+    const oldStringify = JSON.stringify;
+    let modeledCommitted = false;
+    let modeledClaimed = false;
+    let patches = 0;
     const events: unknown[] = [];
     console.error = (...args: unknown[]) => {
       events.push(args);
@@ -223,8 +287,13 @@ for (
         (input instanceof Request ? input.method : "GET");
       let result: unknown;
       if (url.pathname.endsWith("/workout_processing_jobs")) {
+        if (method === "PATCH") patches++;
+        if (method === "PATCH" && scenario.failure === "claim_after") {
+          modeledClaimed = true;
+        }
         if (
-          method === "PATCH" && scenario.failure === "claim"
+          method === "PATCH" &&
+          (scenario.failure === "claim" || scenario.failure === "claim_after")
         ) throw new Error("SENSITIVE_MARKER");
         result = method === "PATCH" ? { id: jobId } : {
           id: jobId,
@@ -279,6 +348,7 @@ for (
         }
         if (scenario.outcome === "timeout") throw new Error("SENSITIVE_MARKER");
         result = scenario.outcome;
+        if (scenario.outcome === "completed") modeledCommitted = true;
       } else {
         result = url.pathname.endsWith("/user_profiles") ? null : [];
       }
@@ -288,7 +358,38 @@ for (
       });
     };
     try {
-      const response = await handleRequest(await request());
+      const signed = await request();
+      if (scenario.failure === "response") {
+        JSON.stringify = ((value: unknown, ...rest: unknown[]) => {
+          if (
+            value && typeof value === "object" &&
+            (value as Record<string, unknown>).status === "completed" &&
+            (value as Record<string, unknown>).workout_id === workoutId
+          ) throw new Error("SENSITIVE_MARKER");
+          return (oldStringify as (...args: unknown[]) => string)(
+            value,
+            ...rest,
+          );
+        }) as typeof JSON.stringify;
+      }
+      const throwingStage = () => {
+        throw new Error(
+          scenario.failure === "stage_forged"
+            ? "ADAPTIVE_CANONICAL_INVALID"
+            : "SENSITIVE_MARKER",
+        );
+      };
+      const stage = scenario.failure.replace("stage_", "");
+      const handler = scenario.failure.startsWith("stage_")
+        ? createWorkerHandler({
+          [stage === "forged" ? "compute" : stage]: throwingStage,
+        })
+        : handleRequest;
+      const response = await handler(signed);
+      JSON.stringify = oldStringify;
+      if (scenario.failure === "response" && !modeledCommitted) {
+        throw new Error("finish not modeled committed");
+      }
       const body = await response.text();
       const decoded = JSON.parse(body);
       if (
@@ -299,7 +400,11 @@ for (
         body.includes("SENSITIVE_MARKER") ||
         JSON.stringify(events).includes("SENSITIVE_MARKER")
       ) throw new Error("sensitive output");
-      if (scenario.failure === "claim") {
+      if (patches !== 1) throw new Error("unexpected unfenced job update");
+      if (scenario.failure === "claim" || scenario.failure === "claim_after") {
+        if (modeledClaimed !== (scenario.failure === "claim_after")) {
+          throw new Error("wrong modeled claim state");
+        }
         if (finishes.length !== 0) {
           throw new Error("uncertain claim attempted finish");
         }
@@ -309,13 +414,14 @@ for (
           ? "ADAPTIVE_CANONICAL_INVALID"
           : scenario.failure === "incomplete"
           ? "awaiting_raw_gps_upload"
-          : scenario.failure === "success"
+          : scenario.failure === "success" || scenario.failure === "response"
           ? null
           : "processing_error";
         const expectsResult = scenario.failure === "incomplete" ||
-          scenario.failure === "success";
+          scenario.failure === "success" || scenario.failure === "response";
         if (
-          finishes.length !== 1 || finish.p_claim_nonce !== nonce ||
+          finishes.length !== 1 || finish.p_job_id !== jobId ||
+          finish.p_claim_nonce !== nonce ||
           finish.p_expected_raw_revision !== 7 ||
           (finish.p_result !== null) !== expectsResult ||
           finish.p_failure_reason !== expectedReason ||
@@ -325,6 +431,7 @@ for (
         }
       }
     } finally {
+      JSON.stringify = oldStringify;
       globalThis.fetch = oldFetch;
       console.error = oldError;
       [
