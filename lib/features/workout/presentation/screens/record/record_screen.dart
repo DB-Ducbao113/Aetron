@@ -225,7 +225,14 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if (widget.requireGps) {
       if (_hasSkippedGpsLock) {
         try {
-          startupGpsLock = await Geolocator.getLastKnownPosition();
+          final lastKnown = await Geolocator.getLastKnownPosition();
+          final locationService = ref.read(locationTrackingServiceProvider);
+          if (locationService.isFreshStartupLock(
+            lastKnown,
+            activityType: widget.activityType,
+          )) {
+            startupGpsLock = lastKnown;
+          }
         } catch (_) {}
       } else {
         final gpsFuture = _startupGpsLockFuture;

@@ -112,8 +112,9 @@ class Matrix4x4 {
     for (var r = 0; r < 4; r++) {
       for (var c = r + 1; c < 4; c++) {
         final avg = (storage[r * 4 + c] + storage[c * 4 + r]) * 0.5;
-        storage[r * 4 + c] = avg;
-        storage[c * 4 + r] = avg;
+        final safeAvg = avg.isFinite ? avg : 0.0;
+        storage[r * 4 + c] = safeAvg;
+        storage[c * 4 + r] = safeAvg;
       }
     }
 
@@ -130,10 +131,11 @@ class Matrix4x4 {
       final varR = storage[r * 4 + r];
       for (var c = r + 1; c < 4; c++) {
         final varC = storage[c * 4 + c];
-        final maxCov = 0.999 * math.sqrt(varR * varC);
+        final rawMaxCov = 0.999 * math.sqrt(varR * varC);
+        final maxCov = rawMaxCov.isFinite ? rawMaxCov : 0.0;
         final cov = storage[r * 4 + c];
-        if (cov.abs() > maxCov) {
-          final clampedCov = cov.clamp(-maxCov, maxCov);
+        if (!cov.isFinite || cov.abs() > maxCov) {
+          final clampedCov = cov.isFinite ? cov.clamp(-maxCov, maxCov) : 0.0;
           storage[r * 4 + c] = clampedCov;
           storage[c * 4 + r] = clampedCov;
         }
@@ -142,8 +144,13 @@ class Matrix4x4 {
   }
 
   /// Inverts a 4x4 matrix using Gauss-Jordan elimination with partial pivoting.
-  /// Throws [StateError] if the matrix is singular or near-singular.
+  /// Throws [StateError] if the matrix is singular, near-singular, or non-finite.
   Matrix4x4 invert([double epsilon = 1e-12]) {
+    for (var i = 0; i < 16; i++) {
+      if (!storage[i].isFinite) {
+        throw StateError('Matrix4x4 contains non-finite element at index $i');
+      }
+    }
     final a = Float64List(16)..setAll(0, storage);
     final b = Matrix4x4.identity().storage;
 
@@ -159,8 +166,10 @@ class Matrix4x4 {
         }
       }
 
-      if (maxVal < epsilon) {
-        throw StateError('Matrix4x4 is singular or near-singular (pivot: $maxVal)');
+      if (!maxVal.isFinite || maxVal < epsilon) {
+        throw StateError(
+          'Matrix4x4 is singular or near-singular (pivot: $maxVal)',
+        );
       }
 
       // Swap rows in a and b
@@ -218,12 +227,7 @@ class Matrix2x2 {
       throw StateError('Matrix2x2 is singular (det: $det)');
     }
     final invDet = 1.0 / det;
-    return Matrix2x2(
-      m11 * invDet,
-      -m01 * invDet,
-      -m10 * invDet,
-      m00 * invDet,
-    );
+    return Matrix2x2(m11 * invDet, -m01 * invDet, -m10 * invDet, m00 * invDet);
   }
 }
 
@@ -237,7 +241,7 @@ class EquirectangularProjection {
   static const double radToDeg = 180.0 / math.pi;
 
   EquirectangularProjection(this.origin)
-      : _latCos = math.cos(origin.latitude * degToRad);
+    : _latCos = math.cos(origin.latitude * degToRad);
 
   /// Projects [point] to local metric plane relative to [origin]:
   /// returns `(xMeters (East), yMeters (North))`.
@@ -257,10 +261,7 @@ class EquirectangularProjection {
         ? (xEast / (earthRadiusMeters * _latCos)) * radToDeg
         : 0.0;
 
-    return LatLng(
-      origin.latitude + dLat,
-      origin.longitude + dLng,
-    );
+    return LatLng(origin.latitude + dLat, origin.longitude + dLng);
   }
 
   /// Normalizes angle in radians to [-pi, pi]

@@ -101,48 +101,62 @@ class GpsSmoothingService {
     isUtc: true,
   );
   DateTime _cartesianTime = _cartesianOrigin;
+  LatLng? _bearingAnchorPoint;
 
   /// Duration after which a GPS absence is treated as a major blackout gap.
   static const double kGpsGapThresholdSec = 5.0;
 
-  GpsSmoothingService({
+  factory GpsSmoothingService({
     ExtendedKalmanFilter? ekf,
     GpsFilterAlgorithm? algorithm,
     IGnssCorrectionEngine? gnssCorrectionEngine,
     bool? enableGnssCorrection,
     bool? enableShadowMode,
     bool p02BearingLedger = false,
+  }) {
+    final resolvedAlgo =
+        algorithm ??
+        (kGpsFilterAlgoConfig.toLowerCase() == 'fixedalpha'
+            ? GpsFilterAlgorithm.fixedAlpha
+            : GpsFilterAlgorithm.ekf4State);
+    final resolvedCorrection = enableGnssCorrection ?? kEnableGnssCorrection;
+    final resolvedShadow = enableShadowMode ?? kEnableGnssCorrectionShadowMode;
+    final sharedEngine =
+        gnssCorrectionEngine ??
+        ekf?.gnssCorrectionEngine ??
+        ((resolvedCorrection || resolvedShadow)
+            ? AdaptiveGnssCorrectionEngine()
+            : null);
+    final resolvedEkf =
+        ekf ??
+        ExtendedKalmanFilter(
+          processPosStd: 0.6,
+          processSpeedStd: 1.2,
+          processHeadingStd: 0.5,
+          gnssCorrectionEngine: sharedEngine,
+          enableGnssCorrection: resolvedCorrection,
+          enableShadowMode: resolvedShadow,
+        );
+    return GpsSmoothingService._internal(
+      algorithm: resolvedAlgo,
+      enableGnssCorrection: resolvedCorrection,
+      enableShadowMode: resolvedShadow,
+      p02BearingLedger: p02BearingLedger,
+      gnssCorrectionEngine: sharedEngine,
+      ekf: resolvedEkf,
+    );
+  }
+
+  GpsSmoothingService._internal({
+    required this.algorithm,
+    required this.enableGnssCorrection,
+    required this.enableShadowMode,
+    required bool p02BearingLedger,
+    required IGnssCorrectionEngine? gnssCorrectionEngine,
+    required ExtendedKalmanFilter ekf,
   }) : _p02BearingLedger = p02BearingLedger,
-       algorithm =
-           algorithm ??
-           (kGpsFilterAlgoConfig.toLowerCase() == 'fixedalpha'
-               ? GpsFilterAlgorithm.fixedAlpha
-               : GpsFilterAlgorithm.ekf4State),
-       enableGnssCorrection = enableGnssCorrection ?? kEnableGnssCorrection,
-       enableShadowMode = enableShadowMode ?? kEnableGnssCorrectionShadowMode,
-       _gnssCorrectionEngine =
-           gnssCorrectionEngine ??
-           ((enableGnssCorrection ?? kEnableGnssCorrection) ||
-                   (enableShadowMode ?? kEnableGnssCorrectionShadowMode)
-               ? AdaptiveGnssCorrectionEngine()
-               : null),
-       _ekf =
-           ekf ??
-           ExtendedKalmanFilter(
-             processPosStd: 0.6,
-             processSpeedStd: 1.2,
-             processHeadingStd: 0.5,
-             gnssCorrectionEngine:
-                 gnssCorrectionEngine ??
-                 ((enableGnssCorrection ?? kEnableGnssCorrection) ||
-                         (enableShadowMode ?? kEnableGnssCorrectionShadowMode)
-                     ? AdaptiveGnssCorrectionEngine()
-                     : null),
-             enableGnssCorrection:
-                 enableGnssCorrection ?? kEnableGnssCorrection,
-             enableShadowMode:
-                 enableShadowMode ?? kEnableGnssCorrectionShadowMode,
-           );
+       _gnssCorrectionEngine = gnssCorrectionEngine,
+       _ekf = ekf;
 
   /// Refinement-branch candidate: P01 + P02 with coordinate bearing.
   /// December's activity-specific defaults remain an explicit comparator.
@@ -202,8 +216,52 @@ class GpsSmoothingService {
 
   void anchorRunningSpeed(double observation) => _running.anchor(observation);
 
+  /// Seeds active filter state at an admitted initial or reset GPS anchor.
+  void seedAnchor({
+    required LatLng point,
+    double accuracyMeters = 5.0,
+    double speedMs = 0.0,
+    double? headingDeg,
+  }) {
+    reset();
+    _bearingAnchorPoint = point;
+    if (algorithm == GpsFilterAlgorithm.caramaschi1d) {
+      _walking.update(point, accuracyMeters, 0);
+      return;
+    }
+    if (algorithm == GpsFilterAlgorithm.adaptiveIirSpeed ||
+        algorithm == GpsFilterAlgorithm.bicycleCausal) {
+      _running.anchor(speedMs);
+      return;
+    }
+    if (algorithm == GpsFilterAlgorithm.oneEuro) {
+      _oneEuro.update(point, _oneEuroTime);
+      _oneEuroAnchored = true;
+      return;
+    }
+    if (algorithm == GpsFilterAlgorithm.traceletCv) {
+      _traceletCv.update(
+        point: point,
+        accuracyMeters: accuracyMeters,
+        timestampMs: _traceletTimestampMs,
+      );
+      return;
+    }
+    if (algorithm == GpsFilterAlgorithm.cartesianCv) {
+      _cartesian.update(
+        point: point,
+        timestamp: _cartesianTime,
+        accuracyMeters: accuracyMeters,
+      );
+      return;
+    }
+    // Defer 4-state EKF initialization until the first moving segment can
+    // provide a real displacement bearing instead of a zero-velocity prior.
+  }
+
   /// Resets filter state (e.g. at workout start, mode flip, or after long GPS blackout)
   void reset() {
+    _bearingAnchorPoint = null;
     _walking.reset();
     _running.reset();
     if (algorithm == GpsFilterAlgorithm.oneEuro) {
@@ -223,7 +281,9 @@ class GpsSmoothingService {
       return;
     }
     _ekf.reset();
-    _gnssCorrectionEngine?.reset();
+    if (!identical(_ekf.gnssCorrectionEngine, _gnssCorrectionEngine)) {
+      _gnssCorrectionEngine?.reset();
+    }
   }
 
   GpsSmoothingUpdate smoothAcceptedPoint({
@@ -292,13 +352,18 @@ class GpsSmoothingService {
         : _gpsDistance.distance(lastSmoothedRoutePoint, smoothedPoint);
     final shouldAppendRoutePoint =
         filtered.isMeasurementApplied &&
-        (usesSelectedDistance ||
-            resetAnchor ||
-            gpsGapDurationSec > kGpsGapThresholdSec ||
-            lastSmoothedRoutePoint == null ||
-            (!isStationary &&
-                routeDelta >= appendThreshold &&
-                confidence != GpsConfidence.low));
+        (usesP02BearingLedger
+            ? (!isStationary ||
+                  resetAnchor ||
+                  gpsGapDurationSec > kGpsGapThresholdSec ||
+                  lastSmoothedRoutePoint == null)
+            : (usesSelectedDistance ||
+                  resetAnchor ||
+                  gpsGapDurationSec > kGpsGapThresholdSec ||
+                  lastSmoothedRoutePoint == null ||
+                  (!isStationary &&
+                      routeDelta >= appendThreshold &&
+                      confidence != GpsConfidence.low)));
 
     final speedDistance =
         algorithm == GpsFilterAlgorithm.adaptiveIirSpeed &&
@@ -386,6 +451,7 @@ class GpsSmoothingService {
     if (resetAnchor ||
         previousSmoothedPoint == null ||
         gpsGapDurationSec > kGpsGapThresholdSec) {
+      _bearingAnchorPoint = acceptedPoint;
       if (algorithm == GpsFilterAlgorithm.oneEuro) {
         reset();
         _oneEuro.update(acceptedPoint, _oneEuroTime);
@@ -496,12 +562,14 @@ class GpsSmoothingService {
       acceptedPoint: acceptedPoint,
       previousAcceptedPoint: previousAcceptedPoint,
       accuracyMeters: accuracyMeters,
-      speedMs: speedMs,
+      speedMs: (freezeMarker && usesP02BearingLedger) ? 0.0 : speedMs,
       timeDeltaSec: timeDeltaSec,
       activityType: activityType,
       sensorHeadingDeg: researchMotion ? validHeading : null,
       researchMotion: researchMotion,
       acceptedDelta: acceptedDelta,
+      isStationary: isStationary,
+      freezeMarker: freezeMarker,
     );
     // Update filter time even while freezing the stationary display marker.
     return (
@@ -520,14 +588,36 @@ class GpsSmoothingService {
     required double? sensorHeadingDeg,
     required bool researchMotion,
     required double acceptedDelta,
+    required bool isStationary,
+    required bool freezeMarker,
   }) {
-    // Noisy coordinate-derived heading is unreliable over short displacements.
-    final headingDeg =
-        sensorHeadingDeg ??
-        (previousAcceptedPoint != null &&
-                (!researchMotion || acceptedDelta >= 2.0)
-            ? _bearing(previousAcceptedPoint, acceptedPoint)
-            : null);
+    // Accumulate sub-2m displacements across high-rate/slow fixes so valid
+    // movement still supplies EKF heading updates without short-segment noise.
+    double? headingDeg = sensorHeadingDeg;
+    if (headingDeg == null) {
+      if (usesP02BearingLedger) {
+        if (isStationary || freezeMarker) {
+          _bearingAnchorPoint = acceptedPoint;
+        } else {
+          final anchor = _bearingAnchorPoint ?? previousAcceptedPoint;
+          if (anchor != null) {
+            final cumulativeDisplacement = _preciseGpsDistance.distance(
+              anchor,
+              acceptedPoint,
+            );
+            if (cumulativeDisplacement >= 2.0) {
+              headingDeg = _bearing(anchor, acceptedPoint);
+              _bearingAnchorPoint = acceptedPoint;
+            }
+          } else {
+            _bearingAnchorPoint = acceptedPoint;
+          }
+        }
+      } else if (previousAcceptedPoint != null &&
+          (!researchMotion || acceptedDelta >= 2.0)) {
+        headingDeg = _bearing(previousAcceptedPoint, acceptedPoint);
+      }
+    }
 
     final estimate = _ekf.update(
       measurementPoint: acceptedPoint,

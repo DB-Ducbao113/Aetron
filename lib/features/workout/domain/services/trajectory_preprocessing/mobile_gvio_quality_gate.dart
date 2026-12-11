@@ -73,7 +73,7 @@ class GpsQualityGateDecision {
 /// rather than hard-dropping valid mobile positions.
 class MobileGvioQualityGate {
   final KinematicLimits limits;
-  static const Distance _distance = Distance();
+  static const Distance _distance = Distance(roundResult: false);
 
   /// Nominal innovation threshold multiplier in units of sigma (Huber k1).
   final double nominalSigmaMultiplier;

@@ -56,7 +56,9 @@ class GpsValidationDebugEntry {
       point: LatLng(position.latitude, position.longitude),
       accuracyMeters: position.accuracy,
       speedMs: position.speed,
-      headingDegrees: position.heading > 0 ? position.heading : null,
+      headingDegrees: position.heading >= 0 && position.heading.isFinite
+          ? position.heading % 360.0
+          : null,
       timestamp: position.timestamp,
       outcome: outcome,
       reason: reason,

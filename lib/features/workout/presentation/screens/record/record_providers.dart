@@ -483,20 +483,29 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             enableShadowMode: kEnableGpsQualityGateShadowMode,
           );
     }
-    // A UI-supplied lock must obey the same admission as a streamed first fix.
+    // A UI-supplied lock must obey the same admission and freshness bounds as a
+    // streamed first fix.
     if (startupGpsLock != null &&
-        _trackingEngine
-                .evaluateGpsUpdate(
-                  position: startupGpsLock,
-                  activityType: activityType,
-                  routePoints: const [],
-                  currentLatLng: null,
-                  distanceAnchorPoint: null,
-                  lastAcceptedPositionTime: null,
-                  shouldResetAnchorOnResume: false,
-                )
-                .type !=
-            TrackingGpsDecisionType.seedRoute) {
+        (startupGpsLock.timestamp.isAfter(
+              startPlan.startedAt.add(const Duration(seconds: 1)),
+            ) ||
+            startPlan.startedAt.difference(startupGpsLock.timestamp) >
+                const Duration(seconds: 10) ||
+            _trackingEngine
+                    .evaluateGpsUpdate(
+                      position: startupGpsLock,
+                      activityType: activityType,
+                      routePoints: const [],
+                      currentLatLng: null,
+                      distanceAnchorPoint: null,
+                      lastAcceptedPositionTime: null,
+                      shouldResetAnchorOnResume: false,
+                      usesSpeedDistance:
+                          _gpsSmoothingService.algorithm ==
+                          GpsFilterAlgorithm.adaptiveIirSpeed,
+                    )
+                    .type !=
+                TrackingGpsDecisionType.seedRoute)) {
       startupGpsLock = null;
     }
     final startupLockPoint = startupGpsLock == null
@@ -550,7 +559,38 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
               UserProfile.compendiumDistanceMet(activityType: activityType) ==
               null,
         );
-    if (startupGpsLock != null) {
+    if (startupGpsLock != null && startupLockPoint != null) {
+      _rawSignalContinuity.observe(startupGpsLock.timestamp);
+      _rawSignalContinuity.acknowledgeRouteAnchor();
+      _gpsPipeline.seedRoute(startupLockPoint);
+      _flushRouteBufferToState(force: true);
+      _gpsSmoothingService.seedAnchor(
+        point: startupLockPoint,
+        accuracyMeters: startupGpsLock.accuracy,
+        speedMs: startupGpsLock.speed,
+      );
+      _streamingPreprocessor?.processSample(
+        TrajectoryRawSample(
+          index: _rawPositionSequence++,
+          timestamp: startupGpsLock.timestamp,
+          point: startupLockPoint,
+          altitudeMeters: startupGpsLock.altitude,
+          sensorSpeedMs: startupGpsLock.speed,
+          accuracyMeters: startupGpsLock.accuracy,
+          sensorHeadingDeg: startupGpsLock.heading,
+          deviceSource: 'startup_gps_lock',
+        ),
+      );
+      _recordingCoordinator.bufferRawGpsPoint(
+        startupGpsLock,
+        workoutId: startPlan.sessionId,
+        deviceSource: 'startup_gps_lock',
+        receivedAt: startPlan.startedAt,
+      );
+      _rawGpsPositions.add(startupGpsLock);
+      _ref
+          .read(iodControllerProvider.notifier)
+          .onPositionUpdate(startupGpsLock);
       _motionAccounting.recordGpsAnchor(
         startupGpsLock.timestamp,
         _clock.now(),
@@ -1182,7 +1222,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
               gpsAnalysis: finalization.gpsAnalysis,
             )
             .copyWith(
-              distanceMeters: finalization.session.distanceKm * 1000,
+              distanceMeters:
+                  finalization.session.distanceKm ==
+                      frozen.distanceMeters / 1000
+                  ? frozen.distanceMeters
+                  : finalization.session.distanceKm * 1000,
               elapsedActiveMs: frozen.elapsedActiveMs,
               durationSeconds: finalization.session.durationSec,
               movingTimeSeconds: finalization.session.movingTimeSec,
@@ -1767,7 +1811,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final legacyDecision = _trackingEngine.evaluateGpsUpdate(
       position: position,
       activityType: state.activityType,
-      routePoints: state.routePoints,
+      routePoints: _gpsPipeline.routePoints,
       currentLatLng: state.currentLatLng,
       distanceAnchorPoint: _distanceAnchorPoint,
       lastAcceptedPositionTime: _lastAcceptedPositionTime,
@@ -1775,6 +1819,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       shouldResetAnchorOnResume: _shouldResetGpsAnchorOnResume,
       wasGpsSignalWeak: state.isGpsSignalWeak,
       debugLocationMode: kDebugLocationMode,
+      usesSpeedDistance:
+          _gpsSmoothingService.algorithm == GpsFilterAlgorithm.adaptiveIirSpeed,
     );
 
     ProcessedTrajectoryPoint? processedSample;
@@ -1872,7 +1918,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _stationaryDistanceFixAt = null;
       _rawSignalContinuity.acknowledgeRouteAnchor();
       _lastAcceptedPositionTime = position.timestamp;
-      _gpsSmoothingService.anchorRunningSpeed(position.speed);
+      _gpsSmoothingService.seedAnchor(
+        point: decision.livePoint,
+        accuracyMeters: position.accuracy,
+        speedMs: position.speed,
+      );
       _distanceAnchorPoint = decision.livePoint;
       _gpsPipeline.seedRoute(decision.livePoint);
       _flushRouteBufferToState(force: true);
@@ -1927,8 +1977,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _shouldResetGpsAnchorOnResume = false;
       _distanceAnchorPoint = decision.livePoint;
       _lastAcceptedPositionTime = position.timestamp;
-      _gpsSmoothingService.reset();
-      _gpsSmoothingService.anchorRunningSpeed(position.speed);
+      _gpsSmoothingService.seedAnchor(
+        point: decision.livePoint,
+        accuracyMeters: position.accuracy,
+        speedMs: position.speed,
+      );
       _motionAccounting.recordGpsAnchor(
         position.timestamp,
         _clock.now(),
@@ -2568,6 +2621,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final effectiveAccuracy = covarianceScale > 1.0
         ? position.accuracy * math.sqrt(covarianceScale)
         : position.accuracy;
+    final resumedAfterStationarySkip =
+        !shouldBreakRouteForDisplay &&
+        _gpsSmoothingService.algorithm == GpsFilterAlgorithm.ekf4State &&
+        gpsGapDurationSec == 0 &&
+        timeDeltaSec > GpsSmoothingService.kGpsGapThresholdSec;
     final smoothingUpdate = _gpsSmoothingService.smoothAcceptedPoint(
       activityType: state.activityType,
       acceptedPoint: routeCandidate,
@@ -2588,7 +2646,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
               position.headingAccuracy <= 45
           ? position.heading
           : null,
-      resetAnchor: shouldBreakRouteForDisplay,
+      resetAnchor: shouldBreakRouteForDisplay || resumedAfterStationarySkip,
     );
     _observeGpsMeasurement(
       position,
@@ -2620,6 +2678,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     shouldAddDistance =
         shouldAddDistance &&
         !freezeMetrics &&
+        !(_gpsSmoothingService.usesP02BearingLedger &&
+            smoothingUpdate.isStationary) &&
         !_trackingEngine.shouldSuppressUnresolvedGpsEdge(
           position: position,
           rawSegmentMeters: rawSegmentMeters,

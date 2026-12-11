@@ -94,7 +94,20 @@ class WorkoutSessionFinalizer {
       try {
         final limits = KinematicLimits.forActivity(state.activityType);
         final batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
-        final rawSamples = rawGpsPositions
+        final sanitizedSortedPositions =
+            rawGpsPositions
+                .where(
+                  (pos) =>
+                      pos.latitude.isFinite &&
+                      pos.longitude.isFinite &&
+                      pos.latitude.abs() <= 90.0 &&
+                      pos.longitude.abs() <= 180.0 &&
+                      pos.accuracy.isFinite &&
+                      pos.accuracy > 0.0,
+                )
+                .toList()
+              ..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+        final rawSamples = sanitizedSortedPositions
             .asMap()
             .entries
             .map((entry) {
@@ -103,15 +116,21 @@ class WorkoutSessionFinalizer {
                 index: entry.key,
                 timestamp: pos.timestamp,
                 point: LatLng(pos.latitude, pos.longitude),
-                altitudeMeters: pos.altitude,
-                sensorSpeedMs: pos.speed,
+                altitudeMeters: pos.altitude.isFinite ? pos.altitude : null,
+                sensorSpeedMs: (pos.speed.isFinite && pos.speed >= 0)
+                    ? pos.speed
+                    : 0.0,
                 accuracyMeters: pos.accuracy,
-                sensorHeadingDeg: pos.heading,
+                sensorHeadingDeg: (pos.heading.isFinite && pos.heading >= 0)
+                    ? pos.heading % 360.0
+                    : null,
                 deviceSource: 'finalizer_batch',
               );
             })
             .toList(growable: false);
-        preprocessorResult = batchPreprocessor.process(rawSamples);
+        if (rawSamples.isNotEmpty) {
+          preprocessorResult = batchPreprocessor.process(rawSamples);
+        }
       } catch (e) {
         // Fallback safely if batch preprocessing fails on unusual inputs
       }
@@ -383,7 +402,9 @@ class WorkoutSessionFinalizer {
           distanceTimeAlignment: alignment,
           distanceKm: distanceKm,
           hasAcceptedGpsDistance:
-              distanceSelectionPolicy == kRecordedGpsDistancePolicy &&
+              (distanceSelectionPolicy == kRecordedGpsDistancePolicy ||
+                  distanceSelectionPolicy ==
+                      'adaptive_exclusive_intervals_v1') &&
               state.stepDistanceMeters == 0 &&
               state.gpsDistanceMeters > 0,
           isCycling: isCycling,
@@ -452,9 +473,15 @@ class WorkoutSessionFinalizer {
     final sessionId = _isUuid(state.sessionId)
         ? state.sessionId!
         : const Uuid().v4();
+    final adaptiveEndUs = state.startedAt != null
+        ? math.max(0, finishedAt.difference(state.startedAt!).inMicroseconds)
+        : (partition?.elapsedActiveMs ??
+                  state.elapsedActiveMs ??
+                  durationSec * 1000) *
+              1000;
     final adaptiveSnapshot = distanceLedger?.snapshot(
       sessionId: sessionId,
-      endUs: finishedAt.difference(state.startedAt!).inMicroseconds,
+      endUs: adaptiveEndUs,
       elapsedActiveMs:
           partition?.elapsedActiveMs ??
           state.elapsedActiveMs ??

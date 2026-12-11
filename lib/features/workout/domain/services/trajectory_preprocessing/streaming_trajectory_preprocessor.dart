@@ -67,7 +67,6 @@ class StreamingTrajectoryPreprocessor {
           rawSample.timestamp.difference(_lastRawSampleTime!).inMilliseconds /
           1000.0;
     }
-    _lastRawSampleTime = rawSample.timestamp;
 
     final decision = _qualityGate.evaluateSample(
       candidate: rawSample,
@@ -78,7 +77,10 @@ class StreamingTrajectoryPreprocessor {
       previousSpeedMs: _lastAcceptedPoint?.impliedSpeedMs,
       rawTimeSincePreviousSampleSec: rawDtSec,
     );
-    _lastRawSample = rawSample;
+    if (rawDtSec == null || rawDtSec > 0) {
+      _lastRawSampleTime = rawSample.timestamp;
+      _lastRawSample = rawSample;
+    }
 
     final processed = ProcessedTrajectoryPoint(
       rawSample: rawSample,

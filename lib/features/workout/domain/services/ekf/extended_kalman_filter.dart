@@ -74,25 +74,42 @@ class ExtendedKalmanFilter {
     double initialAccuracyMeters = 5.0,
     double initialSpeedMs = 0.0,
     double? initialHeadingDeg,
+    bool resetCorrectionEngine = true,
   }) {
+    final safeAcc =
+        (initialAccuracyMeters.isFinite && initialAccuracyMeters > 0.0)
+        ? initialAccuracyMeters.clamp(1.0, 500.0)
+        : 5.0;
+    final safeSpeed = (initialSpeedMs.isFinite && initialSpeedMs >= 0.0)
+        ? initialSpeedMs
+        : 0.0;
+    final hasHeading =
+        initialHeadingDeg != null &&
+        initialHeadingDeg.isFinite &&
+        initialHeadingDeg >= 0.0;
+
     _projection = EquirectangularProjection(initialPoint);
     _x[0] = 0.0; // px
     _x[1] = 0.0; // py
-    _x[2] = math.max(0.0, initialSpeedMs); // v
+    // Avoid projecting unmeasured velocity along an arbitrary 0° North axis
+    // until a valid heading is available.
+    _x[2] = hasHeading ? safeSpeed : 0.0;
 
-    final headingDeg = initialHeadingDeg ?? 0.0;
+    final headingDeg = hasHeading ? (initialHeadingDeg % 360.0) : 0.0;
     _x[3] = EquirectangularProjection.normalizeAngleRad(
       headingDeg * EquirectangularProjection.degToRad,
     );
 
-    final posVar = math.max(2.25, initialAccuracyMeters * initialAccuracyMeters);
+    final posVar = math.max(2.25, safeAcc * safeAcc);
     _p = Matrix4x4.diagonal(
       posVar,
       posVar,
       4.0, // initial speed variance (2 m/s std)
-      1.0, // initial heading variance (~57 deg std)
+      hasHeading ? 1.0 : math.pi * math.pi, // wide prior when heading unknown
     );
-    gnssCorrectionEngine?.reset();
+    if (resetCorrectionEngine) {
+      gnssCorrectionEngine?.reset();
+    }
     _initialized = true;
   }
 
@@ -155,6 +172,8 @@ class ExtendedKalmanFilter {
     // Robust input validation and sanitization
     if (!measurementPoint.latitude.isFinite ||
         !measurementPoint.longitude.isFinite ||
+        measurementPoint.latitude.abs() > 90.0 ||
+        measurementPoint.longitude.abs() > 180.0 ||
         !accuracyMeters.isFinite ||
         accuracyMeters <= 0.0) {
       if (!_initialized) {
@@ -204,7 +223,8 @@ class ExtendedKalmanFilter {
     double? mahalanobisDistanceSq;
 
     // P02 Innovation Testing & Adaptive Correction against filter prior state (x_k|k-1, P_k|k-1)
-    if ((enableGnssCorrection || enableShadowMode) && gnssCorrectionEngine != null) {
+    if ((enableGnssCorrection || enableShadowMode) &&
+        gnssCorrectionEngine != null) {
       final predLatLng = _projection!.unproject(_x[0], _x[1]);
       final predHeadingDeg = EquirectangularProjection.normalizeAngleDeg(
         _x[3] * EquirectangularProjection.radToDeg,
@@ -235,13 +255,43 @@ class ExtendedKalmanFilter {
         if (!corr.isAccepted) {
           // Critical multipath jump rejected (d_M^2 > 13.816)
           shouldApplyMeasurement = false;
+        } else if (corr.shouldReanchor) {
+          // Sustained abrupt shift established a real new trajectory anchor;
+          // re-initialize filter cleanly rather than dragging stale velocity/P.
+          final safeReanchorSpeed =
+              (speedMs != null && speedMs.isFinite && speedMs >= 0.0)
+              ? speedMs
+              : 0.0;
+          init(
+            initialPoint: measurementPoint,
+            initialAccuracyMeters: math.max(1.5, accuracyMeters),
+            initialSpeedMs: safeReanchorSpeed,
+            initialHeadingDeg: corr.effectiveHeadingDeg,
+            resetCorrectionEngine: false,
+          );
+          final estimatedLatLng = _projection!.unproject(_x[0], _x[1]);
+          final estimatedHeadingDeg =
+              EquirectangularProjection.normalizeAngleDeg(
+                _x[3] * EquirectangularProjection.radToDeg,
+              );
+          final posVariance = (_p.get(0, 0) + _p.get(1, 1)) / 2.0;
+          return EkfEstimate(
+            position: estimatedLatLng,
+            speedMs: _x[2],
+            headingDeg: estimatedHeadingDeg,
+            positionVariance: posVariance,
+            correctionQuality: correctionQuality,
+            mahalanobisDistanceSq: mahalanobisDistanceSq,
+            isMeasurementApplied: true,
+          );
         } else {
           effectiveAccuracy = corr.effectiveAccuracyMeters;
           effectiveHeading = corr.effectiveHeadingDeg;
           if (corr.headingProcessNoiseMultiplier > 1.0) {
             // Add extra maneuver heading process noise delta Q_theta linearly [Li & Jilkov 2003; Groves 2013]
             // rather than geometrically multiplying posterior covariance P33 across consecutive epochs.
-            final extraHeadingQ = (processHeadingStd * processHeadingStd * dt) *
+            final extraHeadingQ =
+                (processHeadingStd * processHeadingStd * dt) *
                 (corr.headingProcessNoiseMultiplier - 1.0);
             _p.set(3, 3, _p.get(3, 3) + extraHeadingQ);
           }
@@ -322,22 +372,31 @@ class ExtendedKalmanFilter {
     required double dt,
   }) {
     final (zx, zy) = _projection!.project(measurementPoint);
-    final rPos = math.max(2.25, accuracyMeters * accuracyMeters);
+    final safeAcc = (accuracyMeters.isFinite && accuracyMeters > 0.0)
+        ? accuracyMeters.clamp(1.0, 500.0)
+        : 10.0;
+    final rPos = math.max(2.25, safeAcc * safeAcc);
 
-    final hasValidSpeed = speedMs != null && speedMs >= 0.0;
+    final hasValidSpeed = speedMs != null && speedMs.isFinite && speedMs >= 0.0;
     final hasValidHeading =
         headingDeg != null &&
+        headingDeg.isFinite &&
         headingDeg >= 0.0 &&
-        (speedMs == null || speedMs > 0.6);
+        (speedMs == null || !speedMs.isFinite || speedMs > 0.6);
+
+    final headingSpeedScale = hasValidSpeed
+        ? math.max(1.0, speedMs)
+        : math.max(1.0, _x[2]);
+    final headingStd = (safeAcc / (headingSpeedScale * dt)).clamp(0.1, 1.25);
+    final rHeading = math.max(0.04, headingStd * headingStd);
 
     if (hasValidSpeed && hasValidHeading) {
       // Full 4x4 measurement update: z = [zx, zy, speed, headingRad]
       final zHeadingRad = EquirectangularProjection.normalizeAngleRad(
-        headingDeg * EquirectangularProjection.degToRad,
+        (headingDeg % 360.0) * EquirectangularProjection.degToRad,
       );
 
-      final rSpeed = 1.0; // (1.0 m/s)^2
-      final rHeading = math.max(0.1, (accuracyMeters / (math.max(1.0, speedMs) * dt)).clamp(0.1, 1.5));
+      const rSpeed = 1.0; // (1.0 m/s)^2
       final r = Matrix4x4.diagonal(rPos, rPos, rSpeed, rHeading);
 
       // S = P + R (since H = I)
@@ -371,10 +430,132 @@ class ExtendedKalmanFilter {
       _x[3] += ky[3];
 
       _updateCovariance(k, r);
+    } else if (hasValidSpeed && speedMs > 0.6) {
+      // 3x3 update: z = [zx, zy, speed] (when speed is above stationary deadband)
+      _updatePositionAndScalar(
+        zx: zx,
+        zy: zy,
+        rPos: rPos,
+        scalarIndex: 2,
+        innovation: speedMs - _x[2],
+        rScalar: 1.0,
+      );
+    } else if (hasValidHeading) {
+      // 3x3 update: z = [zx, zy, headingRad]
+      final zHeadingRad = EquirectangularProjection.normalizeAngleRad(
+        (headingDeg % 360.0) * EquirectangularProjection.degToRad,
+      );
+      _updatePositionAndScalar(
+        zx: zx,
+        zy: zy,
+        rPos: rPos,
+        scalarIndex: 3,
+        innovation: EquirectangularProjection.normalizeAngleRad(
+          zHeadingRad - _x[3],
+        ),
+        rScalar: rHeading,
+      );
     } else {
       // Position-only 2x2 update: H = [1 0 0 0; 0 1 0 0]
       _updatePositionOnly(zx, zy, rPos);
     }
+  }
+
+  void _updatePositionAndScalar({
+    required double zx,
+    required double zy,
+    required double rPos,
+    required int scalarIndex,
+    required double innovation,
+    required double rScalar,
+  }) {
+    var effectiveRPos = rPos;
+    var effectiveRScalar = rScalar;
+    var s00 = _p.get(0, 0) + effectiveRPos;
+    final s01 = _p.get(0, 1);
+    final s02 = _p.get(0, scalarIndex);
+    var s11 = _p.get(1, 1) + effectiveRPos;
+    final s12 = _p.get(1, scalarIndex);
+    var s22 = _p.get(scalarIndex, scalarIndex) + effectiveRScalar;
+
+    double c00() => s11 * s22 - s12 * s12;
+    double c01() => s02 * s12 - s01 * s22;
+    double c02() => s01 * s12 - s02 * s11;
+    double c11() => s00 * s22 - s02 * s02;
+    double c12() => s01 * s02 - s00 * s12;
+    double c22() => s00 * s11 - s01 * s01;
+
+    var det = s00 * c00() + s01 * c01() + s02 * c02();
+    if (!det.isFinite || det.abs() < 1e-12) {
+      const regularizer = 1e-4;
+      effectiveRPos += regularizer;
+      effectiveRScalar += regularizer;
+      s00 += regularizer;
+      s11 += regularizer;
+      s22 += regularizer;
+      det = s00 * c00() + s01 * c01() + s02 * c02();
+      if (!det.isFinite || det.abs() < 1e-12) {
+        _updatePositionOnly(zx, zy, rPos);
+        return;
+      }
+    }
+
+    final invDet = 1.0 / det;
+    final si00 = c00() * invDet;
+    final si01 = c01() * invDet;
+    final si02 = c02() * invDet;
+    final si11 = c11() * invDet;
+    final si12 = c12() * invDet;
+    final si22 = c22() * invDet;
+
+    final kCol0 = Float64List(4);
+    final kCol1 = Float64List(4);
+    final kColK = Float64List(4);
+    for (var r = 0; r < 4; r++) {
+      final p0 = _p.get(r, 0);
+      final p1 = _p.get(r, 1);
+      final pk = _p.get(r, scalarIndex);
+      kCol0[r] = p0 * si00 + p1 * si01 + pk * si02;
+      kCol1[r] = p0 * si01 + p1 * si11 + pk * si12;
+      kColK[r] = p0 * si02 + p1 * si12 + pk * si22;
+    }
+
+    final y0 = zx - _x[0];
+    final y1 = zy - _x[1];
+    for (var r = 0; r < 4; r++) {
+      _x[r] += kCol0[r] * y0 + kCol1[r] * y1 + kColK[r] * innovation;
+    }
+
+    // Zero-pad K and R in the unobserved scalar dimension so K * H == K.
+    final kCol2 = scalarIndex == 2 ? kColK : Float64List(4);
+    final kCol3 = scalarIndex == 3 ? kColK : Float64List(4);
+    final gain = Matrix4x4.fromList([
+      kCol0[0],
+      kCol1[0],
+      kCol2[0],
+      kCol3[0],
+      kCol0[1],
+      kCol1[1],
+      kCol2[1],
+      kCol3[1],
+      kCol0[2],
+      kCol1[2],
+      kCol2[2],
+      kCol3[2],
+      kCol0[3],
+      kCol1[3],
+      kCol2[3],
+      kCol3[3],
+    ]);
+    _updateCovariance(
+      gain,
+      Matrix4x4.diagonal(
+        effectiveRPos,
+        effectiveRPos,
+        scalarIndex == 2 ? effectiveRScalar : 0.0,
+        scalarIndex == 3 ? effectiveRScalar : 0.0,
+      ),
+    );
   }
 
   void _updatePositionOnly(double zx, double zy, double rPos) {
@@ -394,12 +575,7 @@ class ExtendedKalmanFilter {
       // If singular, add diagonal regularizer
       const regularizer = 1e-4;
       effectiveR += regularizer;
-      sInv = Matrix2x2(
-        s00 + regularizer,
-        s01,
-        s10,
-        s11 + regularizer,
-      ).invert();
+      sInv = Matrix2x2(s00 + regularizer, s01, s10, s11 + regularizer).invert();
     }
 
     // P * H^T is 4x2 matrix consisting of first two columns of P:
@@ -429,10 +605,22 @@ class ExtendedKalmanFilter {
     // Zero-pad K and R in the unobserved speed and heading dimensions.
     // With this representation K H equals the padded gain.
     final gain = Matrix4x4.fromList([
-      k00, k01, 0.0, 0.0,
-      k10, k11, 0.0, 0.0,
-      k20, k21, 0.0, 0.0,
-      k30, k31, 0.0, 0.0,
+      k00,
+      k01,
+      0.0,
+      0.0,
+      k10,
+      k11,
+      0.0,
+      0.0,
+      k20,
+      k21,
+      0.0,
+      0.0,
+      k30,
+      k31,
+      0.0,
+      0.0,
     ]);
     _updateCovariance(
       gain,
@@ -443,7 +631,8 @@ class ExtendedKalmanFilter {
   void _updateCovariance(Matrix4x4 gain, Matrix4x4 measurementNoise) {
     // Joseph form retains measurement noise when the gain is close to one.
     final residual = Matrix4x4.identity() - gain;
-    _p = residual * _p * residual.transpose() +
+    _p =
+        residual * _p * residual.transpose() +
         gain * measurementNoise * gain.transpose();
     _p.symmetrizeAndClamp();
   }

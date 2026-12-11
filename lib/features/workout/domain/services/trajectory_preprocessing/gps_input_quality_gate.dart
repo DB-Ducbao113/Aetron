@@ -58,12 +58,16 @@ class GpsInputQualityGate {
     required double? rawTimeSincePreviousSampleSec,
   }) {
     // 1. Evaluate candidate using Candidate 2 (Mobile-GVIO Robust M-Estimator)
-    final gateDecision = _mGvioGate.evaluatePoint(
-      candidate: candidate,
-      previousSample: previousRawSample,
-      kinematicPredictedPoint: kinematicPredictedPoint,
-      previousSpeedMs: previousSpeedMs,
-    );
+    // Only invoke when the quality gate or shadow comparison is active.
+    final GpsQualityGateDecision? gateDecision =
+        (enableQualityGate || enableShadowMode)
+        ? _mGvioGate.evaluatePoint(
+            candidate: candidate,
+            previousSample: previousRawSample,
+            kinematicPredictedPoint: kinematicPredictedPoint,
+            previousSpeedMs: previousSpeedMs,
+          )
+        : null;
 
     // 2. Evaluate candidate using Current P01 Outlier Detector for baseline / shadow comparison
     final p01Processed = _p01Detector.evaluateStreamingPoint(
@@ -74,7 +78,7 @@ class GpsInputQualityGate {
     );
 
     // 3. Shadow Mode logging
-    if (enableShadowMode) {
+    if (enableShadowMode && gateDecision != null) {
       final p01Status = p01Processed.isAccepted
           ? (p01Processed.isGapRecovery
                 ? GpsQualityStatus.segmentBreak
@@ -143,6 +147,6 @@ class GpsInputQualityGate {
     }
 
     // 5. Enhanced Gate Active
-    return gateDecision;
+    return gateDecision!;
   }
 }

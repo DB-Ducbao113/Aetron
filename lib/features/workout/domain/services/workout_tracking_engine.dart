@@ -333,6 +333,7 @@ class WorkoutTrackingEngine {
     required bool shouldResetAnchorOnResume,
     bool wasGpsSignalWeak = false,
     bool debugLocationMode = false,
+    bool? usesSpeedDistance,
   }) {
     final livePoint = LatLng(position.latitude, position.longitude);
     // An unavailable/non-finite platform accuracy is not a usable covariance.
@@ -482,8 +483,12 @@ class WorkoutTrackingEngine {
       );
     }
 
+    final activeUsesSpeedDistance =
+        usesSpeedDistance ?? (activityType.toLowerCase() == 'running');
     final hasRunningSpeed =
-        activityType.toLowerCase() == 'running' && position.speed >= 0;
+        activeUsesSpeedDistance &&
+        activityType.toLowerCase() == 'running' &&
+        position.speed >= 0;
     if (segmentMeters < minSegmentMeters && !hasRunningSpeed) {
       return TrackingGpsDecision(
         type: TrackingGpsDecisionType.skip,
@@ -549,12 +554,15 @@ class WorkoutTrackingEngine {
       );
       final currentBearing = computeBearing(lastPoint, livePoint);
       final delta = bearingDelta(previousBearing, currentBearing);
-      // A precise short Walking turn can be real movement. This uncertainty
+      // A precise short Walking/Running turn can be real movement when
+      // displacement rather than speed drives distance. This uncertainty
       // envelope is an engineering heuristic, not a statistical guarantee.
-      final preciseWalkingTurn =
-          activityType.toLowerCase() == 'walking' &&
+      final activityLower = activityType.toLowerCase();
+      final precisePedestrianTurn =
+          (activityLower == 'walking' ||
+              (activityLower == 'running' && !activeUsesSpeedDistance)) &&
           rawSegmentMeters > 2 * position.accuracy;
-      if (delta > 120.0 && rawSegmentMeters < 20.0 && !preciseWalkingTurn) {
+      if (delta > 120.0 && rawSegmentMeters < 20.0 && !precisePedestrianTurn) {
         return TrackingGpsDecision(
           type: TrackingGpsDecisionType.skip,
           livePoint: livePoint,

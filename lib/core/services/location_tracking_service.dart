@@ -171,7 +171,9 @@ class LocationTrackingService {
             stableCandidate = preferredFix;
           }, onError: (_) => finish(bestFix));
 
-      final effectiveWait = maxWait ?? (kIsWeb ? const Duration(seconds: 8) : const Duration(seconds: 15));
+      final effectiveWait =
+          maxWait ??
+          (kIsWeb ? const Duration(seconds: 8) : const Duration(seconds: 15));
       timeoutTimer = Timer(effectiveWait, () => finish(bestFix));
 
       return await completer.future;
@@ -181,18 +183,26 @@ class LocationTrackingService {
     }
   }
 
-  @visibleForTesting
   bool isFreshStartupLock(
     Position? position, {
     required String activityType,
     DateTime? now,
   }) {
     if (position == null) return false;
-    if (position.accuracy.isNaN || position.accuracy.isInfinite) return false;
+    if (!position.latitude.isFinite ||
+        !position.longitude.isFinite ||
+        position.latitude.abs() > 90 ||
+        position.longitude.abs() > 180 ||
+        !position.accuracy.isFinite ||
+        position.accuracy <= 0) {
+      return false;
+    }
     final capturedAt = position.timestamp;
     final referenceTime = now ?? DateTime.now();
     final age = referenceTime.difference(capturedAt).abs();
-    final accuracyLimit = kIsWeb ? 200.0 : (_startupLockAccuracy(activityType) * 1.35);
+    final accuracyLimit = kIsWeb
+        ? 200.0
+        : (_startupLockAccuracy(activityType) * 1.35);
     return age <= const Duration(seconds: 10) &&
         position.accuracy <= accuracyLimit;
   }
