@@ -571,22 +571,15 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
 
     // The selected causal filter supplies one geometry for both Haversine
     // accounting and display. Legacy research comparators keep their baseline.
-    final filteredAnchor = _processingState.smoothedCurrentLatLng;
-    var distanceDelta = shouldAddDistance
-        ? _gpsSmoothingService.usesSelectedDistance && filteredAnchor != null
-              ? Geolocator.distanceBetween(
-                  filteredAnchor.latitude,
-                  filteredAnchor.longitude,
-                  displayRoutePoint.latitude,
-                  displayRoutePoint.longitude,
-                )
-              : segmentMeters
-        : 0.0;
-    if (_gpsSmoothingService.algorithm == GpsFilterAlgorithm.adaptiveIirSpeed) {
-      distanceDelta = shouldAddDistance
-          ? smoothingUpdate.speedDistanceMeters ?? 0
-          : 0;
-    }
+    var distanceDelta = _gpsDistanceProposal.metres(
+      shouldAddDistance: shouldAddDistance,
+      usesSelectedDistance: _gpsSmoothingService.usesSelectedDistance,
+      algorithm: _gpsSmoothingService.algorithm,
+      previousFilteredPoint: _processingState.smoothedCurrentLatLng,
+      displayRoutePoint: displayRoutePoint,
+      legacySegmentMeters: segmentMeters,
+      speedDistanceMeters: smoothingUpdate.speedDistanceMeters,
+    );
     final credit = _creditAcceptedGpsEdge(
       position: position,
       proposedMeters: distanceDelta,

@@ -17,6 +17,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/re
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_motion_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evidence.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_distance_proposal.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_lap_tracker.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_observation_policy.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_step_observation_policy.dart';
@@ -307,6 +308,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   final RecordStepEpoch _stepEpoch = RecordStepEpoch();
   final RecordGpsTimeline _gpsTimeline = RecordGpsTimeline();
   final RecordGpsEvidence _gpsEvidence = RecordGpsEvidence();
+  final RecordGpsDistanceProposal _gpsDistanceProposal =
+      const RecordGpsDistanceProposal();
   final RecordMotionTimeline _motionTimeline = RecordMotionTimeline();
 
   double _weightKg = kMeasurementDefaultFallbackWeightKg;

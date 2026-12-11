@@ -4,6 +4,8 @@ import 'package:fitness_exercise_application/features/workout/domain/services/re
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_motion_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evidence.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_distance_proposal.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_filter_algorithm.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_timer_registry.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:latlong2/latlong.dart';
@@ -11,6 +13,57 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('GPS geometry proposal never admits metres on its own', () {
+    const proposal = RecordGpsDistanceProposal();
+    const oldPoint = LatLng(10, 106);
+    const newPoint = LatLng(10.00001, 106);
+    final suppressed = proposal.metres(
+      shouldAddDistance: false,
+      usesSelectedDistance: true,
+      algorithm: GpsFilterAlgorithm.ekf4State,
+      previousFilteredPoint: oldPoint,
+      displayRoutePoint: newPoint,
+      legacySegmentMeters: 500,
+      speedDistanceMeters: 30,
+    );
+    expect(suppressed, 0);
+    final selected = proposal.metres(
+      shouldAddDistance: true,
+      usesSelectedDistance: true,
+      algorithm: GpsFilterAlgorithm.ekf4State,
+      previousFilteredPoint: oldPoint,
+      displayRoutePoint: newPoint,
+      legacySegmentMeters: 500,
+      speedDistanceMeters: 30,
+    );
+    expect(selected, greaterThan(1));
+    expect(selected, lessThan(2));
+    expect(
+      proposal.metres(
+        shouldAddDistance: true,
+        usesSelectedDistance: false,
+        algorithm: GpsFilterAlgorithm.acceptedGnss,
+        previousFilteredPoint: oldPoint,
+        displayRoutePoint: newPoint,
+        legacySegmentMeters: 4,
+        speedDistanceMeters: null,
+      ),
+      4,
+    );
+    expect(
+      proposal.metres(
+        shouldAddDistance: true,
+        usesSelectedDistance: true,
+        algorithm: GpsFilterAlgorithm.adaptiveIirSpeed,
+        previousFilteredPoint: oldPoint,
+        displayRoutePoint: newPoint,
+        legacySegmentMeters: 4,
+        speedDistanceMeters: 2.5,
+      ),
+      2.5,
+    );
+  });
+
   testWidgets(
     'timer ownership cancels active clocks but retains pause countdown',
     (tester) async {
