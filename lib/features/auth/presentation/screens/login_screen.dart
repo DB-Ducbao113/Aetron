@@ -2,15 +2,14 @@ import 'dart:async';
 
 import 'package:fitness_exercise_application/app/bootstrap.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/google_oauth.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/username_auth.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/register_screen.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_language_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -60,9 +59,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
               } else {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => const AuthWrapper()),
-                );
+                Navigator.of(context).pushReplacementNamed<void, void>(AppRouteNames.auth);
               }
             }
           });
@@ -120,9 +117,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         } else {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const AuthWrapper()),
-          );
+          Navigator.of(context).pushReplacementNamed<void, void>(AppRouteNames.auth);
         }
       }
     } on AuthException catch (e) {
@@ -425,11 +420,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
                               ),
                               GestureDetector(
                                 onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => const RegisterScreen(),
-                                    ),
-                                  );
+                                  Navigator.of(context).pushNamed<void>(AppRouteNames.register);
                                 },
                                 child: Text(
                                   isVi ? 'Tạo tài khoản' : 'Create account',

@@ -1,10 +1,9 @@
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/password_validator.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/username_auth.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_language_toggle.dart';
 import 'package:fitness_exercise_application/features/legal/presentation/screens/privacy_policy_screen.dart';
 import 'package:fitness_exercise_application/features/legal/presentation/screens/terms_of_service_screen.dart';
@@ -83,10 +82,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (response.user != null && mounted) {
         // If session is already created (auto-confirm turned on in dev/supabase), route to AuthWrapper
         if (response.session != null) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const AuthWrapper()),
-            (_) => false,
-          );
+          Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
         } else {
           // Attempt immediate sign-in for auto-confirm environments.
           try {
@@ -95,10 +91,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
               password: _passwordController.text,
             );
             if (signInResp.session != null && mounted) {
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const AuthWrapper()),
-                (_) => false,
-              );
+              Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
               return;
             }
           } catch (_) {
@@ -593,12 +586,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       label: isVi ? 'Đăng nhập ngay' : 'Sign in now',
                       isLoading: false,
                       onPressed: () {
-                        Navigator.of(context).pushAndRemoveUntil(
-                          MaterialPageRoute(
-                            builder: (_) => const LoginScreen(),
-                          ),
-                          (_) => false,
-                        );
+                        Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.login, (_) => false);
                       },
                     ),
                   ],

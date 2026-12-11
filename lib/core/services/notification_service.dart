@@ -1,8 +1,5 @@
 import 'dart:io';
-import 'package:fitness_exercise_application/features/profile/presentation/screens/goal_screen.dart';
-import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
-import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
-import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -68,9 +65,7 @@ class NotificationService {
   void _openInAppNotificationSettings() {
     final navigator = aetronNavigatorKey.currentState;
     if (navigator == null) return;
-    navigator.push(
-      MaterialPageRoute(builder: (_) => const NotificationSettingsScreen()),
-    );
+    navigator.pushNamed<void>(AppRouteNames.notificationSettings);
   }
 
   Future<void> initialize() async {
@@ -155,21 +150,13 @@ class NotificationService {
 
     switch (payload) {
       case 'open_activity':
-        navigator.push(
-          MaterialPageRoute(
-            builder: (_) => const MainShell(initialIndex: activityTabIndex),
-          ),
-        );
+        navigator.pushNamed<void>(AppRouteNames.activity);
         break;
       case 'open_goal':
-        navigator.push(MaterialPageRoute(builder: (_) => const GoalScreen()));
+        navigator.pushNamed<void>(AppRouteNames.goal);
         break;
       case 'open_analytics':
-        navigator.push(
-          MaterialPageRoute(
-            builder: (_) => const MainShell(initialIndex: analyticsTabIndex),
-          ),
-        );
+        navigator.pushNamed<void>(AppRouteNames.analytics);
         break;
       case 'open_notification_settings':
         _openInAppNotificationSettings();

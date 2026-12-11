@@ -4,21 +4,15 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gn
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_models.dart';
 import 'package:latlong2/latlong.dart';
 
-/// Phase 2 (P02) — Adaptive GNSS Correction Engine.
-///
-/// Implements research-grounded error correction techniques derived from:
-/// - Sukhenko et al. (Applied Sciences 2025; DOI: 10.3390/app152212304)
-/// - Groves (2013, Artech House, "Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems", Sec. 11.4)
-/// - Bar-Shalom, Li & Kirubarajan (2001, Wiley, "Estimation with Applications to Tracking and Navigation", Sec. 2.3 & 3.2)
-/// - Rong Li & Jilkov (2003, IEEE TAES, "Survey of Maneuvering Target Tracking. Part I: Dynamic Models")
+/// P02: innovation gating, covariance adaptation, reanchor.
 class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
   static const double _earthRadiusMeters = 6378137.0;
   static const double _degToRad = math.pi / 180.0;
 
-  /// Chi-square 2-DOF 95% threshold: gamma_1 = 5.991 [Published: Bar-Shalom 2001; Groves 2013]
+  /// 2-DOF chi-square 95% gate.
   final double gammaNominal;
 
-  /// Chi-square 2-DOF 99.9% critical gate threshold: gamma_2 = 13.816 [Published: Bar-Shalom 2001; Sukhenko 2025]
+  /// 2-DOF chi-square 99.9% rejection gate.
   final double gammaCritical;
 
   /// Ablation feature flags (default true for production P02)
@@ -130,7 +124,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     final yNorth = dLatRad * _earthRadiusMeters;
     final yEast = dLngRad * math.cos(meanLatRad) * _earthRadiusMeters;
 
-    // 2. Full 2x2 Innovation Covariance Matrix: S = H P^- H^T + R [Published: Bar-Shalom 2001, Eq. 1.4-12]
+    // Innovation covariance: S = H P Hᵀ + R.
     // Android documents a 68% horizontal radius; Apple reports a radius of
     // uncertainty. Aetron uses the reported radius as an isotropic per-axis
     // scale for R on both platforms.
@@ -163,7 +157,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     final safeDet = detS > 1e-4 ? detS : (rMeas * rMeas);
 
     // 3. Normalized Innovation Squared (NIS / Mahalanobis Distance Squared d_M^2)
-    // Piché (doi:10.1002/acs.2571), Eq. 7; see also Bar-Shalom (2001).
+    // NIS: yᵀ S⁻¹ y.
     // Closed-form exact 2D quadratic form: y^T S^-1 y = (yE^2 * S_NN - 2 * yE * yN * S_EN + yN^2 * S_EE) / det(S)
     final dMSq =
         ((yEast * yEast * s11) -
@@ -171,7 +165,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
             (yNorth * yNorth * s00)) /
         safeDet;
 
-    // Mode-specific kinematic thresholds [Aetron-Adapted]
+    // Activity-specific engineering thresholds.
     final mode = activityType.toLowerCase();
     final double deadbandSpeedMs;
     final double turnRateThresholdDegPerSec;
@@ -192,7 +186,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
       maxTurnNoiseMultiplier = 5.0;
     }
 
-    // 4. Low-speed heading deadband stabilization [Aetron-Adapted]
+    // Low-speed heading deadband.
     final bool isHeadingDeadbandActive =
         enableHeadingDeadband && (safeSpeed < deadbandSpeedMs);
     double? effectiveHeading = safeHeading;
@@ -201,7 +195,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
       effectiveHeading = null;
     }
 
-    // 5. Turn-Rate Centripetal Process Noise Scaling [Aetron-Adapted heuristic inspired by Rong Li & Jilkov 2003]
+    // Turn-rate heading process noise.
     // Heading wrap-around across 359° -> 1° handled via circular shortest difference.
     double headingMultiplier = 1.0;
     bool isTurnAdapted = false;
@@ -217,7 +211,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
       final turnRate = headingDiff / dt;
       if (turnRate > turnRateThresholdDegPerSec) {
         final ratio = turnRate / turnRateThresholdDegPerSec;
-        // [Aetron-Adapted] Damping factor 0.8 prevents arm-swing oscillation from over-inflating noise.
+        // Damping: cap arm-swing inflation.
         headingMultiplier = math.min(
           maxTurnNoiseMultiplier,
           1.0 + 0.8 * (ratio * ratio),
@@ -254,7 +248,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
         headingProcessNoiseMultiplier: headingMultiplier,
       );
     } else if (isInflated) {
-      // Degraded observation: inflate measurement covariance R adaptively [Aetron-Adapted heuristic inspired by Groves 2013, Sec 11.4]
+      // Degraded fix: inflate R.
       _consecutiveOutlierCount = 0;
       final inflationFactor = math.sqrt(dMSq / gammaNominal);
       final effectiveAcc = math.max(1.5, safeAcc) * inflationFactor;

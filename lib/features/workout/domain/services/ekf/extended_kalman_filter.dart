@@ -288,8 +288,7 @@ class ExtendedKalmanFilter {
           effectiveAccuracy = corr.effectiveAccuracyMeters;
           effectiveHeading = corr.effectiveHeadingDeg;
           if (corr.headingProcessNoiseMultiplier > 1.0) {
-            // Add extra maneuver heading process noise delta Q_theta linearly [Li & Jilkov 2003; Groves 2013]
-            // rather than geometrically multiplying posterior covariance P33 across consecutive epochs.
+            // Inflate heading Q, not accumulated posterior P.
             final extraHeadingQ =
                 (processHeadingStd * processHeadingStd * dt) *
                 (corr.headingProcessNoiseMultiplier - 1.0);

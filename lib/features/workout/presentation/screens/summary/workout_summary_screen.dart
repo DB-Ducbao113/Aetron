@@ -1,8 +1,8 @@
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
-import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_action_dock.dart';
@@ -79,10 +79,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
   });
 
   void _navigateToHome(BuildContext context) {
-    Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const MainShell()),
-      (_) => false,
-    );
+    Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.main, (_) => false);
   }
 
   void _openShareSheet(

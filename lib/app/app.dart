@@ -1,4 +1,11 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/screens/register_screen.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/screens/goal_screen.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
@@ -166,6 +173,19 @@ class MyApp extends ConsumerWidget {
         );
       },
       home: const NotificationLifecycleObserver(child: AuthWrapper()),
+      routes: {
+        AppRouteNames.auth: (_) => const AuthWrapper(),
+        AppRouteNames.login: (_) => const LoginScreen(),
+        AppRouteNames.register: (_) => const RegisterScreen(),
+        AppRouteNames.main: (_) => const MainShell(),
+        AppRouteNames.activity: (_) =>
+            const MainShell(initialIndex: activityTabIndex),
+        AppRouteNames.analytics: (_) =>
+            const MainShell(initialIndex: analyticsTabIndex),
+        AppRouteNames.notificationSettings: (_) =>
+            const NotificationSettingsScreen(),
+        AppRouteNames.goal: (_) => const GoalScreen(),
+      },
     );
   }
 }

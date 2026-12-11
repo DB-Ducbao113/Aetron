@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/account_auth_callback.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/password_validator.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
@@ -692,10 +692,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           if (context.mounted) {
             Navigator.of(context, rootNavigator: true).pop();
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const AuthWrapper()),
-              (route) => false,
-            );
+            Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 backgroundColor: colors.surface1,
@@ -773,10 +770,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       await Supabase.instance.client.auth.signOut();
       ref.invalidate(workoutListProvider);
       if (context.mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (_) => const AuthWrapper()),
-          (route) => false,
-        );
+        Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
       }
     }
   }

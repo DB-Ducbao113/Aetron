@@ -37,6 +37,7 @@ const Duration _kEmitThrottle = Duration(milliseconds: 300);
 /// In such cases, the service allocates the steps to the state active when the event
 /// is processed and documents this inherent hardware limitation.
 class StepTrackingService {
+  final DateTime Function() _now;
   final StepSensorAdapter _osAdapter;
   late final ResearchWalkingStepSensorAdapter _researchAdapter;
   late final ResearchWalkingStepSensorAdapter _runningResearchAdapter;
@@ -96,7 +97,9 @@ class StepTrackingService {
     CadenceCalculatorService? cadenceCalculator,
     ResearchWalkingStepSensorAdapter? researchAdapter,
     ResearchWalkingStepSensorAdapter? runningResearchAdapter,
-  }) : _osAdapter = adapter ?? CompositeStepSensorAdapter(),
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now,
+       _osAdapter = adapter ?? CompositeStepSensorAdapter(),
        _cadenceCalculator = cadenceCalculator ?? CadenceCalculatorService() {
     _researchAdapter =
         researchAdapter ??
@@ -134,7 +137,7 @@ class StepTrackingService {
         !_hasInstantCadence) {
       return false;
     }
-    final now = DateTime.now();
+    final now = _now();
     if (now.difference(_lastReceivedTime!).abs() > kSensorStaleThreshold) {
       return false;
     }
@@ -206,7 +209,7 @@ class StepTrackingService {
     _lastEventTime = null;
     _lastReceivedTime = null;
     _lastEmit = null;
-    _activeTrackingStartTime = DateTime.now();
+    _activeTrackingStartTime = _now();
     _lastResumeTime = _activeTrackingStartTime;
     _accumulatedActiveDurationMs = 0;
 
@@ -286,7 +289,7 @@ class StepTrackingService {
     if (!_isTracking || _isPaused) return;
 
     _activeResearchAdapter?.flushWalkingBout();
-    final now = timestamp ?? _lastEventTime ?? DateTime.now();
+    final now = timestamp ?? _lastEventTime ?? _now();
     _isPaused = true;
     _lastRawDistanceMeters = null;
     _lastRawDistanceAt = null;
@@ -313,7 +316,7 @@ class StepTrackingService {
     _isPaused = false;
     _lastRawDistanceMeters = null;
     _lastRawDistanceAt = null;
-    _resumeCaptureBoundary = timestamp ?? DateTime.now();
+    _resumeCaptureBoundary = timestamp ?? _now();
     _activeResearchAdapter?.resetSegment();
     _activeResearchAdapter?.resumeWalkingBouts();
     _lastResumeTime = timestamp;
@@ -418,7 +421,7 @@ class StepTrackingService {
     final nativeDistance = !_isPaused && !beforeResume
         ? sample.nativeDistanceMeters
         : null;
-    _lastReceivedTime = sample.receivedTimestamp ?? DateTime.now();
+    _lastReceivedTime = sample.receivedTimestamp ?? _now();
 
     // 1. Initial baseline capture
     if (!_hasBaseline) {

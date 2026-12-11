@@ -1,6 +1,6 @@
 import 'dart:ui' show ImageFilter;
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
@@ -176,10 +176,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         if (Navigator.of(context).canPop()) {
           Navigator.of(context).pop();
         } else {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const AuthWrapper()),
-            (_) => false,
-          );
+          Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
         }
       }
     } catch (e, st) {
@@ -346,12 +343,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                         if (confirmed == true && context.mounted) {
                           await Supabase.instance.client.auth.signOut();
                           if (context.mounted) {
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(
-                                builder: (_) => const AuthWrapper(),
-                              ),
-                              (_) => false,
-                            );
+                            Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
                           }
                         }
                       },

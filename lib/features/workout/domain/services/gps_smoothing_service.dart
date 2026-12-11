@@ -71,8 +71,7 @@ class GpsSmoothingService {
   final bool enableShadowMode;
   final bool _p02BearingLedger;
 
-  /// The November bearing-based P02 candidate uses December's exclusive
-  /// distance ledger, not the historical save-time route recomputation.
+  /// P02 uses the exclusive live-distance ledger.
   bool get usesP02BearingLedger =>
       _p02BearingLedger &&
       algorithm == GpsFilterAlgorithm.ekf4State &&
@@ -158,8 +157,7 @@ class GpsSmoothingService {
        _gnssCorrectionEngine = gnssCorrectionEngine,
        _ekf = ekf;
 
-  /// Refinement-branch candidate: P01 + P02 with coordinate bearing.
-  /// December's activity-specific defaults remain an explicit comparator.
+  /// Production: P01 + EKF/P02. Historical filters are explicit opt-ins.
   factory GpsSmoothingService.forActivity(
     String activityType, {
     bool useDecemberBaseline = const bool.fromEnvironment(
@@ -294,6 +292,7 @@ class GpsSmoothingService {
     required LatLng? lastSmoothedRoutePoint,
     required double accuracyMeters,
     required double speedMs,
+    double? speedAccuracyMs,
     required double timeDeltaSec,
     required double gpsGapDurationSec,
     double? sensorHeadingDeg,
@@ -313,8 +312,22 @@ class GpsSmoothingService {
             previousAcceptedPoint,
             acceptedPoint,
           );
+    // The selected P02 path shares filtered geometry with the distance ledger.
+    // Holding its marker despite a positive resolved speed accumulates several
+    // short walking edges into one apparent acceleration spike on release.
+    // Use the reported speed uncertainty, when available, to distinguish this
+    // case from a drift-sized displacement with an unresolved speed. The
+    // kinematic ledger still decides whether each resulting edge is admissible.
+    final hasResolvedPositiveSpeed =
+        usesP02BearingLedger &&
+        speedAccuracyMs != null &&
+        speedAccuracyMs.isFinite &&
+        speedAccuracyMs > 0 &&
+        speedMs.isFinite &&
+        speedMs > speedAccuracyMs;
     final isStationary =
         previousAcceptedPoint != null &&
+        !hasResolvedPositiveSpeed &&
         gpsGapDurationSec <= 0 &&
         acceptedDelta <= _stationaryRadiusMeters(activityType) &&
         (researchMotion || usesSelectedDistance

@@ -1,5 +1,5 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/screens/profile_setup_screen.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logout_dialog.dart';
@@ -161,12 +161,7 @@ class _AthleteNameScreenState extends ConsumerState<AthleteNameScreen> {
                         if (confirmed == true && context.mounted) {
                           await Supabase.instance.client.auth.signOut();
                           if (context.mounted) {
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(
-                                builder: (_) => const AuthWrapper(),
-                              ),
-                              (_) => false,
-                            );
+                            Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
                           }
                         }
                       },

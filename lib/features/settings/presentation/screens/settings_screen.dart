@@ -1,7 +1,7 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/legal/presentation/screens/privacy_policy_screen.dart';
 import 'package:fitness_exercise_application/features/legal/presentation/screens/terms_of_service_screen.dart';
@@ -791,10 +791,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
 
           if (context.mounted) {
             Navigator.of(context, rootNavigator: true).pop();
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const AuthWrapper()),
-              (route) => false,
-            );
+            Navigator.of(context).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(

@@ -1019,7 +1019,17 @@ void main() {
       expect(secondXu['step_distance_m'], native['step_distance_m']);
       expect(secondXu['raw_steps'], 16);
       final saved = (observations['persisted'] as List).last as _Row;
-      expect(saved['steps'], 8);
+      final claim =
+          ((observations['worker_input'] as _Row)['workout']
+                  as _Row)['client_research_result_json']
+              as _Row;
+      final motion = (claim['audit'] as _Row)['motion_validation'] as _Row;
+      // This historical replay contains native counts but no aligned IMU or
+      // positive GPS displacement. Preserve the eight observations, not eight
+      // independently corroborated steps at finalization.
+      expect(motion['accepted_steps'], 0);
+      expect(motion['uncertain_steps'], 8);
+      expect(saved['steps'], 0);
       expect(saved['distance_km'], 0);
       final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
       if (workerPath != null) {
@@ -1110,14 +1120,36 @@ void main() {
       expect(at(11200)['gps_distance_m'], greaterThan(0));
       expect(at(11200)['current_cadence_spm'], 66);
       final saved = (observations['persisted'] as List).last as _Row;
-      expect(saved['steps'], 9);
+      final claim =
+          ((observations['worker_input'] as _Row)['workout']
+                  as _Row)['client_research_result_json']
+              as _Row;
+      final audit = claim['audit'] as _Row;
+      final motion = audit['motion_validation'] as _Row;
+      // All nine non-stationary observations survive the archive, but their
+      // entire capture intervals are not covered by positive GPS/IMU evidence.
+      expect(saved['steps'], 0);
+      expect(motion['uncertain_steps'], 9);
+      expect(motion['accepted_steps'], 0);
+      final ledger = audit['adaptive_tracking'] as _Row;
+      final edges = (ledger['eligibility_gps_edges'] as _Row)['edges'] as List;
+      expect(
+        edges.first['supported'],
+        isFalse,
+        reason: 'The first displacement spans earlier stationary fixes',
+      );
+      expect(edges.skip(1).every((edge) => edge['supported'] == true), isTrue);
+      expect(
+        ledger['distance_m'],
+        closeTo(at(11200)['gps_distance_m'] as num, 1e-9),
+      );
       final raw =
           (observations['worker_input'] as _Row)['rawStepIntervals'] as List;
       expect(raw.map((row) => [row['device_source'], row['steps_count']]), [
         ['forestOak_stationary_observational', 5],
-        ['forestOak', 2],
-        ['forestOak', 3],
-        ['forestOak', 4],
+        ['forestOak_observational', 2],
+        ['forestOak_observational', 3],
+        ['forestOak_observational', 4],
       ]);
     },
   );
@@ -1271,15 +1303,10 @@ void main() {
             final wallStart = tester.binding.clock.now();
             Duration elapsed() =>
                 tester.binding.clock.now().difference(wallStart);
-            // Native adapter and service lifecycle boundaries use the ambient
-            // receipt clock. Advance real time alongside the fixture clock.
-            final nativeOrigin = DateTime.now().toUtc();
-            DateTime now() {
-              // Expose event-processing latency rather than making all state
-              // listener reads share an unrealistically frozen receipt.
-              sleep(const Duration(milliseconds: 1));
-              return DateTime.now().toUtc();
-            }
+            // Keep the real native adapter and service, with a shared virtual
+            // clock so the half-second capture intervals are reproducible.
+            final nativeOrigin = origin;
+            DateTime now() => nativeOrigin.add(elapsed());
 
             _Row count(int ms, int raw) => {
               'kind': 'sensor_count',
@@ -1298,7 +1325,7 @@ void main() {
               'real_steps': true,
               'native_wire': true,
               'native_permission_denied': denied,
-              'qa_native_real_clock': true,
+              'qa_native_fixture_clock': true,
               'events': [
                 {'kind': 'start_gps', 'receipt_ms': 0},
                 {'kind': 'fixture_select_step_fallback', 'receipt_ms': 1},
@@ -1362,11 +1389,20 @@ void main() {
                 greaterThan(at(2600)['distance_m'] as num),
               );
               if (source == 'native') {
-                expect(at(5900)['distance_m'], closeTo(14 * 0.75, 1e-9));
+                // The original half-second packets alternate between 1 and
+                // 2 steps (1.5 and 3 m/s). Walking's 2.5 m/s² acceleration
+                // bound rejects four alternating edges; Running's 4.5 m/s²
+                // bound admits them. The paused span is excluded in both.
+                expect(
+                  at(5900)['distance_m'],
+                  closeTo(mode == 'Walking' ? 6.75 : 11.25, 1e-9),
+                );
               }
             }
             final saved = (result['persisted'] as List).last as _Row;
-            expect(saved['steps'], expected);
+            // The native custody control injects counter packets, not
+            // independent motion observations. Finalization must abstain.
+            expect(saved['steps'], 0);
             expect(
               saved['distance_km'],
               (at(6100)['distance_m'] as num) / 1000,
@@ -1382,6 +1418,14 @@ void main() {
                         as _Row)['audit']
                     as _Row;
             final adaptive = snapshot['adaptive_tracking'] as _Row;
+            final motion = snapshot['motion_validation'] as _Row;
+            expect(motion['accepted_steps'], 0);
+            expect(motion['uncertain_steps'], expected);
+            expect(adaptive['steps'], 0);
+            if (source == 'native' && expected > 0) {
+              expect(adaptive['rejected_intervals'], mode == 'Walking' ? 4 : 0);
+              expect(adaptive['supported_ms'], 0);
+            }
             final pausedUs = (adaptive['epochs'] as List)
                 .cast<_Row>()
                 .fold<int>(
@@ -1402,7 +1446,7 @@ void main() {
             controls.add({
               'id': entry['id'],
               'clock_scope':
-                  'Real receipt clock and fixture clock advance together; native capture uses actual receipt time.',
+                  'Native adapter, service and Record share the deterministic fixture clock.',
               'evidence_scope':
                   'Synthetic native channel through selected adapter/service/Record; not physical anti-shake.',
               'expected_final_steps': expected,
@@ -1681,6 +1725,7 @@ Future<_Row> _replay(
           rawOak: entry['raw_oak'] == true,
           nativeWire: entry['native_wire'] == true,
           permissionGranted: entry['native_permission_denied'] != true,
+          now: entry['qa_native_fixture_clock'] == true ? now : null,
         )
       : null;
   final remote = _NoRemote();
@@ -2035,10 +2080,22 @@ Future<_Row> _replay(
       }
       if (kind == 'stop') {
         if (entry['id'] == 'C02-manual-pause') {
+          final audit =
+              jsonDecode(repository.saved.last.routeMatchMetricsJson) as _Row;
+          final motion = audit['motion_validation'] as _Row;
+          expect(stateBefore.stepCount, 30);
           expect(
-            state.stepCount,
+            rawSteps.fold<int>(0, (sum, row) => sum + row.stepsCount),
             32,
             reason: 'The 4 pre-resume steps stay excluded',
+          );
+          expect(rawSteps.map((row) => row.stepsCount), [20, 7, 3, 2]);
+          expect(motion['uncertain_steps'], 32);
+          expect(motion['accepted_steps'], 0);
+          expect(
+            state.stepCount,
+            0,
+            reason: 'This fixture supplies no independent movement evidence',
           );
         }
         expect(state.status, RecordingState.finished);
@@ -2141,12 +2198,14 @@ Future<_Row> _replay(
       observed.add({
         'receipt_ms': receipt,
         'capture_ms': capture,
-        if (entry['qa_native_real_clock'] == true &&
+        if ((entry['qa_native_real_clock'] == true ||
+                entry['qa_native_fixture_clock'] == true) &&
             nativePacketCapture != null)
           'actual_native_capture_us': nativePacketCapture
               .difference(origin)
               .inMicroseconds,
-        if (entry['qa_native_real_clock'] == true)
+        if (entry['qa_native_real_clock'] == true ||
+            entry['qa_native_fixture_clock'] == true)
           'record_receipt_us': now().difference(origin).inMicroseconds,
         'kind': kind,
         'source': state.recordingSource,
@@ -2230,7 +2289,8 @@ Future<_Row> _replay(
       expect(xu.stepsCount, 5);
     }
     return {
-      if (entry['qa_native_real_clock'] == true)
+      if (entry['qa_native_real_clock'] == true ||
+          entry['qa_native_fixture_clock'] == true)
         'native_started': sensors?.nativeStarted,
       if ((sensors == null || entry['native_wire'] == true) &&
           (isContract ||
@@ -2306,6 +2366,7 @@ class _StepTransport {
     required this.rawOak,
     this.nativeWire = false,
     bool permissionGranted = true,
+    DateTime Function()? now,
   }) {
     if (nativeWire) {
       final messenger =
@@ -2346,7 +2407,8 @@ class _StepTransport {
       );
     }
     service = StepTrackingService(
-      adapter: nativeWire ? NativeStepSensorAdapter() : os,
+      adapter: nativeWire ? NativeStepSensorAdapter(now: now) : os,
+      now: now,
       researchAdapter: rawOak
           ? ResearchWalkingStepSensorAdapter(
               fallback: os,

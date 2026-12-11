@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
@@ -44,9 +44,7 @@ class _WelcomeGateState extends State<WelcomeGate> {
   }
 
   void _openAuth() {
-    Navigator.of(
-      context,
-    ).pushReplacement(MaterialPageRoute(builder: (_) => const AuthWrapper()));
+    Navigator.of(context).pushReplacementNamed<void, void>(AppRouteNames.auth);
   }
 
   @override

@@ -101,6 +101,8 @@ exports/
 *.zip
 
 # Local tools and benchmark datasets
+/.worktrees/
+/.chat-on-steroids-worktrees/
 tool/
 /tooling/*
 !/tooling/train_cap_alstm_iod.py

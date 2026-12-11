@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/settings_screen.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
@@ -225,6 +226,10 @@ void main() {
             child: MaterialApp(
               navigatorKey: aetronNavigatorKey,
               theme: KineticTheme.darkTheme,
+              routes: {
+                AppRouteNames.notificationSettings: (_) =>
+                    const NotificationSettingsScreen(),
+              },
               home: const Scaffold(body: Text('Home Root')),
             ),
           ),

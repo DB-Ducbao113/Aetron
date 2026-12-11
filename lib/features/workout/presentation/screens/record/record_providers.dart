@@ -5,11 +5,9 @@ import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
-import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/services/environment_detector.dart';
 import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
-import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
@@ -21,7 +19,6 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gp
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
-import 'package:fitness_exercise_application/core/services/ios_live_activity_service.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_environment_controller.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
@@ -29,6 +26,8 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_sensor_bootstrapper.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_sensor_controller.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_finalizer.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_gps_diagnostics.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_live_activity_publisher.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_lifecycle.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_starter.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
@@ -331,9 +330,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   static const Duration _kGpsStreamStaleThreshold = Duration(seconds: 5);
   static const int _kPauseCountdownUiThrottleSec = 10;
   final GpsPipeline _gpsPipeline = GpsPipeline();
+  late final RecordGpsDiagnostics _gpsDiagnostics = RecordGpsDiagnostics(
+    coordinator: _recordingCoordinator,
+    pipeline: _gpsPipeline,
+  );
+  late final RecordLiveActivityPublisher _liveActivityPublisher =
+      RecordLiveActivityPublisher(_ref);
   DateTime? _lastRouteSnapshotTime;
   static const Duration _kRouteStateSnapshotInterval = Duration(seconds: 5);
-  static const int _kMaxGpsDebugEntries = 80;
 
   WorkoutSessionNotifier(this._ref)
     : _clock = _ref.read(workoutRecordingClockProvider),
@@ -1510,45 +1514,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     });
   }
 
-  void _syncLiveActivityState() {
-    final liveActivity = _ref.read(iosLiveActivityServiceProvider);
-    if (!liveActivity.isSupportedPlatform) return;
-    final useMetricUnits =
-        _ref.read(metricUnitsPreferenceProvider).value ?? true;
-    final lang = _ref.read(appLanguageProvider);
-    final effectiveStatus = state.isAutoPaused ? 'paused' : state.status.name;
-    unawaited(
-      liveActivity.syncWorkout(
-        activityType: state.activityType,
-        trackingMode: state.trackingMode,
-        status: effectiveStatus,
-        durationSeconds: state.durationSeconds,
-        distanceMeters: state.distanceMeters,
-        avgSpeedKmh: state.avgSpeedKmh,
-        caloriesBurned: state.caloriesBurned,
-        useMetricUnits: useMetricUnits,
-        languageCode: lang.name,
-      ),
-    );
-  }
+  void _syncLiveActivityState() => _liveActivityPublisher.sync(state);
 
-  Future<void> _endLiveActivity(WorkoutSessionState finalState) {
-    final liveActivity = _ref.read(iosLiveActivityServiceProvider);
-    if (!liveActivity.isSupportedPlatform) return Future<void>.value();
-    final useMetricUnits =
-        _ref.read(metricUnitsPreferenceProvider).value ?? true;
-    final lang = _ref.read(appLanguageProvider);
-    return liveActivity.endWorkout(
-      activityType: finalState.activityType,
-      trackingMode: finalState.trackingMode,
-      durationSeconds: finalState.durationSeconds,
-      distanceMeters: finalState.distanceMeters,
-      avgSpeedKmh: finalState.avgSpeedKmh,
-      caloriesBurned: finalState.caloriesBurned,
-      useMetricUnits: useMetricUnits,
-      languageCode: lang.name,
-    );
-  }
+  Future<void> _endLiveActivity(WorkoutSessionState finalState) =>
+      _liveActivityPublisher.end(finalState);
 
   void _startPauseAutoStopCountdown() {
     _cancelPauseAutoStopCountdown();
@@ -2638,6 +2607,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           ? position.accuracy
           : effectiveAccuracy,
       speedMs: position.speed,
+      speedAccuracyMs: position.speedAccuracy,
       timeDeltaSec: timeDeltaSec,
       gpsGapDurationSec: gpsGapDurationSec,
       sensorHeadingDeg:
@@ -2671,6 +2641,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     candidateSpeedKmh = smoothingUpdate.filteredSpeedMs == null
         ? candidateSpeedKmh
         : smoothingUpdate.filteredSpeedMs! * 3.6;
+    final precedingStationaryFix = _stationaryDistanceFixAt;
     final freezeMetrics = _recordStationaryDistanceEvidence(
       position,
       isStationaryByGps: smoothingUpdate.isStationary,
@@ -2737,6 +2708,13 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             meters: distanceDelta,
             accuracyMeters: position.accuracy,
             continuousCapture: _rawSignalContinuity.pendingGapDurationSec == 0,
+            // A frozen accepted anchor may predate intervening zero-speed
+            // fixes. Preserve the measured displacement, but never use that
+            // entire interval as continuous positive locomotion evidence.
+            supported:
+                distanceDelta == 0 ||
+                precedingStationaryFix == null ||
+                !precedingStationaryFix.isAfter(previousCapture),
             measuredSpeedMs:
                 position.speedAccuracy.isFinite &&
                     position.speedAccuracy > 0 &&
@@ -2857,53 +2835,22 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     required Position position,
     required TrackingGpsDecision decision,
     required String detail,
-  }) {
-    final previousAcceptedTime = _lastAcceptedPositionTime;
-    final timeDeltaSec = previousAcceptedTime == null
-        ? 0.0
-        : position.timestamp.difference(previousAcceptedTime).inMilliseconds /
-              1000.0;
-    final debugEntry = GpsValidationDebugEntry.fromPosition(
-      position: position,
-      outcome: decision.outcome,
-      reason: decision.reason,
-      segmentMeters: decision.segmentMeters,
-      routeSegmentMeters: decision.routeSegmentMeters,
-      timeDeltaSec: timeDeltaSec,
-      detail: detail,
-    );
-    _gpsPipeline.addDebugEntry(debugEntry, maxEntries: _kMaxGpsDebugEntries);
-
-    if (kDebugMode) {
-      debugPrint(
-        '[GPS-VALIDATION] outcome=${decision.outcome.name} reason=${decision.reason.name} '
-        'lat=${position.latitude.toStringAsFixed(6)} lng=${position.longitude.toStringAsFixed(6)} '
-        'acc=${position.accuracy.toStringAsFixed(1)} speed=${position.speed.toStringAsFixed(2)} '
-        'segment=${decision.segmentMeters.toStringAsFixed(2)} route=${decision.routeSegmentMeters.toStringAsFixed(2)} '
-        'detail=$detail',
-      );
-    }
-  }
+  }) => _gpsDiagnostics.recordGpsDecision(
+    position: position,
+    decision: decision,
+    detail: detail,
+    previousAcceptedPositionTime: _lastAcceptedPositionTime,
+  );
 
   void _logTrajectoryPreprocessingShadow({
     required int index,
     required TrackingGpsDecision legacyDecision,
     required ProcessedTrajectoryPoint processed,
-  }) {
-    final legacyAccepted =
-        legacyDecision.type == TrackingGpsDecisionType.acceptRoute ||
-        legacyDecision.type == TrackingGpsDecisionType.seedRoute ||
-        legacyDecision.type == TrackingGpsDecisionType.resetAnchor;
-    final preprocessorAccepted = processed.isAccepted;
-
-    if (legacyAccepted != preprocessorAccepted) {
-      debugPrint(
-        '[GPS-SHADOW-DIVERGENCE] #$index '
-        'legacy=${legacyDecision.type.name}(${legacyDecision.reason.name}) vs '
-        'preprocessor=${preprocessorAccepted ? "accept" : "reject"}(${processed.qualityFlags})',
-      );
-    }
-  }
+  }) => _gpsDiagnostics.logTrajectoryPreprocessingShadow(
+    index: index,
+    legacyDecision: legacyDecision,
+    processed: processed,
+  );
 
   void _refreshIndoorWatchdog() {
     _indoorDistanceTimer?.cancel();
@@ -3066,42 +3013,18 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     Object? error,
     Duration? silence,
     Map<String, dynamic>? payloadOverrides,
-  }) {
-    final workoutId = state.sessionId;
-    if (workoutId == null || workoutId.isEmpty) return;
-
-    final lastGpsAgeSeconds = _lastGpsEventTime == null
-        ? null
-        : _clock.now().difference(_lastGpsEventTime!).inSeconds;
-
-    final payload = <String, dynamic>{
-      'reason': reason,
-      'activity_type': state.activityType,
-      'tracking_mode': state.trackingMode,
-      'recording_source': state.recordingSource,
-      'gps_fallback_active': state.gpsFallbackActive,
-      'mode_decision_locked': state.modeDecisionLocked,
-      'recording_status': state.status.name,
-      'duration_seconds': state.durationSeconds,
-      'distance_meters': state.distanceMeters,
-      'avg_speed_kmh': state.avgSpeedKmh,
-      'route_point_count': state.routePoints.length,
-      'last_gps_event_age_sec': lastGpsAgeSeconds,
-      if (silence != null) 'stream_silence_sec': silence.inSeconds,
-      if (error != null) 'error': error.toString(),
-      ...?payloadOverrides,
-    };
-
-    unawaited(
-      _recordingCoordinator.logProcessingEvent(
-        workoutId: workoutId,
-        eventType: eventType,
-        message: message,
-        payload: payload,
-        logLevel: logLevel,
-      ),
-    );
-  }
+  }) => _gpsDiagnostics.logGpsHealthEvent(
+    state: state,
+    lastGpsEventTime: _lastGpsEventTime,
+    now: _clock.now,
+    eventType: eventType,
+    message: message,
+    reason: reason,
+    logLevel: logLevel,
+    error: error,
+    silence: silence,
+    payloadOverrides: payloadOverrides,
+  );
 
   bool _isMoving(double speedKmh, String activityType) {
     return _trackingEngine.isMoving(speedKmh, activityType);
