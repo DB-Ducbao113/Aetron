@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
-
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
+
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
@@ -14,6 +14,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_trajectory_preparation.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_coverage_assembler.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_route_audit_builder.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
@@ -230,187 +231,40 @@ class WorkoutSessionFinalizer {
     final coverage = coverageResult.coverage;
     final resolvedCalories = coverageResult.calories;
 
-    // P6-M4 lap conservation accounting on the exact official distance and
-    // elapsed active axis.
-    final totalLapDistanceKm = state.lapSplits.fold<double>(
-      0.0,
-      (sum, lap) => sum + lap.distanceKm,
-    );
-    final totalLapDurationSec = state.lapSplits.fold<int>(
-      0,
-      (sum, lap) => sum + lap.durationSeconds,
-    );
-    final rawUnallocatedDistKm = distanceKm - totalLapDistanceKm;
-    final unallocatedLapDistanceKm = rawUnallocatedDistKm <= 1e-12
-        ? 0.0
-        : rawUnallocatedDistKm;
-    final unallocatedLapDurationSec = math.max(
-      0,
-      durationSec - totalLapDurationSec,
-    );
-    final lapConservationStatus = hasUnallocatableLapJump
-        ? 'unallocated_multi_km_jump'
-        : (unallocatedLapDistanceKm <= 1e-9 && unallocatedLapDurationSec == 0
-              ? 'exact_complete'
-              : 'exact_with_unallocated_remainder');
-
     // The DB column is `uuid`, so the fallback must also be a valid UUID.
     // (A raw epoch string here would make the Supabase insert fail with
     // "invalid input syntax for type uuid", losing the workout silently.)
     final sessionId = _isUuid(state.sessionId)
         ? state.sessionId!
         : const Uuid().v4();
-    final adaptiveEndUs = state.startedAt != null
-        ? math.max(0, finishedAt.difference(state.startedAt!).inMicroseconds)
-        : (partition?.elapsedActiveMs ??
-                  state.elapsedActiveMs ??
-                  durationSec * 1000) *
-              1000;
-    final adaptiveSnapshot = distanceLedger?.snapshot(
+    final routeMetrics = const WorkoutRouteAuditBuilder().build(
+      state: state,
       sessionId: sessionId,
-      endUs: adaptiveEndUs,
-      elapsedActiveMs:
-          partition?.elapsedActiveMs ??
-          state.elapsedActiveMs ??
-          durationSec * 1000,
+      finishedAt: finishedAt,
+      distanceKm: distanceKm,
+      durationSec: durationSec,
       movingTimeSec: movingTimeSec,
-      manualPausedMs: partition?.manualPausedMs ?? 0,
-      steps: finalSteps,
-      caloriesKcal: resolvedCalories,
-      caloriesAvailable: coverage == null
-          ? state.liveCaloriesAvailable == true
-          : coverage.metricAvailability.calories ==
-                    MetricAvailabilityStatus.available ||
-                coverage.metricAvailability.calories ==
-                    MetricAvailabilityStatus.partialEstimate,
+      finalSteps: finalSteps,
+      resolvedCalories: resolvedCalories,
+      hasUnallocatableLapJump: hasUnallocatableLapJump,
+      isCycling: isCycling,
+      gpsAlgorithm: gpsAlgorithm,
+      distanceSelectionPolicy: distanceSelectionPolicy,
+      verification: verification,
+      gpsAnalysis: gpsAnalysis,
+      coverage: coverage,
+      distanceLedger: distanceLedger,
+      partition: partition,
+      rawGpsPositions: rawGpsPositions,
+      motionValidation: motionValidation,
+      motionDistanceSources: motionDistanceSources,
+      runningCalibrationReference: runningCalibrationReference,
+      filteredRouteDistanceM: filteredRouteDistanceM,
+      legacyDistanceKm: legacyDistanceKm,
+      preprocessorResult: preprocessorResult,
+      reconstructionResult: reconstructionResult,
+      enableTrajectoryPreprocessing: enableTrajectoryPreprocessing,
     );
-
-    final routeMetrics = <String, dynamic>{
-      if (state.status == RecordingState.stopping ||
-          state.status == RecordingState.finished)
-        'scientific_result_version': 1,
-      if (coverage != null) kMeasurementCoverageKey: coverage.toJson(),
-      'unallocated_lap_distance_km': unallocatedLapDistanceKm,
-      'unallocated_lap_duration_sec': unallocatedLapDurationSec,
-      'lap_split_conservation_status': lapConservationStatus,
-      'gps_algorithm': gpsAlgorithm,
-      if (verification != null) ...{
-        'measurement_verification': verification,
-        'workout_validity_status': gpsAnalysis.validityFlag.name,
-        'physical_activity_verified': false,
-        'max_validated_speed_kmh': distanceLedger?.maxValidatedSpeedMs == null
-            ? null
-            : distanceLedger!.maxValidatedSpeedMs! * 3.6,
-      },
-      'motion_validation': ?motionValidation,
-      'dbscan_enabled': false,
-      'filter_branch': kGitBranch,
-      'source_revision': kGitRevision,
-      'source_fingerprint': kSourceFingerprint,
-      'distance_selection_policy': distanceSelectionPolicy,
-      if (state.adaptiveStepCount > 0) ...{
-        'step_length_model': state.activityType.toLowerCase() == 'running'
-            ? 'renaudin2012_rbds_fit'
-            : 'renaudin2012_sledataset2_fit',
-        'adaptive_step_count': state.adaptiveStepCount,
-      },
-      'step_distance_m': state.stepDistanceMeters,
-      'adaptive_tracking': ?adaptiveSnapshot,
-      'gps_live_distance_m': state.gpsDistanceMeters,
-      if (state.stepDistanceMeters > 0) ...{
-        // Legacy callers only supplied native iOS distance. Selected Record
-        // supplies explicit source totals so Android estimates are never
-        // presented as a CMPedometer measurement.
-        'step_distance_source': motionDistanceSources == null
-            ? 'ios_core_motion_device_estimate'
-            : motionDistanceSources.length == 1
-            ? motionDistanceSources.keys.single
-            : 'mixed_motion_estimates',
-        'distance_authority_version':
-            motionDistanceSources == null ||
-                motionDistanceSources.keys.every(
-                  (s) => s == 'ios_core_motion_device_estimate',
-                )
-            ? 1
-            : 2,
-        'step_distance_sources_m': ?motionDistanceSources,
-        if (motionDistanceSources?.containsKey(
-              'android_personally_calibrated_running_estimate',
-            ) ==
-            true)
-          'running_calibration_reference': runningCalibrationReference,
-        'distance_owner_total_m': state.distanceMeters,
-      },
-      'oxford_detected_step_count': state.researchDetectedSteps,
-      if (state.activityType.toLowerCase() == 'walking')
-        'forest_oak_detected_step_count': state.forestOakDetectedSteps,
-      'xu_detected_step_count': state.xuDetectedSteps,
-      'step_count_policy': isCycling ? 'not_applicable' : 'sensor_count_only',
-      // Match the remote upsert conflict key, so duplicate observations
-      // cannot leave deterministic finalization waiting for nonexistent rows.
-      'raw_gps_observation_count': rawGpsPositions.length,
-      'raw_gps_fix_count': rawGpsPositions
-          .map(
-            (position) => (
-              position.timestamp.microsecondsSinceEpoch,
-              position.latitude,
-              position.longitude,
-            ),
-          )
-          .toSet()
-          .length,
-      'live_distance_km': state.distanceMeters / 1000.0,
-      'saved_distance_km': distanceKm,
-      'saved_minus_live_distance_km':
-          distanceKm - state.distanceMeters / 1000.0,
-      'filtered_route_distance_km': filteredRouteDistanceM / 1000.0,
-      'filtered_minus_saved_distance_km':
-          filteredRouteDistanceM / 1000.0 - distanceKm,
-      'raw_valid_distance_km': gpsAnalysis.validDistanceKm,
-      'preprocessing_enabled': preprocessorResult != null,
-      'preprocessing_distance_policy_enabled':
-          enableTrajectoryPreprocessing &&
-          distanceSelectionPolicy != kRecordedGpsDistancePolicy,
-      if (preprocessorResult != null) ...{
-        'preprocessing_clean_distance_km':
-            preprocessorResult.cleanDistanceMeters / 1000.0,
-        'preprocessing_raw_total_distance_km':
-            preprocessorResult.rawTotalDistanceMeters / 1000.0,
-        'preprocessing_drift_eliminated_m':
-            preprocessorResult.stationaryDriftEliminatedMeters,
-        'preprocessing_stay_points_count': preprocessorResult.stayPointsCount,
-        'preprocessing_stay_duration_sec':
-            preprocessorResult.totalStayDurationSeconds,
-        'preprocessing_accepted_count': preprocessorResult.acceptedCleanCount,
-        'preprocessing_rejected_count':
-            preprocessorResult.totalRawCount -
-            preprocessorResult.acceptedCleanCount,
-        'preprocessing_speed_spikes': preprocessorResult.speedSpikeCount,
-        'preprocessing_accel_spikes': preprocessorResult.accelerationSpikeCount,
-        'preprocessing_heading_spikes': preprocessorResult.headingSpikeCount,
-        'preprocessing_signal_gaps': preprocessorResult.signalGapCount,
-        'preprocessing_latency_us_per_sample':
-            preprocessorResult.latencyPerSampleUs,
-        'legacy_vs_clean_delta_km':
-            legacyDistanceKm -
-            (preprocessorResult.cleanDistanceMeters / 1000.0),
-        'aekf_vs_clean_delta_km':
-            (filteredRouteDistanceM - preprocessorResult.cleanDistanceMeters) /
-            1000.0,
-      },
-      'reconstruction_enabled': reconstructionResult != null,
-      if (reconstructionResult != null) ...{
-        'reconstruction_method': reconstructionResult.method.name,
-        'reconstruction_interpolated_points':
-            reconstructionResult.interpolatedPointCount,
-        'reconstruction_indeterminate_outages':
-            reconstructionResult.indeterminateGapCount,
-        'reconstruction_distance_km':
-            reconstructionResult.totalReconstructedDistanceMeters / 1000.0,
-        'reconstruction_interpolation_ratio':
-            reconstructionResult.interpolationRatio,
-      },
-    };
     final session = WorkoutSession(
       id: sessionId,
       userId: userId,
