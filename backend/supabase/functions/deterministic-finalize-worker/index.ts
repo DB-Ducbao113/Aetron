@@ -10,6 +10,7 @@ import {
 } from "../_shared/measurement_coverage_contract.ts";
 import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 import { validateAdaptiveCanonical } from "./adaptive_canonical_contract.ts";
+import { AdaptiveCanonicalInvalid } from "./adaptive_canonical_invalid.ts";
 import { assessAchievementEligibility } from "./achievement_eligibility_policy.ts";
 import { type ReplayEvidence, utcMicroseconds } from "./eligibility_evidence_alignment.ts";
 
@@ -150,7 +151,7 @@ if (import.meta.main) {
   Deno.serve(handleRequest);
 }
 
-async function handleRequest(req: Request): Promise<Response> {
+export async function handleRequest(req: Request): Promise<Response> {
   try {
     if (req.method !== "POST") {
       return json({ error: "Method not allowed" }, 405);
@@ -200,57 +201,60 @@ async function handleRequest(req: Request): Promise<Response> {
       return json({ status: "noop", reason: "job_already_claimed" });
     }
 
-    const [rawGpsPoints, rawStepIntervals, userProfile] = await Promise.all([
-      fetchRawGpsPoints(supabase, workout.id),
-      fetchRawStepIntervals(supabase, workout.id),
-      fetchUserProfile(supabase, workout.user_id),
-    ]);
-    const incompleteReason = incompleteRawEvidence(
-      workout,
-      rawGpsPoints,
-      rawStepIntervals,
-    );
-    if (incompleteReason) {
-      const exhausted = Number(job.attempt_count ?? 0) + 1 >= MAX_ATTEMPTS;
-      const outcome = await finishEligibilityProcessing(
-        supabase, job.id, job.dispatch_nonce, workout.achievement_raw_revision,
-        {
+    const attempt = Number(job.attempt_count ?? 0) + 1;
+    const revision = workout.achievement_raw_revision;
+    const claimNonce = job.dispatch_nonce;
+    let result: Record<string, unknown> | null = null;
+    let reason: string | null = null;
+    let exhausted = false;
+    let metrics: CanonicalMetrics | undefined;
+    try {
+      const [rawGpsPoints, rawStepIntervals, userProfile] = await Promise.all([
+        fetchRawGpsPoints(supabase, workout.id),
+        fetchRawStepIntervals(supabase, workout.id),
+        fetchUserProfile(supabase, workout.user_id),
+      ]);
+      reason = incompleteRawEvidence(workout, rawGpsPoints, rawStepIntervals);
+      if (reason) {
+        exhausted = attempt >= MAX_ATTEMPTS;
+        result = {
           raw_gps_point_count: rawGpsPoints.length,
           raw_step_interval_count: rawStepIntervals.length,
-        },
-        incompleteReason, exhausted,
-      );
-      if (outcome === "not_running" || outcome === "not_found" || outcome === "stale_claim") {
-        return json({ status: "noop", reason: outcome });
+        };
+      } else {
+        metrics = computeCanonicalMetrics({
+          workout, rawGpsPoints, rawStepIntervals, userProfile,
+          clientFilteredRoute: workout.filtered_route_json,
+        });
+        const eligibility = evaluateWorkoutCredit(workout, rawGpsPoints, rawStepIntervals, metrics);
+        result = prepareMetrics(metrics, {
+          ...eligibility,
+          evidence: { ...eligibility.evidence, source: JOB_TYPE, job_id: job.id },
+        });
       }
-      return json({
-        status: outcome === "failed" ? "failed" : "deferred",
-        reason: outcome === "stale_requeued"
-          ? "new_raw_evidence_requires_replay"
-          : incompleteReason,
-      });
+    } catch (error) {
+      result = null;
+      reason = error instanceof AdaptiveCanonicalInvalid
+        ? "ADAPTIVE_CANONICAL_INVALID"
+        : "processing_error";
+      exhausted = error instanceof AdaptiveCanonicalInvalid || attempt >= MAX_ATTEMPTS;
     }
 
-    const metrics = computeCanonicalMetrics({
-      workout,
-      rawGpsPoints,
-      rawStepIntervals,
-      userProfile,
-      clientFilteredRoute: workout.filtered_route_json,
-    });
-
-    // Publish audits, metrics and eligibility together under the job/revision fence.
-    const eligibility = evaluateWorkoutCredit(workout, rawGpsPoints, rawStepIntervals, metrics);
-    const outcome = await persistMetrics(supabase, job.id, job.dispatch_nonce,
-      workout.achievement_raw_revision, metrics, {
-      ...eligibility,
-      evidence: { ...eligibility.evidence, source: JOB_TYPE, job_id: job.id },
-    });
+    // This is the sole persistence attempt; an uncertain response is never retried here.
+    const outcome = await finishEligibilityProcessing(
+      supabase, job.id, claimNonce, revision, result, reason, exhausted,
+    );
     if (outcome === "stale_requeued") {
       return json({ status: "deferred", reason: "new_raw_evidence_requires_replay" });
     }
-    if (outcome !== "completed") {
+    if (outcome === "stale_claim" || outcome === "not_running" || outcome === "not_found") {
       return json({ status: "noop", reason: outcome });
+    }
+    if (reason && (outcome === "failed" || outcome === "deferred")) {
+      return json({ status: outcome, reason });
+    }
+    if (outcome !== "completed" || reason || !metrics) {
+      throw new Error("unconfirmed finish");
     }
 
     return json({
@@ -259,14 +263,9 @@ async function handleRequest(req: Request): Promise<Response> {
       job_id: job.id,
       metrics: metrics.logSummary,
     });
-  } catch (error) {
-    console.error("[deterministic-finalize-worker] fatal error", error);
-    return json(
-      {
-        error: error instanceof Error ? error.message : "Internal error",
-      },
-      500,
-    );
+  } catch (_) {
+    console.error("[deterministic-finalize-worker] failure_persistence_unconfirmed");
+    return json({ error: "processing_unavailable" }, 500);
   }
 }
 
@@ -432,14 +431,10 @@ async function failJob(
   if (error) throw error;
 }
 
-async function persistMetrics(
-  supabase: SupabaseAdminClient,
-  jobId: string,
-  claimNonce: string,
-  expectedRevision: number,
+function prepareMetrics(
   metrics: CanonicalMetrics,
   eligibility: ReturnType<typeof assessAchievementEligibility>,
-): Promise<string> {
+): Record<string, unknown> {
   const update: Record<string, unknown> = {
     duration_sec: metrics.durationSec,
     moving_time_sec: metrics.movingTimeSec,
@@ -471,9 +466,7 @@ async function persistMetrics(
     update.matched_distance_km = null;
     update.route_match_confidence = null;
   }
-  return finishEligibilityProcessing(
-    supabase, jobId, claimNonce, expectedRevision, update,
-  );
+  return update;
 }
 
 function segmentAuditPayload(segmentAudits: SegmentAuditRow[]) {
@@ -546,7 +539,7 @@ export function computeCanonicalMetrics(input: {
       input.workout.moving_time_sec,
     );
     if (coverage.status === "malformed") {
-      throw new Error("ADAPTIVE_CANONICAL_INVALID");
+      throw new AdaptiveCanonicalInvalid();
     }
     if (coverage.status === "valid") {
       const c = coverage.coverage!;
@@ -570,7 +563,7 @@ export function computeCanonicalMetrics(input: {
           c.metric_availability.calories === "partial_estimate") !==
           s.calories_available)
       ) {
-        throw new Error("ADAPTIVE_CANONICAL_INVALID");
+        throw new AdaptiveCanonicalInvalid();
       }
     }
     const reconciliation = {

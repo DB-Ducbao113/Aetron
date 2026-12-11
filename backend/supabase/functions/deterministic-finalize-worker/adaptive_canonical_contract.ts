@@ -1,3 +1,5 @@
+import { AdaptiveCanonicalInvalid } from "./adaptive_canonical_invalid.ts";
+
 // Additive custody validation. This does not authenticate physical measurements.
 // See docs/research/ADAPTIVE_CANONICAL_CONTRACT.md and ADAPTIVE_CANONICAL_SECURITY.md.
 type Row = Record<string, unknown>;
@@ -12,7 +14,7 @@ export type AdaptiveCanonical = {
   measurementVerification: string | null;
 };
 const invalid = (): never => {
-  throw new Error("ADAPTIVE_CANONICAL_INVALID");
+  throw new AdaptiveCanonicalInvalid();
 };
 const row = (v: unknown): Row =>
   v !== null && typeof v === "object" && !Array.isArray(v)
