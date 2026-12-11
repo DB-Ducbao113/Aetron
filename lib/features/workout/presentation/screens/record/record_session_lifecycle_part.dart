@@ -568,13 +568,19 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
 
       // 3. Asynchronously synchronize remotely in the background without blocking UI
       unawaited(
-        _syncSessionRemoteInBackground(
-          finalization: finalization,
-          resolvedUserId: finalization.session.userId,
-          repo: repo,
-        ).catchError((Object error, StackTrace stack) {
-          debugPrint('[Workout] Background sync failed: $error\n$stack');
-        }),
+        _remoteSessionSync
+            .sync(
+              finalization: finalization,
+              resolvedUserId: finalization.session.userId,
+              repository: repo,
+              coordinator: _recordingCoordinator,
+              onSessionsChanged: () {
+                if (mounted) _ref.invalidate(workoutListProvider);
+              },
+            )
+            .catchError((Object error, StackTrace stack) {
+              debugPrint('[Workout] Background sync failed: $error\n$stack');
+            }),
       );
       _recordingKeepAlive?.close();
       _recordingKeepAlive = null;

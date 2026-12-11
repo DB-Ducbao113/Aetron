@@ -31,6 +31,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_gps_diagnostics.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_calorie_calculator.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_checkpoint_store.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_remote_session_sync.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_distance_state_reducer.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_live_activity_publisher.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_lifecycle.dart';
@@ -55,7 +56,7 @@ import 'package:fitness_exercise_application/features/workout/providers/workout_
 
 part 'record_gps_log_part.dart';
 part 'record_environment_part.dart';
-part 'record_session_persistence_part.dart';
+part 'record_runtime_reset_part.dart';
 part 'record_sensor_lifecycle_part.dart';
 part 'record_session_lifecycle_part.dart';
 part 'record_checkpoint_part.dart';
@@ -149,6 +150,10 @@ final recordSessionFinalizerProvider = Provider<WorkoutSessionFinalizer>(
 final recordSensorControllerProvider = Provider<WorkoutSensorPort>(
   (ref) => const WorkoutSensorController(),
 );
+final recordRemoteSessionSyncProvider = Provider<RecordRemoteSessionSync>(
+  (ref) => const DefaultRecordRemoteSessionSync(),
+);
+
 final recordCheckpointStoreProvider = Provider<RecordCheckpointStore>(
   (ref) => const LocalRecordCheckpointStore(),
 );
@@ -206,6 +211,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       const WorkoutSensorBootstrapper();
   final WorkoutSensorPort _sensorController;
   final RecordCheckpointStore _checkpointStore;
+  final RecordRemoteSessionSync _remoteSessionSync;
   final RecordDistanceStateReducer _distanceStateReducer;
   final WorkoutEnvironmentController _environmentController;
   final WorkoutSessionStarter _sessionStarter = const WorkoutSessionStarter();
@@ -406,6 +412,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _sessionLifecycle = _ref.read(recordSessionLifecycleProvider),
       _sensorController = _ref.read(recordSensorControllerProvider),
       _checkpointStore = _ref.read(recordCheckpointStoreProvider),
+      _remoteSessionSync = _ref.read(recordRemoteSessionSyncProvider),
       _distanceStateReducer = _ref.read(recordDistanceStateReducerProvider),
       _environmentController = _ref.read(
         recordEnvironmentControllerFactoryProvider,
