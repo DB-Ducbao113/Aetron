@@ -12,8 +12,6 @@ Complete the mobile fitness application for indoor and outdoor activities. Prior
 ## Maintainable, scalable code
 One responsibility per module; separate domain decisions, source adapters, persistence, UI state and navigation. Give types and functions short, clear names that express ownership and units. Remove obsolete paths only after checking callers, reproducibility tests and archived-data compatibility. Changing one feature must not alter neighboring contracts. Every refactor needs an independently testable boundary, focused regressions, a clean analyzer and an explicit Git diff.
 
-Do not mark a Clean Code task complete after merely moving functions or writing an audit. Resolve the identified source-level responsibility and dependency problems, validate the active paths with tests, and finish the authorized Git handoff. Physical sensor accuracy and unavailable external fixtures are separate evidence gates; never fabricate their results or silently change the selected measurement algorithm.
-
 Comments explain non-obvious invariants or constraints in concise keywords or short reasons. Do not insert full paper titles, long citations, historical narrations or line-by-line explanations. Keep uncertainty explicit; never replace a research algorithm in the product merely to reduce file size. Keep UI work and scientific modifications separated until both are verified.
 
 ## Algorithm suitability and implementation
