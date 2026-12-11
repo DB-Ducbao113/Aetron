@@ -76,23 +76,13 @@ extension _RecordCheckpoint on WorkoutSessionNotifier {
       );
 
       final repo = _ref.read(workoutRepositoryProvider);
-      // A checkpoint is a recoverable partial summary, not a final artifact.
-      // Repository sync must preserve this distinction.
-      final checkpointMetrics =
-          jsonDecode(finalization.session.routeMatchMetricsJson)
-              as Map<String, dynamic>;
-      final checkpointSession = finalization.session.copyWith(
-        routeMatchMetricsJson: jsonEncode({
-          ...checkpointMetrics,
-          'recording_checkpoint': true,
-        }),
-      );
-      await _persistence.checkpoint(
-        () async {
-          await repo.cacheSessionLocal(checkpointSession, isSynced: false);
-          if (isPauseSnapshot) _pauseCheckpointSaved = true;
-        },
+      await _checkpointStore.persist(
+        queue: _persistence,
+        repository: repo,
+        finalizedSession: finalization.session,
+        isPauseSnapshot: isPauseSnapshot,
         force: force,
+        onPauseSaved: () => _pauseCheckpointSaved = true,
         onError: (error, stack) {
           debugPrint(
             '[Workout] Checkpoint write failed; next tick/pause retries: $error\n$stack',

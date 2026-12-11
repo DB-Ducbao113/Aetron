@@ -30,15 +30,23 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       final resumed = _resumedAt;
       if (_processingState.status == RecordingState.active &&
           !update.isPaused &&
-          !capture.isAfter(_clock.now()) &&
-          (resumed == null || !capture.isBefore(resumed))) {
+          _stepObservationPolicy.hasPlausibleCapture(
+            capture: capture,
+            receipt: _clock.now(),
+            resumedAt: resumed,
+          )) {
         _recordXuObservation(update.observedXuSteps, update.timestamp);
       }
       return null;
     }
     // StepTrackingService rebases raw counter resets within the same workout.
     // A lower active-session total is an older or unsupported publication.
-    if (update.activeSessionSteps < _lastObservedActiveSensorSteps) return null;
+    if (_stepObservationPolicy.isOutdatedTotal(
+      observed: update.activeSessionSteps,
+      lastObserved: _lastObservedActiveSensorSteps,
+    )) {
+      return null;
+    }
     if (_processingState.status == RecordingState.paused) {
       _nativeDistanceAuthority.changeLane(null, _clock.now());
       _lastObservedActiveSensorSteps = update.activeSessionSteps;
@@ -49,9 +57,10 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     if (_processingState.status != RecordingState.active) return null;
     final resumedAt = _resumedAt;
     final capturedAt = update.capturedAt;
-    if (resumedAt != null &&
-        capturedAt != null &&
-        capturedAt.isBefore(resumedAt)) {
+    if (_stepObservationPolicy.capturedBeforeResume(
+      resumedAt: resumedAt,
+      capturedAt: capturedAt,
+    )) {
       // A delayed cumulative observation closed before resume. Consume its
       // baseline so the same steps cannot be reintroduced on a later update.
       _lastObservedActiveSensorSteps = math.max(
@@ -133,11 +142,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       return null;
     }
 
-    return (
-      rawDelta: rawDelta,
-      capturedAt: capturedAt,
-      receipt: receipt,
-    );
+    return (rawDelta: rawDelta, capturedAt: capturedAt, receipt: receipt);
   }
 
   _StepEvidence? _validateStepEvidence(
@@ -507,15 +512,14 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       durationSec: _processingState.durationSeconds,
     );
 
-    _processingState = _processingState.copyWith(
-      distanceMeters: newDistanceM,
-      stepDistanceMeters:
-          _processingState.stepDistanceMeters + nativeDistanceMeters,
-      speedKmh: 0,
-      lapSplits: _captureLapSplits(newDistanceM),
-      caloriesBurned: newCalories.value,
-      liveCaloriesAvailable: newCalories.available,
+    _processingState = _distanceStateReducer.acceptMotion(
+      current: _processingState,
+      canonicalDistanceMeters: newDistanceM,
+      creditedMotionMeters: nativeDistanceMeters,
       isAutoPaused: autoPaused,
+      lapSplits: _captureLapSplits(newDistanceM),
+      caloriesKcal: newCalories.value,
+      caloriesAvailable: newCalories.available,
     );
     // A step length has no measured geographic direction. Keep the last
     // genuine GNSS route and do not invent a geographic indoor path.

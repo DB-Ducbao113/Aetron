@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:collection';
-import 'dart:convert';
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
@@ -13,6 +12,9 @@ import 'package:fitness_exercise_application/features/workout/domain/models/meas
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_pipeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_lap_tracker.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_observation_policy.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_step_observation_policy.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_source_arbiter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_raw_signal_continuity.dart';
@@ -27,6 +29,9 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_sensor_controller.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_finalizer.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_gps_diagnostics.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_calorie_calculator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_checkpoint_store.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_distance_state_reducer.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_live_activity_publisher.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_lifecycle.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_starter.dart';
@@ -50,12 +55,10 @@ import 'package:fitness_exercise_application/features/workout/providers/workout_
 
 part 'record_gps_log_part.dart';
 part 'record_environment_part.dart';
-part 'record_metrics_part.dart';
 part 'record_session_persistence_part.dart';
 part 'record_sensor_lifecycle_part.dart';
 part 'record_session_lifecycle_part.dart';
 part 'record_checkpoint_part.dart';
-part 'record_lap_part.dart';
 part 'record_timing_part.dart';
 part 'record_motion_processing_part.dart';
 part 'record_gps_processing_part.dart';
@@ -121,6 +124,42 @@ final workoutRecordingClockProvider =
       (ref) => (now: DateTime.now, stopwatch: Stopwatch.new),
     );
 
+final recordLapProcessorFactoryProvider =
+    Provider<RecordLapProcessor Function()>((ref) => RecordLapTracker.new);
+
+final recordCalorieCalculatorProvider = Provider<RecordCalorieCalculator>(
+  (ref) => const StandardRecordCalorieCalculator(),
+);
+
+final recordGpsObservationPolicyProvider = Provider<RecordGpsObservationPolicy>(
+  (ref) => const DefaultRecordGpsObservationPolicy(),
+);
+
+final recordStepObservationPolicyProvider =
+    Provider<RecordStepObservationPolicy>(
+      (ref) => const DefaultRecordStepObservationPolicy(),
+    );
+
+final recordSessionLifecycleProvider = Provider<WorkoutSessionLifecyclePort>(
+  (ref) => const WorkoutSessionLifecycle(),
+);
+final recordSessionFinalizerProvider = Provider<WorkoutSessionFinalizer>(
+  (ref) => const WorkoutSessionFinalizer(),
+);
+final recordSensorControllerProvider = Provider<WorkoutSensorPort>(
+  (ref) => const WorkoutSensorController(),
+);
+final recordCheckpointStoreProvider = Provider<RecordCheckpointStore>(
+  (ref) => const LocalRecordCheckpointStore(),
+);
+final recordDistanceStateReducerProvider = Provider<RecordDistanceStateReducer>(
+  (ref) => const StandardRecordDistanceStateReducer(),
+);
+final recordEnvironmentControllerFactoryProvider =
+    Provider<WorkoutEnvironmentController Function()>(
+      (ref) => WorkoutEnvironmentController.new,
+    );
+
 // One production factory; replay tests may select an existing comparator.
 final gpsSmoothingFactoryProvider =
     Provider<GpsSmoothingService Function(String)>(
@@ -151,23 +190,29 @@ final workoutSessionProvider =
 
 class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   WorkoutSessionState get _processingState => state;
-  set _processingState(WorkoutSessionState next) => state = next;
+
+  // All session publications pass through the notifier; feature processors
+  // cannot notify listeners or mutate StateNotifier.state independently.
+  void _commitSessionState(WorkoutSessionState next) => state = next;
+  set _processingState(WorkoutSessionState next) => _commitSessionState(next);
 
   final Ref _ref;
   final WorkoutRecordingCoordinator _recordingCoordinator;
   final WorkoutTrackingEngine _trackingEngine = const WorkoutTrackingEngine();
   GpsSmoothingService _gpsSmoothingService = GpsSmoothingService();
-  final WorkoutSessionFinalizer _sessionFinalizer =
-      const WorkoutSessionFinalizer();
-  final WorkoutSessionLifecycle _sessionLifecycle =
-      const WorkoutSessionLifecycle();
+  final WorkoutSessionFinalizer _sessionFinalizer;
+  final WorkoutSessionLifecyclePort _sessionLifecycle;
   final WorkoutSensorBootstrapper _sensorBootstrapper =
       const WorkoutSensorBootstrapper();
-  final WorkoutSensorController _sensorController =
-      const WorkoutSensorController();
-  final WorkoutEnvironmentController _environmentController =
-      WorkoutEnvironmentController();
+  final WorkoutSensorPort _sensorController;
+  final RecordCheckpointStore _checkpointStore;
+  final RecordDistanceStateReducer _distanceStateReducer;
+  final WorkoutEnvironmentController _environmentController;
   final WorkoutSessionStarter _sessionStarter = const WorkoutSessionStarter();
+  final RecordLapProcessor _lapTracker;
+  final RecordCalorieCalculator _calorieCalculator;
+  final RecordGpsObservationPolicy _gpsObservationPolicy;
+  final RecordStepObservationPolicy _stepObservationPolicy;
 
   // Subscriptions
   StreamSubscription<Position>? _locationSub;
@@ -208,7 +253,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final accepted = _stepMotionGate.acceptedSteps;
     final delta = accepted - state.stepCount;
     if (delta > 0) {
-      state = state.copyWith(stepCount: accepted);
+      _processingState = _processingState.copyWith(stepCount: accepted);
       _lastStepTime = _clock.now();
       _environmentController.addStepDelta(delta, now: _clock.now());
       _ref.read(iodControllerProvider.notifier).onStepDelta(delta);
@@ -321,10 +366,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   int _pausedStepsOffset = 0;
   // Raw GPS anchor used for distance accumulation only.
   LatLng? _distanceAnchorPoint;
-  int _lastSplitElapsedSec = 0;
-  double _lastSplitDistanceMeters = 0;
-  int _nextLapIndex = 1;
-  bool _hasUnallocatableLapJump = false;
+  bool get _hasUnallocatableLapJump => _lapTracker.hasUnallocatableLapJump;
   bool _shouldResetGpsAnchorOnResume = false;
   bool _allowOfflineReconstruction = true;
   bool _isStopping = false;
@@ -356,6 +398,18 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   WorkoutSessionNotifier(this._ref)
     : _clock = _ref.read(workoutRecordingClockProvider),
+      _lapTracker = _ref.read(recordLapProcessorFactoryProvider)(),
+      _calorieCalculator = _ref.read(recordCalorieCalculatorProvider),
+      _gpsObservationPolicy = _ref.read(recordGpsObservationPolicyProvider),
+      _stepObservationPolicy = _ref.read(recordStepObservationPolicyProvider),
+      _sessionFinalizer = _ref.read(recordSessionFinalizerProvider),
+      _sessionLifecycle = _ref.read(recordSessionLifecycleProvider),
+      _sensorController = _ref.read(recordSensorControllerProvider),
+      _checkpointStore = _ref.read(recordCheckpointStoreProvider),
+      _distanceStateReducer = _ref.read(recordDistanceStateReducerProvider),
+      _environmentController = _ref.read(
+        recordEnvironmentControllerFactoryProvider,
+      )(),
       _recordingCoordinator = _ref.read(workoutRecordingCoordinatorProvider),
       super(
         WorkoutSessionState(
@@ -410,7 +464,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     if (!_gpsPipeline.hasPendingChanges && !force) return;
     final snapshot = _gpsPipeline.createSnapshot();
     _lastRouteSnapshotTime = _clock.now();
-    state = state.copyWith(
+    _processingState = _processingState.copyWith(
       filteredRoutePoints: snapshot.filteredRoutePoints,
       smoothedRoutePoints: snapshot.smoothedRoutePoints,
       routePoints: snapshot.routePoints,
@@ -441,7 +495,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         heightCm: _heightCm,
         gender: _gender,
       );
-      state = state.copyWith(strideLengthMeters: stride);
+      _processingState = _processingState.copyWith(strideLengthMeters: stride);
     }
   }
 
@@ -458,14 +512,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   void onUserDraggedMap() {
     if (!state.followUser) return;
-    state = state.copyWith(followUser: false);
+    _processingState = _processingState.copyWith(followUser: false);
   }
 
   bool requestRecenter() {
     if (state.currentLatLng == null && state.initialPosition == null) {
       return false;
     }
-    state = state.copyWith(
+    _processingState = _processingState.copyWith(
       followUser: true,
       recenterRequestId: state.recenterRequestId + 1,
     );
@@ -477,6 +531,52 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   Future<void> resumeWorkout() => _resumeWorkoutInternal();
 
   Future<void> stopWorkout() => _stopWorkoutInternal();
+
+  List<WorkoutLapSplit> _captureLapSplits(double totalDistanceMeters) =>
+      _lapTracker.capture(
+        totalDistanceMeters: totalDistanceMeters,
+        elapsedSec: _stopwatch.elapsed.inSeconds,
+        existingSplits: state.lapSplits,
+      );
+
+  List<WorkoutLapSplit> _finalizeLapSplits({
+    required double totalDistanceMeters,
+    required int finalDurationSec,
+  }) => _lapTracker.finalize(
+    totalDistanceMeters: totalDistanceMeters,
+    captureElapsedSec: _stopwatch.elapsed.inSeconds,
+    finalDurationSec: finalDurationSec,
+    existingSplits: state.lapSplits,
+  );
+
+  ({int value, bool available}) _computeCalories({
+    double? distanceMeters,
+    int? durationSec,
+  }) {
+    final profile = UserProfile(
+      id: 'active-session',
+      userId: _ref.read(currentUserIdProvider) ?? 'active-session',
+      weightKg: _weightKg,
+      heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
+      legacyAge: 0,
+      gender: _gender ?? 'male',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+    );
+    return _calorieCalculator.calculate(
+      profile: profile,
+      activityType: state.activityType,
+      distanceMeters: distanceMeters ?? state.distanceMeters,
+      durationSec: durationSec ?? state.durationSeconds,
+      movingDurationSec: state.movingTimeSeconds,
+      previousCalories: state.caloriesBurned,
+      coverage: _motionAccounting.buildSnapshot(
+        elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+        manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
+      ),
+      requiresGpsTracking: _requiresGpsTracking(state.activityType),
+    );
+  }
 
   void _syncLiveActivityState() => _liveActivityPublisher.sync(state);
 
@@ -501,7 +601,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         _pausedStepsOffset += (sessionSteps - _lastSessionSteps);
       }
       _lastSessionSteps = sessionSteps;
-      state = state.copyWith(currentCadenceSpm: 0);
+      _processingState = _processingState.copyWith(currentCadenceSpm: 0);
       return;
     }
 

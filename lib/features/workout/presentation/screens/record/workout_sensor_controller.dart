@@ -5,15 +5,56 @@ import 'package:fitness_exercise_application/core/services/sensor/step_sensor_ty
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
 import 'package:geolocator/geolocator.dart';
 
-class WorkoutSensorController {
+/// Hardware acquisition boundary; replacements must preserve subscription
+/// cancellation and the capture timestamps supplied by the platform.
+abstract interface class WorkoutSensorPort {
+  Future<Position?> getLastKnownPosition(
+    LocationTrackingService locationService,
+  );
+
+  Future<StreamSubscription<Position>> startGpsTracking({
+    required LocationTrackingService locationService,
+    required String activityType,
+    required void Function(Position position) onPosition,
+    void Function(Object error, StackTrace stackTrace)? onError,
+    void Function()? onDone,
+  });
+
+  Future<void> stopGpsTracking({
+    required LocationTrackingService locationService,
+    required StreamSubscription<Position>? subscription,
+  });
+
+  Future<StreamSubscription<int>> startStepTracking({
+    required StepTrackingService stepService,
+    required void Function(int sessionSteps) onStep,
+  });
+
+  Future<StreamSubscription<WorkoutStepUpdate>> startWorkoutStepTracking({
+    required StepTrackingService stepService,
+    required void Function(WorkoutStepUpdate update) onStepUpdate,
+    String? activityType,
+  });
+
+  void pauseStepTracking(StepTrackingService stepService);
+  void resumeStepTracking(StepTrackingService stepService);
+  Future<void> stopStepTracking({
+    required StepTrackingService stepService,
+    required StreamSubscription<dynamic>? subscription,
+  });
+}
+
+class WorkoutSensorController implements WorkoutSensorPort {
   const WorkoutSensorController();
 
+  @override
   Future<Position?> getLastKnownPosition(
     LocationTrackingService locationService,
   ) {
     return locationService.getLastKnownPosition();
   }
 
+  @override
   Future<StreamSubscription<Position>> startGpsTracking({
     required LocationTrackingService locationService,
     required String activityType,
@@ -38,6 +79,7 @@ class WorkoutSensorController {
     }
   }
 
+  @override
   Future<void> stopGpsTracking({
     required LocationTrackingService locationService,
     required StreamSubscription<Position>? subscription,
@@ -46,6 +88,7 @@ class WorkoutSensorController {
     await subscription?.cancel();
   }
 
+  @override
   Future<StreamSubscription<int>> startStepTracking({
     required StepTrackingService stepService,
     required void Function(int sessionSteps) onStep,
@@ -60,6 +103,7 @@ class WorkoutSensorController {
     }
   }
 
+  @override
   Future<StreamSubscription<WorkoutStepUpdate>> startWorkoutStepTracking({
     required StepTrackingService stepService,
     required void Function(WorkoutStepUpdate update) onStepUpdate,
@@ -76,14 +120,17 @@ class WorkoutSensorController {
     }
   }
 
+  @override
   void pauseStepTracking(StepTrackingService stepService) {
     stepService.pauseTracking();
   }
 
+  @override
   void resumeStepTracking(StepTrackingService stepService) {
     stepService.resumeTracking();
   }
 
+  @override
   Future<void> stopStepTracking({
     required StepTrackingService stepService,
     required StreamSubscription<dynamic>? subscription,

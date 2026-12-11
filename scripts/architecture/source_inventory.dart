@@ -25,6 +25,9 @@ void main(List<String> args) {
   paths.sort();
   final files = <Map<String, Object?>>[];
   for (final path in paths) {
+    // A clean refactor may delete tracked files before the commit is staged.
+    // Imports pointing to deleted files are still checked by flutter analyze.
+    if (!File(path).existsSync()) continue;
     final content = File(path).readAsStringSync();
     final parsed = parseString(
       content: content,

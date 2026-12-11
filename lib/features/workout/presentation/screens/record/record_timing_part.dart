@@ -163,7 +163,10 @@ extension _RecordTiming on WorkoutSessionNotifier {
 
       final elapsedUs = _stopwatch.elapsedMicroseconds;
       _motionAccounting.observeWallClock(tickNow, elapsedActiveUs: elapsedUs);
-      if (_isMoving(liveSpeedKmh, _processingState.activityType)) {
+      if (_trackingEngine.isMoving(
+        liveSpeedKmh,
+        _processingState.activityType,
+      )) {
         if (_processingState.recordingSource == 'gps') {
           _motionAccounting.addGpsMovementTick(
             tickNow,

@@ -150,10 +150,7 @@ extension _RecordSessionPersistence on WorkoutSessionNotifier {
     _distanceAnchorPoint = null;
     _recordingCoordinator.reset();
     _rawGpsPositions.clear();
-    _lastSplitElapsedSec = 0;
-    _lastSplitDistanceMeters = 0;
-    _nextLapIndex = 1;
-    _hasUnallocatableLapJump = false;
+    _lapTracker.reset();
     _shouldResetGpsAnchorOnResume = false;
     _isStopping = false;
     _isRecoveringGpsStream = false;

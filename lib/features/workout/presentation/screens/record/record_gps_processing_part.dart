@@ -13,10 +13,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
   String? _prepareGpsPosition(Position position, DateTime receivedAt) {
     final isGpsPrimary = _requiresGpsTracking(_processingState.activityType);
     _lastGpsEventTime = receivedAt;
-    if (!position.latitude.isFinite ||
-        !position.longitude.isFinite ||
-        position.latitude.abs() > 90.0 ||
-        position.longitude.abs() > 180.0) {
+    if (!_gpsObservationPolicy.hasUsableCoordinates(position)) {
       if (_processingState.status == RecordingState.active) {
         _recordingCoordinator.bufferRawGpsPoint(
           position,
@@ -38,7 +35,10 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       return null;
     }
     final livePoint = LatLng(position.latitude, position.longitude);
-    final isFutureCapture = position.timestamp.isAfter(receivedAt);
+    final isFutureCapture = _gpsObservationPolicy.isFutureCapture(
+      position,
+      receivedAt,
+    );
     if (_isAwaitingRecoveryEvidence && !isFutureCapture) {
       _isAwaitingRecoveryEvidence = false;
       debugPrint('[Workout] GPS recovery succeeded with verified fix');
@@ -49,13 +49,11 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       );
       _pendingRecoveryReason = null;
     }
-    final captureSource =
-        _processingState.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
-        ? 'geolocator_position_stream_recovery'
-        : 'geolocator_position_stream';
-    final rawGpsDeviceSource = isFutureCapture
-        ? '${captureSource}_future_at_receipt'
-        : captureSource;
+    final rawGpsDeviceSource = _gpsObservationPolicy.archiveSource(
+      isSignalWeak: _processingState.isGpsSignalWeak,
+      requiresAnchorReset: _shouldResetGpsAnchorOnResume,
+      isFutureCapture: isFutureCapture,
+    );
 
     // Multi-source IOD acquisition; neural advice is handled separately.
     _ref.read(iodControllerProvider.notifier).onPositionUpdate(position);
@@ -622,7 +620,10 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       canSupportMotion:
           !shouldBreakRouteForDisplay &&
           gpsGapDurationSec == 0 &&
-          _isMoving(candidateSpeedKmh, _processingState.activityType),
+          _trackingEngine.isMoving(
+            candidateSpeedKmh,
+            _processingState.activityType,
+          ),
     );
     final newDistanceM =
         ledger?.distanceMeters ??
@@ -636,27 +637,21 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     _distanceAnchorPoint = livePoint;
 
     // Update lightweight metrics _processingState (1Hz)
-    _processingState = _processingState.copyWith(
-      trackingMode: kOutdoorMode,
-      recordingSource: 'gps',
-      gpsFallbackActive: false,
-      currentLatLng: livePoint,
-      smoothedCurrentLatLng: displayRoutePoint,
-      gpsGapMarker: shouldBreakRouteForDisplay
-          ? routeCandidate
-          : _processingState.gpsGapMarker,
-      isIndoorSyntheticRoute: false,
+    _processingState = _distanceStateReducer.acceptGps(
+      current: _processingState,
+      canonicalDistanceMeters: newDistanceM,
+      creditedGpsMeters: distanceDelta,
+      livePoint: livePoint,
+      displayedPoint: displayRoutePoint,
+      routeCandidate: routeCandidate,
+      breakDisplayRoute: shouldBreakRouteForDisplay,
       gpsConfidence: smoothingUpdate.confidence,
-      isStationaryByGps: smoothingUpdate.isStationary,
-      distanceMeters: newDistanceM,
-      gpsDistanceMeters: _processingState.gpsDistanceMeters + distanceDelta,
+      stationary: smoothingUpdate.isStationary,
       speedKmh: shouldAddDistance ? _computeSmoothedSpeed() : 0,
       lapSplits: _captureLapSplits(newDistanceM),
-      caloriesBurned: newCalories.value,
-      liveCaloriesAvailable: newCalories.available,
-      isAutoPaused: false,
-      isGpsSignalWeak: false,
-      lastGpsGapDurationSec: gpsGapDurationSec,
+      caloriesKcal: newCalories.value,
+      caloriesAvailable: newCalories.available,
+      gpsGapDurationSec: gpsGapDurationSec,
     );
 
     if (!wasGpsLane && _motionAccounting.lane == 'gps') {
