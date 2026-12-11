@@ -50,6 +50,30 @@ class RecordStateOwnerTests(unittest.TestCase):
             violations(COMMIT + "\nfinal _speedSamples = Queue<double>();", {}),
         )
 
+    def test_record_notifier_cannot_restore_dart_parts(self):
+        self.assertIn(
+            "Record notifier must not restore Dart part extensions",
+            violations(COMMIT + "\npart 'record_gps_processing_part.dart';", {}),
+        )
+
+    def test_legacy_record_part_files_must_be_extracted(self):
+        self.assertIn(
+            "Legacy Record part must be extracted: record_timing_part.dart",
+            violations(COMMIT, {"record_timing_part.dart": "void f() {}"}),
+        )
+
+    def test_new_gps_feature_must_not_write_motion_credit(self):
+        self.assertIn(
+            "GPS processor writes motion-owned distance",
+            violations(COMMIT, {"record_gps_feature.dart": "stepDistanceMeters: 100"}),
+        )
+
+    def test_new_motion_feature_must_not_write_gps_credit(self):
+        self.assertIn(
+            "Motion processor writes GPS-owned distance",
+            violations(COMMIT, {"record_motion_feature.dart": "gpsDistanceMeters: 100"}),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

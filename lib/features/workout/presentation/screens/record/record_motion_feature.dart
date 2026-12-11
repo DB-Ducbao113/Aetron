@@ -1,4 +1,23 @@
-part of 'record_providers.dart';
+import 'dart:math' as math;
+
+import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_timeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_motion_timeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_oak_activity_timeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_step_epoch.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_step_observation_policy.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_step_preflight.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_distance_state_reducer.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_motion_evidence_validator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_tracking_modes.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_environment_controller.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 
 typedef _StepAdmission = ({
   int rawDelta,
@@ -7,8 +26,161 @@ typedef _StepAdmission = ({
 });
 typedef _StepEvidence = ({int movingTime, MotionValidationResult validation});
 
-extension _RecordMotionProcessing on WorkoutSessionNotifier {
-  void _onStepUpdate(WorkoutStepUpdate update) {
+/// Live step admission, canonical distance projection, and motion evidence.
+/// Session publication remains solely with the injected owner.
+final class RecordMotionFeature {
+  RecordMotionFeature({
+    required WorkoutSessionState Function() readState,
+    required void Function(WorkoutSessionState) publish,
+    required DateTime Function() now,
+    required int Function() elapsedActiveUs,
+    required int Function() elapsedSeconds,
+    required AdaptiveDistanceLedger? Function() ledger,
+    required double? Function() pedestrianStepMeters,
+    required double? Function() personalRunningStepMeters,
+    required void Function(int) onIodStepDelta,
+    required void Function() reconcileDistanceSource,
+    required void Function() disableOfflineReconstruction,
+    required bool Function(DateTime) hasFreshStationaryDistanceEvidence,
+    required ({int value, bool available}) Function({
+      double? distanceMeters,
+      int? durationSec,
+    })
+    computeCalories,
+    required List<WorkoutLapSplit> Function(double) captureLapSplits,
+    required RecordStepPreflightPort stepPreflight,
+    required RecordStepObservationPolicy stepObservationPolicy,
+    required RecordMotionTimeline motionTimeline,
+    required RecordStepEpoch stepEpoch,
+    required RecordOakActivityTimeline oakTimeline,
+    required RecordGpsTimeline gpsTimeline,
+    required NativeStepDistanceAuthority nativeDistanceAuthority,
+    required WorkoutMotionAccounting motionAccounting,
+    required RecordMotionEvidencePort motionEvidenceValidator,
+    required StepMotionGate stepMotionGate,
+    required RecordDistanceStateReducer distanceStateReducer,
+    required WorkoutTrackingEngine trackingEngine,
+    required WorkoutEnvironmentController environmentController,
+    required WorkoutRecordingCoordinator recordingCoordinator,
+    required Map<String, double> motionDistanceSources,
+  }) : _readState = readState,
+       _publish = publish,
+       _now = now,
+       _elapsedActiveUs = elapsedActiveUs,
+       _elapsedSeconds = elapsedSeconds,
+       _ledger = ledger,
+       _pedestrianStepMeters = pedestrianStepMeters,
+       _personalRunningStepMeters = personalRunningStepMeters,
+       _onIodStepDelta = onIodStepDelta,
+       _reconcileDistanceSource = reconcileDistanceSource,
+       _disableOfflineReconstruction = disableOfflineReconstruction,
+       _hasFreshStationaryDistanceEvidence = hasFreshStationaryDistanceEvidence,
+       _computeCalories = computeCalories,
+       _captureLapSplits = captureLapSplits,
+       _stepPreflight = stepPreflight,
+       _stepObservationPolicy = stepObservationPolicy,
+       _motionTimeline = motionTimeline,
+       _stepEpoch = stepEpoch,
+       _oakTimeline = oakTimeline,
+       _gpsTimeline = gpsTimeline,
+       _nativeDistanceAuthority = nativeDistanceAuthority,
+       _motionAccounting = motionAccounting,
+       _motionEvidenceValidator = motionEvidenceValidator,
+       _stepMotionGate = stepMotionGate,
+       _distanceStateReducer = distanceStateReducer,
+       _trackingEngine = trackingEngine,
+       _environmentController = environmentController,
+       _recordingCoordinator = recordingCoordinator,
+       _motionDistanceSources = motionDistanceSources;
+
+  final WorkoutSessionState Function() _readState;
+  final void Function(WorkoutSessionState) _publish;
+  final DateTime Function() _now;
+  final int Function() _elapsedActiveUs;
+  final int Function() _elapsedSeconds;
+  final AdaptiveDistanceLedger? Function() _ledger;
+  final double? Function() _pedestrianStepMeters;
+  final double? Function() _personalRunningStepMeters;
+  final void Function(int) _onIodStepDelta;
+  final void Function() _reconcileDistanceSource;
+  final void Function() _disableOfflineReconstruction;
+  final bool Function(DateTime) _hasFreshStationaryDistanceEvidence;
+  final ({int value, bool available}) Function({
+    double? distanceMeters,
+    int? durationSec,
+  })
+  _computeCalories;
+  final List<WorkoutLapSplit> Function(double) _captureLapSplits;
+  final RecordStepPreflightPort _stepPreflight;
+  final RecordStepObservationPolicy _stepObservationPolicy;
+  final RecordMotionTimeline _motionTimeline;
+  final RecordStepEpoch _stepEpoch;
+  final RecordOakActivityTimeline _oakTimeline;
+  final RecordGpsTimeline _gpsTimeline;
+  final NativeStepDistanceAuthority _nativeDistanceAuthority;
+  final WorkoutMotionAccounting _motionAccounting;
+  final RecordMotionEvidencePort _motionEvidenceValidator;
+  final StepMotionGate _stepMotionGate;
+  final RecordDistanceStateReducer _distanceStateReducer;
+  final WorkoutTrackingEngine _trackingEngine;
+  final WorkoutEnvironmentController _environmentController;
+  final WorkoutRecordingCoordinator _recordingCoordinator;
+  final Map<String, double> _motionDistanceSources;
+
+  WorkoutSessionState get _processingState => _readState();
+  set _processingState(WorkoutSessionState next) => _publish(next);
+
+  bool hasGpsMotionSupport(DateTime start, DateTime end) {
+    final origin = _processingState.startedAt;
+    return origin != null &&
+        (_ledger()?.supportsGpsMovement(
+              start.difference(origin).inMicroseconds,
+              end.difference(origin).inMicroseconds,
+            ) ??
+            false);
+  }
+
+  Map<String, Object?> get motionValidationSnapshot {
+    if (_stepMotionGate.experimentalPolicy == null) {
+      _stepMotionGate.reconcileGpsSupport(hasGpsMotionSupport);
+    }
+    return _stepMotionGate.validationSnapshot;
+  }
+
+  void refreshExperimentalMotion({bool finish = false}) {
+    if (_stepMotionGate.experimentalPolicy == null ||
+        _processingState.status != RecordingState.active) {
+      return;
+    }
+    _stepMotionGate.resolvePending(_now(), gpsSupports: hasGpsMotionSupport);
+    if (finish) _stepMotionGate.finishPending();
+    final accepted = _stepMotionGate.acceptedSteps;
+    final delta = accepted - _processingState.stepCount;
+    if (delta > 0) {
+      _processingState = _processingState.copyWith(stepCount: accepted);
+      _motionTimeline.recordSupportedStep(_now());
+      _environmentController.addStepDelta(delta, now: _now());
+      _onIodStepDelta(delta);
+    }
+    final ledger = _ledger();
+    final origin = _processingState.startedAt;
+    if (ledger == null || origin == null) return;
+    final credits = _nativeDistanceAuthority.drainValidated(
+      gate: _stepMotionGate,
+      ledger: ledger,
+      origin: origin,
+      receivedAt: _now(),
+    );
+    for (final credit in credits) {
+      if (credit.meters > 0) _motionTimeline.recordSupportedStep(_now());
+      applyIndoorNativeDistance(
+        credit.meters,
+        usedNativeDistance: credit.nativeDistance,
+      );
+    }
+  }
+
+  void onStepUpdate(WorkoutStepUpdate update) {
     final admission = _admitStepObservation(update);
     if (admission == null) return;
     final evidence = _validateStepEvidence(update, admission);
@@ -24,7 +196,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       isPaused: _processingState.status == RecordingState.paused,
       resumedAt: _motionTimeline.resumedAt,
       lastObservedActiveSteps: _stepEpoch.lastObservedActiveSteps,
-      now: _clock.now,
+      now: _now,
       policy: _stepObservationPolicy,
     );
     switch (preflight.kind) {
@@ -46,7 +218,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
         _recordXuObservation(update.observedXuSteps, update.timestamp);
         return null;
       case RecordStepAdmissionKind.paused:
-        _nativeDistanceAuthority.changeLane(null, _clock.now());
+        _nativeDistanceAuthority.changeLane(null, _now());
         _stepEpoch.observeNativeWhilePaused(update.activeSessionSteps);
         _processingState = _processingState.copyWith(currentCadenceSpm: 0);
         return null;
@@ -58,7 +230,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     }
     final capturedAt = update.capturedAt;
     final receipt = preflight.receivedAt!;
-    final elapsedActiveUs = _stopwatch.elapsedMicroseconds;
+    final elapsedActiveUs = _elapsedActiveUs();
     _motionAccounting.observeWallClock(
       receipt,
       elapsedActiveUs: elapsedActiveUs,
@@ -139,7 +311,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
   ) {
     final capturedAt = admission.capturedAt;
     final stationaryLock =
-        _requiresGpsTracking(_processingState.activityType) &&
+        requiresGpsTracking(_processingState.activityType) &&
         _hasFreshStationaryDistanceEvidence(capturedAt ?? update.timestamp);
     final result = _motionEvidenceValidator.validate(
       input: RecordMotionEvidenceInput(
@@ -153,10 +325,10 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
         currentMovingTimeSeconds: _processingState.movingTimeSeconds,
         stationaryGpsLock: stationaryLock,
         isOutdoor: _processingState.environmentHint == 'outdoor',
-        pedestrianStepMeters: _pedestrianStepMeters,
+        pedestrianStepMeters: _pedestrianStepMeters(),
       ),
-      elapsedActiveUs: () => _stopwatch.elapsedMicroseconds,
-      elapsedSeconds: () => _stopwatch.elapsed.inSeconds,
+      elapsedActiveUs: () => _elapsedActiveUs(),
+      elapsedSeconds: () => _elapsedSeconds(),
     );
     if (_stepMotionGate.experimentalPolicy != null) {
       _onExperimentalNativeUpdate(update, result.validation);
@@ -168,7 +340,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       if (result.excessiveDistance &&
           capturedAt != null &&
           _processingState.startedAt != null) {
-        _distanceLedger?.rejectThrough(
+        _ledger()?.rejectThrough(
           capturedAt.difference(_processingState.startedAt!).inMicroseconds,
           offered: DistanceSource.motion,
         );
@@ -193,7 +365,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     final motionResult = evidence.validation;
     final changedMovingTime = movingTime != _processingState.movingTimeSeconds;
 
-    final requiresGps = _requiresGpsTracking(_processingState.activityType);
+    final requiresGps = requiresGpsTracking(_processingState.activityType);
     final acceptedSteps = _processingState.stepCount + rawDelta;
     final stepDecision = _trackingEngine.evaluateStepUpdate(
       sessionSteps: acceptedSteps,
@@ -212,10 +384,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       stepCount: acceptedSteps,
       movingTimeSeconds: movingTime,
       durationSeconds: changedMovingTime
-          ? math.max(
-              _processingState.durationSeconds,
-              _stopwatch.elapsed.inSeconds,
-            )
+          ? math.max(_processingState.durationSeconds, _elapsedSeconds())
           : _processingState.durationSeconds,
       researchDetectedSteps:
           _processingState.researchDetectedSteps +
@@ -241,8 +410,8 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       );
     }
     if (delta > 0) {
-      _environmentController.addStepDelta(delta, now: _clock.now());
-      _ref.read(iodControllerProvider.notifier).onStepDelta(delta);
+      _environmentController.addStepDelta(delta, now: _now());
+      _onIodStepDelta(delta);
     }
 
     if (requiresGps &&
@@ -256,7 +425,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
 
     // State listeners above may advance the ledger's source-control clock.
     // Admit distance after those controls, preserving their causal ordering.
-    final distanceReceipt = _clock.now();
+    final distanceReceipt = _now();
     if (!requiresGps || _processingState.gpsFallbackActive) {
       if (delta > 0) _motionTimeline.recordSupportedStep(receipt);
       final nativeDistanceMeters = _nativeDistanceAuthority.accept(
@@ -265,10 +434,10 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
         activityType: _processingState.activityType,
         active: true,
         receivedAt: distanceReceipt,
-        metersPerStep: _pedestrianStepMeters,
+        metersPerStep: _pedestrianStepMeters(),
       );
       if (nativeDistanceMeters != null) {
-        final ledger = _distanceLedger;
+        final ledger = _ledger();
         final start = _nativeDistanceAuthority.acceptedStart;
         final origin = _processingState.startedAt;
         if (ledger == null ||
@@ -287,7 +456,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
           if (nativeDistanceMeters > 0) {
             _motionTimeline.recordSupportedStep(receipt);
           }
-          _applyIndoorNativeDistance(nativeDistanceMeters);
+          applyIndoorNativeDistance(nativeDistanceMeters);
         }
       }
     } else {
@@ -306,7 +475,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     MotionValidationResult result,
   ) {
     if (result.decision == MotionDecision.rejected) {
-      _refreshExperimentalMotion(finish: true);
+      refreshExperimentalMotion(finish: true);
       _nativeDistanceAuthority.reset();
       _processingState = _processingState.copyWith(
         currentCadenceSpm: 0,
@@ -321,18 +490,18 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
           ? update.currentCadenceSpm
           : 0,
     );
-    _refreshExperimentalMotion();
+    refreshExperimentalMotion();
     _reconcileDistanceSource();
     final distance = _nativeDistanceAuthority.accept(
       update,
       lane: _processingState.recordingSource,
       activityType: _processingState.activityType,
       active: true,
-      receivedAt: _clock.now(),
-      metersPerStep: _pedestrianStepMeters,
+      receivedAt: _now(),
+      metersPerStep: _pedestrianStepMeters(),
     );
     final start = _nativeDistanceAuthority.acceptedStart;
-    final ledger = _distanceLedger;
+    final ledger = _ledger();
     if (distance != null &&
         start != null &&
         ledger != null &&
@@ -345,7 +514,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
         generation: ledger.generation,
       );
     }
-    _refreshExperimentalMotion();
+    refreshExperimentalMotion();
   }
 
   bool get _usesOakTiming =>
@@ -357,7 +526,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     _oakTimeline.observe(
       activity: activity,
       capturedAt: capturedAt,
-      now: _clock.now(),
+      now: _now(),
       activeSince: _motionTimeline.resumedAt ?? _processingState.startedAt,
       enabled:
           _usesOakTiming && _processingState.status == RecordingState.active,
@@ -378,11 +547,11 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     );
   }
 
-  void _applyIndoorNativeDistance(
+  void applyIndoorNativeDistance(
     double nativeDistanceMeters, {
     bool? usedNativeDistance,
   }) {
-    _allowOfflineReconstruction = false;
+    _disableOfflineReconstruction();
     if (nativeDistanceMeters > 0) {
       final platform = _motionTimeline.source == StepSensorSource.iosCoreMotion
           ? 'ios'
@@ -392,7 +561,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
           ? 'ios_core_motion_device_estimate'
           : _processingState.activityType.toLowerCase() == 'walking'
           ? '${platform}_pratama_population_estimate'
-          : _personalRunningStepMeters != null
+          : _personalRunningStepMeters() != null
           ? '${platform}_personally_calibrated_running_estimate'
           : '${platform}_rbds_height_cadence_running_development_estimate';
       _motionDistanceSources.update(
@@ -404,7 +573,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     // CMPedometer measures cumulative metres, including distance-only events.
     // Packet cadence does not determine instantaneous speed or a route.
     final newDistanceM =
-        _distanceLedger?.distanceMeters ??
+        _ledger()?.distanceMeters ??
         (_processingState.distanceMeters + nativeDistanceMeters);
     final autoPaused = nativeDistanceMeters == 0
         ? _processingState.isAutoPaused

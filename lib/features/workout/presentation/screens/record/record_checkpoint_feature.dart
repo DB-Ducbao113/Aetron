@@ -70,9 +70,9 @@ final class RecordCheckpointFeature {
 
   Future<void> persist({bool force = false}) async {
     final queue = _queue();
-    final state = _readSession();
+    final session = _readSession();
     if (!shouldPersist(
-      state: state,
+      state: session,
       mounted: _isMounted(),
       queueSealed: queue.isSealed,
       pending: queue.hasPendingCheckpoint,
@@ -82,7 +82,7 @@ final class RecordCheckpointFeature {
       return;
     }
     try {
-      final isPauseSnapshot = state.status == RecordingState.paused;
+      final isPauseSnapshot = session.status == RecordingState.paused;
       final finalized = _prepareSnapshot();
       await _store.persist(
         queue: queue,

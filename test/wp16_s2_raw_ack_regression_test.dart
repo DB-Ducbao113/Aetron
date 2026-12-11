@@ -224,7 +224,17 @@ void main() {
 
           // Release batch 1 remote upload.
           releaseInFlight.complete();
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          // Observe the persisted acknowledgement, not a wall-clock delay.
+          // Isar writes can exceed 50 ms under concurrent test load.
+          final deadline = DateTime.now().add(const Duration(seconds: 8));
+          while (true) {
+            final points = await LocalDB.getPointsForSession(workoutId);
+            if (points.where((point) => point.isSynced).length == 2) break;
+            if (DateTime.now().isAfter(deadline)) {
+              fail('Timed out waiting for the exact first-batch GPS ack');
+            }
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+          }
 
           // Verify exact Isar state after batch 1 ack: T+15s MUST remain unsynced!
           final allAfter1 = await LocalDB.getPointsForSession(workoutId);

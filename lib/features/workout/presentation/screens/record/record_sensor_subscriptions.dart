@@ -15,13 +15,18 @@ final class RecordSensorSubscriptions {
   StreamSubscription<Position>? _gps;
   StreamSubscription<dynamic>? _steps;
   StreamSubscription<MotionSensorObservation>? _motion;
+  int _gpsEpoch = 0;
+  int _stepEpoch = 0;
+  bool _disposed = false;
 
   bool get hasGps => _gps != null;
   bool get hasSteps => _steps != null;
 
   Future<void> cancelGpsStream() async {
-    await _gps?.cancel();
+    _gpsEpoch++;
+    final previous = _gps;
     _gps = null;
+    await previous?.cancel();
   }
 
   Future<void> startGps({
@@ -31,13 +36,29 @@ final class RecordSensorSubscriptions {
     void Function(Object error, StackTrace stackTrace)? onError,
     void Function()? onDone,
   }) async {
-    _gps = await _sensor.startGpsTracking(
+    if (_disposed) return;
+    final epoch = ++_gpsEpoch;
+    bool active() => !_disposed && epoch == _gpsEpoch;
+    final subscription = await _sensor.startGpsTracking(
       locationService: locationService,
       activityType: activityType,
-      onPosition: onPosition,
-      onError: onError,
-      onDone: onDone,
+      onPosition: (position) {
+        if (active()) onPosition(position);
+      },
+      onError: (error, stackTrace) {
+        if (active()) onError?.call(error, stackTrace);
+      },
+      onDone: () {
+        if (active()) onDone?.call();
+      },
     );
+    if (!active()) {
+      await subscription.cancel();
+      return;
+    }
+    final previous = _gps;
+    _gps = subscription;
+    await previous?.cancel();
   }
 
   Future<void> replaceGps({
@@ -58,16 +79,20 @@ final class RecordSensorSubscriptions {
   }
 
   Future<void> stopGps(LocationTrackingService locationService) async {
+    _gpsEpoch++;
+    final previous = _gps;
+    _gps = null;
     await _sensor.stopGpsTracking(
       locationService: locationService,
-      subscription: _gps,
+      subscription: previous,
     );
-    _gps = null;
   }
 
   Future<void> cancelStepStream() async {
-    await _steps?.cancel();
+    _stepEpoch++;
+    final previous = _steps;
     _steps = null;
+    await previous?.cancel();
   }
 
   Future<void> startWorkoutSteps({
@@ -75,30 +100,48 @@ final class RecordSensorSubscriptions {
     required String activityType,
     required void Function(WorkoutStepUpdate) onStep,
   }) async {
-    _steps = await _sensor.startWorkoutStepTracking(
+    if (_disposed) return;
+    final epoch = ++_stepEpoch;
+    bool active() => !_disposed && epoch == _stepEpoch;
+    final subscription = await _sensor.startWorkoutStepTracking(
       stepService: stepService,
       activityType: activityType,
-      onStepUpdate: onStep,
+      onStepUpdate: (update) {
+        if (active()) onStep(update);
+      },
     );
+    if (!active()) {
+      await subscription.cancel();
+      return;
+    }
+    final previous = _steps;
+    _steps = subscription;
+    await previous?.cancel();
   }
 
   Future<void> stopSteps(StepTrackingService stepService) async {
+    _stepEpoch++;
+    final previous = _steps;
+    _steps = null;
     await _sensor.stopStepTracking(
       stepService: stepService,
-      subscription: _steps,
+      subscription: previous,
     );
-    _steps = null;
   }
 
   void listenToMotion(
     Stream<MotionSensorObservation> stream,
     void Function(MotionSensorObservation) onMotion,
   ) {
+    if (_disposed) return;
     unawaited(_motion?.cancel());
     _motion = stream.listen(onMotion);
   }
 
   void dispose() {
+    _disposed = true;
+    _gpsEpoch++;
+    _stepEpoch++;
     unawaited(_gps?.cancel());
     unawaited(_steps?.cancel());
     unawaited(_motion?.cancel());

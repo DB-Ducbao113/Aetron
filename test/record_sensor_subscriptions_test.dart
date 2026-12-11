@@ -60,6 +60,45 @@ class _SensorSpy implements WorkoutSensorPort {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _DeferredSensorSpy extends _SensorSpy {
+  final completeGpsStart = Completer<void>();
+  final completeStepStart = Completer<void>();
+
+  @override
+  Future<StreamSubscription<Position>> startGpsTracking({
+    required LocationTrackingService locationService,
+    required String activityType,
+    required void Function(Position position) onPosition,
+    void Function(Object error, StackTrace stackTrace)? onError,
+    void Function()? onDone,
+  }) async {
+    final subscription = await super.startGpsTracking(
+      locationService: locationService,
+      activityType: activityType,
+      onPosition: onPosition,
+      onError: onError,
+      onDone: onDone,
+    );
+    await completeGpsStart.future;
+    return subscription;
+  }
+
+  @override
+  Future<StreamSubscription<WorkoutStepUpdate>> startWorkoutStepTracking({
+    required StepTrackingService stepService,
+    required void Function(WorkoutStepUpdate update) onStepUpdate,
+    String? activityType,
+  }) async {
+    final subscription = await super.startWorkoutStepTracking(
+      stepService: stepService,
+      activityType: activityType,
+      onStepUpdate: onStepUpdate,
+    );
+    await completeStepStart.future;
+    return subscription;
+  }
+}
+
 void main() {
   final now = DateTime.utc(2026, 12, 11);
   Position gpsFix() => Position(
@@ -178,4 +217,55 @@ void main() {
     await spy.gps.close();
     await spy.steps.close();
   });
+
+  test(
+    'GPS start completing after stop cannot revive its subscription',
+    () async {
+      final spy = _DeferredSensorSpy();
+      final subscriptions = RecordSensorSubscriptions(spy);
+      final location = LocationTrackingService();
+      var received = 0;
+      final pending = subscriptions.startGps(
+        locationService: location,
+        activityType: 'Walking',
+        onPosition: (_) => received++,
+      );
+      await Future<void>.delayed(Duration.zero);
+      await subscriptions.stopGps(location);
+      spy.gps.add(gpsFix());
+      spy.completeGpsStart.complete();
+      await pending;
+      spy.gps.add(gpsFix());
+      expect(received, 0);
+      expect(subscriptions.hasGps, false);
+      subscriptions.dispose();
+      await spy.gps.close();
+      await spy.steps.close();
+    },
+  );
+
+  test(
+    'step start completing after disposal cannot publish measurements',
+    () async {
+      final spy = _DeferredSensorSpy();
+      final subscriptions = RecordSensorSubscriptions(spy);
+      final stepService = StepTrackingService();
+      var received = 0;
+      final pending = subscriptions.startWorkoutSteps(
+        stepService: stepService,
+        activityType: 'Running',
+        onStep: (_) => received++,
+      );
+      await Future<void>.delayed(Duration.zero);
+      subscriptions.dispose();
+      spy.steps.add(stepUpdate());
+      spy.completeStepStart.complete();
+      await pending;
+      spy.steps.add(stepUpdate());
+      expect(received, 0);
+      expect(subscriptions.hasSteps, false);
+      await spy.gps.close();
+      await spy.steps.close();
+    },
+  );
 }
