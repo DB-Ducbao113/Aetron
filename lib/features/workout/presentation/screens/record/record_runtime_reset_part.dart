@@ -7,16 +7,7 @@ extension _RecordSessionPersistence on WorkoutSessionNotifier {
 
     _stopwatch.stop();
     _pauseStopwatch.stop();
-    _uiTicker?.cancel();
-    _indoorDistanceTimer?.cancel();
-    _calorieTimer?.cancel();
-    _gpsHealthTimer?.cancel();
-    _checkpointTimer?.cancel();
-    _uiTicker = null;
-    _indoorDistanceTimer = null;
-    _calorieTimer = null;
-    _gpsHealthTimer = null;
-    _checkpointTimer = null;
+    _timers.cancelRecordingTimers();
 
     await _sensorController.stopGpsTracking(
       locationService: locationService,
@@ -41,46 +32,28 @@ extension _RecordSessionPersistence on WorkoutSessionNotifier {
     _pauseCheckpointSaved = false;
     _pauseOperation = null;
     _allowOfflineReconstruction = true;
+    _gpsTimeline.reset();
+    _gpsEvidence.reset();
     _gpsPipeline.reset();
     _lastRouteSnapshotTime = null;
-    _speedSamples.clear();
-    _lastAcceptedPositionTime = null;
-    _stationaryDistanceFixAt = null;
+    _speedWindow.clear();
     _motionAccounting.clearStationaryAnchor();
     _rawSignalContinuity.reset();
-    _lastStepTime = null;
-    _lastOakActivityAt = _oakQuietSince = null;
-    _resumedAt = null;
-    _stepSource = StepSensorSource.unknown;
+    _oakTimeline.clear();
     _motionAccounting.reset();
     _stepMotionGate.reset();
-    _lastMotionCapture = null;
     _nativeDistanceAuthority.reset();
     _motionDistanceSources.clear();
     _distanceLedger = null;
-    _hasNativeDistanceSupport = false;
-    _motionDistanceSources.clear();
     _frozenCoverageSnapshot = null;
     _frozenWeight = null;
     _pauseStopwatch.stop();
     _pauseStopwatch.reset();
-    _lastSessionSteps = 0;
-    _lastObservedActiveSensorSteps = 0;
-    _pausedStepsOffset = 0;
-    _lastGpsEventTime = null;
-    _distanceAnchorPoint = null;
+    _stepEpoch.reset();
+    _motionTimeline.reset();
     _recordingCoordinator.reset();
-    _rawGpsPositions.clear();
     _lapTracker.reset();
-    _shouldResetGpsAnchorOnResume = false;
     _isStopping = false;
-    _isRecoveringGpsStream = false;
-    _isAwaitingRecoveryEvidence = false;
-    _pendingRecoveryReason = null;
-    _lastRecoveryAttemptTime = null;
     _gpsSmoothingService.reset();
-    _streamingPreprocessor?.reset();
-    _streamingPreprocessor = null;
-    _rawPositionSequence = 0;
   }
 }

@@ -44,6 +44,12 @@ class RecordStateOwnerTests(unittest.TestCase):
             ),
         )
 
+    def test_obsolete_notifier_field_cannot_return(self):
+        self.assertIn(
+            "Deprecated shared runtime state in notifier: _speedSamples",
+            violations(COMMIT + "\nfinal _speedSamples = Queue<double>();", {}),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

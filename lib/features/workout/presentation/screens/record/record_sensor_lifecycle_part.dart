@@ -102,10 +102,7 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
           unawaited(_recoverGpsStream(activityType, reason: 'stream_done'));
         },
       );
-      _lastRecoveryAttemptTime = null;
-      _isAwaitingRecoveryEvidence = false;
-      _pendingRecoveryReason = null;
-      _lastGpsEventTime = _clock.now();
+      _gpsTimeline.startStream(_clock.now());
       _startGpsHealthWatchdog(activityType);
       debugPrint(
         '[Workout] GPS position subscription started (Algorithm: ${_gpsSmoothingService.algorithmName})',
@@ -125,65 +122,69 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
   }
 
   void _startGpsHealthWatchdog(String activityType) {
-    _gpsHealthTimer?.cancel();
-    _gpsHealthTimer = Timer.periodic(WorkoutSessionNotifier._kGpsHealthCheckTick, (
-      _,
-    ) {
-      if (!mounted || _processingState.status != RecordingState.active) return;
-      if (!_requiresGpsTracking(_processingState.activityType)) return;
+    _timers.cancel(RecordTimerKind.gpsHealth);
+    _timers.start(
+      RecordTimerKind.gpsHealth,
+      WorkoutSessionNotifier._kGpsHealthCheckTick,
+      (_) {
+        if (!mounted || _processingState.status != RecordingState.active) {
+          return;
+        }
+        if (!_requiresGpsTracking(_processingState.activityType)) return;
 
-      final lastGpsEventTime = _lastGpsEventTime;
-      if (lastGpsEventTime == null) return;
-      final silence = _clock.now().difference(lastGpsEventTime);
-      if (silence < WorkoutSessionNotifier._kGpsStreamStaleThreshold) return;
+        final lastGpsEventTime = _gpsTimeline.lastReceivedAt;
+        if (lastGpsEventTime == null) return;
+        final silence = _clock.now().difference(lastGpsEventTime);
+        if (silence < WorkoutSessionNotifier._kGpsStreamStaleThreshold) return;
 
-      if (!_processingState.isGpsSignalWeak) {
-        final fallbackGapMarker =
-            _processingState.currentLatLng ??
-            (_processingState.routePoints.isNotEmpty
-                ? _processingState.routePoints.last
-                : null);
-        _processingState = _processingState.copyWith(
-          isGpsSignalWeak: true,
-          gpsGapMarker: fallbackGapMarker,
-        );
-      }
+        if (!_processingState.isGpsSignalWeak) {
+          final fallbackGapMarker =
+              _processingState.currentLatLng ??
+              (_processingState.routePoints.isNotEmpty
+                  ? _processingState.routePoints.last
+                  : null);
+          _processingState = _processingState.copyWith(
+            isGpsSignalWeak: true,
+            gpsGapMarker: fallbackGapMarker,
+          );
+        }
 
-      debugPrint(
-        '[Workout] GPS watchdog detected stalled stream after ${silence.inSeconds}s',
-      );
-      _logGpsHealthEvent(
-        eventType: kGpsStreamStalledEvent,
-        message: kGpsStreamStalledMessage,
-        reason: 'stale_stream',
-        logLevel: 'warning',
-        silence: silence,
-      );
-
-      final lastAttempt = _lastRecoveryAttemptTime;
-      if (lastAttempt != null &&
-          _clock.now().difference(lastAttempt) <
-              WorkoutSessionNotifier._kRecoveryCooldown) {
         debugPrint(
-          '[Workout] GPS recovery on cooldown (${silence.inSeconds}s stalled, '
-          'cooldown ${WorkoutSessionNotifier._kRecoveryCooldown.inSeconds}s)',
+          '[Workout] GPS watchdog detected stalled stream after ${silence.inSeconds}s',
         );
-        return;
-      }
+        _logGpsHealthEvent(
+          eventType: kGpsStreamStalledEvent,
+          message: kGpsStreamStalledMessage,
+          reason: 'stale_stream',
+          logLevel: 'warning',
+          silence: silence,
+        );
 
-      unawaited(_recoverGpsStream(activityType, reason: 'stale_stream'));
-    });
+        final lastAttempt = _gpsTimeline.lastRecoveryAttempt;
+        if (lastAttempt != null &&
+            _clock.now().difference(lastAttempt) <
+                WorkoutSessionNotifier._kRecoveryCooldown) {
+          debugPrint(
+            '[Workout] GPS recovery on cooldown (${silence.inSeconds}s stalled, '
+            'cooldown ${WorkoutSessionNotifier._kRecoveryCooldown.inSeconds}s)',
+          );
+          return;
+        }
+
+        unawaited(_recoverGpsStream(activityType, reason: 'stale_stream'));
+      },
+    );
   }
 
   Future<void> _recoverGpsStream(
     String activityType, {
     required String reason,
   }) async {
-    if (_isRecoveringGpsStream || _isStopping || !mounted) return;
+    if (_gpsTimeline.recovering || _isStopping || !mounted) return;
     if (_processingState.status != RecordingState.active) return;
 
     final now = _clock.now();
-    final lastAttempt = _lastRecoveryAttemptTime;
+    final lastAttempt = _gpsTimeline.lastRecoveryAttempt;
     if (lastAttempt != null &&
         now.difference(lastAttempt) <
             WorkoutSessionNotifier._kRecoveryCooldown) {
@@ -191,8 +192,7 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
       return;
     }
 
-    _isRecoveringGpsStream = true;
-    _lastRecoveryAttemptTime = now;
+    _gpsTimeline.beginRecovery(now);
     final locationService = _ref.read(locationTrackingServiceProvider);
 
     try {
@@ -219,7 +219,7 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
             fixTime.isAfter(_rawSignalContinuity.lastRawFixTimestamp!);
 
         if (isRecent && isAfterWorkoutStart && isChronological) {
-          _lastGpsEventTime = _clock.now();
+          _gpsTimeline.receivedAt(_clock.now());
           _onPosition(rescuePosition);
         } else {
           debugPrint(
@@ -265,8 +265,7 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
 
       // Set awaiting recovery evidence: recovery is only declared succeeded
       // once an actual fresh fix arrives from the restarted stream.
-      _isAwaitingRecoveryEvidence = true;
-      _pendingRecoveryReason = reason;
+      _gpsTimeline.awaitFreshEvidence(reason);
       debugPrint(
         '[Workout] GPS stream restarted, awaiting fresh fix evidence...',
       );
@@ -280,7 +279,7 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
         error: e,
       );
     } finally {
-      _isRecoveringGpsStream = false;
+      _gpsTimeline.endRecoveryAttempt();
     }
   }
 

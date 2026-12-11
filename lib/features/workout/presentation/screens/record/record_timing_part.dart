@@ -2,8 +2,8 @@ part of 'record_providers.dart';
 
 extension _RecordTiming on WorkoutSessionNotifier {
   void _startCalorieTimer() {
-    _calorieTimer?.cancel();
-    _calorieTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+    _timers.cancel(RecordTimerKind.calories);
+    _timers.start(RecordTimerKind.calories, const Duration(seconds: 5), (_) {
       if (!mounted) return;
       if (_processingState.status != RecordingState.active) return;
       final kcal = _computeCalories();
@@ -22,7 +22,9 @@ extension _RecordTiming on WorkoutSessionNotifier {
     final deadline = _clock.now().add(
       WorkoutSessionNotifier._kPauseAutoStopDelay,
     );
-    _pauseAutoStopTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timers.start(RecordTimerKind.pauseAutoStop, const Duration(seconds: 1), (
+      timer,
+    ) {
       if (!mounted) {
         timer.cancel();
         return;
@@ -54,13 +56,11 @@ extension _RecordTiming on WorkoutSessionNotifier {
   }
 
   void _cancelPauseAutoStopCountdown() {
-    _pauseAutoStopTimer?.cancel();
-    _pauseAutoStopTimer = null;
+    _timers.cancel(RecordTimerKind.pauseAutoStop);
   }
 
   void _refreshIndoorWatchdog() {
-    _indoorDistanceTimer?.cancel();
-    _indoorDistanceTimer = null;
+    _timers.cancel(RecordTimerKind.indoorWatchdog);
 
     final isIndoorFallbackActive =
         !_requiresGpsTracking(_processingState.activityType)
@@ -71,7 +71,8 @@ extension _RecordTiming on WorkoutSessionNotifier {
       return;
     }
 
-    _indoorDistanceTimer = Timer.periodic(
+    _timers.start(
+      RecordTimerKind.indoorWatchdog,
       WorkoutSessionNotifier._kIndoorWatchdogTick,
       (_) {
         if (!mounted) return;
@@ -81,15 +82,15 @@ extension _RecordTiming on WorkoutSessionNotifier {
             : _processingState.gpsFallbackActive;
         if (_processingState.status != RecordingState.active ||
             !stillIndoorFallbackActive) {
-          _indoorDistanceTimer?.cancel();
-          _indoorDistanceTimer = null;
+          _timers.cancel(RecordTimerKind.indoorWatchdog);
+
           return;
         }
 
         final now = _clock.now();
-        final secondsSinceStep = _lastStepTime == null
+        final secondsSinceStep = _motionTimeline.lastSupportedStepAt == null
             ? 999
-            : now.difference(_lastStepTime!).inSeconds;
+            : now.difference(_motionTimeline.lastSupportedStepAt!).inSeconds;
         if (!_usesOakTiming &&
             secondsSinceStep >=
                 WorkoutSessionNotifier._kIndoorStallAutoPause.inSeconds) {
@@ -107,8 +108,8 @@ extension _RecordTiming on WorkoutSessionNotifier {
   }
 
   void _startTicker() {
-    _uiTicker?.cancel();
-    _uiTicker = Timer.periodic(const Duration(seconds: 1), (_) {
+    _timers.cancel(RecordTimerKind.uiTicker);
+    _timers.start(RecordTimerKind.uiTicker, const Duration(seconds: 1), (_) {
       if (!mounted) return;
       _refreshExperimentalMotion();
       final elapsedSec = _stopwatch.elapsed.inSeconds;
@@ -123,8 +124,8 @@ extension _RecordTiming on WorkoutSessionNotifier {
       if (_processingState.recordingSource == 'step_fallback') {
         if (_usesOakTiming) {
           isAutoPaused = _resolveOakAutoPause(tickNow);
-        } else if (_lastStepTime != null &&
-            tickNow.difference(_lastStepTime!) >=
+        } else if (_motionTimeline.lastSupportedStepAt != null &&
+            tickNow.difference(_motionTimeline.lastSupportedStepAt!) >=
                 WorkoutSessionNotifier._kStepAutoPause) {
           isAutoPaused = true;
         }
@@ -151,8 +152,11 @@ extension _RecordTiming on WorkoutSessionNotifier {
             liveSpeedKmh = _processingState.speedKmh;
           }
           isAutoPaused = false;
-        } else if (_lastAcceptedPositionTime != null &&
-            _clock.now().difference(_lastAcceptedPositionTime!).inSeconds >=
+        } else if (_gpsTimeline.lastAcceptedCapture != null &&
+            _clock
+                    .now()
+                    .difference(_gpsTimeline.lastAcceptedCapture!)
+                    .inSeconds >=
                 5) {
           // Raw stream is healthy, but fixes are filtered (stationary).
           // Do NOT mark GPS signal weak; user is stationary.

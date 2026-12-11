@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:collection';
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
@@ -12,6 +11,12 @@ import 'package:fitness_exercise_application/features/workout/domain/models/meas
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_pipeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_speed_window.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_oak_activity_timeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_step_epoch.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_timeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_motion_timeline.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evidence.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_lap_tracker.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_observation_policy.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_step_observation_policy.dart';
@@ -34,6 +39,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_remote_session_sync.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_distance_state_reducer.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_live_activity_publisher.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_timer_registry.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_lifecycle.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_starter.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
@@ -227,7 +233,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   late final _stepMotionGate = StepMotionGate(
     experimentalPolicy: _ref.read(experimentalMotionPolicyProvider),
   );
-  DateTime? _lastMotionCapture;
 
   bool _hasGpsMotionSupport(DateTime start, DateTime end) {
     final origin = state.startedAt;
@@ -260,7 +265,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final delta = accepted - state.stepCount;
     if (delta > 0) {
       _processingState = _processingState.copyWith(stepCount: accepted);
-      _lastStepTime = _clock.now();
+      _motionTimeline.recordSupportedStep(_clock.now());
       _environmentController.addStepDelta(delta, now: _clock.now());
       _ref.read(iodControllerProvider.notifier).onStepDelta(delta);
     }
@@ -274,7 +279,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       receivedAt: _clock.now(),
     );
     for (final credit in credits) {
-      if (credit.meters > 0) _lastStepTime = _clock.now();
+      if (credit.meters > 0) _motionTimeline.recordSupportedStep(_clock.now());
       _applyIndoorNativeDistance(
         credit.meters,
         usedNativeDistance: credit.nativeDistance,
@@ -283,12 +288,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   }
 
   // Timers
-  Timer? _uiTicker;
-  Timer? _indoorDistanceTimer;
-  Timer? _calorieTimer;
-  Timer? _pauseAutoStopTimer;
-  Timer? _gpsHealthTimer;
-  Timer? _checkpointTimer;
+  final RecordTimerRegistry _timers = RecordTimerRegistry();
   RecordingPersistence<WorkoutSessionFinalization> _persistence =
       RecordingPersistence<WorkoutSessionFinalization>();
   DateTime? _stopRequestedAt;
@@ -302,23 +302,20 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   late final Stopwatch _stopwatch = _clock.stopwatch();
   late final Stopwatch _pauseStopwatch = _clock.stopwatch();
 
-  final _speedSamples = Queue<double>();
-  static const int _speedWindowSize = 12;
+  final RecordSpeedWindow _speedWindow = RecordSpeedWindow();
+  final RecordOakActivityTimeline _oakTimeline = RecordOakActivityTimeline();
+  final RecordStepEpoch _stepEpoch = RecordStepEpoch();
+  final RecordGpsTimeline _gpsTimeline = RecordGpsTimeline();
+  final RecordGpsEvidence _gpsEvidence = RecordGpsEvidence();
+  final RecordMotionTimeline _motionTimeline = RecordMotionTimeline();
 
   double _weightKg = kMeasurementDefaultFallbackWeightKg;
   WeightProvenance _weightProvenance = WeightProvenance.defaultFallback60kg;
   double? _heightCm;
   String? _gender;
-  DateTime? _lastAcceptedPositionTime;
-  DateTime? _stationaryDistanceFixAt;
   final GpsRawSignalContinuity _rawSignalContinuity = GpsRawSignalContinuity(
     gapThresholdSec: WorkoutTrackingEngine.kStaleSignalGapThresholdSec,
   );
-  DateTime? _lastStepTime;
-  DateTime? _lastOakActivityAt;
-  DateTime? _oakQuietSince;
-  DateTime? _resumedAt;
-  StepSensorSource _stepSource = StepSensorSource.unknown;
   final _motionAccounting = WorkoutMotionAccounting();
   final _nativeDistanceAuthority = NativeStepDistanceAuthority();
   final _motionDistanceSources = <String, double>{};
@@ -326,7 +323,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   AdaptiveSourceArbiter _sourceArbiter = AdaptiveSourceArbiter(
     activityType: 'running',
   );
-  bool _hasNativeDistanceSupport = false;
   double? get _pedestrianStepMeters {
     if (state.activityType.toLowerCase() == 'walking') {
       final height = _heightCm;
@@ -347,7 +343,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   }
 
   double? get _personalRunningStepMeters {
-    if (_stepSource != StepSensorSource.androidStepCounter) return null;
+    if (_motionTimeline.source != StepSensorSource.androidStepCounter) {
+      return null;
+    }
     final configured = _ref.read(androidRunningCalibrationProvider);
     if (configured == null ||
         !configured.profile.appliesTo(
@@ -362,29 +360,17 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   }
 
   bool get _hasMotionDistance =>
-      (_stepSource == StepSensorSource.iosCoreMotion ||
-          _stepSource == StepSensorSource.androidStepCounter) &&
-      (_hasNativeDistanceSupport || _pedestrianStepMeters != null);
+      (_motionTimeline.source == StepSensorSource.iosCoreMotion ||
+          _motionTimeline.source == StepSensorSource.androidStepCounter) &&
+      (_motionTimeline.nativeDistanceAvailable ||
+          _pedestrianStepMeters != null);
   MotionCoverageSnapshot? _frozenCoverageSnapshot;
   ({double kg, WeightProvenance provenance})? _frozenWeight;
-  int _lastSessionSteps = 0;
-  int _lastObservedActiveSensorSteps = 0;
-  int _pausedStepsOffset = 0;
   // Raw GPS anchor used for distance accumulation only.
-  LatLng? _distanceAnchorPoint;
   bool get _hasUnallocatableLapJump => _lapTracker.hasUnallocatableLapJump;
-  bool _shouldResetGpsAnchorOnResume = false;
   bool _allowOfflineReconstruction = true;
   bool _isStopping = false;
-  bool _isRecoveringGpsStream = false;
-  DateTime? _lastRecoveryAttemptTime;
   static const Duration _kRecoveryCooldown = Duration(seconds: 15);
-  bool _isAwaitingRecoveryEvidence = false;
-  String? _pendingRecoveryReason;
-  DateTime? _lastGpsEventTime;
-  final List<Position> _rawGpsPositions = [];
-  StreamingTrajectoryPreprocessor? _streamingPreprocessor;
-  int _rawPositionSequence = 0;
   static const Duration _kPauseAutoStopDelay = Duration(minutes: 15);
   static const Duration _kIndoorWatchdogTick = Duration(seconds: 2);
   static const Duration _kStepAutoPause = Duration(seconds: 3);
@@ -460,7 +446,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         );
         _nativeDistanceAuthority.changeLane(lane, now);
         if (lane == 'step_fallback') {
-          _motionAccounting.observeStepSource(_stepSource);
+          _motionAccounting.observeStepSource(_motionTimeline.source);
         }
       }
     }, fireImmediately: false);
@@ -603,29 +589,19 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   @visibleForTesting
   void onStep(int sessionSteps) {
     if (state.status == RecordingState.paused) {
-      // Collect steps occurred during pause into offset
-      if (_lastSessionSteps > 0 && sessionSteps > _lastSessionSteps) {
-        _pausedStepsOffset += (sessionSteps - _lastSessionSteps);
-      }
-      _lastSessionSteps = sessionSteps;
+      _stepEpoch.observeLegacyPaused(sessionSteps);
       _processingState = _processingState.copyWith(currentCadenceSpm: 0);
       return;
     }
 
     if (state.status != RecordingState.active) return;
-
-    if (_lastSessionSteps == 0) {
-      _lastSessionSteps = sessionSteps;
-    }
-
-    final effectiveSteps = math.max(0, sessionSteps - _pausedStepsOffset);
-    final delta = effectiveSteps - _lastObservedActiveSensorSteps;
+    final sample = _stepEpoch.legacyActiveUpdate(sessionSteps);
 
     _onStepUpdate(
       WorkoutStepUpdate(
         totalSessionSteps: sessionSteps,
-        activeSessionSteps: effectiveSteps,
-        deltaSteps: math.max(0, delta),
+        activeSessionSteps: sample.activeSteps,
+        deltaSteps: sample.deltaSteps,
         currentCadenceSpm: state.currentCadenceSpm,
         avgCadenceSpm: state.avgCadenceSpm,
         timestamp: _clock.now(),
@@ -650,12 +626,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
     _stopwatch.stop();
     _pauseStopwatch.stop();
-    _uiTicker?.cancel();
-    _indoorDistanceTimer?.cancel();
-    _calorieTimer?.cancel();
-    _pauseAutoStopTimer?.cancel();
-    _gpsHealthTimer?.cancel();
-    _checkpointTimer?.cancel();
+    _timers.cancelAll();
     _locationSub?.cancel();
     _stepSub?.cancel();
     _motionSub?.cancel();

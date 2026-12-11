@@ -2,8 +2,8 @@ part of 'record_providers.dart';
 
 extension _RecordCheckpoint on WorkoutSessionNotifier {
   void _startCheckpointTimer() {
-    _checkpointTimer?.cancel();
-    _checkpointTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+    _timers.cancel(RecordTimerKind.checkpoint);
+    _timers.start(RecordTimerKind.checkpoint, const Duration(seconds: 5), (_) {
       unawaited(_persistCheckpoint());
     });
   }
@@ -49,7 +49,7 @@ extension _RecordCheckpoint on WorkoutSessionNotifier {
         caloriesBurned: _processingState.caloriesBurned,
         fallbackStrideLengthMeters: _processingState.strideLengthMeters,
         trackingEngine: _trackingEngine,
-        rawGpsPositions: List<Position>.unmodifiable(_rawGpsPositions),
+        rawGpsPositions: _gpsEvidence.snapshot(),
         filteredRouteSegments: List<List<LatLng>>.unmodifiable(
           (_processingState.smoothedRouteSegments.isNotEmpty
                   ? _processingState.smoothedRouteSegments

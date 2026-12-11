@@ -64,9 +64,9 @@ extension _RecordEnvironment on WorkoutSessionNotifier {
     };
     if (lane == _processingState.recordingSource) return;
     // New source epochs cannot inherit a coordinate chord or native batch.
-    _shouldResetGpsAnchorOnResume = true;
+    _gpsTimeline.requestAnchorReset();
     _gpsSmoothingService.reset();
-    _speedSamples.clear();
+    _speedWindow.clear();
     _processingState = _processingState.copyWith(
       recordingSource: lane,
       gpsFallbackActive: source == DistanceSource.motion,

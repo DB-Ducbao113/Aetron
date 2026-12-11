@@ -10,12 +10,38 @@ import re
 RECORD = Path("lib/features/workout/presentation/screens/record")
 DIRECT_WRITE = re.compile(r"(?<![_\w])(?:(?:this|super)\.)?state\s*=")
 COMMIT = "void _commitSessionState(WorkoutSessionState next) => state = next;"
+DEPRECATED_NOTIFIER_STATE = (
+    "_lastAcceptedPositionTime",
+    "_stationaryDistanceFixAt",
+    "_distanceAnchorPoint",
+    "_shouldResetGpsAnchorOnResume",
+    "_isRecoveringGpsStream",
+    "_lastRecoveryAttemptTime",
+    "_lastGpsEventTime",
+    "_rawGpsPositions",
+    "_rawPositionSequence",
+    "_streamingPreprocessor",
+    "_lastSessionSteps",
+    "_lastObservedActiveSensorSteps",
+    "_pausedStepsOffset",
+    "_lastOakActivityAt",
+    "_oakQuietSince",
+    "_speedSamples",
+    "_lastStepTime",
+    "_lastMotionCapture",
+    "_resumedAt",
+    "_stepSource",
+    "_hasNativeDistanceSupport",
+)
 
 
 def violations(provider: str, parts: dict[str, str]) -> list[str]:
     findings = []
     if provider.count(COMMIT) != 1 or len(DIRECT_WRITE.findall(provider)) != 1:
         findings.append("Record state must have exactly one central commit")
+    for field in DEPRECATED_NOTIFIER_STATE:
+        if re.search(r"\b" + re.escape(field) + r"\b", provider):
+            findings.append(f"Deprecated shared runtime state in notifier: {field}")
     for name, source in parts.items():
         if DIRECT_WRITE.search(source):
             findings.append(f"Direct StateNotifier.state write in {name}")

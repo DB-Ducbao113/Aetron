@@ -79,14 +79,15 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     LocalDB.registerRecording(startPlan.sessionId);
     if (kEnableTrajectoryPreprocessing ||
         kEnableTrajectoryPreprocessingShadowMode) {
-      _streamingPreprocessor =
-          TrajectoryPreprocessor.forActivity(
-            activityType,
-            debugLocationMode: kDebugLocationMode,
-          ).createStreamingSession(
-            enableQualityGate: kEnableGpsQualityGate,
-            enableShadowMode: kEnableGpsQualityGateShadowMode,
-          );
+      _gpsEvidence.installStreamingProcessor(
+        TrajectoryPreprocessor.forActivity(
+          activityType,
+          debugLocationMode: kDebugLocationMode,
+        ).createStreamingSession(
+          enableQualityGate: kEnableGpsQualityGate,
+          enableShadowMode: kEnableGpsQualityGateShadowMode,
+        ),
+      );
     }
   }
 
@@ -139,8 +140,8 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
       startedAt: startPlan.startedAt,
     );
     if (startupLockPoint != null) {
-      _distanceAnchorPoint = startupLockPoint;
-      _lastAcceptedPositionTime = startupGpsLock?.timestamp;
+      _gpsTimeline.setDistanceAnchor(startupLockPoint);
+      _gpsTimeline.accepted(startupGpsLock?.timestamp);
       _processingState = _processingState.copyWith(
         initialPosition: startupLockPoint,
         currentLatLng: startupLockPoint,
@@ -186,9 +187,9 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
         accuracyMeters: startupGpsLock.accuracy,
         speedMs: startupGpsLock.speed,
       );
-      _streamingPreprocessor?.processSample(
+      _gpsEvidence.process(
         TrajectoryRawSample(
-          index: _rawPositionSequence++,
+          index: _gpsEvidence.nextSequence(),
           timestamp: startupGpsLock.timestamp,
           point: startupLockPoint,
           altitudeMeters: startupGpsLock.altitude,
@@ -204,7 +205,7 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
         deviceSource: 'startup_gps_lock',
         receivedAt: startPlan.startedAt,
       );
-      _rawGpsPositions.add(startupGpsLock);
+      _gpsEvidence.append(startupGpsLock);
       _ref
           .read(iodControllerProvider.notifier)
           .onPositionUpdate(startupGpsLock);
@@ -237,7 +238,7 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
         (sample) {
           if (_processingState.status == RecordingState.active &&
               !sample.timestamp.isBefore(
-                _resumedAt ?? _processingState.startedAt!,
+                _motionTimeline.resumedAt ?? _processingState.startedAt!,
               )) {
             _stepMotionGate.observe(sample);
           }
@@ -269,15 +270,15 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     _pauseStopwatch.start();
     _nativeDistanceAuthority.changeLane(null, _clock.now());
     _stepMotionGate.clearObservationWindow();
-    _lastMotionCapture = null;
+    _motionTimeline.clearMotionCapture();
     _sourceArbiter.reset();
     _motionAccounting.clearStationaryAnchor();
-    _uiTicker?.cancel();
-    _indoorDistanceTimer?.cancel();
-    _calorieTimer?.cancel();
-    _gpsHealthTimer?.cancel();
-    _checkpointTimer?.cancel();
-    _checkpointTimer = null;
+    _timers.cancel(RecordTimerKind.uiTicker);
+    _timers.cancel(RecordTimerKind.indoorWatchdog);
+    _timers.cancel(RecordTimerKind.calories);
+    _timers.cancel(RecordTimerKind.gpsHealth);
+    _timers.cancel(RecordTimerKind.checkpoint);
+
     _processingState = _sessionLifecycle
         .pause(
           current: _processingState.copyWith(
@@ -333,24 +334,24 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     _cancelPauseAutoStopCountdown();
     _nativeDistanceAuthority.resume(_clock.now());
     _stepMotionGate.clearObservationWindow();
-    _lastMotionCapture = null;
+    _motionTimeline.clearMotionCapture();
     final stepService = _ref.read(stepTrackingServiceProvider);
     _sensorController.resumeStepTracking(stepService);
-    _speedSamples.clear();
-    _stationaryDistanceFixAt = null;
+    _speedWindow.clear();
+    _gpsTimeline.stationary(null);
     _motionAccounting.clearStationaryAnchor();
-    _shouldResetGpsAnchorOnResume = true;
-    _streamingPreprocessor?.reset();
+    _gpsTimeline.requestAnchorReset();
+    _gpsEvidence.resetStreamingProcessor();
     _gpsSmoothingService.reset();
-    _lastGpsEventTime = _clock.now();
+    _gpsTimeline.receivedAt(_clock.now());
     _startTicker();
     _startCalorieTimer();
     _startCheckpointTimer();
     if (_requiresGpsTracking(_processingState.activityType)) {
       unawaited(_startGpsBackground(_processingState.activityType));
     }
-    _resumedAt = _clock.now();
-    _lastOakActivityAt = _oakQuietSince = null;
+    _motionTimeline.markResumed(_clock.now());
+    _oakTimeline.clear();
     _processingState = _sessionLifecycle.resume(_processingState);
     // The ledger must open the active epoch before its duration clock runs.
     _pauseStopwatch.stop();
@@ -373,8 +374,8 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
       _stopwatch.stop();
       _pauseStopwatch.stop();
       _motionAccounting.clearStationaryAnchor();
-      _checkpointTimer?.cancel();
-      _uiTicker?.cancel();
+      _timers.cancel(RecordTimerKind.checkpoint);
+      _timers.cancel(RecordTimerKind.uiTicker);
       _flushRouteBufferToState(force: true);
       _cancelPauseAutoStopCountdown();
       final finalDurationSec = math.max(
@@ -447,7 +448,7 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
         ).value,
         fallbackStrideLengthMeters: frozen.strideLengthMeters,
         trackingEngine: _trackingEngine,
-        rawGpsPositions: List<Position>.unmodifiable(_rawGpsPositions),
+        rawGpsPositions: _gpsEvidence.snapshot(),
         filteredRouteSegments: List<List<LatLng>>.unmodifiable(
           (frozen.smoothedRouteSegments.isNotEmpty
                   ? frozen.smoothedRouteSegments

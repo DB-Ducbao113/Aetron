@@ -27,7 +27,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     }
     if (update.observedXuSteps > 0) {
       final capture = update.capturedAt ?? update.timestamp;
-      final resumed = _resumedAt;
+      final resumed = _motionTimeline.resumedAt;
       if (_processingState.status == RecordingState.active &&
           !update.isPaused &&
           _stepObservationPolicy.hasPlausibleCapture(
@@ -43,19 +43,19 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     // A lower active-session total is an older or unsupported publication.
     if (_stepObservationPolicy.isOutdatedTotal(
       observed: update.activeSessionSteps,
-      lastObserved: _lastObservedActiveSensorSteps,
+      lastObserved: _stepEpoch.lastObservedActiveSteps,
     )) {
       return null;
     }
     if (_processingState.status == RecordingState.paused) {
       _nativeDistanceAuthority.changeLane(null, _clock.now());
-      _lastObservedActiveSensorSteps = update.activeSessionSteps;
+      _stepEpoch.observeNativeWhilePaused(update.activeSessionSteps);
       _processingState = _processingState.copyWith(currentCadenceSpm: 0);
       return null;
     }
 
     if (_processingState.status != RecordingState.active) return null;
-    final resumedAt = _resumedAt;
+    final resumedAt = _motionTimeline.resumedAt;
     final capturedAt = update.capturedAt;
     if (_stepObservationPolicy.capturedBeforeResume(
       resumedAt: resumedAt,
@@ -63,10 +63,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     )) {
       // A delayed cumulative observation closed before resume. Consume its
       // baseline so the same steps cannot be reintroduced on a later update.
-      _lastObservedActiveSensorSteps = math.max(
-        _lastObservedActiveSensorSteps,
-        update.activeSessionSteps,
-      );
+      _stepEpoch.consumeHistoricalNative(update.activeSessionSteps);
       return null;
     }
     final receipt = _clock.now();
@@ -76,32 +73,32 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       elapsedActiveUs: elapsedActiveUs,
     );
     if (update.source != StepSensorSource.unknown) {
-      if (_stepSource != StepSensorSource.unknown &&
-          update.source != _stepSource) {
-        _lastOakActivityAt = _oakQuietSince = null;
-        _lastMotionCapture = null;
+      if (_motionTimeline.observeSource(update.source)) {
+        _oakTimeline.clear();
+        _motionTimeline.clearMotionCapture();
         _stepMotionGate.clearObservationWindow();
       }
-      _stepSource = update.source;
-      _motionAccounting.observeStepSource(_stepSource);
+      _motionAccounting.observeStepSource(_motionTimeline.source);
     }
-    _hasNativeDistanceSupport =
-        update.source == StepSensorSource.iosCoreMotion &&
-        update.nativeDistanceDeltaMeters != null &&
-        update.nativeDistanceDeltaMeters!.isFinite &&
-        update.nativeDistanceDeltaMeters! >= 0 &&
-        update.nativeDistanceStartedAt != null &&
-        capturedAt != null &&
-        capturedAt.isAfter(update.nativeDistanceStartedAt!) &&
-        !capturedAt.isAfter(receipt);
+    _motionTimeline.setNativeDistanceAvailable(
+      update.source == StepSensorSource.iosCoreMotion &&
+          update.nativeDistanceDeltaMeters != null &&
+          update.nativeDistanceDeltaMeters!.isFinite &&
+          update.nativeDistanceDeltaMeters! >= 0 &&
+          update.nativeDistanceStartedAt != null &&
+          capturedAt != null &&
+          capturedAt.isAfter(update.nativeDistanceStartedAt!) &&
+          !capturedAt.isAfter(receipt),
+    );
     if (update.source != StepSensorSource.iosCoreMotion &&
         update.source != StepSensorSource.androidStepCounter) {
       // A non-native producer cannot complete a native distance interval.
       _nativeDistanceAuthority.reset();
     }
-    final rawDelta = update.activeSessionSteps - _lastObservedActiveSensorSteps;
-    _lastObservedActiveSensorSteps = update.activeSessionSteps;
-    _lastSessionSteps = update.totalSessionSteps;
+    final rawDelta = _stepEpoch.acceptNative(
+      totalSessionSteps: update.totalSessionSteps,
+      activeSessionSteps: update.activeSessionSteps,
+    );
 
     if (update.source == StepSensorSource.xuRunning) {
       // Phone shake still produces Xu detections. Keep their evidence while
@@ -195,9 +192,9 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
         deviceSource: '${update.source.name}_observational',
       );
     }
-    final motionStart = _lastMotionCapture;
+    final motionStart = _motionTimeline.lastMotionCapture;
     if (capturedAt != null && !capturedAt.isAfter(receipt)) {
-      _lastMotionCapture = capturedAt;
+      _motionTimeline.recordMotionCapture(capturedAt);
     }
     final limits = KinematicLimits.forActivity(_processingState.activityType);
     final intervalStart = update.nativeDistanceStartedAt ?? motionStart;
@@ -271,7 +268,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       requiresGpsTracking: requiresGps,
       gpsFallbackActive: _processingState.gpsFallbackActive,
       recordingSource: _processingState.recordingSource,
-      lastAcceptedPositionTime: _lastAcceptedPositionTime,
+      lastAcceptedPositionTime: _gpsTimeline.lastAcceptedCapture,
       now: update.timestamp,
     );
 
@@ -327,7 +324,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     // Admit distance after those controls, preserving their causal ordering.
     final distanceReceipt = _clock.now();
     if (!requiresGps || _processingState.gpsFallbackActive) {
-      if (delta > 0) _lastStepTime = receipt;
+      if (delta > 0) _motionTimeline.recordSupportedStep(receipt);
       final nativeDistanceMeters = _nativeDistanceAuthority.accept(
         update,
         lane: _processingState.recordingSource,
@@ -353,7 +350,9 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
                       .difference(origin)
                       .inMicroseconds,
                 ))) {
-          if (nativeDistanceMeters > 0) _lastStepTime = receipt;
+          if (nativeDistanceMeters > 0) {
+            _motionTimeline.recordSupportedStep(receipt);
+          }
           _applyIndoorNativeDistance(nativeDistanceMeters);
         }
       }
@@ -417,50 +416,25 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
 
   bool get _usesOakTiming =>
       _processingState.activityType.toLowerCase() == 'walking' &&
-      (_stepSource == StepSensorSource.forestOak ||
-          _stepSource == StepSensorSource.unknown);
+      (_motionTimeline.source == StepSensorSource.forestOak ||
+          _motionTimeline.source == StepSensorSource.unknown);
 
   void _observeOakActivity(OakActivityEpoch activity, {DateTime? capturedAt}) {
-    final end = activity.end;
-    final start = end.subtract(const Duration(seconds: 1));
-    final activeSince = _resumedAt ?? _processingState.startedAt;
-    final previousEnd = _lastOakActivityAt;
-    if (!_usesOakTiming ||
-        _processingState.status != RecordingState.active ||
-        capturedAt == null ||
-        end.isAfter(capturedAt) ||
-        capturedAt.isAfter(_clock.now()) ||
-        (activeSince != null && start.isBefore(activeSince)) ||
-        (previousEnd != null && start.isBefore(previousEnd))) {
-      return;
-    }
-    // Any gap leaves the intervening motion unknown. A failed activity screen
-    // contributes only its observed second to the live pause indication.
-    if (activity.isQuiet) {
-      _oakQuietSince =
-          previousEnd != null && start.isAtSameMomentAs(previousEnd)
-          ? _oakQuietSince ?? start
-          : start;
-    } else {
-      _oakQuietSince = null;
-    }
-    _lastOakActivityAt = end;
+    _oakTimeline.observe(
+      activity: activity,
+      capturedAt: capturedAt,
+      now: _clock.now(),
+      activeSince: _motionTimeline.resumedAt ?? _processingState.startedAt,
+      enabled:
+          _usesOakTiming && _processingState.status == RecordingState.active,
+    );
   }
 
-  bool _resolveOakAutoPause(DateTime now) {
-    final end = _lastOakActivityAt;
-    if (end == null) return false;
-    // Silence after an observed stop is unknown. Resume only after a fresh
-    // activity window, or when Record hands off to a different source.
-    if (now.isBefore(end) ||
-        now.difference(end) >= WorkoutSessionNotifier._kStepAutoPause) {
-      return _processingState.isAutoPaused;
-    }
-    final since = _oakQuietSince;
-    return since != null &&
-        (_processingState.isAutoPaused ||
-            end.difference(since) >= WorkoutSessionNotifier._kStepAutoPause);
-  }
+  bool _resolveOakAutoPause(DateTime now) => _oakTimeline.isAutoPaused(
+    now: now,
+    previousAutoPaused: _processingState.isAutoPaused,
+    threshold: WorkoutSessionNotifier._kStepAutoPause,
+  );
 
   void _recordXuObservation(int steps, DateTime timestamp) {
     if (steps <= 0) return;
@@ -482,7 +456,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
   }) {
     _allowOfflineReconstruction = false;
     if (nativeDistanceMeters > 0) {
-      final platform = _stepSource == StepSensorSource.iosCoreMotion
+      final platform = _motionTimeline.source == StepSensorSource.iosCoreMotion
           ? 'ios'
           : 'android';
       final source =

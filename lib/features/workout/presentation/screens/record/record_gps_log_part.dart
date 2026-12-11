@@ -11,7 +11,7 @@ extension _RecordGpsLog on WorkoutSessionNotifier {
     Map<String, dynamic>? payloadOverrides,
   }) => _gpsDiagnostics.logGpsHealthEvent(
     state: _processingState,
-    lastGpsEventTime: _lastGpsEventTime,
+    lastGpsEventTime: _gpsTimeline.lastReceivedAt,
     now: _clock.now,
     eventType: eventType,
     message: message,

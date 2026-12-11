@@ -12,7 +12,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
 
   String? _prepareGpsPosition(Position position, DateTime receivedAt) {
     final isGpsPrimary = _requiresGpsTracking(_processingState.activityType);
-    _lastGpsEventTime = receivedAt;
+    _gpsTimeline.receivedAt(receivedAt);
     if (!_gpsObservationPolicy.hasUsableCoordinates(position)) {
       if (_processingState.status == RecordingState.active) {
         _recordingCoordinator.bufferRawGpsPoint(
@@ -21,8 +21,8 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
           deviceSource: 'geolocator_invalid_coordinates',
           receivedAt: receivedAt,
         );
-        _rawGpsPositions.add(position);
-        _shouldResetGpsAnchorOnResume = true;
+        _gpsEvidence.append(position);
+        _gpsTimeline.requestAnchorReset();
         _gpsSmoothingService.reset();
         final origin = _processingState.startedAt;
         if (origin != null && !position.timestamp.isAfter(receivedAt)) {
@@ -39,19 +39,20 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       position,
       receivedAt,
     );
-    if (_isAwaitingRecoveryEvidence && !isFutureCapture) {
-      _isAwaitingRecoveryEvidence = false;
+    final recoveryReason = _gpsTimeline.acknowledgeRecoveryEvidence(
+      isFutureCapture: isFutureCapture,
+    );
+    if (recoveryReason != null) {
       debugPrint('[Workout] GPS recovery succeeded with verified fix');
       _logGpsHealthEvent(
         eventType: kGpsRecoverySucceededEvent,
         message: kGpsRecoverySucceededMessage,
-        reason: _pendingRecoveryReason ?? 'stream_restored',
+        reason: recoveryReason,
       );
-      _pendingRecoveryReason = null;
     }
     final rawGpsDeviceSource = _gpsObservationPolicy.archiveSource(
       isSignalWeak: _processingState.isGpsSignalWeak,
-      requiresAnchorReset: _shouldResetGpsAnchorOnResume,
+      requiresAnchorReset: _gpsTimeline.needsAnchorReset,
       isFutureCapture: isFutureCapture,
     );
 
@@ -71,8 +72,8 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       if (isFutureCapture) return null;
       _rawSignalContinuity.reset();
       _rawSignalContinuity.observe(position.timestamp);
-      _distanceAnchorPoint = livePoint;
-      _lastAcceptedPositionTime = position.timestamp;
+      _gpsTimeline.setDistanceAnchor(livePoint);
+      _gpsTimeline.accepted(position.timestamp);
       _processingState = _processingState.copyWith(
         currentLatLng: livePoint,
         speedKmh: 0,
@@ -99,7 +100,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       deviceSource: rawGpsDeviceSource,
       receivedAt: receivedAt,
     );
-    _rawGpsPositions.add(position);
+    _gpsEvidence.append(position);
     if (isFutureCapture) return null;
     _environmentController.addPosition(position);
 
@@ -114,7 +115,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     if (!isGpsPrimary && _processingState.trackingMode == kIndoorMode) {
       _processingState = _processingState.copyWith(
         currentLatLng: livePoint,
-        speedKmh: _computeSmoothedSpeed(),
+        speedKmh: _speedWindow.speedKmh,
       );
       if (kDebugMode) {
         debugPrint('[Workout][GPS] indoor-only activity marker update');
@@ -126,7 +127,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
         !_processingState.modeDecisionLocked) {
       _processingState = _processingState.copyWith(
         currentLatLng: livePoint,
-        speedKmh: _computeSmoothedSpeed(),
+        speedKmh: _speedWindow.speedKmh,
       );
       if (kDebugMode) {
         debugPrint('[Workout][GPS] ignore reason=auto_detecting_without_lock');
@@ -147,7 +148,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     String rawGpsDeviceSource,
   ) {
     final rawSample = TrajectoryRawSample(
-      index: _rawPositionSequence++,
+      index: _gpsEvidence.nextSequence(),
       timestamp: position.timestamp,
       point: livePoint,
       altitudeMeters: position.altitude,
@@ -162,10 +163,10 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       activityType: _processingState.activityType,
       routePoints: _gpsPipeline.routePoints,
       currentLatLng: _processingState.currentLatLng,
-      distanceAnchorPoint: _distanceAnchorPoint,
-      lastAcceptedPositionTime: _lastAcceptedPositionTime,
+      distanceAnchorPoint: _gpsTimeline.distanceAnchor,
+      lastAcceptedPositionTime: _gpsTimeline.lastAcceptedCapture,
       rawGpsGapDurationSec: _rawSignalContinuity.pendingGapDurationSec,
-      shouldResetAnchorOnResume: _shouldResetGpsAnchorOnResume,
+      shouldResetAnchorOnResume: _gpsTimeline.needsAnchorReset,
       wasGpsSignalWeak: _processingState.isGpsSignalWeak,
       debugLocationMode: kDebugLocationMode,
       usesSpeedDistance:
@@ -179,8 +180,8 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
         legacyDecision.outcome == GpsPointOutcome.hardRejected &&
         (legacyDecision.reason == GpsRejectReason.gpsSpeedHardSpike ||
             legacyDecision.reason == GpsRejectReason.lowAccuracy);
-    if (_streamingPreprocessor != null && !hardSensorRejection) {
-      processedSample = _streamingPreprocessor!.processSample(rawSample);
+    if (_gpsEvidence.hasStreamingProcessor && !hardSensorRejection) {
+      processedSample = _gpsEvidence.process(rawSample);
     }
 
     if (kEnableTrajectoryPreprocessingShadowMode && processedSample != null) {
@@ -260,7 +261,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
           offered: DistanceSource.gps,
         );
       }
-      _shouldResetGpsAnchorOnResume = true;
+      _gpsTimeline.requestAnchorReset();
       _gpsSmoothingService.reset();
     }
     if (decision.reason == GpsRejectReason.lowAccuracy) {
@@ -292,16 +293,16 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
   }
 
   void _handleSeedGpsDecision(Position position, TrackingGpsDecision decision) {
-    _shouldResetGpsAnchorOnResume = false;
-    _stationaryDistanceFixAt = null;
+    _gpsTimeline.acknowledgeAnchorReset();
+    _gpsTimeline.stationary(null);
     _rawSignalContinuity.acknowledgeRouteAnchor();
-    _lastAcceptedPositionTime = position.timestamp;
+    _gpsTimeline.accepted(position.timestamp);
     _gpsSmoothingService.seedAnchor(
       point: decision.livePoint,
       accuracyMeters: position.accuracy,
       speedMs: position.speed,
     );
-    _distanceAnchorPoint = decision.livePoint;
+    _gpsTimeline.setDistanceAnchor(decision.livePoint);
     _gpsPipeline.seedRoute(decision.livePoint);
     _flushRouteBufferToState(force: true);
     _processingState = _processingState.copyWith(
@@ -349,12 +350,12 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
   }
 
   void _handleResetGpsAnchor(Position position, TrackingGpsDecision decision) {
-    _stationaryDistanceFixAt = null;
+    _gpsTimeline.stationary(null);
     _motionAccounting.clearStationaryAnchor();
     _rawSignalContinuity.acknowledgeRouteAnchor();
-    _shouldResetGpsAnchorOnResume = false;
-    _distanceAnchorPoint = decision.livePoint;
-    _lastAcceptedPositionTime = position.timestamp;
+    _gpsTimeline.acknowledgeAnchorReset();
+    _gpsTimeline.setDistanceAnchor(decision.livePoint);
+    _gpsTimeline.accepted(position.timestamp);
     _gpsSmoothingService.seedAnchor(
       point: decision.livePoint,
       accuracyMeters: position.accuracy,
@@ -395,7 +396,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
 
   bool _hasFreshStationaryDistanceEvidence(DateTime now) {
     return _trackingEngine.hasFreshStationaryDistanceEvidence(
-      stationaryFixAt: _stationaryDistanceFixAt,
+      stationaryFixAt: _gpsTimeline.stationaryCapture,
       now: now,
     );
   }
@@ -408,7 +409,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       position: position,
       isStationaryByGps: isStationaryByGps,
     )) {
-      _stationaryDistanceFixAt = null;
+      _gpsTimeline.stationary(null);
       _motionAccounting.clearStationaryAnchor();
       return false;
     }
@@ -419,8 +420,8 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       eligible: true,
       maxSpanUs: 5 * Duration.microsecondsPerSecond,
     );
-    _stationaryDistanceFixAt = position.timestamp;
-    _speedSamples.clear();
+    _gpsTimeline.stationary(position.timestamp);
+    _speedWindow.clear();
     return true;
   }
 
@@ -485,10 +486,10 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
         : null;
     final timeDeltaSec = gpsGapDurationSec > 0
         ? gpsGapDurationSec
-        : (_lastAcceptedPositionTime == null
+        : (_gpsTimeline.lastAcceptedCapture == null
               ? 0.0
               : position.timestamp
-                        .difference(_lastAcceptedPositionTime!)
+                        .difference(_gpsTimeline.lastAcceptedCapture!)
                         .inMilliseconds /
                     1000.0);
     final effectiveAccuracy = covarianceScale > 1.0
@@ -529,11 +530,11 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     if (!smoothingUpdate.isMeasurementApplied) {
       // Keep the rejected observation only in raw storage. The source change
       // resets the filter; the next suitable capture must establish an anchor.
-      _shouldResetGpsAnchorOnResume = true;
+      _gpsTimeline.requestAnchorReset();
       _gpsSmoothingService.reset();
       _motionAccounting.clearStationaryAnchor();
-      _stationaryDistanceFixAt = null;
-      _speedSamples.clear();
+      _gpsTimeline.stationary(null);
+      _speedWindow.clear();
       _processingState = _processingState.copyWith(
         speedKmh: 0,
         isGpsSignalWeak: true,
@@ -545,7 +546,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     candidateSpeedKmh = smoothingUpdate.filteredSpeedMs == null
         ? candidateSpeedKmh
         : smoothingUpdate.filteredSpeedMs! * 3.6;
-    final precedingStationaryFix = _stationaryDistanceFixAt;
+    final precedingStationaryFix = _gpsTimeline.stationaryCapture;
     final freezeMetrics = _recordStationaryDistanceEvidence(
       position,
       isStationaryByGps: smoothingUpdate.isStationary,
@@ -600,7 +601,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     final captureReceipt = credit.receivedAt;
     final ledger = _distanceLedger;
     if (shouldAddDistance && distanceDelta > 0 && timeDeltaSec > 0) {
-      _addSpeedSample(distanceDelta / timeDeltaSec * 3.6);
+      _speedWindow.add(distanceDelta / timeDeltaSec * 3.6);
     }
     // Append to mutable GpsPipeline buffer O(1)
     _gpsPipeline.appendAcceptedSegment(
@@ -632,9 +633,9 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       distanceMeters: newDistanceM,
       durationSec: _processingState.durationSeconds,
     );
-    _lastAcceptedPositionTime = position.timestamp;
+    _gpsTimeline.accepted(position.timestamp);
     _rawSignalContinuity.acknowledgeRouteAnchor();
-    _distanceAnchorPoint = livePoint;
+    _gpsTimeline.setDistanceAnchor(livePoint);
 
     // Update lightweight metrics _processingState (1Hz)
     _processingState = _distanceStateReducer.acceptGps(
@@ -647,7 +648,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       breakDisplayRoute: shouldBreakRouteForDisplay,
       gpsConfidence: smoothingUpdate.confidence,
       stationary: smoothingUpdate.isStationary,
-      speedKmh: shouldAddDistance ? _computeSmoothedSpeed() : 0,
+      speedKmh: shouldAddDistance ? _speedWindow.speedKmh : 0,
       lapSplits: _captureLapSplits(newDistanceM),
       caloriesKcal: newCalories.value,
       caloriesAvailable: newCalories.available,
@@ -708,7 +709,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     final ledger = _distanceLedger;
     final origin = _processingState.startedAt;
     if (ledger != null && origin != null) {
-      final previousCapture = _lastAcceptedPositionTime;
+      final previousCapture = _gpsTimeline.lastAcceptedCapture;
       // A recovery fix only anchors the next GPS-owned interval.
       if (recoveringFromSteps) {
         ledger.updateSources(
@@ -775,7 +776,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     position: position,
     decision: decision,
     detail: detail,
-    previousAcceptedPositionTime: _lastAcceptedPositionTime,
+    previousAcceptedPositionTime: _gpsTimeline.lastAcceptedCapture,
   );
 
   void _logTrajectoryPreprocessingShadow({
@@ -787,24 +788,4 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     legacyDecision: legacyDecision,
     processed: processed,
   );
-
-  double _computeSmoothedSpeed() {
-    if (_speedSamples.isEmpty) return 0;
-    final samples = _speedSamples.toList();
-    double weightedSum = 0;
-    double weightSum = 0;
-    for (var i = 0; i < samples.length; i++) {
-      final weight = (i + 1).toDouble();
-      weightedSum += samples[i] * weight;
-      weightSum += weight;
-    }
-    return weightSum > 0 ? weightedSum / weightSum : 0;
-  }
-
-  void _addSpeedSample(double speedKmh) {
-    _speedSamples.addLast(speedKmh.clamp(0.0, 60.0));
-    if (_speedSamples.length > WorkoutSessionNotifier._speedWindowSize) {
-      _speedSamples.removeFirst();
-    }
-  }
 }
