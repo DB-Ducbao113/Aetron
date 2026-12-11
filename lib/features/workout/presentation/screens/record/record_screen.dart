@@ -845,29 +845,57 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           children: [
             // 1. Full-screen Tracking Map View
             Positioned.fill(
-              child: TrackingMapWidget(
-                routePoints: state.smoothedRoutePoints.isNotEmpty
-                    ? state.smoothedRoutePoints
-                    : state.routePoints,
-                routeSegments: state.smoothedRouteSegments.isNotEmpty
-                    ? state.smoothedRouteSegments
-                    : state.routeSegments,
-                activityType: widget.activityType,
-                initialPosition: state.initialPosition,
-                currentLocation:
-                    state.smoothedCurrentLatLng ?? state.currentLatLng,
-                gpsGapMarker: state.gpsGapMarker,
-                gpsGapSegments: state.gpsGapSegments,
-                isGpsSignalWeak: state.isGpsSignalWeak,
-                followUser: state.followUser,
-                recenterRequestId: state.recenterRequestId,
-                showRoute: shouldShowGpsRoute,
-                avatarImage: avatarImage,
-                initials: initials,
-                currentLang: currentLang,
-                topControlOffset: mapTopControlOffset,
-                onUserGesturePan: () {
-                  ref.read(workoutSessionProvider.notifier).onUserDraggedMap();
+              child: StreamBuilder<Position>(
+                stream: ref
+                    .read(locationTrackingServiceProvider)
+                    .positionStream,
+                builder: (context, snapshot) {
+                  final position = snapshot.data;
+                  final headingDegrees =
+                      state.status == RecordingState.active &&
+                          state.recordingSource == 'gps' &&
+                          !state.isGpsSignalWeak &&
+                          !state.isStationaryByGps &&
+                          !snapshot.hasError &&
+                          position != null &&
+                          position.heading.isFinite &&
+                          position.heading >= 0 &&
+                          position.speed.isFinite &&
+                          position.speed > 0 &&
+                          position.headingAccuracy.isFinite &&
+                          position.headingAccuracy <= 45 &&
+                          DateTime.now().difference(position.timestamp).abs() <=
+                              const Duration(seconds: 6)
+                      ? position.heading % 360
+                      : null;
+                  return TrackingMapWidget(
+                    routePoints: state.smoothedRoutePoints.isNotEmpty
+                        ? state.smoothedRoutePoints
+                        : state.routePoints,
+                    routeSegments: state.smoothedRouteSegments.isNotEmpty
+                        ? state.smoothedRouteSegments
+                        : state.routeSegments,
+                    activityType: widget.activityType,
+                    initialPosition: state.initialPosition,
+                    currentLocation:
+                        state.smoothedCurrentLatLng ?? state.currentLatLng,
+                    gpsGapMarker: state.gpsGapMarker,
+                    gpsGapSegments: state.gpsGapSegments,
+                    isGpsSignalWeak: state.isGpsSignalWeak,
+                    headingDegrees: headingDegrees,
+                    followUser: state.followUser,
+                    recenterRequestId: state.recenterRequestId,
+                    showRoute: shouldShowGpsRoute,
+                    avatarImage: avatarImage,
+                    initials: initials,
+                    currentLang: currentLang,
+                    topControlOffset: mapTopControlOffset,
+                    onUserGesturePan: () {
+                      ref
+                          .read(workoutSessionProvider.notifier)
+                          .onUserDraggedMap();
+                    },
+                  );
                 },
               ),
             ),

@@ -133,6 +133,7 @@ class TrackingMapWidget extends StatefulWidget {
   final LatLng? gpsGapMarker;
   final List<GpsGapSegment> gpsGapSegments;
   final bool isGpsSignalWeak;
+  final double? headingDegrees;
   final bool followUser;
   final int recenterRequestId;
   final bool showRoute;
@@ -155,6 +156,7 @@ class TrackingMapWidget extends StatefulWidget {
     this.gpsGapMarker,
     this.gpsGapSegments = const [],
     this.isGpsSignalWeak = false,
+    this.headingDegrees,
     this.followUser = true,
     this.recenterRequestId = 0,
     this.showRoute = true,
@@ -483,13 +485,14 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                       if (markerPos != null)
                         Marker(
                           point: markerPos,
-                          width: 48,
-                          height: 56,
+                          width: 58,
+                          height: 74,
                           alignment: Alignment.bottomCenter,
                           child: _Aetron3DUserAvatarMarker(
                             avatarImage: widget.avatarImage,
                             initials: widget.initials,
                             tiltAnimation: _tiltAnimation,
+                            headingDegrees: widget.headingDegrees,
                           ),
                         ),
                     ],
@@ -517,6 +520,13 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                       isVi: widget.currentLang == AppLanguage.vi,
                       onTap: () => _openMapStylePicker(activeMapType),
                     ),
+                    if (widget.headingDegrees != null) ...[
+                      const SizedBox(height: 10),
+                      _MapDirectionCompass(
+                        headingDegrees: widget.headingDegrees!,
+                        isVi: widget.currentLang == AppLanguage.vi,
+                      ),
+                    ],
                     if (widget.isGpsSignalWeak) ...[
                       const SizedBox(height: 10),
                       const _GpsWeakBadge(),
@@ -961,6 +971,72 @@ class _MapLayerPickerOrb extends StatelessWidget {
   }
 }
 
+class _MapDirectionCompass extends StatelessWidget {
+  const _MapDirectionCompass({
+    required this.headingDegrees,
+    required this.isVi,
+  });
+
+  final double headingDegrees;
+  final bool isVi;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.kinetic;
+    final label = isVi
+        ? 'Hướng di chuyển: ${headingDegrees.round()}°'
+        : 'Travel direction: ${headingDegrees.round()}°';
+
+    return Semantics(
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: IgnorePointer(
+          child: SizedBox.square(
+            key: const Key('record-direction-compass'),
+            dimension: KineticTokens.minTouchTarget,
+            child: Center(
+              child: Container(
+                width: KineticTokens.iconControlVisualSize,
+                height: KineticTokens.iconControlVisualSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.surface1.withValues(alpha: 0.94),
+                  border: Border.all(color: colors.borderSubtle),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: 2,
+                      child: Text(
+                        'N',
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 9,
+                        ),
+                      ),
+                    ),
+                    Transform.rotate(
+                      angle: headingDegrees * math.pi / 180,
+                      child: Icon(
+                        Icons.navigation_rounded,
+                        size: 20,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _MapStylePickerSheet extends StatelessWidget {
   final AppMapType currentType;
   final AppLanguage currentLang;
@@ -1203,11 +1279,13 @@ class _Aetron3DUserAvatarMarker extends StatefulWidget {
   final ImageProvider? avatarImage;
   final String initials;
   final Animation<double>? tiltAnimation;
+  final double? headingDegrees;
 
   const _Aetron3DUserAvatarMarker({
     this.avatarImage,
     required this.initials,
     this.tiltAnimation,
+    this.headingDegrees,
   });
 
   @override
@@ -1300,8 +1378,8 @@ class _Aetron3DUserAvatarMarkerState extends State<_Aetron3DUserAvatarMarker>
     }
 
     return SizedBox(
-      width: 48,
-      height: 56,
+      width: 58,
+      height: 74,
       child: Stack(
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
@@ -1331,6 +1409,19 @@ class _Aetron3DUserAvatarMarkerState extends State<_Aetron3DUserAvatarMarker>
           ),
           // Upright avatar pin pointing directly down at coordinate
           Positioned(bottom: 0, child: standingPin),
+          if (widget.headingDegrees != null)
+            Positioned(
+              top: 0,
+              child: Transform.rotate(
+                angle: widget.headingDegrees! * math.pi / 180,
+                child: Icon(
+                  Icons.navigation_rounded,
+                  color: colors.primary,
+                  size: 22,
+                  shadows: const [Shadow(color: Colors.black87, blurRadius: 5)],
+                ),
+              ),
+            ),
         ],
       ),
     );

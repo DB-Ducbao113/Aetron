@@ -153,6 +153,50 @@ void main() {
       },
     );
 
+    testWidgets('Record map shows movement direction only when provided', (
+      tester,
+    ) async {
+      Widget mapWithHeading(double? heading) => ProviderScope(
+        child: MaterialApp(
+          theme: KineticTheme.darkTheme,
+          home: Scaffold(
+            body: TrackingMapWidget(
+              routePoints: const [],
+              activityType: 'running',
+              initialPosition: const LatLng(10.7769, 106.7009),
+              headingDegrees: heading,
+              showMapTiles: false,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(mapWithHeading(0));
+      expect(find.byKey(const Key('record-direction-compass')), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.label == 'Hướng di chuyển: 0°',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(mapWithHeading(90));
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Semantics &&
+              widget.properties.label == 'Hướng di chuyển: 90°',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(mapWithHeading(null));
+      expect(find.byKey(const Key('record-direction-compass')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
     test(
       'appMapTypeProvider defaults to satellite and persists changes',
       () async {
