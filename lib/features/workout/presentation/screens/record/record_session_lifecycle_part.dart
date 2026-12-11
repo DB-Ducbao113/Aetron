@@ -25,6 +25,44 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
       indoorMode: kIndoorMode,
       recordingSource: _defaultRecordingSource(activityType),
     );
+    _prepareStartRuntime(startPlan, activityType);
+    startupGpsLock = _admitStartupGpsLock(
+      startupGpsLock,
+      startPlan,
+      activityType,
+    );
+    final startupLockPoint = startupGpsLock == null
+        ? null
+        : LatLng(startupGpsLock.latitude, startupGpsLock.longitude);
+
+    _initializeStartState(startPlan, startupGpsLock, startupLockPoint);
+    _startRecordingClocks();
+
+    _processingState = _sessionLifecycle
+        .activate(
+          current: _processingState,
+          recordingSource: startPlan.recordingSource,
+        )
+        .copyWith(
+          elapsedActiveMs: 0,
+          liveCaloriesAvailable:
+              UserProfile.compendiumDistanceMet(activityType: activityType) ==
+              null,
+        );
+    _seedStartupGpsEvidence(startPlan, startupGpsLock, startupLockPoint);
+    _syncLiveActivityState();
+
+    debugPrint(
+      '[Workout] startWorkout $activityType — stride=${stride.toStringAsFixed(2)}m startupLock=${startupLockPoint != null}',
+    );
+
+    _startAcquisitionAfterSessionStart(startPlan);
+  }
+
+  void _prepareStartRuntime(
+    WorkoutSessionStartPlan startPlan,
+    String activityType,
+  ) {
     _resetRuntimeTrackingState();
     _sourceArbiter = AdaptiveSourceArbiter(
       activityType: startPlan.activityType,
@@ -38,7 +76,7 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
       startPlan.activityType,
     );
     _recordingOwnerId = _ref.read(currentUserIdProvider) ?? 'local_user';
-    LocalDB.registerRecording(sessionId);
+    LocalDB.registerRecording(startPlan.sessionId);
     if (kEnableTrajectoryPreprocessing ||
         kEnableTrajectoryPreprocessingShadowMode) {
       _streamingPreprocessor =
@@ -50,6 +88,13 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
             enableShadowMode: kEnableGpsQualityGateShadowMode,
           );
     }
+  }
+
+  Position? _admitStartupGpsLock(
+    Position? startupGpsLock,
+    WorkoutSessionStartPlan startPlan,
+    String activityType,
+  ) {
     // A UI-supplied lock must obey the same admission and freshness bounds as a
     // streamed first fix.
     if (startupGpsLock != null &&
@@ -73,12 +118,16 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
                     )
                     .type !=
                 TrackingGpsDecisionType.seedRoute)) {
-      startupGpsLock = null;
+      return null;
     }
-    final startupLockPoint = startupGpsLock == null
-        ? null
-        : LatLng(startupGpsLock.latitude, startupGpsLock.longitude);
+    return startupGpsLock;
+  }
 
+  void _initializeStartState(
+    WorkoutSessionStartPlan startPlan,
+    Position? startupGpsLock,
+    LatLng? startupLockPoint,
+  ) {
     _processingState = _sessionLifecycle.createInitializingState(
       sessionId: startPlan.sessionId,
       activityType: startPlan.activityType,
@@ -108,6 +157,9 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
         gpsConfidence: GpsConfidence.high,
       );
     }
+  }
+
+  void _startRecordingClocks() {
     // 1. Immediately start stopwatch, UI ticker, calorie and checkpoint timers synchronously
     // so the duration and HUD live metrics are guaranteed to run right away from second 0.
     _stopwatch.reset();
@@ -117,18 +169,13 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     _startTicker();
     _startCalorieTimer();
     _startCheckpointTimer();
+  }
 
-    _processingState = _sessionLifecycle
-        .activate(
-          current: _processingState,
-          recordingSource: startPlan.recordingSource,
-        )
-        .copyWith(
-          elapsedActiveMs: 0,
-          liveCaloriesAvailable:
-              UserProfile.compendiumDistanceMet(activityType: activityType) ==
-              null,
-        );
+  void _seedStartupGpsEvidence(
+    WorkoutSessionStartPlan startPlan,
+    Position? startupGpsLock,
+    LatLng? startupLockPoint,
+  ) {
     if (startupGpsLock != null && startupLockPoint != null) {
       _rawSignalContinuity.observe(startupGpsLock.timestamp);
       _rawSignalContinuity.acknowledgeRouteAnchor();
@@ -168,12 +215,9 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
       );
       _observeGpsMeasurement(startupGpsLock, valid: true);
     }
-    _syncLiveActivityState();
+  }
 
-    debugPrint(
-      '[Workout] startWorkout $activityType — stride=${stride.toStringAsFixed(2)}m startupLock=${startupLockPoint != null}',
-    );
-
+  void _startAcquisitionAfterSessionStart(WorkoutSessionStartPlan startPlan) {
     // 2. Initialize background GPS and step tracking asynchronously without blocking UI timers
     unawaited(_initServicesInBackground(startPlan));
     unawaited(
@@ -315,6 +359,189 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     _syncLiveActivityState();
   }
 
+  Future<void> _freezeStopForPersistence() async {
+    if (_frozenStopState == null &&
+        _processingState.status == RecordingState.active) {
+      final pendingSteps = _ref
+          .read(stepTrackingServiceProvider)
+          .flushPendingWalkingSteps();
+      if (pendingSteps != null) await pendingSteps;
+    }
+    if (_frozenStopState == null) _refreshExperimentalMotion(finish: true);
+    _persistence.seal();
+    if (_frozenStopState == null) {
+      _stopwatch.stop();
+      _pauseStopwatch.stop();
+      _motionAccounting.clearStationaryAnchor();
+      _checkpointTimer?.cancel();
+      _uiTicker?.cancel();
+      _flushRouteBufferToState(force: true);
+      _cancelPauseAutoStopCountdown();
+      final finalDurationSec = math.max(
+        _processingState.durationSeconds,
+        _stopwatch.elapsed.inSeconds,
+      );
+      final finalSplits = _finalizeLapSplits(
+        totalDistanceMeters: _processingState.distanceMeters,
+        finalDurationSec: finalDurationSec,
+      );
+      _frozenWeight = (kg: _weightKg, provenance: _weightProvenance);
+      _processingState = _sessionLifecycle.stopping(
+        _processingState.copyWith(
+          elapsedActiveMs: _stopwatch.elapsedMilliseconds,
+          durationSeconds: finalDurationSec,
+          lapSplits: finalSplits,
+        ),
+      );
+      _stopRequestedAt = _clock.now();
+      _frozenCoverageSnapshot = _motionAccounting.buildSnapshot(
+        elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+        manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
+      );
+      _frozenStopState = _processingState;
+      // Pause shutdown may still be running; do not race sensor operations.
+      await _pauseOperation;
+      try {
+        await _shutdownTrackingInfrastructure();
+      } catch (error, stack) {
+        debugPrint('[Workout] Error shutting down tracking: $error\n$stack');
+      }
+      try {
+        _ref.read(iodControllerProvider.notifier).stopSession();
+      } catch (error, stack) {
+        debugPrint('[Workout] Error stopping IOD: $error\n$stack');
+      }
+    } else {
+      _processingState = _sessionLifecycle.stopping(_frozenStopState!);
+    }
+  }
+
+  WorkoutSessionFinalization _finalizeFrozenStop() {
+    final currentOwnerId = _ref.read(currentUserIdProvider) ?? 'local_user';
+    final resolvedUserId = _recordingOwnerId ??= currentOwnerId;
+    if (resolvedUserId != currentOwnerId) {
+      throw StateError('Recording owner changed before save');
+    }
+
+    final weight = _frozenWeight!;
+    final currentProfile = UserProfile(
+      id: 'active-session',
+      userId: resolvedUserId,
+      weightKg: weight.kg,
+      heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
+      legacyAge: 0,
+      gender: _gender ?? 'male',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+    );
+
+    final frozen = _frozenStopState!;
+    final finalization = _persistence.freezeFinalization(
+      () => _sessionFinalizer.finalize(
+        state: frozen,
+        userId: resolvedUserId,
+        finishedAt: _stopRequestedAt!,
+        caloriesBurned: _computeCalories(
+          distanceMeters: frozen.distanceMeters,
+          durationSec: frozen.durationSeconds,
+        ).value,
+        fallbackStrideLengthMeters: frozen.strideLengthMeters,
+        trackingEngine: _trackingEngine,
+        rawGpsPositions: List<Position>.unmodifiable(_rawGpsPositions),
+        filteredRouteSegments: List<List<LatLng>>.unmodifiable(
+          (frozen.smoothedRouteSegments.isNotEmpty
+                  ? frozen.smoothedRouteSegments
+                  : frozen.routeSegments)
+              .where((segment) => segment.isNotEmpty)
+              .map((segment) => List<LatLng>.unmodifiable(segment)),
+        ),
+        gpsAlgorithm: _gpsSmoothingService.algorithmName,
+        enableTrajectoryReconstruction:
+            kEnableTrajectoryReconstruction && _allowOfflineReconstruction,
+        userProfile: currentProfile,
+        weightProvenance: weight.provenance,
+        motionCoverage: _frozenCoverageSnapshot,
+        distanceLedger: _distanceLedger,
+        motionValidation: _motionValidationSnapshot,
+        motionDistanceSources: Map.unmodifiable(_motionDistanceSources),
+        runningCalibrationReference: _ref
+            .read(androidRunningCalibrationProvider)
+            ?.profile
+            .evidenceRevision,
+        hasUnallocatableLapJump: _hasUnallocatableLapJump,
+      ),
+    );
+
+    return finalization;
+  }
+
+  void _publishFinishedSession(WorkoutSessionFinalization finalization) {
+    final frozen = _frozenStopState!;
+    // 2. IMMEDIATELY transition _processingState to finished so UI navigates to Summary
+    // without waiting on slow network or remote database roundtrips.
+    if (mounted) {
+      final endedState = _sessionLifecycle
+          .finish(
+            current: frozen,
+            caloriesBurned: finalization.caloriesBurned,
+            avgSpeedKmh: finalization.avgSpeedKmh,
+            sessionId: finalization.sessionId,
+            gpsAnalysis: finalization.gpsAnalysis,
+          )
+          .copyWith(
+            distanceMeters:
+                finalization.session.distanceKm == frozen.distanceMeters / 1000
+                ? frozen.distanceMeters
+                : finalization.session.distanceKm * 1000,
+            elapsedActiveMs: frozen.elapsedActiveMs,
+            durationSeconds: finalization.session.durationSec,
+            movingTimeSeconds: finalization.session.movingTimeSec,
+            liveCaloriesAvailable: finalization.caloriesAvailable,
+            stepCount: finalization.session.steps,
+            lapSplits: finalization.session.lapSplits,
+            finalRouteMatchMetricsJson:
+                finalization.session.routeMatchMetricsJson,
+          );
+      _processingState = endedState;
+      try {
+        unawaited(
+          _endLiveActivity(endedState).catchError((
+            Object error,
+            StackTrace stack,
+          ) {
+            debugPrint('[Workout] Live activity end error: $error\n$stack');
+          }),
+        );
+      } catch (e) {
+        debugPrint('[Workout] Live activity end error: $e');
+      }
+    }
+  }
+
+  Future<WorkoutRepository> _persistStoppedSession(
+    WorkoutSessionFinalization finalization,
+  ) async {
+    // 1. Wait for every accepted checkpoint to settle before writing the
+    // immutable final session. A write failure must not mean "finished".
+    final repo = _ref.read(workoutRepositoryProvider);
+    await _recordingCoordinator.drainLocalWrites();
+    await _persistence.saveFinal(
+      (pending) => repo.cacheSessionLocal(pending.session, isSynced: false),
+    );
+    LocalDB.unregisterRecording(finalization.sessionId);
+
+    try {
+      _ref
+          .read(workoutListProvider.notifier)
+          .insertLocalSession(finalization.session);
+    } catch (error, stack) {
+      // History presentation is not the durability acknowledgement.
+      debugPrint('[Workout] History refresh failed: $error\n$stack');
+    }
+
+    return repo;
+  }
+
   Future<void> _stopWorkoutInternal() async {
     if (_isStopping) {
       debugPrint('[Workout] stopWorkout ignored — stop already in progress');
@@ -331,174 +558,13 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     _recordingKeepAlive ??= _ref.keepAlive();
 
     try {
-      if (_frozenStopState == null &&
-          _processingState.status == RecordingState.active) {
-        final pendingSteps = _ref
-            .read(stepTrackingServiceProvider)
-            .flushPendingWalkingSteps();
-        if (pendingSteps != null) await pendingSteps;
-      }
-      if (_frozenStopState == null) _refreshExperimentalMotion(finish: true);
-      _persistence.seal();
-      if (_frozenStopState == null) {
-        _stopwatch.stop();
-        _pauseStopwatch.stop();
-        _motionAccounting.clearStationaryAnchor();
-        _checkpointTimer?.cancel();
-        _uiTicker?.cancel();
-        _flushRouteBufferToState(force: true);
-        _cancelPauseAutoStopCountdown();
-        final finalDurationSec = math.max(
-          _processingState.durationSeconds,
-          _stopwatch.elapsed.inSeconds,
-        );
-        final finalSplits = _finalizeLapSplits(
-          totalDistanceMeters: _processingState.distanceMeters,
-          finalDurationSec: finalDurationSec,
-        );
-        _frozenWeight = (kg: _weightKg, provenance: _weightProvenance);
-        _processingState = _sessionLifecycle.stopping(
-          _processingState.copyWith(
-            elapsedActiveMs: _stopwatch.elapsedMilliseconds,
-            durationSeconds: finalDurationSec,
-            lapSplits: finalSplits,
-          ),
-        );
-        _stopRequestedAt = _clock.now();
-        _frozenCoverageSnapshot = _motionAccounting.buildSnapshot(
-          elapsedActiveUs: _stopwatch.elapsedMicroseconds,
-          manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
-        );
-        _frozenStopState = _processingState;
-        // Pause shutdown may still be running; do not race sensor operations.
-        await _pauseOperation;
-        try {
-          await _shutdownTrackingInfrastructure();
-        } catch (error, stack) {
-          debugPrint('[Workout] Error shutting down tracking: $error\n$stack');
-        }
-        try {
-          _ref.read(iodControllerProvider.notifier).stopSession();
-        } catch (error, stack) {
-          debugPrint('[Workout] Error stopping IOD: $error\n$stack');
-        }
-      } else {
-        _processingState = _sessionLifecycle.stopping(_frozenStopState!);
-      }
+      await _freezeStopForPersistence();
 
-      final currentOwnerId = _ref.read(currentUserIdProvider) ?? 'local_user';
-      final resolvedUserId = _recordingOwnerId ??= currentOwnerId;
-      if (resolvedUserId != currentOwnerId) {
-        throw StateError('Recording owner changed before save');
-      }
+      final finalization = _finalizeFrozenStop();
 
-      final weight = _frozenWeight!;
-      final currentProfile = UserProfile(
-        id: 'active-session',
-        userId: resolvedUserId,
-        weightKg: weight.kg,
-        heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
-        legacyAge: 0,
-        gender: _gender ?? 'male',
-        createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
-      );
+      final repo = await _persistStoppedSession(finalization);
 
-      final frozen = _frozenStopState!;
-      final finalization = _persistence.freezeFinalization(
-        () => _sessionFinalizer.finalize(
-          state: frozen,
-          userId: resolvedUserId,
-          finishedAt: _stopRequestedAt!,
-          caloriesBurned: _computeCalories(
-            distanceMeters: frozen.distanceMeters,
-            durationSec: frozen.durationSeconds,
-          ).value,
-          fallbackStrideLengthMeters: frozen.strideLengthMeters,
-          trackingEngine: _trackingEngine,
-          rawGpsPositions: List<Position>.unmodifiable(_rawGpsPositions),
-          filteredRouteSegments: List<List<LatLng>>.unmodifiable(
-            (frozen.smoothedRouteSegments.isNotEmpty
-                    ? frozen.smoothedRouteSegments
-                    : frozen.routeSegments)
-                .where((segment) => segment.isNotEmpty)
-                .map((segment) => List<LatLng>.unmodifiable(segment)),
-          ),
-          gpsAlgorithm: _gpsSmoothingService.algorithmName,
-          enableTrajectoryReconstruction:
-              kEnableTrajectoryReconstruction && _allowOfflineReconstruction,
-          userProfile: currentProfile,
-          weightProvenance: weight.provenance,
-          motionCoverage: _frozenCoverageSnapshot,
-          distanceLedger: _distanceLedger,
-          motionValidation: _motionValidationSnapshot,
-          motionDistanceSources: Map.unmodifiable(_motionDistanceSources),
-          runningCalibrationReference: _ref
-              .read(androidRunningCalibrationProvider)
-              ?.profile
-              .evidenceRevision,
-          hasUnallocatableLapJump: _hasUnallocatableLapJump,
-        ),
-      );
-
-      // 1. Wait for every accepted checkpoint to settle before writing the
-      // immutable final session. A write failure must not mean "finished".
-      final repo = _ref.read(workoutRepositoryProvider);
-      await _recordingCoordinator.drainLocalWrites();
-      await _persistence.saveFinal(
-        (pending) => repo.cacheSessionLocal(pending.session, isSynced: false),
-      );
-      LocalDB.unregisterRecording(finalization.sessionId);
-
-      try {
-        _ref
-            .read(workoutListProvider.notifier)
-            .insertLocalSession(finalization.session);
-      } catch (error, stack) {
-        // History presentation is not the durability acknowledgement.
-        debugPrint('[Workout] History refresh failed: $error\n$stack');
-      }
-
-      // 2. IMMEDIATELY transition _processingState to finished so UI navigates to Summary
-      // without waiting on slow network or remote database roundtrips.
-      if (mounted) {
-        final endedState = _sessionLifecycle
-            .finish(
-              current: frozen,
-              caloriesBurned: finalization.caloriesBurned,
-              avgSpeedKmh: finalization.avgSpeedKmh,
-              sessionId: finalization.sessionId,
-              gpsAnalysis: finalization.gpsAnalysis,
-            )
-            .copyWith(
-              distanceMeters:
-                  finalization.session.distanceKm ==
-                      frozen.distanceMeters / 1000
-                  ? frozen.distanceMeters
-                  : finalization.session.distanceKm * 1000,
-              elapsedActiveMs: frozen.elapsedActiveMs,
-              durationSeconds: finalization.session.durationSec,
-              movingTimeSeconds: finalization.session.movingTimeSec,
-              liveCaloriesAvailable: finalization.caloriesAvailable,
-              stepCount: finalization.session.steps,
-              lapSplits: finalization.session.lapSplits,
-              finalRouteMatchMetricsJson:
-                  finalization.session.routeMatchMetricsJson,
-            );
-        _processingState = endedState;
-        try {
-          unawaited(
-            _endLiveActivity(endedState).catchError((
-              Object error,
-              StackTrace stack,
-            ) {
-              debugPrint('[Workout] Live activity end error: $error\n$stack');
-            }),
-          );
-        } catch (e) {
-          debugPrint('[Workout] Live activity end error: $e');
-        }
-      }
+      _publishFinishedSession(finalization);
 
       // 3. Asynchronously synchronize remotely in the background without blocking UI
       unawaited(
