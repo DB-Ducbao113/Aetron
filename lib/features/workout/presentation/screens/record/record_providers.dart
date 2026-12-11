@@ -167,7 +167,7 @@ final recordEnvironmentControllerFactoryProvider =
 
 // One production factory; replay tests may select an existing comparator.
 final gpsSmoothingFactoryProvider =
-    Provider<GpsSmoothingService Function(String)>(
+    Provider<RecordGpsFilterPort Function(String)>(
       (ref) => GpsSmoothingService.forActivity,
     );
 
@@ -204,7 +204,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   final Ref _ref;
   final WorkoutRecordingCoordinator _recordingCoordinator;
   final WorkoutTrackingEngine _trackingEngine = const WorkoutTrackingEngine();
-  GpsSmoothingService _gpsSmoothingService = GpsSmoothingService();
+  RecordGpsFilterPort _gpsSmoothingService = GpsSmoothingService();
   final WorkoutSessionFinalizer _sessionFinalizer;
   final WorkoutSessionLifecyclePort _sessionLifecycle;
   final WorkoutSensorBootstrapper _sensorBootstrapper =

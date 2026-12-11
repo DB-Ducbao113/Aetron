@@ -38,7 +38,40 @@ class GpsSmoothingUpdate {
   });
 }
 
-class GpsSmoothingService {
+/// Causal filter contract used by Record; independent implementations must
+/// preserve the distinction between measured fixes and predict-only states.
+abstract interface class RecordGpsFilterPort {
+  GpsFilterAlgorithm get algorithm;
+  String get algorithmName;
+  bool get usesP02BearingLedger;
+  bool get usesSelectedDistance;
+
+  void reset();
+  void seedAnchor({
+    required LatLng point,
+    double accuracyMeters = 5.0,
+    double speedMs = 0.0,
+    double? headingDeg,
+  });
+
+  GpsSmoothingUpdate smoothAcceptedPoint({
+    required String activityType,
+    required LatLng acceptedPoint,
+    required LatLng? previousAcceptedPoint,
+    required LatLng? previousSmoothedPoint,
+    required LatLng? lastSmoothedRoutePoint,
+    required double accuracyMeters,
+    required double speedMs,
+    double? speedAccuracyMs,
+    required double timeDeltaSec,
+    required double gpsGapDurationSec,
+    double? sensorHeadingDeg,
+    bool resetAnchor = false,
+  });
+}
+
+class GpsSmoothingService implements RecordGpsFilterPort {
+  @override
   final GpsFilterAlgorithm algorithm;
   final ExtendedKalmanFilter _ekf;
   final IGnssCorrectionEngine? _gnssCorrectionEngine;
@@ -47,12 +80,14 @@ class GpsSmoothingService {
   final bool _p02BearingLedger;
 
   /// P02 uses the exclusive live-distance ledger.
+  @override
   bool get usesP02BearingLedger =>
       _p02BearingLedger &&
       algorithm == GpsFilterAlgorithm.ekf4State &&
       enableGnssCorrection;
 
   final _comparators = GpsReferenceComparators();
+  @override
   bool get usesSelectedDistance =>
       usesP02BearingLedger ||
       algorithm == GpsFilterAlgorithm.caramaschi1d ||
@@ -153,6 +188,7 @@ class GpsSmoothingService {
   }
 
   /// Human-readable identifier of the active smoothing algorithm.
+  @override
   String get algorithmName => switch (algorithm) {
     GpsFilterAlgorithm.caramaschi1d => 'caramaschi_1d_causal_adaptation_v1',
     GpsFilterAlgorithm.adaptiveIirSpeed => 'adaptive_iir_speed_butterworth_v1',
@@ -176,6 +212,7 @@ class GpsSmoothingService {
 
   /// Seeds active filter state at an admitted initial or reset GPS anchor.
   /// Reanchor only admitted observations; comparator state is isolated.
+  @override
   void seedAnchor({
     required LatLng point,
     double accuracyMeters = 5.0,
@@ -192,6 +229,7 @@ class GpsSmoothingService {
     );
   }
 
+  @override
   void reset() {
     _bearingAnchorPoint = null;
     if (_comparators.reset(algorithm)) return;
@@ -201,6 +239,7 @@ class GpsSmoothingService {
     }
   }
 
+  @override
   GpsSmoothingUpdate smoothAcceptedPoint({
     required String activityType,
     required LatLng acceptedPoint,

@@ -4,6 +4,7 @@ import 'package:fitness_exercise_application/features/profile/domain/entities/us
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_observation_policy.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_lap_tracker.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_step_observation_policy.dart';
@@ -59,6 +60,52 @@ final class _ReplacementSensorPort implements WorkoutSensorPort {
   // have dedicated stream/cancellation tests before a replacement ships.
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final class _AlternativeGpsFilter implements RecordGpsFilterPort {
+  int applied = 0;
+
+  @override
+  GpsFilterAlgorithm get algorithm => GpsFilterAlgorithm.acceptedGnss;
+  @override
+  String get algorithmName => 'test_accepted_gnss';
+  @override
+  bool get usesP02BearingLedger => false;
+  @override
+  bool get usesSelectedDistance => false;
+  @override
+  void reset() => applied = 0;
+  @override
+  void seedAnchor({
+    required LatLng point,
+    double accuracyMeters = 5,
+    double speedMs = 0,
+    double? headingDeg,
+  }) => applied = 0;
+
+  @override
+  GpsSmoothingUpdate smoothAcceptedPoint({
+    required String activityType,
+    required LatLng acceptedPoint,
+    required LatLng? previousAcceptedPoint,
+    required LatLng? previousSmoothedPoint,
+    required LatLng? lastSmoothedRoutePoint,
+    required double accuracyMeters,
+    required double speedMs,
+    double? speedAccuracyMs,
+    required double timeDeltaSec,
+    required double gpsGapDurationSec,
+    double? sensorHeadingDeg,
+    bool resetAnchor = false,
+  }) {
+    applied++;
+    return GpsSmoothingUpdate(
+      smoothedPoint: acceptedPoint,
+      shouldAppendRoutePoint: true,
+      isStationary: false,
+      confidence: GpsConfidence.high,
+    );
+  }
 }
 
 final class _CheckpointRepository extends Fake implements WorkoutRepository {
@@ -290,6 +337,35 @@ void main() {
     expect(container.read(recordLapProcessorFactoryProvider)(), same(lap));
     expect(container.read(recordCalorieCalculatorProvider), same(calorie));
     expect(container.read(recordSensorControllerProvider), same(sensor));
+  });
+
+  test('GPS filter algorithm can be replaced through the Record port', () {
+    final replacement = _AlternativeGpsFilter();
+    final container = ProviderContainer(
+      overrides: [
+        gpsSmoothingFactoryProvider.overrideWithValue(
+          (activity) => replacement,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final port = container.read(gpsSmoothingFactoryProvider)('Walking');
+    expect(port, same(replacement));
+    final result = port.smoothAcceptedPoint(
+      activityType: 'walking',
+      acceptedPoint: const LatLng(10, 106),
+      previousAcceptedPoint: null,
+      previousSmoothedPoint: null,
+      lastSmoothedRoutePoint: null,
+      accuracyMeters: 5,
+      speedMs: 0,
+      timeDeltaSec: 1,
+      gpsGapDurationSec: 0,
+    );
+    expect(result.isMeasurementApplied, isTrue);
+    expect(replacement.applied, 1);
+    port.reset();
+    expect(replacement.applied, 0);
   });
 
   test('lifecycle policy is replaceable and preserves other metrics', () {
