@@ -44,7 +44,7 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     );
     if (recoveryReason != null) {
       debugPrint('[Workout] GPS recovery succeeded with verified fix');
-      _logGpsHealthEvent(
+      _gpsDiagnostics.logHealthEvent(
         eventType: kGpsRecoverySucceededEvent,
         message: kGpsRecoverySucceededMessage,
         reason: recoveryReason,
@@ -147,63 +147,32 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     LatLng livePoint,
     String rawGpsDeviceSource,
   ) {
-    final rawSample = TrajectoryRawSample(
-      index: _gpsEvidence.nextSequence(),
-      timestamp: position.timestamp,
-      point: livePoint,
-      altitudeMeters: position.altitude,
-      sensorSpeedMs: position.speed,
-      accuracyMeters: position.accuracy,
-      sensorHeadingDeg: position.heading,
-      deviceSource: rawGpsDeviceSource,
-    );
-
-    final legacyDecision = _trackingEngine.evaluateGpsUpdate(
-      position: position,
-      activityType: _processingState.activityType,
-      routePoints: _gpsPipeline.routePoints,
-      currentLatLng: _processingState.currentLatLng,
-      distanceAnchorPoint: _gpsTimeline.distanceAnchor,
-      lastAcceptedPositionTime: _gpsTimeline.lastAcceptedCapture,
-      rawGpsGapDurationSec: _rawSignalContinuity.pendingGapDurationSec,
-      shouldResetAnchorOnResume: _gpsTimeline.needsAnchorReset,
-      wasGpsSignalWeak: _processingState.isGpsSignalWeak,
-      debugLocationMode: kDebugLocationMode,
-      usesSpeedDistance:
-          _gpsSmoothingService.algorithm == GpsFilterAlgorithm.adaptiveIirSpeed,
-    );
-
-    ProcessedTrajectoryPoint? processedSample;
-    // Do not let a sensor-invalid starter poison the stateful preprocessor,
-    // even though the final route decision would already reject that fix.
-    final hardSensorRejection =
-        legacyDecision.outcome == GpsPointOutcome.hardRejected &&
-        (legacyDecision.reason == GpsRejectReason.gpsSpeedHardSpike ||
-            legacyDecision.reason == GpsRejectReason.lowAccuracy);
-    if (_gpsEvidence.hasStreamingProcessor && !hardSensorRejection) {
-      processedSample = _gpsEvidence.process(rawSample);
-    }
-
-    if (kEnableTrajectoryPreprocessingShadowMode && processedSample != null) {
-      _logTrajectoryPreprocessingShadow(
-        index: rawSample.index,
-        legacyDecision: legacyDecision,
-        processed: processedSample,
-      );
-    }
-
-    final TrackingGpsDecision decision;
-    if (kEnableTrajectoryPreprocessing && processedSample != null) {
-      decision = _trackingEngine.resolveTrajectoryPreprocessingDecision(
-        legacyDecision: legacyDecision,
-        processedSample: processedSample,
+    final decision = _gpsEvaluator.evaluate(
+      input: RecordGpsEvaluationInput(
+        position: position,
         livePoint: livePoint,
+        rawDeviceSource: rawGpsDeviceSource,
+        activityType: _processingState.activityType,
+        routePoints: _gpsPipeline.routePoints,
+        currentPoint: _processingState.currentLatLng,
+        distanceAnchor: _gpsTimeline.distanceAnchor,
+        lastAcceptedCapture: _gpsTimeline.lastAcceptedCapture,
         pendingGapDurationSec: _rawSignalContinuity.pendingGapDurationSec,
-      );
-    } else {
-      decision = legacyDecision;
-    }
-
+        resetAnchor: _gpsTimeline.needsAnchorReset,
+        signalWeak: _processingState.isGpsSignalWeak,
+        algorithm: _gpsSmoothingService.algorithm,
+        debugLocationMode: kDebugLocationMode,
+        enablePreprocessing: kEnableTrajectoryPreprocessing,
+        shadowPreprocessing: kEnableTrajectoryPreprocessingShadowMode,
+      ),
+      evidence: _gpsEvidence,
+      onShadow: (index, legacy, processed) =>
+          _gpsDiagnostics.logTrajectoryPreprocessingShadow(
+            index: index,
+            legacyDecision: legacy,
+            processed: processed,
+          ),
+    );
     _processingState = _processingState.copyWith(
       currentLatLng: decision.previewPoint,
     );
@@ -212,7 +181,6 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       decision: decision,
       detail: decision.skipReason ?? 'accepted',
     );
-
     return decision;
   }
 
@@ -580,14 +548,24 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
       legacySegmentMeters: segmentMeters,
       speedDistanceMeters: smoothingUpdate.speedDistanceMeters,
     );
-    final credit = _creditAcceptedGpsEdge(
-      position: position,
-      proposedMeters: distanceDelta,
-      breakRoute: shouldBreakRouteForDisplay,
-      gpsGapDurationSec: gpsGapDurationSec,
-      smoothingUpdate: smoothingUpdate,
-      recoveringFromSteps: recoveringFromSteps,
-      precedingStationaryFix: precedingStationaryFix,
+    final credit = _gpsCredit.credit(
+      request: RecordGpsCreditRequest(
+        position: position,
+        proposedMeters: distanceDelta,
+        breakRoute: shouldBreakRouteForDisplay,
+        gpsGapDurationSec: gpsGapDurationSec,
+        speedDistanceMeters: smoothingUpdate.speedDistanceMeters,
+        recoveringFromSteps: recoveringFromSteps,
+        precedingStationaryFix: precedingStationaryFix,
+        lastAcceptedCapture: _gpsTimeline.lastAcceptedCapture,
+        rawGapDurationSec: _rawSignalContinuity.pendingGapDurationSec,
+        activityType: _processingState.activityType,
+        algorithm: _gpsSmoothingService.algorithm,
+        usesSelectedDistance: _gpsSmoothingService.usesSelectedDistance,
+        startedAt: _processingState.startedAt,
+        receivedAt: _clock.now(),
+      ),
+      ledger: _distanceLedger,
     );
     distanceDelta = credit.distanceMeters;
     shouldBreakRouteForDisplay = credit.breakRoute;
@@ -686,81 +664,6 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     );
   }
 
-  ({DateTime receivedAt, double distanceMeters, bool breakRoute})
-  _creditAcceptedGpsEdge({
-    required Position position,
-    required double proposedMeters,
-    required bool breakRoute,
-    required double gpsGapDurationSec,
-    required GpsSmoothingUpdate smoothingUpdate,
-    required bool recoveringFromSteps,
-    required DateTime? precedingStationaryFix,
-  }) {
-    var distanceDelta = proposedMeters;
-    var shouldBreakRouteForDisplay = breakRoute;
-    final captureReceipt = _clock.now();
-    final ledger = _distanceLedger;
-    final origin = _processingState.startedAt;
-    if (ledger != null && origin != null) {
-      final previousCapture = _gpsTimeline.lastAcceptedCapture;
-      // A recovery fix only anchors the next GPS-owned interval.
-      if (recoveringFromSteps) {
-        ledger.updateSources(
-          atUs: captureReceipt.difference(origin).inMicroseconds,
-          gpsAvailable: true,
-          motionAvailable: false,
-        );
-      }
-      final credited =
-          !shouldBreakRouteForDisplay &&
-          gpsGapDurationSec == 0 &&
-          (_gpsSmoothingService.algorithm !=
-                  GpsFilterAlgorithm.adaptiveIirSpeed ||
-              smoothingUpdate.speedDistanceMeters != null) &&
-          previousCapture != null &&
-          ledger.credit(
-            DistanceSource.gps,
-            startUs: previousCapture.difference(origin).inMicroseconds,
-            endUs: position.timestamp.difference(origin).inMicroseconds,
-            meters: distanceDelta,
-            accuracyMeters: position.accuracy,
-            continuousCapture: _rawSignalContinuity.pendingGapDurationSec == 0,
-            // A frozen accepted anchor may predate intervening zero-speed
-            // fixes. Preserve the measured displacement, but never use that
-            // entire interval as continuous positive locomotion evidence.
-            supported:
-                distanceDelta == 0 ||
-                precedingStationaryFix == null ||
-                !precedingStationaryFix.isAfter(previousCapture),
-            measuredSpeedMs:
-                position.speedAccuracy.isFinite &&
-                    position.speedAccuracy > 0 &&
-                    position.speedAccuracy <=
-                        KinematicLimits.forActivity(
-                          _processingState.activityType,
-                        ).maxSpeedMs &&
-                    position.speed.isFinite &&
-                    position.speed >= 0
-                ? position.speed
-                : null,
-            receivedAtUs: captureReceipt.difference(origin).inMicroseconds,
-          );
-      if (!credited) {
-        distanceDelta = 0;
-        // A rejected capture span must also break the stored display geometry.
-        // It cannot create a chord which the canonical ledger did not own.
-        if (_gpsSmoothingService.usesSelectedDistance) {
-          shouldBreakRouteForDisplay = true;
-        }
-      }
-    }
-    return (
-      receivedAt: captureReceipt,
-      distanceMeters: distanceDelta,
-      breakRoute: shouldBreakRouteForDisplay,
-    );
-  }
-
   void _recordGpsDecision({
     required Position position,
     required TrackingGpsDecision decision,
@@ -770,15 +673,5 @@ extension _RecordGpsProcessing on WorkoutSessionNotifier {
     decision: decision,
     detail: detail,
     previousAcceptedPositionTime: _gpsTimeline.lastAcceptedCapture,
-  );
-
-  void _logTrajectoryPreprocessingShadow({
-    required int index,
-    required TrackingGpsDecision legacyDecision,
-    required ProcessedTrajectoryPoint processed,
-  }) => _gpsDiagnostics.logTrajectoryPreprocessingShadow(
-    index: index,
-    legacyDecision: legacyDecision,
-    processed: processed,
   );
 }

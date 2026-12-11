@@ -17,10 +17,13 @@ import 'package:fitness_exercise_application/features/workout/domain/services/re
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_motion_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evidence.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evaluator.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_credit.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_distance_proposal.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_lap_tracker.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_observation_policy.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_step_observation_policy.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/record_step_preflight.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_source_arbiter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_raw_signal_continuity.dart';
@@ -29,11 +32,16 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gp
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_environment_controller.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_environment_feature.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_motion_evidence_validator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_gps_recovery_controller.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_sensor_bootstrapper.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_sensor_controller.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_sensor_subscriptions.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_finalizer.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_session_finalization_composer.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_gps_diagnostics.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_calorie_calculator.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_checkpoint_store.dart';
@@ -61,8 +69,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 
-part 'record_gps_log_part.dart';
-part 'record_environment_part.dart';
 part 'record_runtime_reset_part.dart';
 part 'record_sensor_lifecycle_part.dart';
 part 'record_session_lifecycle_part.dart';
@@ -143,10 +149,21 @@ final recordGpsObservationPolicyProvider = Provider<RecordGpsObservationPolicy>(
   (ref) => const DefaultRecordGpsObservationPolicy(),
 );
 
+final recordGpsEvaluatorProvider = Provider<RecordGpsEvaluationPort>(
+  (ref) => const DefaultRecordGpsEvaluator(),
+);
+final recordGpsCreditProvider = Provider<RecordGpsCreditPort>(
+  (ref) => const DefaultRecordGpsCredit(),
+);
+
 final recordStepObservationPolicyProvider =
     Provider<RecordStepObservationPolicy>(
       (ref) => const DefaultRecordStepObservationPolicy(),
     );
+
+final recordStepPreflightProvider = Provider<RecordStepPreflightPort>(
+  (ref) => const DefaultRecordStepPreflight(),
+);
 
 final recordSessionLifecycleProvider = Provider<WorkoutSessionLifecyclePort>(
   (ref) => const WorkoutSessionLifecycle(),
@@ -213,27 +230,82 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   final WorkoutTrackingEngine _trackingEngine = const WorkoutTrackingEngine();
   RecordGpsFilterPort _gpsSmoothingService = GpsSmoothingService();
   final WorkoutSessionFinalizer _sessionFinalizer;
+  late final RecordSessionFinalizationComposer _finalizationComposer =
+      RecordSessionFinalizationComposer(_sessionFinalizer);
   final WorkoutSessionLifecyclePort _sessionLifecycle;
   final WorkoutSensorBootstrapper _sensorBootstrapper =
       const WorkoutSensorBootstrapper();
   final WorkoutSensorPort _sensorController;
+  late final RecordSensorSubscriptions _subscriptions =
+      RecordSensorSubscriptions(_sensorController);
   final RecordCheckpointStore _checkpointStore;
   final RecordRemoteSessionSync _remoteSessionSync;
   final RecordDistanceStateReducer _distanceStateReducer;
   final WorkoutEnvironmentController _environmentController;
+  late final RecordEnvironmentFeature _environmentFeature =
+      RecordEnvironmentFeature(
+        readState: () => _processingState,
+        publish: _commitSessionState,
+        now: _clock.now,
+        isMounted: () => mounted,
+        motionAvailable: () => _hasMotionDistance,
+        arbiter: () => _sourceArbiter,
+        gpsFilter: () => _gpsSmoothingService,
+        controller: _environmentController,
+        requestGpsAnchorReset: _gpsTimeline.requestAnchorReset,
+        speedWindow: _speedWindow,
+        refreshIndoorWatchdog: _refreshIndoorWatchdog,
+      );
   final WorkoutSessionStarter _sessionStarter = const WorkoutSessionStarter();
   final RecordLapProcessor _lapTracker;
   final RecordCalorieCalculator _calorieCalculator;
   final RecordGpsObservationPolicy _gpsObservationPolicy;
+  final RecordGpsEvaluationPort _gpsEvaluator;
+  final RecordGpsCreditPort _gpsCredit;
   final RecordStepObservationPolicy _stepObservationPolicy;
+  final RecordStepPreflightPort _stepPreflight;
+  late final RecordGpsRecoveryController _gpsRecovery =
+      RecordGpsRecoveryController(
+        timeline: _gpsTimeline,
+        now: _clock.now,
+        canRun: () =>
+            mounted &&
+            !_isStopping &&
+            _processingState.status == RecordingState.active,
+        isMounted: () => mounted,
+        startedAt: () => _processingState.startedAt,
+        lastRawCapture: () => _rawSignalContinuity.lastRawFixTimestamp,
+        readRescueFix: () => _ref
+            .read(locationTrackingServiceProvider)
+            .getCurrentPositionWithTimeout(timeout: const Duration(seconds: 4)),
+        onRescueFix: _onPosition,
+        cancelStream: _subscriptions.cancelGpsStream,
+        subscribe: _subscribeRecoveredGpsStream,
+        onStart: (reason) => _gpsDiagnostics.logHealthEvent(
+          eventType: kGpsRecoveryStartedEvent,
+          message: kGpsRecoveryStartedMessage,
+          reason: reason,
+        ),
+        onFailure: (reason, error) => _gpsDiagnostics.logHealthEvent(
+          eventType: kGpsRecoveryFailedEvent,
+          message: kGpsRecoveryFailedMessage,
+          reason: reason,
+          logLevel: 'error',
+          error: error,
+        ),
+      );
 
-  // Subscriptions
-  StreamSubscription<Position>? _locationSub;
-  StreamSubscription<dynamic>? _stepSub;
-  StreamSubscription<MotionSensorObservation>? _motionSub;
   late final _stepMotionGate = StepMotionGate(
     experimentalPolicy: _ref.read(experimentalMotionPolicyProvider),
   );
+  late final RecordMotionEvidencePort _motionEvidenceValidator =
+      RecordMotionEvidenceValidator(
+        accounting: _motionAccounting,
+        coordinator: _recordingCoordinator,
+        timeline: _motionTimeline,
+        gate: _stepMotionGate,
+        gpsSupportsMotion: _hasGpsMotionSupport,
+      );
 
   bool _hasGpsMotionSupport(DateTime start, DateTime end) {
     final origin = state.startedAt;
@@ -385,6 +457,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   late final RecordGpsDiagnostics _gpsDiagnostics = RecordGpsDiagnostics(
     coordinator: _recordingCoordinator,
     pipeline: _gpsPipeline,
+    session: () => _processingState,
+    lastGpsReceived: () => _gpsTimeline.lastReceivedAt,
+    now: _clock.now,
   );
   late final RecordLiveActivityPublisher _liveActivityPublisher =
       RecordLiveActivityPublisher(_ref);
@@ -396,7 +471,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _lapTracker = _ref.read(recordLapProcessorFactoryProvider)(),
       _calorieCalculator = _ref.read(recordCalorieCalculatorProvider),
       _gpsObservationPolicy = _ref.read(recordGpsObservationPolicyProvider),
+      _gpsEvaluator = _ref.read(recordGpsEvaluatorProvider),
+      _gpsCredit = _ref.read(recordGpsCreditProvider),
       _stepObservationPolicy = _ref.read(recordStepObservationPolicyProvider),
+      _stepPreflight = _ref.read(recordStepPreflightProvider),
       _sessionFinalizer = _ref.read(recordSessionFinalizerProvider),
       _sessionLifecycle = _ref.read(recordSessionLifecycleProvider),
       _sensorController = _ref.read(recordSensorControllerProvider),
@@ -586,6 +664,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _onEnvironmentChanged(event);
   }
 
+  void _ingestIodEnvironmentSample(IodState iod) =>
+      _environmentFeature.ingestIod(iod);
+
+  void _onEnvironmentChanged(ClassifierEvent event) =>
+      _environmentFeature.onClassifierEvent(event);
+
+  void _reconcileDistanceSource() => _environmentFeature.reconcile();
+
   // GPS updates
 
   // Step updates
@@ -630,9 +716,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _stopwatch.stop();
     _pauseStopwatch.stop();
     _timers.cancelAll();
-    _locationSub?.cancel();
-    _stepSub?.cancel();
-    _motionSub?.cancel();
+    _subscriptions.dispose();
     unawaited(_environmentController.stop());
     _recordingCoordinator.dispose();
     super.dispose();

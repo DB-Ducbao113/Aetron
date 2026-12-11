@@ -233,8 +233,8 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     // 3. Supply current IOD sensor epochs to the rule-based environment
     // classifier. Prediction/model output cannot override the canonical hint.
     if (startPlan.activityType.toLowerCase() != 'cycling') {
-      unawaited(_motionSub?.cancel());
-      _motionSub = _ref.read(iodAcquisitionServiceProvider).motionStream.listen(
+      _subscriptions.listenToMotion(
+        _ref.read(iodAcquisitionServiceProvider).motionStream,
         (sample) {
           if (_processingState.status == RecordingState.active &&
               !sample.timestamp.isBefore(
@@ -299,11 +299,7 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     final pause = () async {
       try {
         final locationService = _ref.read(locationTrackingServiceProvider);
-        await _sensorController.stopGpsTracking(
-          locationService: locationService,
-          subscription: _locationSub,
-        );
-        _locationSub = null;
+        await _subscriptions.stopGps(locationService);
         final stepService = _ref.read(stepTrackingServiceProvider);
         _sensorController.pauseStepTracking(stepService);
       } catch (error, stack) {
@@ -425,20 +421,9 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
     }
 
     final weight = _frozenWeight!;
-    final currentProfile = UserProfile(
-      id: 'active-session',
-      userId: resolvedUserId,
-      weightKg: weight.kg,
-      heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
-      legacyAge: 0,
-      gender: _gender ?? 'male',
-      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-      updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
-    );
-
     final frozen = _frozenStopState!;
     final finalization = _persistence.freezeFinalization(
-      () => _sessionFinalizer.finalize(
+      () => _finalizationComposer.compose(
         state: frozen,
         userId: resolvedUserId,
         finishedAt: _stopRequestedAt!,
@@ -446,25 +431,19 @@ extension _RecordSessionLifecycle on WorkoutSessionNotifier {
           distanceMeters: frozen.distanceMeters,
           durationSec: frozen.durationSeconds,
         ).value,
-        fallbackStrideLengthMeters: frozen.strideLengthMeters,
+        weightKg: weight.kg,
+        heightCm: _heightCm,
+        gender: _gender,
+        weightProvenance: weight.provenance,
         trackingEngine: _trackingEngine,
         rawGpsPositions: _gpsEvidence.snapshot(),
-        filteredRouteSegments: List<List<LatLng>>.unmodifiable(
-          (frozen.smoothedRouteSegments.isNotEmpty
-                  ? frozen.smoothedRouteSegments
-                  : frozen.routeSegments)
-              .where((segment) => segment.isNotEmpty)
-              .map((segment) => List<LatLng>.unmodifiable(segment)),
-        ),
         gpsAlgorithm: _gpsSmoothingService.algorithmName,
-        enableTrajectoryReconstruction:
+        reconstructTrajectory:
             kEnableTrajectoryReconstruction && _allowOfflineReconstruction,
-        userProfile: currentProfile,
-        weightProvenance: weight.provenance,
         motionCoverage: _frozenCoverageSnapshot,
         distanceLedger: _distanceLedger,
         motionValidation: _motionValidationSnapshot,
-        motionDistanceSources: Map.unmodifiable(_motionDistanceSources),
+        motionDistanceSources: _motionDistanceSources,
         runningCalibrationReference: _ref
             .read(androidRunningCalibrationProvider)
             ?.profile

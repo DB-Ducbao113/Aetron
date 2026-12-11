@@ -75,14 +75,13 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
     }
 
     try {
-      await _locationSub?.cancel();
-      _locationSub = await _sensorController.startGpsTracking(
+      await _subscriptions.replaceGps(
         locationService: locationService,
         activityType: activityType,
         onPosition: _onPosition,
         onError: (error, stackTrace) {
           debugPrint('[Workout] GPS stream error: $error');
-          _logGpsHealthEvent(
+          _gpsDiagnostics.logHealthEvent(
             eventType: kGpsStreamErrorEvent,
             message: kGpsStreamErrorMessage,
             reason: 'stream_error',
@@ -93,7 +92,7 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
         },
         onDone: () {
           debugPrint('[Workout] GPS stream done unexpectedly');
-          _logGpsHealthEvent(
+          _gpsDiagnostics.logHealthEvent(
             eventType: kGpsStreamDoneEvent,
             message: kGpsStreamDoneMessage,
             reason: 'stream_done',
@@ -152,7 +151,7 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
         debugPrint(
           '[Workout] GPS watchdog detected stalled stream after ${silence.inSeconds}s',
         );
-        _logGpsHealthEvent(
+        _gpsDiagnostics.logHealthEvent(
           eventType: kGpsStreamStalledEvent,
           message: kGpsStreamStalledMessage,
           reason: 'stale_stream',
@@ -179,108 +178,36 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
   Future<void> _recoverGpsStream(
     String activityType, {
     required String reason,
-  }) async {
-    if (_gpsTimeline.recovering || _isStopping || !mounted) return;
-    if (_processingState.status != RecordingState.active) return;
+  }) => _gpsRecovery.recover(activityType, reason: reason);
 
-    final now = _clock.now();
-    final lastAttempt = _gpsTimeline.lastRecoveryAttempt;
-    if (lastAttempt != null &&
-        now.difference(lastAttempt) <
-            WorkoutSessionNotifier._kRecoveryCooldown) {
-      debugPrint('[Workout] GPS recovery skipped (cooldown active)');
-      return;
-    }
-
-    _gpsTimeline.beginRecovery(now);
+  Future<void> _subscribeRecoveredGpsStream(String activityType) async {
     final locationService = _ref.read(locationTrackingServiceProvider);
-
-    try {
-      debugPrint('[Workout] attempting GPS recovery reason=$reason');
-      _logGpsHealthEvent(
-        eventType: kGpsRecoveryStartedEvent,
-        message: kGpsRecoveryStartedMessage,
-        reason: reason,
-      );
-
-      // Do NOT pass stale cached fallback (e.g. getLastKnownPosition).
-      // Only accept fresh direct sensor readings with verified timestamp.
-      final rescuePosition = await locationService
-          .getCurrentPositionWithTimeout(timeout: const Duration(seconds: 4));
-      if (rescuePosition != null && mounted) {
-        final fixTime = rescuePosition.timestamp;
-        final age = _clock.now().difference(fixTime).abs();
-        final isRecent = age <= const Duration(seconds: 5);
-        final isAfterWorkoutStart =
-            _processingState.startedAt == null ||
-            !fixTime.isBefore(_processingState.startedAt!);
-        final isChronological =
-            _rawSignalContinuity.lastRawFixTimestamp == null ||
-            fixTime.isAfter(_rawSignalContinuity.lastRawFixTimestamp!);
-
-        if (isRecent && isAfterWorkoutStart && isChronological) {
-          _gpsTimeline.receivedAt(_clock.now());
-          _onPosition(rescuePosition);
-        } else {
-          debugPrint(
-            '[Workout] ignored stale rescue position: timestamp=$fixTime, age=${age.inSeconds}s',
-          );
-        }
-      }
-
-      await _locationSub?.cancel();
-      _locationSub = null;
-      if (!mounted ||
-          _processingState.status != RecordingState.active ||
-          _isStopping) {
-        return;
-      }
-
-      _locationSub = await _sensorController.startGpsTracking(
-        locationService: locationService,
-        activityType: activityType,
-        onPosition: _onPosition,
-        onError: (error, stackTrace) {
-          debugPrint('[Workout] GPS stream error during recovery: $error');
-          _logGpsHealthEvent(
-            eventType: kGpsStreamErrorEvent,
-            message: kGpsStreamErrorMessage,
-            reason: 'stream_error_during_recovery',
-            logLevel: 'error',
-            error: error,
-          );
-          unawaited(_recoverGpsStream(activityType, reason: 'stream_error'));
-        },
-        onDone: () {
-          debugPrint('[Workout] GPS stream done during recovery');
-          _logGpsHealthEvent(
-            eventType: kGpsStreamDoneEvent,
-            message: kGpsStreamDoneMessage,
-            reason: 'stream_done_during_recovery',
-            logLevel: 'warning',
-          );
-          unawaited(_recoverGpsStream(activityType, reason: 'stream_done'));
-        },
-      );
-
-      // Set awaiting recovery evidence: recovery is only declared succeeded
-      // once an actual fresh fix arrives from the restarted stream.
-      _gpsTimeline.awaitFreshEvidence(reason);
-      debugPrint(
-        '[Workout] GPS stream restarted, awaiting fresh fix evidence...',
-      );
-    } catch (e) {
-      debugPrint('[Workout] GPS recovery failed: $e');
-      _logGpsHealthEvent(
-        eventType: kGpsRecoveryFailedEvent,
-        message: kGpsRecoveryFailedMessage,
-        reason: reason,
-        logLevel: 'error',
-        error: e,
-      );
-    } finally {
-      _gpsTimeline.endRecoveryAttempt();
-    }
+    await _subscriptions.startGps(
+      locationService: locationService,
+      activityType: activityType,
+      onPosition: _onPosition,
+      onError: (error, stackTrace) {
+        debugPrint('[Workout] GPS stream error during recovery: $error');
+        _gpsDiagnostics.logHealthEvent(
+          eventType: kGpsStreamErrorEvent,
+          message: kGpsStreamErrorMessage,
+          reason: 'stream_error_during_recovery',
+          logLevel: 'error',
+          error: error,
+        );
+        unawaited(_recoverGpsStream(activityType, reason: 'stream_error'));
+      },
+      onDone: () {
+        debugPrint('[Workout] GPS stream done during recovery');
+        _gpsDiagnostics.logHealthEvent(
+          eventType: kGpsStreamDoneEvent,
+          message: kGpsStreamDoneMessage,
+          reason: 'stream_done_during_recovery',
+          logLevel: 'warning',
+        );
+        unawaited(_recoverGpsStream(activityType, reason: 'stream_done'));
+      },
+    );
   }
 
   // Steps
@@ -296,20 +223,19 @@ extension _RecordSensorLifecycle on WorkoutSessionNotifier {
     debugPrint('[Workout] pedometer startup begin at ${_clock.now()}');
     try {
       final stepService = _ref.read(stepTrackingServiceProvider);
-      await _stepSub?.cancel();
+      await _subscriptions.cancelStepStream();
       if (!ownsRecording()) return;
-      final subscription = await _sensorController.startWorkoutStepTracking(
+      await _subscriptions.startWorkoutSteps(
         stepService: stepService,
         activityType: _processingState.activityType,
-        onStepUpdate: (update) {
+        onStep: (update) {
           if (ownsRecording()) _onStepUpdate(update);
         },
       );
       if (!ownsRecording()) {
-        await subscription.cancel();
+        await _subscriptions.cancelStepStream();
         return;
       }
-      _stepSub = subscription;
       debugPrint('[Workout] pedometer subscription active');
     } catch (e) {
       debugPrint('[Workout] pedometer error: $e');

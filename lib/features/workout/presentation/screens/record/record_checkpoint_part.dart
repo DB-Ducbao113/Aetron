@@ -32,42 +32,26 @@ extension _RecordCheckpoint on WorkoutSessionNotifier {
       final userId = _recordingOwnerId ??=
           _ref.read(currentUserIdProvider) ?? 'local_user';
       _flushRouteBufferToState(force: true);
-      final currentProfile = UserProfile(
-        id: 'active-session',
-        userId: userId,
-        weightKg: _weightKg,
-        heightCm: (_heightCm ?? 170).clamp(50.0, 250.0),
-        legacyAge: 0,
-        gender: _gender ?? 'male',
-        createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
-      );
-      final finalization = _sessionFinalizer.finalize(
+      final finalization = _finalizationComposer.compose(
         state: _processingState,
         userId: userId,
         finishedAt: _clock.now(),
         caloriesBurned: _processingState.caloriesBurned,
-        fallbackStrideLengthMeters: _processingState.strideLengthMeters,
+        weightKg: _weightKg,
+        heightCm: _heightCm,
+        gender: _gender,
+        weightProvenance: _weightProvenance,
         trackingEngine: _trackingEngine,
         rawGpsPositions: _gpsEvidence.snapshot(),
-        filteredRouteSegments: List<List<LatLng>>.unmodifiable(
-          (_processingState.smoothedRouteSegments.isNotEmpty
-                  ? _processingState.smoothedRouteSegments
-                  : _processingState.routeSegments)
-              .where((segment) => segment.isNotEmpty)
-              .map((segment) => List<LatLng>.unmodifiable(segment)),
-        ),
         gpsAlgorithm: _gpsSmoothingService.algorithmName,
-        enableTrajectoryReconstruction: false,
-        userProfile: currentProfile,
-        weightProvenance: _weightProvenance,
+        reconstructTrajectory: false,
         motionCoverage: _motionAccounting.buildSnapshot(
           elapsedActiveUs: _stopwatch.elapsedMicroseconds,
           manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
         ),
         distanceLedger: _distanceLedger,
         motionValidation: _motionValidationSnapshot,
-        motionDistanceSources: Map.unmodifiable(_motionDistanceSources),
+        motionDistanceSources: _motionDistanceSources,
         runningCalibrationReference: _ref
             .read(androidRunningCalibrationProvider)
             ?.profile

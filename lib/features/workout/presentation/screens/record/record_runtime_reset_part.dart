@@ -9,17 +9,8 @@ extension _RecordSessionPersistence on WorkoutSessionNotifier {
     _pauseStopwatch.stop();
     _timers.cancelRecordingTimers();
 
-    await _sensorController.stopGpsTracking(
-      locationService: locationService,
-      subscription: _locationSub,
-    );
-    _locationSub = null;
-
-    await _sensorController.stopStepTracking(
-      stepService: stepService,
-      subscription: _stepSub,
-    );
-    _stepSub = null;
+    await _subscriptions.stopGps(locationService);
+    await _subscriptions.stopSteps(stepService);
 
     await _environmentController.stop();
   }

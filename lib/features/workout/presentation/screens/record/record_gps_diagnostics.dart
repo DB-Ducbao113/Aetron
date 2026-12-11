@@ -14,13 +14,43 @@ class RecordGpsDiagnostics {
   const RecordGpsDiagnostics({
     required WorkoutRecordingCoordinator coordinator,
     required GpsPipeline pipeline,
+    required WorkoutSessionState Function() session,
+    required DateTime? Function() lastGpsReceived,
+    required DateTime Function() now,
   }) : _coordinator = coordinator,
-       _pipeline = pipeline;
+       _pipeline = pipeline,
+       _session = session,
+       _lastGpsReceived = lastGpsReceived,
+       _now = now;
 
   static const int _maxGpsDebugEntries = 80;
 
   final WorkoutRecordingCoordinator _coordinator;
   final GpsPipeline _pipeline;
+  final WorkoutSessionState Function() _session;
+  final DateTime? Function() _lastGpsReceived;
+  final DateTime Function() _now;
+
+  void logHealthEvent({
+    required String eventType,
+    required String message,
+    required String reason,
+    String logLevel = 'info',
+    Object? error,
+    Duration? silence,
+    Map<String, dynamic>? payloadOverrides,
+  }) => logGpsHealthEvent(
+    state: _session(),
+    lastGpsEventTime: _lastGpsReceived(),
+    now: _now,
+    eventType: eventType,
+    message: message,
+    reason: reason,
+    logLevel: logLevel,
+    error: error,
+    silence: silence,
+    payloadOverrides: payloadOverrides,
+  );
 
   void recordGpsDecision({
     required Position position,

@@ -17,56 +17,47 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
   }
 
   _StepAdmission? _admitStepObservation(WorkoutStepUpdate update) {
-    if (_processingState.activityType.toLowerCase() == 'cycling') return null;
-    if (update.oakActivity case final activity?) {
-      _nativeDistanceAuthority.reset();
-      if (update.source == StepSensorSource.forestOak && !update.isPaused) {
-        _observeOakActivity(activity, capturedAt: update.capturedAt);
-      }
-      return null;
-    }
-    if (update.observedXuSteps > 0) {
-      final capture = update.capturedAt ?? update.timestamp;
-      final resumed = _motionTimeline.resumedAt;
-      if (_processingState.status == RecordingState.active &&
-          !update.isPaused &&
-          _stepObservationPolicy.hasPlausibleCapture(
-            capture: capture,
-            receipt: _clock.now(),
-            resumedAt: resumed,
-          )) {
+    final preflight = _stepPreflight.classify(
+      update: update,
+      activityType: _processingState.activityType,
+      isActive: _processingState.status == RecordingState.active,
+      isPaused: _processingState.status == RecordingState.paused,
+      resumedAt: _motionTimeline.resumedAt,
+      lastObservedActiveSteps: _stepEpoch.lastObservedActiveSteps,
+      now: _clock.now,
+      policy: _stepObservationPolicy,
+    );
+    switch (preflight.kind) {
+      case RecordStepAdmissionKind.excludedActivity:
+      case RecordStepAdmissionKind.ignore:
+      case RecordStepAdmissionKind.staleTotal:
+      case RecordStepAdmissionKind.inactive:
+        return null;
+      case RecordStepAdmissionKind.oakWindow:
+        _nativeDistanceAuthority.reset();
+        if (update.source == StepSensorSource.forestOak && !update.isPaused) {
+          _observeOakActivity(
+            update.oakActivity!,
+            capturedAt: update.capturedAt,
+          );
+        }
+        return null;
+      case RecordStepAdmissionKind.xuEvidence:
         _recordXuObservation(update.observedXuSteps, update.timestamp);
-      }
-      return null;
+        return null;
+      case RecordStepAdmissionKind.paused:
+        _nativeDistanceAuthority.changeLane(null, _clock.now());
+        _stepEpoch.observeNativeWhilePaused(update.activeSessionSteps);
+        _processingState = _processingState.copyWith(currentCadenceSpm: 0);
+        return null;
+      case RecordStepAdmissionKind.preResume:
+        _stepEpoch.consumeHistoricalNative(update.activeSessionSteps);
+        return null;
+      case RecordStepAdmissionKind.active:
+        break;
     }
-    // StepTrackingService rebases raw counter resets within the same workout.
-    // A lower active-session total is an older or unsupported publication.
-    if (_stepObservationPolicy.isOutdatedTotal(
-      observed: update.activeSessionSteps,
-      lastObserved: _stepEpoch.lastObservedActiveSteps,
-    )) {
-      return null;
-    }
-    if (_processingState.status == RecordingState.paused) {
-      _nativeDistanceAuthority.changeLane(null, _clock.now());
-      _stepEpoch.observeNativeWhilePaused(update.activeSessionSteps);
-      _processingState = _processingState.copyWith(currentCadenceSpm: 0);
-      return null;
-    }
-
-    if (_processingState.status != RecordingState.active) return null;
-    final resumedAt = _motionTimeline.resumedAt;
     final capturedAt = update.capturedAt;
-    if (_stepObservationPolicy.capturedBeforeResume(
-      resumedAt: resumedAt,
-      capturedAt: capturedAt,
-    )) {
-      // A delayed cumulative observation closed before resume. Consume its
-      // baseline so the same steps cannot be reintroduced on a later update.
-      _stepEpoch.consumeHistoricalNative(update.activeSessionSteps);
-      return null;
-    }
-    final receipt = _clock.now();
+    final receipt = preflight.receivedAt!;
     final elapsedActiveUs = _stopwatch.elapsedMicroseconds;
     _motionAccounting.observeWallClock(
       receipt,
@@ -146,96 +137,39 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     WorkoutStepUpdate update,
     _StepAdmission admission,
   ) {
-    final rawDelta = admission.rawDelta;
     final capturedAt = admission.capturedAt;
-    final receipt = admission.receipt;
-    var movingTime = _processingState.movingTimeSeconds;
     final stationaryLock =
         _requiresGpsTracking(_processingState.activityType) &&
         _hasFreshStationaryDistanceEvidence(capturedAt ?? update.timestamp);
-    if (update.source == StepSensorSource.forestOak &&
-        !stationaryLock &&
-        update.motionIntervals.isNotEmpty) {
-      final elapsedUs = _stopwatch.elapsedMicroseconds;
-      var rejectedAnyInterval = false;
-      for (final interval in update.motionIntervals) {
-        if (!interval.end.isAfter(capturedAt ?? update.timestamp) &&
-            !interval.end.isAfter(receipt)) {
-          _motionAccounting.addOakInterval(
-            interval,
-            receipt,
-            elapsedActiveUs: elapsedUs,
-          );
-        } else {
-          rejectedAnyInterval = true;
-        }
-      }
-      if (rawDelta > 0 && rejectedAnyInterval) {
-        _motionAccounting.markUnsupportedAggregateSteps();
-      }
-      movingTime = math.min(
-        _motionAccounting.movingSeconds,
-        _stopwatch.elapsed.inSeconds,
-      );
-    } else if (update.source == StepSensorSource.forestOak &&
-        !stationaryLock &&
-        rawDelta > 0 &&
-        update.motionIntervals.isEmpty) {
-      _motionAccounting.markUnsupportedAggregateSteps();
-    }
-    if (rawDelta > 0) {
-      _recordingCoordinator.bufferRawStepInterval(
-        rawDelta,
+    final result = _motionEvidenceValidator.validate(
+      input: RecordMotionEvidenceInput(
+        update: update,
+        rawDelta: admission.rawDelta,
+        capturedAt: capturedAt,
+        receivedAt: admission.receipt,
+        activityType: _processingState.activityType,
         startedAt: _processingState.startedAt,
-        workoutId: _processingState.sessionId,
-        observationTime: update.timestamp,
-        deviceSource: '${update.source.name}_observational',
-      );
-    }
-    final motionStart = _motionTimeline.lastMotionCapture;
-    if (capturedAt != null && !capturedAt.isAfter(receipt)) {
-      _motionTimeline.recordMotionCapture(capturedAt);
-    }
-    final limits = KinematicLimits.forActivity(_processingState.activityType);
-    final intervalStart = update.nativeDistanceStartedAt ?? motionStart;
-    final intervalEnd = capturedAt;
-    final meters =
-        update.nativeDistanceDeltaMeters ??
-        (rawDelta * (_pedestrianStepMeters ?? 0));
-    final intervalSeconds = intervalStart != null && intervalEnd != null
-        ? intervalEnd.difference(intervalStart).inMicroseconds / 1000000
-        : 0.0;
-    final excessiveDistance =
-        intervalSeconds > 0 &&
-        (!meters.isFinite ||
-            meters < 0 ||
-            meters / intervalSeconds > limits.maxSpeedMs);
-    final motionResult = _stepMotionGate.validateInterval(
-      steps: math.max(0, rawDelta),
-      implausibleInterval: excessiveDistance,
-      start: motionStart,
-      end: capturedAt ?? update.timestamp,
-      receivedAt: receipt,
-      // The scene is distinct from source ownership. Indoor/treadmill motion
-      // cannot be vetoed by a stationary location fix.
-      stationaryGps:
-          _processingState.environmentHint == 'outdoor' && stationaryLock,
-      gpsMovement:
-          motionStart != null &&
-          capturedAt != null &&
-          _hasGpsMotionSupport(motionStart, capturedAt),
+        sessionId: _processingState.sessionId,
+        currentMovingTimeSeconds: _processingState.movingTimeSeconds,
+        stationaryGpsLock: stationaryLock,
+        isOutdoor: _processingState.environmentHint == 'outdoor',
+        pedestrianStepMeters: _pedestrianStepMeters,
+      ),
+      elapsedActiveUs: () => _stopwatch.elapsedMicroseconds,
+      elapsedSeconds: () => _stopwatch.elapsed.inSeconds,
     );
     if (_stepMotionGate.experimentalPolicy != null) {
-      _onExperimentalNativeUpdate(update, motionResult);
+      _onExperimentalNativeUpdate(update, result.validation);
       return null;
     }
-    if (motionResult.decision == MotionDecision.rejected || excessiveDistance) {
+    if (result.validation.decision == MotionDecision.rejected ||
+        result.excessiveDistance) {
       _nativeDistanceAuthority.reset();
-      if (excessiveDistance &&
-          intervalEnd != null &&
+      if (result.excessiveDistance &&
+          capturedAt != null &&
           _processingState.startedAt != null) {
         _distanceLedger?.rejectThrough(
-          intervalEnd.difference(_processingState.startedAt!).inMicroseconds,
+          capturedAt.difference(_processingState.startedAt!).inMicroseconds,
           offered: DistanceSource.motion,
         );
       }
@@ -245,7 +179,7 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
       );
       return null;
     }
-    return (movingTime: movingTime, validation: motionResult);
+    return (movingTime: result.movingTime, validation: result.validation);
   }
 
   void _applyValidatedStep(
