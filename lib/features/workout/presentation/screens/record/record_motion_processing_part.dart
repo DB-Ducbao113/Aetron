@@ -364,12 +364,6 @@ extension _RecordMotionProcessing on WorkoutSessionNotifier {
     );
   }
 
-  bool _resolveOakAutoPause(DateTime now) => _oakTimeline.isAutoPaused(
-    now: now,
-    previousAutoPaused: _processingState.isAutoPaused,
-    threshold: WorkoutSessionNotifier._kStepAutoPause,
-  );
-
   void _recordXuObservation(int steps, DateTime timestamp) {
     if (steps <= 0) return;
     _recordingCoordinator.bufferRawStepInterval(
