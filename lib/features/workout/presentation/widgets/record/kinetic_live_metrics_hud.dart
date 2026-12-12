@@ -133,73 +133,129 @@ class KineticLiveMetricsHud extends StatelessWidget {
         const SizedBox(height: 12),
 
         // 2. Secondary Row: Speed/Pace & Elapsed Workout Time
-        Row(
+        _MetricPair(
           children: [
             // Left Metric: Speed or Pace
-            Expanded(
-              child: _MetricTile(
-                label: primarySecondaryLabel,
-                icon: isCycling ? BladeIconName.bolt : BladeIconName.run,
-                value: primarySecondaryValue,
-                unit: primarySecondaryUnit,
-                note: comparisonNote,
-                isNotePositive: isSpeedFaster,
-              ),
+            _MetricTile(
+              label: primarySecondaryLabel,
+              icon: isCycling ? BladeIconName.bolt : BladeIconName.run,
+              value: primarySecondaryValue,
+              unit: primarySecondaryUnit,
+              note: comparisonNote,
+              isNotePositive: isSpeedFaster,
             ),
-            const SizedBox(width: 2),
 
             // Right Metric: Elapsed Time
-            Expanded(
-              child: _MetricTile(
-                label: isVi ? 'Thời gian' : 'Time',
-                icon: BladeIconName.clock,
-                value: WorkoutFormatters.formatElapsedClock(durationSeconds),
-                unit: '',
-                note:
-                    '${isVi ? 'Di chuyển' : 'Moving'}: ${WorkoutFormatters.formatElapsedClock(movingTimeSeconds)}',
-                isNotePositive: null,
-                showLeftDivider: true,
-              ),
+            _MetricTile(
+              label: isVi ? 'Thời gian' : 'Time',
+              icon: BladeIconName.clock,
+              value: WorkoutFormatters.formatElapsedClock(durationSeconds),
+              unit: '',
+              note:
+                  '${isVi ? 'Di chuyển' : 'Moving'}: ${WorkoutFormatters.formatElapsedClock(movingTimeSeconds)}',
+              isNotePositive: null,
+              showLeftDivider: true,
             ),
           ],
         ),
         const SizedBox(height: 10),
 
         // 3. Tertiary Row: Calories & Average Speed
-        Row(
+        _MetricPair(
           children: [
             // Left: Calories burned
-            Expanded(
-              child: _MetricTile(
-                label: isVi ? 'Calo' : 'Calories',
-                icon: BladeIconName.flame,
-                value: calories?.toString() ?? '—',
-                unit: calories == null ? '' : 'kcal',
-                note: null,
-                isNotePositive: null,
-              ),
+            _MetricTile(
+              label: isVi ? 'Calo' : 'Calories',
+              icon: BladeIconName.flame,
+              value: calories?.toString() ?? '—',
+              unit: calories == null ? '' : 'kcal',
+              note: null,
+              isNotePositive: null,
             ),
-            const SizedBox(width: 2),
 
             // Right: Average Speed
-            Expanded(
-              child: _MetricTile(
-                label: isVi ? 'Tốc độ TB' : 'Avg Speed',
-                icon: BladeIconName.chart,
-                value:
-                    (useMetricUnits
-                            ? avgSpeedKmh
-                            : WorkoutFormatters.kmhToMph(avgSpeedKmh))
-                        .toStringAsFixed(1),
-                unit: useMetricUnits ? 'km/h' : 'mph',
-                note: null,
-                isNotePositive: null,
-                showLeftDivider: true,
-              ),
+            _MetricTile(
+              label: isVi ? 'Tốc độ TB' : 'Avg Speed',
+              icon: BladeIconName.chart,
+              value:
+                  (useMetricUnits
+                          ? avgSpeedKmh
+                          : WorkoutFormatters.kmhToMph(avgSpeedKmh))
+                      .toStringAsFixed(1),
+              unit: useMetricUnits ? 'km/h' : 'mph',
+              note: null,
+              isNotePositive: null,
+              showLeftDivider: true,
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+class _MetricPair extends StatelessWidget {
+  const _MetricPair({required this.children});
+  final List<_MetricTile> children;
+
+  @override
+  Widget build(BuildContext context) {
+    double width(String text, TextStyle style) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final result = painter.width;
+      painter.dispose();
+      return result;
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final required = children
+            .map((tile) {
+              final label =
+                  width(
+                    tile.label,
+                    KineticTypography.unitLabel.copyWith(
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.6,
+                    ),
+                  ) +
+                  14;
+              final value =
+                  width(
+                    tile.value,
+                    KineticTypography.metricCard.copyWith(letterSpacing: -0.5),
+                  ) +
+                  (tile.unit.isEmpty
+                      ? 0
+                      : 4 +
+                            width(
+                              tile.unit,
+                              KineticTypography.unitLabel.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ));
+              return (label > value ? label : value) +
+                  (tile.showLeftDivider ? 17 : 4);
+            })
+            .reduce((a, b) => a > b ? a : b);
+        if (required * 2 + 2 <= constraints.maxWidth) {
+          return Row(
+            children: [
+              Expanded(child: children[0]),
+              const SizedBox(width: 2),
+              Expanded(child: children[1]),
+            ],
+          );
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: children,
+        );
+      },
     );
   }
 }
@@ -318,8 +374,6 @@ class _MetricTile extends StatelessWidget {
                                   : colors.tertiary)
                             : colors.textSecondary.withValues(alpha: 0.8),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -414,6 +468,66 @@ class KineticMiniMetricsCard extends StatelessWidget {
         final caloriesLabel = isNarrow
             ? (isVi ? 'Cal' : 'Cal')
             : (isVi ? 'Calo' : 'Calories');
+        double textWidth(String text, TextStyle style) {
+          final painter = TextPainter(
+            text: TextSpan(text: text, style: style),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          final width = painter.width;
+          painter.dispose();
+          return width;
+        }
+
+        final valueStyle = KineticTypography.metricSmall.copyWith(
+          letterSpacing: -0.3,
+        );
+        final unitStyle = KineticTypography.unitLabel.copyWith(
+          fontWeight: FontWeight.w800,
+        );
+        final labelStyle = KineticTypography.caption.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: 0.4,
+          fontSize: 9.5,
+        );
+        final widths = [
+          textWidth(durationFormatted, valueStyle),
+          textWidth(paceOrSpeedValue, valueStyle) +
+              (paceOrSpeedUnit.isEmpty
+                  ? 0
+                  : 2 + textWidth(paceOrSpeedUnit, unitStyle)),
+          textWidth(calories?.toString() ?? '—', valueStyle) +
+              2 +
+              textWidth('kcal', unitStyle),
+          textWidth(timeLabel, labelStyle),
+          textWidth(paceOrSpeedLabel, labelStyle),
+          textWidth(caloriesLabel, labelStyle),
+        ];
+        final needed = widths.reduce((a, b) => a > b ? a : b);
+        final available = constraints.maxWidth - 32;
+        final columns = needed * 3 + 14 <= available
+            ? 3
+            : (needed * 2 <= available ? 2 : 1);
+        final stats = [
+          _MiniMetricColumn(
+            label: timeLabel,
+            value: durationFormatted,
+            unit: '',
+            valueColor: colors.textPrimary,
+          ),
+          _MiniMetricColumn(
+            label: paceOrSpeedLabel,
+            value: paceOrSpeedValue,
+            unit: paceOrSpeedUnit,
+            valueColor: colors.textPrimary,
+          ),
+          _MiniMetricColumn(
+            label: caloriesLabel,
+            value: calories?.toString() ?? '—',
+            unit: 'kcal',
+            valueColor: colors.textPrimary,
+          ),
+        ];
 
         return Material(
           color: Colors.transparent,
@@ -525,36 +639,24 @@ class KineticMiniMetricsCard extends StatelessWidget {
                     const SizedBox(height: 12),
 
                     // 3-stat row: time / pace-or-speed / calories
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _MiniMetricColumn(
-                            label: timeLabel,
-                            value: durationFormatted,
-                            unit: '',
-                            valueColor: colors.textPrimary,
-                          ),
-                        ),
-                        _buildDivider(colors),
-                        Expanded(
-                          child: _MiniMetricColumn(
-                            label: paceOrSpeedLabel,
-                            value: paceOrSpeedValue,
-                            unit: paceOrSpeedUnit,
-                            valueColor: colors.textPrimary,
-                          ),
-                        ),
-                        _buildDivider(colors),
-                        Expanded(
-                          child: _MiniMetricColumn(
-                            label: caloriesLabel,
-                            value: calories?.toString() ?? '—',
-                            unit: 'kcal',
-                            valueColor: colors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
+                    if (columns == 3)
+                      Row(
+                        children: [
+                          Expanded(child: stats[0]),
+                          _buildDivider(colors),
+                          Expanded(child: stats[1]),
+                          _buildDivider(colors),
+                          Expanded(child: stats[2]),
+                        ],
+                      )
+                    else
+                      Wrap(
+                        runSpacing: 12,
+                        children: [
+                          for (final stat in stats)
+                            SizedBox(width: available / columns, child: stat),
+                        ],
+                      ),
                   ],
                 ),
               ),

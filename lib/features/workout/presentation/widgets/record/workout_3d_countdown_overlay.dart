@@ -47,9 +47,10 @@ class _Workout3DCountdownOverlayState extends State<Workout3DCountdownOverlay>
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOutSine),
     );
 
-    _rotateAnimation = Tween<double>(begin: 0.0, end: 2 * math.pi).animate(
-      CurvedAnimation(parent: _pulseController, curve: Curves.linear),
-    );
+    _rotateAnimation = Tween<double>(
+      begin: 0.0,
+      end: 2 * math.pi,
+    ).animate(CurvedAnimation(parent: _pulseController, curve: Curves.linear));
 
     _triggerHaptic(widget.countdown);
   }
@@ -120,9 +121,7 @@ class _Workout3DCountdownOverlayState extends State<Workout3DCountdownOverlay>
           break;
         case 1:
           statusText = isVi ? 'Xuất phát' : 'Set';
-          subText = isVi
-              ? 'Bắt đầu trong 1 giây!'
-              : 'Starting in 1 second!';
+          subText = isVi ? 'Bắt đầu trong 1 giây!' : 'Starting in 1 second!';
           break;
         default:
           statusText = isVi ? 'Bắt đầu!' : 'Go!';
@@ -340,9 +339,7 @@ class _Workout3DCountdownOverlayState extends State<Workout3DCountdownOverlay>
                     decoration: BoxDecoration(
                       color: colors.surface2.withValues(alpha: 0.8),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: colors.borderSubtle,
-                      ),
+                      border: Border.all(color: colors.borderSubtle),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -353,12 +350,16 @@ class _Workout3DCountdownOverlayState extends State<Workout3DCountdownOverlay>
                           size: 16,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          isVi ? 'Chạm để bắt đầu ngay' : 'Tap to start immediately',
-                          style: KineticTypography.unitLabel.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: accent.withValues(alpha: 0.9),
-                            letterSpacing: 0.8,
+                        Flexible(
+                          child: Text(
+                            isVi
+                                ? 'Chạm để bắt đầu ngay'
+                                : 'Tap to start immediately',
+                            style: KineticTypography.unitLabel.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: accent.withValues(alpha: 0.9),
+                              letterSpacing: 0.8,
+                            ),
                           ),
                         ),
                       ],
@@ -392,27 +393,51 @@ class _CountdownGridPainter extends CustomPainter {
 
     // Top-Left
     canvas.drawLine(
-        const Offset(pad, pad + len), const Offset(pad, pad), paint);
+      const Offset(pad, pad + len),
+      const Offset(pad, pad),
+      paint,
+    );
     canvas.drawLine(
-        const Offset(pad, pad), const Offset(pad + len, pad), paint);
+      const Offset(pad, pad),
+      const Offset(pad + len, pad),
+      paint,
+    );
 
     // Top-Right
     canvas.drawLine(
-        Offset(size.width - pad - len, pad), Offset(size.width - pad, pad), paint);
+      Offset(size.width - pad - len, pad),
+      Offset(size.width - pad, pad),
+      paint,
+    );
     canvas.drawLine(
-        Offset(size.width - pad, pad), Offset(size.width - pad, pad + len), paint);
+      Offset(size.width - pad, pad),
+      Offset(size.width - pad, pad + len),
+      paint,
+    );
 
     // Bottom-Left
     canvas.drawLine(
-        Offset(pad, size.height - pad - len), Offset(pad, size.height - pad), paint);
+      Offset(pad, size.height - pad - len),
+      Offset(pad, size.height - pad),
+      paint,
+    );
     canvas.drawLine(
-        Offset(pad, size.height - pad), Offset(pad + len, size.height - pad), paint);
+      Offset(pad, size.height - pad),
+      Offset(pad + len, size.height - pad),
+      paint,
+    );
 
     // Bottom-Right
-    canvas.drawLine(Offset(size.width - pad - len, size.height - pad),
-        Offset(size.width - pad, size.height - pad), paint);
-    canvas.drawLine(Offset(size.width - pad, size.height - pad - len),
-        Offset(size.width - pad, size.height - pad), paint);
+    canvas.drawLine(
+      Offset(size.width - pad - len, size.height - pad),
+      Offset(size.width - pad, size.height - pad),
+      paint,
+    );
+    canvas.drawLine(
+      Offset(size.width - pad, size.height - pad - len),
+      Offset(size.width - pad, size.height - pad),
+      paint,
+    );
   }
 
   @override

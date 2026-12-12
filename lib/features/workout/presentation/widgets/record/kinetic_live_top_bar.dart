@@ -64,24 +64,28 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
     _pulseAnimation = Tween<double>(begin: 0.35, end: 1.0).animate(
       CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
     );
+  }
 
-    if (!widget.isPaused && !widget.isAutoPaused) {
-      _pulseController.repeat(reverse: true);
-    }
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updatePulse();
   }
 
   @override
   void didUpdateWidget(covariant KineticLiveTopBar oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final isInactive = widget.isPaused || widget.isAutoPaused;
-    if (isInactive) {
-      if (_pulseController.isAnimating) {
-        _pulseController.stop();
-      }
-    } else {
-      if (!_pulseController.isAnimating) {
-        _pulseController.repeat(reverse: true);
-      }
+    _updatePulse();
+  }
+
+  void _updatePulse() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pulseController.stop();
+      _pulseController.value = 1;
+    } else if (widget.isPaused || widget.isAutoPaused) {
+      _pulseController.stop();
+    } else if (!_pulseController.isAnimating) {
+      _pulseController.repeat(reverse: true);
     }
   }
 
@@ -148,100 +152,99 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 2),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: OverflowBar(
+        alignment: MainAxisAlignment.spaceBetween,
+        overflowAlignment: OverflowBarAlignment.end,
+        spacing: 10,
+        overflowSpacing: 8,
         children: [
           // 1. LEFT CORNER: Live Activity / Pause Status Pill (Góc trái màn hình)
-          Flexible(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(21),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: Container(
-                  height: KineticTokens.segmentedControlHeight,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: colors.surface1.withValues(
-                      alpha: colors.isDark ? 0.84 : 0.88,
-                    ),
-                    borderRadius: BorderRadius.circular(21),
-                    border: Border.all(
-                      color: isAlertState
-                          ? colors.tertiary.withValues(alpha: 0.85)
-                          : (colors.isDark
-                                ? Colors.white.withValues(alpha: 0.16)
-                                : Colors.white.withValues(alpha: 0.78)),
-                      width: isAlertState ? 1.4 : 1.0,
-                    ),
-                    boxShadow: colors.isDark
-                        ? null
-                        : KineticTokens.shadowCardLight(),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(21),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                constraints: const BoxConstraints(
+                  minHeight: KineticTokens.segmentedControlHeight,
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(
+                  color: colors.surface1.withValues(
+                    alpha: colors.isDark ? 0.84 : 0.88,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Animated pulse dot
-                      FadeTransition(
-                        opacity: isAlertState
-                            ? const AlwaysStoppedAnimation(0.85)
-                            : _pulseAnimation,
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: pulseColor,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          statusText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: KineticTypography.bodySmall.copyWith(
-                            fontWeight: isAlertState
-                                ? FontWeight.w800
-                                : FontWeight.w700,
-                            color: isAlertState
-                                ? colors.tertiary
-                                : colors.textPrimary,
-                            letterSpacing: isAlertState ? 0.3 : 0.0,
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Text(
-                          '•',
-                          style: KineticTypography.bodySmall.copyWith(
-                            color: colors.textSecondary.withValues(alpha: 0.5),
-                          ),
-                        ),
-                      ),
-                      Semantics(
-                        label: gpsLabel,
-                        child: widget.isOutdoor
-                            ? BladeIcon(
-                                BladeIconName.gps,
-                                size: 13,
-                                color: gpsColor,
-                              )
-                            : Icon(
-                                Icons.sensors_rounded,
-                                size: 13,
-                                color: gpsColor,
-                              ),
-                      ),
-                    ],
+                  borderRadius: BorderRadius.circular(21),
+                  border: Border.all(
+                    color: isAlertState
+                        ? colors.tertiary.withValues(alpha: 0.85)
+                        : (colors.isDark
+                              ? Colors.white.withValues(alpha: 0.16)
+                              : Colors.white.withValues(alpha: 0.78)),
+                    width: isAlertState ? 1.4 : 1.0,
                   ),
+                  boxShadow: colors.isDark
+                      ? null
+                      : KineticTokens.shadowCardLight(),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Animated pulse dot
+                    FadeTransition(
+                      opacity: isAlertState
+                          ? const AlwaysStoppedAnimation(0.85)
+                          : _pulseAnimation,
+                      child: Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: pulseColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        statusText,
+                        style: KineticTypography.bodySmall.copyWith(
+                          fontWeight: isAlertState
+                              ? FontWeight.w800
+                              : FontWeight.w700,
+                          color: isAlertState
+                              ? colors.tertiary
+                              : colors.textPrimary,
+                          letterSpacing: isAlertState ? 0.3 : 0.0,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Text(
+                        '•',
+                        style: KineticTypography.bodySmall.copyWith(
+                          color: colors.textSecondary.withValues(alpha: 0.5),
+                        ),
+                      ),
+                    ),
+                    Semantics(
+                      label: gpsLabel,
+                      child: widget.isOutdoor
+                          ? BladeIcon(
+                              BladeIconName.gps,
+                              size: 13,
+                              color: gpsColor,
+                            )
+                          : Icon(
+                              Icons.sensors_rounded,
+                              size: 13,
+                              color: gpsColor,
+                            ),
+                    ),
+                  ],
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 10),
 
           // 2. RIGHT CORNER: Symmetric Big Metrics Switcher (Góc phải màn hình đối xứng)
           Material(

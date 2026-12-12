@@ -2,12 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
-import 'package:fitness_exercise_application/core/providers/app_providers.dart';
-import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
-import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
-import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
-import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
@@ -26,25 +21,22 @@ import 'package:fitness_exercise_application/features/workout/domain/services/st
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_preprocessor_interface.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_startup_gps_policy.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
-import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_remote_session_sync.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_sensor_subscriptions.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_session_finalization_composer.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_session_runtime.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_session_store.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_acquisition_lifecycle.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_finished_state_projector.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_timer_registry.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_timing_feature.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_tracking_modes.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_sensor_controller.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_finalizer.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_lifecycle.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_starter.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:uuid/uuid.dart';
@@ -53,7 +45,8 @@ import 'package:uuid/uuid.dart';
 /// dependencies. No notifier inheritance or Dart part access is required.
 final class RecordSessionLifecycleFeature {
   RecordSessionLifecycleFeature({
-    required Ref ref,
+    required RecordAcquisitionLifecycle acquisition,
+    required RecordSessionStore sessionStore,
     required RecordSessionRuntime runtime,
     required WorkoutSessionState Function() readState,
     required void Function(WorkoutSessionState) publish,
@@ -98,9 +91,6 @@ final class RecordSessionLifecycleFeature {
     required void Function() startTicker,
     required void Function() startCalorieTimer,
     required void Function() startCheckpointTimer,
-    required Future<void> Function(WorkoutSessionStartPlan)
-    initServicesInBackground,
-    required Future<void> Function(String) startGpsBackground,
     required void Function() syncLiveActivityState,
     required Future<void> Function(WorkoutSessionState) endLiveActivity,
     required void Function({bool finish}) refreshExperimentalMotion,
@@ -108,7 +98,6 @@ final class RecordSessionLifecycleFeature {
     required Future<void> Function({bool force}) persistCheckpoint,
     required void Function() startPauseAutoStopCountdown,
     required void Function() refreshIndoorWatchdog,
-    required Future<void> Function() shutdownTrackingInfrastructure,
     required GpsRawSignalContinuity rawSignalContinuity,
     required RecordGpsTimeline gpsTimeline,
     required RecordGpsEvidence gpsEvidence,
@@ -120,8 +109,6 @@ final class RecordSessionLifecycleFeature {
     required RecordOakActivityTimeline oakTimeline,
     required RecordSpeedWindow speedWindow,
     required RecordTimerRegistry timers,
-    required RecordSensorSubscriptions subscriptions,
-    required WorkoutSensorPort sensorController,
     required WorkoutRecordingCoordinator recordingCoordinator,
     required RecordSessionFinalizationComposer finalizationComposer,
     required RecordRemoteSessionSync remoteSessionSync,
@@ -129,7 +116,8 @@ final class RecordSessionLifecycleFeature {
     required WorkoutSessionStarter sessionStarter,
     required WorkoutSessionLifecyclePort sessionLifecycle,
     required Map<String, double> motionDistanceSources,
-  }) : _ref = ref,
+  }) : _acquisition = acquisition,
+       _sessionStore = sessionStore,
        _lifecycleRuntime = runtime,
        _readState = readState,
        _publish = publish,
@@ -160,8 +148,6 @@ final class RecordSessionLifecycleFeature {
        _startTicker = startTicker,
        _startCalorieTimer = startCalorieTimer,
        _startCheckpointTimer = startCheckpointTimer,
-       _initServicesInBackground = initServicesInBackground,
-       _startGpsBackground = startGpsBackground,
        _syncLiveActivityState = syncLiveActivityState,
        _endLiveActivity = endLiveActivity,
        _refreshExperimentalMotion = refreshExperimentalMotion,
@@ -169,7 +155,6 @@ final class RecordSessionLifecycleFeature {
        _persistCheckpoint = persistCheckpoint,
        _startPauseAutoStopCountdown = startPauseAutoStopCountdown,
        _refreshIndoorWatchdog = refreshIndoorWatchdog,
-       _shutdownTrackingInfrastructure = shutdownTrackingInfrastructure,
        _rawSignalContinuity = rawSignalContinuity,
        _gpsTimeline = gpsTimeline,
        _gpsEvidence = gpsEvidence,
@@ -181,8 +166,6 @@ final class RecordSessionLifecycleFeature {
        _oakTimeline = oakTimeline,
        _speedWindow = speedWindow,
        _timers = timers,
-       _subscriptions = subscriptions,
-       _sensorController = sensorController,
        _recordingCoordinator = recordingCoordinator,
        _finalizationComposer = finalizationComposer,
        _remoteSessionSync = remoteSessionSync,
@@ -191,7 +174,8 @@ final class RecordSessionLifecycleFeature {
        _sessionLifecycle = sessionLifecycle,
        _motionDistanceSources = motionDistanceSources;
 
-  final Ref _ref;
+  final RecordAcquisitionLifecycle _acquisition;
+  final RecordSessionStore _sessionStore;
   final RecordSessionRuntime _lifecycleRuntime;
   final WorkoutSessionState Function() _readState;
   final void Function(WorkoutSessionState) _publish;
@@ -235,9 +219,6 @@ final class RecordSessionLifecycleFeature {
   final void Function() _startTicker;
   final void Function() _startCalorieTimer;
   final void Function() _startCheckpointTimer;
-  final Future<void> Function(WorkoutSessionStartPlan)
-  _initServicesInBackground;
-  final Future<void> Function(String) _startGpsBackground;
   final void Function() _syncLiveActivityState;
   final Future<void> Function(WorkoutSessionState) _endLiveActivity;
   final void Function({bool finish}) _refreshExperimentalMotion;
@@ -245,7 +226,6 @@ final class RecordSessionLifecycleFeature {
   final Future<void> Function({bool force}) _persistCheckpoint;
   final void Function() _startPauseAutoStopCountdown;
   final void Function() _refreshIndoorWatchdog;
-  final Future<void> Function() _shutdownTrackingInfrastructure;
   final GpsRawSignalContinuity _rawSignalContinuity;
   final RecordGpsTimeline _gpsTimeline;
   final RecordGpsEvidence _gpsEvidence;
@@ -257,8 +237,6 @@ final class RecordSessionLifecycleFeature {
   final RecordOakActivityTimeline _oakTimeline;
   final RecordSpeedWindow _speedWindow;
   final RecordTimerRegistry _timers;
-  final RecordSensorSubscriptions _subscriptions;
-  final WorkoutSensorPort _sensorController;
   final WorkoutRecordingCoordinator _recordingCoordinator;
   final RecordSessionFinalizationComposer _finalizationComposer;
   final RecordRemoteSessionSync _remoteSessionSync;
@@ -342,9 +320,8 @@ final class RecordSessionLifecycleFeature {
       _setLedger(AdaptiveDistanceLedger(activityType: startPlan.activityType));
     }
     _setGpsFilter(_gpsFilterFactory(startPlan.activityType));
-    _lifecycleRuntime.recordingOwnerId =
-        _ref.read(currentUserIdProvider) ?? 'local_user';
-    LocalDB.registerRecording(startPlan.sessionId);
+    _lifecycleRuntime.recordingOwnerId = _sessionStore.currentOwnerId();
+    _sessionStore.registerRecording(startPlan.sessionId);
     if (kEnableTrajectoryPreprocessing ||
         kEnableTrajectoryPreprocessingShadowMode) {
       _gpsEvidence.installStreamingProcessor(
@@ -454,9 +431,7 @@ final class RecordSessionLifecycleFeature {
         receivedAt: startPlan.startedAt,
       );
       _gpsEvidence.append(startupGpsLock);
-      _ref
-          .read(iodControllerProvider.notifier)
-          .onPositionUpdate(startupGpsLock);
+      _acquisition.observePosition(startupGpsLock);
       _motionAccounting.recordGpsAnchor(
         startupGpsLock.timestamp,
         _now(),
@@ -468,7 +443,7 @@ final class RecordSessionLifecycleFeature {
 
   void _startAcquisitionAfterSessionStart(WorkoutSessionStartPlan startPlan) {
     // 2. Initialize background GPS and step tracking asynchronously without blocking UI timers
-    unawaited(_initServicesInBackground(startPlan));
+    unawaited(_acquisition.start(startPlan));
     unawaited(
       _recordingCoordinator.createRemoteWorkoutShell(
         sessionId: startPlan.sessionId,
@@ -481,20 +456,14 @@ final class RecordSessionLifecycleFeature {
     // 3. Supply current IOD sensor epochs to the rule-based environment
     // classifier. Prediction/model output cannot override the canonical hint.
     if (startPlan.activityType.toLowerCase() != 'cycling') {
-      _subscriptions.listenToMotion(
-        _ref.read(iodAcquisitionServiceProvider).motionStream,
-        (sample) {
-          if (_processingState.status == RecordingState.active &&
-              !sample.timestamp.isBefore(
-                _motionTimeline.resumedAt ?? _processingState.startedAt!,
-              )) {
-            _stepMotionGate.observe(sample);
-          }
-        },
-      );
-      _ref
-          .read(iodControllerProvider.notifier)
-          .startSession(startPlan.sessionId, ruleBasedWorkout: true);
+      _acquisition.startMotionSession(startPlan.sessionId, (sample) {
+        if (_processingState.status == RecordingState.active &&
+            !sample.timestamp.isBefore(
+              _motionTimeline.resumedAt ?? _processingState.startedAt!,
+            )) {
+          _stepMotionGate.observe(sample);
+        }
+      });
     }
   }
 
@@ -503,9 +472,7 @@ final class RecordSessionLifecycleFeature {
         _lifecycleRuntime.isStopping) {
       return;
     }
-    final pendingSteps = _ref
-        .read(stepTrackingServiceProvider)
-        .flushPendingWalkingSteps();
+    final pendingSteps = _acquisition.flushPendingWalkingSteps();
     if (pendingSteps != null) {
       await pendingSteps;
       if (!_isMounted() ||
@@ -549,10 +516,7 @@ final class RecordSessionLifecycleFeature {
     _startCheckpointTimer(); // Retry a failed pause checkpoint while paused.
     final pause = () async {
       try {
-        final locationService = _ref.read(locationTrackingServiceProvider);
-        await _subscriptions.stopGps(locationService);
-        final stepService = _ref.read(stepTrackingServiceProvider);
-        _sensorController.pauseStepTracking(stepService);
+        await _acquisition.pauseSensors();
       } catch (error, stack) {
         debugPrint('[Workout] Pause sensor shutdown failed: $error\n$stack');
       }
@@ -585,8 +549,7 @@ final class RecordSessionLifecycleFeature {
     _nativeDistanceAuthority.resume(_now());
     _stepMotionGate.clearObservationWindow();
     _motionTimeline.clearMotionCapture();
-    final stepService = _ref.read(stepTrackingServiceProvider);
-    _sensorController.resumeStepTracking(stepService);
+    _acquisition.resumeSteps();
     _speedWindow.clear();
     _gpsTimeline.stationary(null);
     _motionAccounting.clearStationaryAnchor();
@@ -598,7 +561,7 @@ final class RecordSessionLifecycleFeature {
     _startCalorieTimer();
     _startCheckpointTimer();
     if (requiresGpsTracking(_processingState.activityType)) {
-      unawaited(_startGpsBackground(_processingState.activityType));
+      unawaited(_acquisition.startGps(_processingState.activityType));
     }
     _motionTimeline.markResumed(_now());
     _oakTimeline.clear();
@@ -613,9 +576,7 @@ final class RecordSessionLifecycleFeature {
   Future<void> _freezeStopForPersistence() async {
     if (_lifecycleRuntime.frozenStopState == null &&
         _processingState.status == RecordingState.active) {
-      final pendingSteps = _ref
-          .read(stepTrackingServiceProvider)
-          .flushPendingWalkingSteps();
+      final pendingSteps = _acquisition.flushPendingWalkingSteps();
       if (pendingSteps != null) await pendingSteps;
     }
     if (_lifecycleRuntime.frozenStopState == null) {
@@ -659,12 +620,12 @@ final class RecordSessionLifecycleFeature {
       // Pause shutdown may still be running; do not race sensor operations.
       await _lifecycleRuntime.pauseOperation;
       try {
-        await _shutdownTrackingInfrastructure();
+        await _acquisition.stopSensors();
       } catch (error, stack) {
         debugPrint('[Workout] Error shutting down tracking: $error\n$stack');
       }
       try {
-        _ref.read(iodControllerProvider.notifier).stopSession();
+        _acquisition.stopMotionSession();
       } catch (error, stack) {
         debugPrint('[Workout] Error stopping IOD: $error\n$stack');
       }
@@ -675,13 +636,17 @@ final class RecordSessionLifecycleFeature {
     }
   }
 
-  WorkoutSessionFinalization _finalizeFrozenStop() {
-    final currentOwnerId = _ref.read(currentUserIdProvider) ?? 'local_user';
-    final resolvedUserId = _lifecycleRuntime.recordingOwnerId ??=
-        currentOwnerId;
-    if (resolvedUserId != currentOwnerId) {
+  void _requireRecordingOwner(String ownerId) {
+    if (_sessionStore.currentOwnerId() != ownerId) {
       throw StateError('Recording owner changed before save');
     }
+  }
+
+  WorkoutSessionFinalization _finalizeFrozenStop() {
+    final currentOwnerId = _sessionStore.currentOwnerId();
+    final resolvedUserId = _lifecycleRuntime.recordingOwnerId ??=
+        currentOwnerId;
+    _requireRecordingOwner(resolvedUserId);
 
     final weight = _lifecycleRuntime.frozenWeight!;
     final frozen = _lifecycleRuntime.frozenStopState!;
@@ -744,27 +709,10 @@ final class RecordSessionLifecycleFeature {
 
   Future<WorkoutRepository> _persistStoppedSession(
     WorkoutSessionFinalization finalization,
-  ) async {
-    // 1. Wait for every accepted checkpoint to settle before writing the
-    // immutable final session. A write failure must not mean "finished".
-    final repo = _ref.read(workoutRepositoryProvider);
-    await _recordingCoordinator.drainLocalWrites();
-    await _lifecycleRuntime.persistence.saveFinal(
-      (pending) => repo.cacheSessionLocal(pending.session, isSynced: false),
-    );
-    LocalDB.unregisterRecording(finalization.sessionId);
-
-    try {
-      _ref
-          .read(workoutListProvider.notifier)
-          .insertLocalSession(finalization.session);
-    } catch (error, stack) {
-      // History presentation is not the durability acknowledgement.
-      debugPrint('[Workout] History refresh failed: $error\n$stack');
-    }
-
-    return repo;
-  }
+  ) => _sessionStore.saveFinalLocally(
+    finalization,
+    _lifecycleRuntime.persistence,
+  );
 
   Future<void> stopWorkout() async {
     if (_lifecycleRuntime.isStopping) {
@@ -779,7 +727,7 @@ final class RecordSessionLifecycleFeature {
     _lifecycleRuntime.isStopping = true;
     // Keep a terminal attempt (and failed retry data) alive even if the route
     // rebuilds. Active tracking itself must not be pinned across sign-out.
-    _lifecycleRuntime.recordingKeepAlive ??= _ref.keepAlive();
+    _lifecycleRuntime.recordingKeepAlive ??= _sessionStore.keepAlive();
 
     try {
       await _freezeStopForPersistence();
@@ -788,7 +736,18 @@ final class RecordSessionLifecycleFeature {
 
       final repo = await _persistStoppedSession(finalization);
 
+      _requireRecordingOwner(finalization.session.userId);
       _publishFinishedSession(finalization);
+      if (_sessionStore.currentOwnerId() != finalization.session.userId) {
+        _sessionStore.registerRecording(finalization.sessionId);
+        if (_isMounted()) {
+          _processingState = _processingState.copyWith(
+            status: RecordingState.error,
+            errorMessage: 'recording_save_failed',
+          );
+        }
+        _requireRecordingOwner(finalization.session.userId);
+      }
 
       // 3. Asynchronously synchronize remotely in the background without blocking UI
       unawaited(
@@ -799,7 +758,11 @@ final class RecordSessionLifecycleFeature {
               repository: repo,
               coordinator: _recordingCoordinator,
               onSessionsChanged: () {
-                if (_isMounted()) _ref.invalidate(workoutListProvider);
+                if (_isMounted() &&
+                    _sessionStore.currentOwnerId() ==
+                        finalization.session.userId) {
+                  _sessionStore.invalidateHistory();
+                }
               },
             )
             .catchError((Object error, StackTrace stack) {
@@ -810,8 +773,7 @@ final class RecordSessionLifecycleFeature {
       _lifecycleRuntime.recordingKeepAlive = null;
     } catch (e, stack) {
       debugPrint('[Workout] Error stopping workout: $e\n$stack');
-      // The frozen finalization stays in memory for an idempotent retry. It
-      // is not a durable save and must never trigger summary navigation.
+      // A local write may exist; do not acknowledge it for another owner.
       if (_isMounted() && _processingState.status != RecordingState.finished) {
         _processingState = _processingState.copyWith(
           status: RecordingState.error,

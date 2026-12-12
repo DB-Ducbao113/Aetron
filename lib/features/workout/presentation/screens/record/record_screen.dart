@@ -40,6 +40,19 @@ import 'package:latlong2/latlong.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'dart:async';
 
+Widget _recordingOtherOwnerView(AppLanguage language) => Scaffold(
+  appBar: AppBar(),
+  body: Center(
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Text(
+        AppTranslations.get('recording_other_owner', language),
+        textAlign: TextAlign.center,
+      ),
+    ),
+  ),
+);
+
 class RecordScreen extends ConsumerStatefulWidget {
   final String activityType;
   final bool requireGps;
@@ -62,10 +75,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   String? _navigatedSessionId;
   static const int _kStartupCountdownSeconds = 3;
 
-  /// Approximate height of the V5 bottom panel's metrics section
-  /// (label row + hero distance + 3-stat row). Used only to float the
-  /// locate button above the merged panel in map mode.
-  static const double _kPanelMetricsHeight = 176;
   bool _isLargeMetricsMode = false;
   bool _isScreenLocked = false;
   Timer? _startupCountdownTimer;
@@ -502,6 +511,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
     if (state.status == RecordingState.error) {
       await ref.read(workoutSessionProvider.notifier).stopWorkout();
+      if (mounted) {
+        final currentState = ref.read(workoutSessionProvider);
+        if (currentState.status == RecordingState.finished) {
+          _openSummary(currentState);
+        }
+      }
       return;
     }
     if (state.status != RecordingState.active &&
@@ -632,7 +647,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   void _openSummary(WorkoutSessionState finalState) {
     final sessionId = finalState.sessionId;
     if (!mounted || sessionId == null || sessionId.isEmpty) return;
+    if (!ref
+        .read(workoutSessionProvider.notifier)
+        .canAcknowledgeFinished(sessionId)) {
+      return;
+    }
     if (_navigatedSessionId == sessionId) return;
+    final summaryOwner = ref.read(currentUserIdProvider) ?? 'local_user';
     _navigatedSessionId = sessionId;
 
     final routePointCandidates = <List<LatLng>>[
@@ -661,21 +682,32 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) => WorkoutSummaryScreen(
-          sessionId: sessionId,
-          activityType: finalState.activityType,
-          trackingMode: finalState.trackingMode,
-          durationSeconds: finalState.durationSeconds,
-          movingTimeSeconds: finalState.movingTimeSeconds,
-          distanceMeters: finalState.distanceMeters,
-          avgSpeedKmh: finalState.avgSpeedKmh,
-          calories: finalState.caloriesBurned,
-          routeMatchMetricsJson: finalState.finalRouteMatchMetricsJson,
-          steps: finalState.stepCount,
-          gpsAnalysis: finalState.gpsAnalysis,
-          routePoints: summaryRoutePoints,
-          routeSegments: summaryRouteSegments,
-          lapSplits: finalState.lapSplits,
+        builder: (_) => Consumer(
+          builder: (context, routeRef, _) {
+            final currentOwner =
+                routeRef.watch(currentUserIdProvider) ?? 'local_user';
+            if (currentOwner != summaryOwner) {
+              return _recordingOtherOwnerView(
+                routeRef.watch(appLanguageProvider),
+              );
+            }
+            return WorkoutSummaryScreen(
+              sessionId: sessionId,
+              activityType: finalState.activityType,
+              trackingMode: finalState.trackingMode,
+              durationSeconds: finalState.durationSeconds,
+              movingTimeSeconds: finalState.movingTimeSeconds,
+              distanceMeters: finalState.distanceMeters,
+              avgSpeedKmh: finalState.avgSpeedKmh,
+              calories: finalState.caloriesBurned,
+              routeMatchMetricsJson: finalState.finalRouteMatchMetricsJson,
+              steps: finalState.stepCount,
+              gpsAnalysis: finalState.gpsAnalysis,
+              routePoints: summaryRoutePoints,
+              routeSegments: summaryRouteSegments,
+              lapSplits: finalState.lapSplits,
+            );
+          },
         ),
       ),
     );
@@ -688,18 +720,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     if (ref
         .read(workoutSessionProvider.notifier)
         .hasUnfinishedRecordingForOtherUser(ref.watch(currentUserIdProvider))) {
-      return Scaffold(
-        appBar: AppBar(),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text(
-              AppTranslations.get('recording_other_owner', currentLang),
-              textAlign: TextAlign.center,
-            ),
-          ),
-        ),
-      );
+      return _recordingOtherOwnerView(currentLang);
     }
     final useMetricUnits =
         ref.watch(metricUnitsPreferenceProvider).value ?? true;
@@ -718,8 +739,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       }
       final didFinishSession =
           next.status == RecordingState.finished &&
-          (next.sessionId ?? '').isNotEmpty &&
-          prev?.status != RecordingState.finished;
+          (next.sessionId ?? '').isNotEmpty;
       if (didFinishSession) {
         _openSummary(next);
       }
@@ -885,81 +905,90 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
             // 2. Full-screen Big Metrics View (Animated smooth crossfade)
             if (!_isPreparingWorkout)
               Positioned.fill(
-                child: AnimatedOpacity(
-                  opacity: _isLargeMetricsMode ? 1.0 : 0.0,
-                  duration: const Duration(milliseconds: 240),
-                  curve: Curves.easeInOut,
-                  child: IgnorePointer(
-                    ignoring: !_isLargeMetricsMode,
-                    child: KineticGlasslineScaffoldBody(
-                      showBottomScrim: false,
-                      child: SafeArea(
-                        bottom: false,
-                        child: ListView(
-                          physics: const AlwaysScrollableScrollPhysics(
-                            parent: BouncingScrollPhysics(),
-                          ),
-                          padding: EdgeInsets.fromLTRB(
-                            AetronBottomBar.horizontalPagePaddingOf(context),
-                            64, // Space below top bar
-                            AetronBottomBar.horizontalPagePaddingOf(context),
-                            bottomDockHeight +
-                                KineticTokens.segmentedControlHeight +
-                                KineticTokens.spaceXL,
-                          ),
-                          children: [
-                            _CompactRecordingHud(
-                              state: state,
-                              activityType: widget.activityType,
-                              useMetricUnits: useMetricUnits,
-                              isLargeMetricsMode: _isLargeMetricsMode,
-                              guidedProgram: widget.guidedProgram,
-                              guidedStepIndex: _guidedStepIndex,
-                              stepRemainingSeconds:
-                                  (widget.guidedProgram != null &&
-                                      _guidedStepIndex <
-                                          widget.guidedProgram!.steps.length)
-                                  ? (widget
-                                                .guidedProgram!
-                                                .steps[_guidedStepIndex]
-                                                .durationSeconds -
-                                            _stepElapsedSeconds)
-                                        .clamp(0, 999999)
-                                  : 0,
-                              isGuidedProgramCompleted:
-                                  _isGuidedProgramCompleted,
-                              workoutTarget: widget.workoutTarget,
-                            ),
-                          ],
+                child: SafeArea(
+                  bottom: false,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+                        child: KineticLiveTopBar(
+                          activityType: widget.activityType,
+                          isOutdoor: state.recordingSource == 'gps',
+                          distanceSource: state.recordingSource,
+                          isGpsWeak: state.isGpsSignalWeak,
+                          isAutoPaused: state.isAutoPaused,
+                          isPaused: state.status == RecordingState.paused,
+                          pausedCountdownSeconds:
+                              state.pausedAutoStopRemainingSeconds,
+                          isLargeMetricsMode: _isLargeMetricsMode,
+                          isVi: currentLang == AppLanguage.vi,
+                          onToggleMetricsMode: () {
+                            HapticFeedback.selectionClick();
+                            setState(
+                              () => _isLargeMetricsMode = !_isLargeMetricsMode,
+                            );
+                          },
                         ),
                       ),
-                    ),
+                      Expanded(
+                        child: AnimatedOpacity(
+                          opacity: _isLargeMetricsMode ? 1.0 : 0.0,
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeInOut,
+                          child: IgnorePointer(
+                            ignoring: !_isLargeMetricsMode,
+                            child: KineticGlasslineScaffoldBody(
+                              showBottomScrim: false,
+                              child: ListView(
+                                physics: const AlwaysScrollableScrollPhysics(
+                                  parent: BouncingScrollPhysics(),
+                                ),
+                                padding: EdgeInsets.fromLTRB(
+                                  AetronBottomBar.horizontalPagePaddingOf(
+                                    context,
+                                  ),
+                                  0,
+                                  AetronBottomBar.horizontalPagePaddingOf(
+                                    context,
+                                  ),
+                                  bottomDockHeight +
+                                      KineticTokens.segmentedControlHeight +
+                                      KineticTokens.spaceXL,
+                                ),
+                                children: [
+                                  _CompactRecordingHud(
+                                    state: state,
+                                    activityType: widget.activityType,
+                                    useMetricUnits: useMetricUnits,
+                                    isLargeMetricsMode: _isLargeMetricsMode,
+                                    guidedProgram: widget.guidedProgram,
+                                    guidedStepIndex: _guidedStepIndex,
+                                    stepRemainingSeconds:
+                                        (widget.guidedProgram != null &&
+                                            _guidedStepIndex <
+                                                widget
+                                                    .guidedProgram!
+                                                    .steps
+                                                    .length)
+                                        ? (widget
+                                                      .guidedProgram!
+                                                      .steps[_guidedStepIndex]
+                                                      .durationSeconds -
+                                                  _stepElapsedSeconds)
+                                              .clamp(0, 999999)
+                                        : 0,
+                                    isGuidedProgramCompleted:
+                                        _isGuidedProgramCompleted,
+                                    workoutTarget: widget.workoutTarget,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-
-            // 3. Kinetic Live Top Bar
-            if (!_isPreparingWorkout)
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 8,
-                left: 14,
-                right: 14,
-                child: KineticLiveTopBar(
-                  activityType: widget.activityType,
-                  isOutdoor: state.recordingSource == 'gps',
-                  distanceSource: state.recordingSource,
-                  isGpsWeak: state.isGpsSignalWeak,
-                  isAutoPaused: state.isAutoPaused,
-                  isPaused: state.status == RecordingState.paused,
-                  pausedCountdownSeconds: state.pausedAutoStopRemainingSeconds,
-                  isLargeMetricsMode: _isLargeMetricsMode,
-                  isVi: currentLang == AppLanguage.vi,
-                  onToggleMetricsMode: () {
-                    HapticFeedback.selectionClick();
-                    setState(() {
-                      _isLargeMetricsMode = !_isLargeMetricsMode;
-                    });
-                  },
                 ),
               ),
 
@@ -1051,43 +1080,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                 ),
               ),
 
-            // 5. Locate Button (Map Mode only) — floats above the merged panel
-            if (!_isPreparingWorkout && !_isLargeMetricsMode)
-              Positioned(
-                right: 16,
-                bottom: bottomDockHeight + _kPanelMetricsHeight + 12,
-                child: LocateButton(
-                  isFollowEnabled: state.followUser,
-                  onPressed: _onLocatePressed,
-                  isVi: currentLang == AppLanguage.vi,
-                ),
-              ),
-
-            if (!_isPreparingWorkout)
-              PositionedDirectional(
-                start: KineticTokens.spaceMD,
-                end: KineticTokens.spaceXXL + KineticTokens.spaceXL,
-                bottom:
-                    bottomDockHeight +
-                    (_isLargeMetricsMode ? 0 : _kPanelMetricsHeight) +
-                    KineticTokens.spaceSM,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: kFieldBenchmarkMode && !_isLargeMetricsMode
-                      ? FittedBox(
-                          alignment: AlignmentDirectional.centerStart,
-                          fit: BoxFit.scaleDown,
-                          child: IodDebugPill(
-                            isVi: currentLang == AppLanguage.vi,
-                          ),
-                        )
-                      : WorkoutEnvironmentBadge(
-                          environmentHint: state.environmentHint,
-                          isVi: currentLang == AppLanguage.vi,
-                        ),
-                ),
-              ),
-
             // 6. V5 BOTTOM PANEL — one flat panel (top radius 24) holding the
             // map-mode metrics section above the control dock. In large
             // metrics mode only the controls remain. All callbacks unchanged.
@@ -1096,80 +1088,119 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                 left: 0,
                 right: 0,
                 bottom: 0,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(KineticTokens.radiusHero),
-                    ),
-                    boxShadow: context.kinetic.isDark
-                        ? null
-                        : KineticTokens.shadowPanel(const Color(0xFF0F172A)),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(KineticTokens.radiusHero),
-                    ),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: context.kinetic.surface1.withValues(
-                            alpha: context.kinetic.isDark ? 0.86 : 0.90,
-                          ),
-                          borderRadius: const BorderRadius.vertical(
-                            top: Radius.circular(KineticTokens.radiusHero),
-                          ),
-                          border: Border(
-                            top: BorderSide(
-                              color: context.kinetic.isDark
-                                  ? Colors.white.withValues(alpha: 0.14)
-                                  : Colors.white.withValues(alpha: 0.78),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: kFieldBenchmarkMode && !_isLargeMetricsMode
+                                  ? FittedBox(
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      fit: BoxFit.scaleDown,
+                                      child: IodDebugPill(
+                                        isVi: currentLang == AppLanguage.vi,
+                                      ),
+                                    )
+                                  : WorkoutEnvironmentBadge(
+                                      environmentHint: state.environmentHint,
+                                      isVi: currentLang == AppLanguage.vi,
+                                    ),
                             ),
                           ),
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (!_isLargeMetricsMode)
-                              KineticMiniMetricsCard(
-                                distanceMeters: state.distanceMeters,
-                                durationSeconds: state.durationSeconds,
-                                speedKmh: state.speedKmh,
-                                avgSpeedKmh: state.avgSpeedKmh,
-                                calories: state.liveCaloriesAvailable == false
-                                    ? null
-                                    : state.caloriesBurned,
-                                activityType: widget.activityType,
-                                useMetricUnits: useMetricUnits,
-                                isVi: currentLang == AppLanguage.vi,
-                                statusText: panelStatusText,
-                                gpsLabel: panelGpsLabel,
-                                gpsColor: panelGpsColor,
-                                onExpand: () {
-                                  HapticFeedback.selectionClick();
-                                  setState(() {
-                                    _isLargeMetricsMode = true;
-                                  });
-                                },
-                              ),
-                            KineticLiveControlDock(
-                              isPaused: isPaused,
-                              isLocked: _isScreenLocked,
-                              isSaving: isSaving,
-                              canToggle: canToggle,
+                          if (!_isLargeMetricsMode)
+                            LocateButton(
+                              isFollowEnabled: state.followUser,
+                              onPressed: _onLocatePressed,
                               isVi: currentLang == AppLanguage.vi,
-                              onPauseResume: () =>
-                                  _handlePauseResume(state.status),
-                              onStop: _confirmStop,
-                              onToggleLock: () => setState(
-                                () => _isScreenLocked = !_isScreenLocked,
+                            ),
+                        ],
+                      ),
+                    ),
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(KineticTokens.radiusHero),
+                        ),
+                        boxShadow: context.kinetic.isDark
+                            ? null
+                            : KineticTokens.shadowPanel(
+                                const Color(0xFF0F172A),
+                              ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(KineticTokens.radiusHero),
+                        ),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: context.kinetic.surface1.withValues(
+                                alpha: context.kinetic.isDark ? 0.86 : 0.90,
+                              ),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(KineticTokens.radiusHero),
+                              ),
+                              border: Border(
+                                top: BorderSide(
+                                  color: context.kinetic.isDark
+                                      ? Colors.white.withValues(alpha: 0.14)
+                                      : Colors.white.withValues(alpha: 0.78),
+                                ),
                               ),
                             ),
-                          ],
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (!_isLargeMetricsMode)
+                                  KineticMiniMetricsCard(
+                                    distanceMeters: state.distanceMeters,
+                                    durationSeconds: state.durationSeconds,
+                                    speedKmh: state.speedKmh,
+                                    avgSpeedKmh: state.avgSpeedKmh,
+                                    calories:
+                                        state.liveCaloriesAvailable == false
+                                        ? null
+                                        : state.caloriesBurned,
+                                    activityType: widget.activityType,
+                                    useMetricUnits: useMetricUnits,
+                                    isVi: currentLang == AppLanguage.vi,
+                                    statusText: panelStatusText,
+                                    gpsLabel: panelGpsLabel,
+                                    gpsColor: panelGpsColor,
+                                    onExpand: () {
+                                      HapticFeedback.selectionClick();
+                                      setState(() {
+                                        _isLargeMetricsMode = true;
+                                      });
+                                    },
+                                  ),
+                                KineticLiveControlDock(
+                                  isPaused: isPaused,
+                                  isLocked: _isScreenLocked,
+                                  isSaving: isSaving,
+                                  canToggle: canToggle,
+                                  isVi: currentLang == AppLanguage.vi,
+                                  onPauseResume: () =>
+                                      _handlePauseResume(state.status),
+                                  onStop: _confirmStop,
+                                  onToggleLock: () => setState(
+                                    () => _isScreenLocked = !_isScreenLocked,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             if (_isScreenLocked)

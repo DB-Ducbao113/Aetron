@@ -39,6 +39,8 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_motion_feature.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_athlete_profile.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_session_runtime.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_session_store.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_acquisition_lifecycle.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_session_lifecycle_feature.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_tracking_modes.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_dependency_providers.dart';
@@ -157,7 +159,15 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   final RecordSessionRuntime _lifecycleRuntime = RecordSessionRuntime();
   late final RecordSessionLifecycleFeature _sessionFeature =
       RecordSessionLifecycleFeature(
-        ref: _ref,
+        acquisition: RiverpodRecordAcquisition(
+          ref: _ref,
+          subscriptions: _subscriptions,
+          sensor: _sensorController,
+          initialize: _initServicesInBackground,
+          startGpsBackground: _startGpsBackground,
+          shutdown: _shutdownTrackingInfrastructure,
+        ),
+        sessionStore: RiverpodRecordSessionStore(_ref, _recordingCoordinator),
         runtime: _lifecycleRuntime,
         readState: () => _processingState,
         publish: _commitSessionState,
@@ -191,8 +201,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         startTicker: _startTicker,
         startCalorieTimer: _startCalorieTimer,
         startCheckpointTimer: _startCheckpointTimer,
-        initServicesInBackground: _initServicesInBackground,
-        startGpsBackground: _startGpsBackground,
         syncLiveActivityState: _syncLiveActivityState,
         endLiveActivity: _endLiveActivity,
         refreshExperimentalMotion: _refreshExperimentalMotion,
@@ -200,7 +208,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         persistCheckpoint: _persistCheckpoint,
         startPauseAutoStopCountdown: _startPauseAutoStopCountdown,
         refreshIndoorWatchdog: _refreshIndoorWatchdog,
-        shutdownTrackingInfrastructure: _shutdownTrackingInfrastructure,
         rawSignalContinuity: _rawSignalContinuity,
         gpsTimeline: _gpsTimeline,
         gpsEvidence: _gpsEvidence,
@@ -212,8 +219,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         oakTimeline: _oakTimeline,
         speedWindow: _speedWindow,
         timers: _timers,
-        subscriptions: _subscriptions,
-        sensorController: _sensorController,
         recordingCoordinator: _recordingCoordinator,
         finalizationComposer: _finalizationComposer,
         remoteSessionSync: _remoteSessionSync,
@@ -581,6 +586,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _lifecycleRuntime.recordingOwnerId != (userId ?? 'local_user') &&
       state.status != RecordingState.finished &&
       state.status != RecordingState.idle;
+
+  bool canAcknowledgeFinished(String sessionId) {
+    final owner = _lifecycleRuntime.recordingOwnerId;
+    return owner != null &&
+        owner == (_ref.read(currentUserIdProvider) ?? 'local_user') &&
+        state.status == RecordingState.finished &&
+        state.sessionId == sessionId;
+  }
 
   void startWorkout(String activityType, {Position? startupGpsLock}) =>
       _sessionFeature.startWorkout(

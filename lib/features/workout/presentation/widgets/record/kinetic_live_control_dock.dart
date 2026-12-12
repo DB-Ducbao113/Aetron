@@ -50,6 +50,26 @@ class KineticLiveControlDock extends StatelessWidget {
       return _buildNativeDock(context, colors);
     }
 
+    if (isPaused && !isSaving) {
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: OverflowBar(
+            alignment: MainAxisAlignment.spaceBetween,
+            overflowAlignment: OverflowBarAlignment.end,
+            spacing: 10,
+            overflowSpacing: 10,
+            children: [
+              _buildLockButton(colors),
+              IntrinsicWidth(child: _buildResumeButton(colors)),
+              IntrinsicWidth(child: _buildFinishButton(colors)),
+            ],
+          ),
+        ),
+      );
+    }
+
     return SafeArea(
       top: false,
       child: Padding(
@@ -62,20 +82,13 @@ class KineticLiveControlDock extends StatelessWidget {
 
             if (isSaving) ...[
               Expanded(child: _buildFinishButton(colors)),
-            ] else if (!isPaused) ...[
+            ] else ...[
               // 2. One wide flat primary Pause button
               Expanded(child: _buildPauseButton(colors)),
               const SizedBox(width: 10),
 
               // 3. Finish as a round icon button while running
               _buildFinishIconButton(colors),
-            ] else ...[
-              // 2'. Primary Resume
-              Expanded(flex: 3, child: _buildResumeButton(colors)),
-              const SizedBox(width: 10),
-
-              // 3'. Secondary Finish (labeled) while paused
-              Expanded(flex: 2, child: _buildFinishButton(colors)),
             ],
           ],
         ),
@@ -243,8 +256,10 @@ class KineticLiveControlDock extends StatelessWidget {
   }
 
   Widget _buildPauseButton(KineticColors colors) {
-    return SizedBox(
-      height: KineticTokens.liveControlHeight,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: KineticTokens.liveControlHeight,
+      ),
       child: Semantics(
         label: isVi ? 'Tạm dừng bài tập' : 'Pause workout',
         button: true,
@@ -282,8 +297,10 @@ class KineticLiveControlDock extends StatelessWidget {
   }
 
   Widget _buildResumeButton(KineticColors colors) {
-    return SizedBox(
-      height: KineticTokens.liveControlHeight,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: KineticTokens.liveControlHeight,
+      ),
       child: Semantics(
         label: isVi ? 'Tiếp tục bài tập' : 'Resume workout',
         button: true,
@@ -375,8 +392,10 @@ class KineticLiveControlDock extends StatelessWidget {
   }
 
   Widget _buildFinishButton(KineticColors colors) {
-    return SizedBox(
-      height: KineticTokens.liveControlHeight,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(
+        minHeight: KineticTokens.liveControlHeight,
+      ),
       child: Semantics(
         label: isVi ? 'Kết thúc bài tập' : 'Finish workout',
         button: true,
@@ -401,38 +420,41 @@ class KineticLiveControlDock extends StatelessWidget {
                   borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
                   border: Border.all(color: colors.borderStrong, width: 1.5),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (isSaving)
-                      SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.2,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            colors.tertiary,
+                child: Center(
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 6,
+                    children: [
+                      if (isSaving)
+                        SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              colors.tertiary,
+                            ),
                           ),
+                        )
+                      else
+                        BladeIcon(
+                          BladeIconName.flag,
+                          size: 18,
+                          color: colors.tertiary,
                         ),
-                      )
-                    else
-                      BladeIcon(
-                        BladeIconName.flag,
-                        size: 18,
-                        color: colors.tertiary,
+                      Text(
+                        isSaving
+                            ? (isVi ? 'Đang lưu' : 'Saving')
+                            : (isVi ? 'Kết thúc' : 'Finish'),
+                        style: KineticTypography.unitLabel.copyWith(
+                          fontWeight: FontWeight.w900,
+                          color: colors.tertiary,
+                          letterSpacing: 0.8,
+                        ),
                       ),
-                    const SizedBox(width: 6),
-                    Text(
-                      isSaving
-                          ? (isVi ? 'Đang lưu' : 'Saving')
-                          : (isVi ? 'Kết thúc' : 'Finish'),
-                      style: KineticTypography.unitLabel.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: colors.tertiary,
-                        letterSpacing: 0.8,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
