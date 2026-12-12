@@ -82,8 +82,6 @@ class LegalDocumentLayout extends StatelessWidget {
                             color: colors.textPrimary,
                             fontWeight: FontWeight.w800,
                           ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ],
                     ),
@@ -105,7 +103,10 @@ class LegalDocumentLayout extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Document Metadata Banner
-                    Row(
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: KineticTokens.spaceSM,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -129,7 +130,6 @@ class LegalDocumentLayout extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
                         Text(
                           '${lang == AppLanguage.vi ? 'Cập nhật lần cuối' : 'Last updated'}: $lastUpdated',
                           style: KineticTypography.bodySmall.copyWith(
