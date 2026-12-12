@@ -53,8 +53,10 @@ class LegalCompactView extends StatelessWidget {
     required this.scrollController,
     required this.body,
     required this.onBack,
+    required this.headerKey,
   });
 
+  final GlobalKey headerKey;
   final String title;
   final bool isVi;
   final bool scrolled;
@@ -94,6 +96,7 @@ class LegalCompactView extends StatelessWidget {
           left: 0.0,
           right: 0.0,
           child: KineticScrollEdgeHeader(
+            key: headerKey,
             eyebrow: isVi ? 'Văn bản pháp lý' : 'Legal document',
             title: title,
             centerTitle: true,

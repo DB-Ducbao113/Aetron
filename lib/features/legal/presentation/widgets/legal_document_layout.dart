@@ -9,6 +9,7 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Scaffold;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 const String kLegalLastUpdatedVi = 'Tháng 7, 2026';
@@ -41,6 +42,7 @@ class _LegalDocumentLayoutState extends State<LegalDocumentLayout> {
   late final ScrollController _scrollController;
   late final ScrollController _tocScrollController;
   late List<GlobalKey> _sectionKeys;
+  final GlobalKey _compactHeaderKey = GlobalKey();
   bool _scrolled = false;
   bool _tocScrolled = false;
   bool _scrollSyncScheduled = false;
@@ -128,7 +130,34 @@ class _LegalDocumentLayoutState extends State<LegalDocumentLayout> {
       return;
     }
     final nextScrolled = offset > 4.0;
-    final nextActive = resolveLegalActiveSectionIndex(_sectionKeys);
+    final header = _compactHeaderKey.currentContext?.findRenderObject();
+    final headerBottom =
+        header is RenderBox && header.attached && header.hasSize
+        ? header.localToGlobal(Offset.zero).dy + header.size.height
+        : 0.0;
+    var nextActive = resolveLegalActiveSectionIndex(
+      _sectionKeys,
+      threshold: math.max(160.0, headerBottom + 0.5),
+    );
+    final position = _scrollController.position;
+    if (_sectionKeys.isNotEmpty &&
+        (position.maxScrollExtent - position.pixels).abs() < 0.5) {
+      final last = _sectionKeys.last.currentContext?.findRenderObject();
+      if (last is RenderBox && last.attached && last.hasSize) {
+        final viewport = RenderAbstractViewport.maybeOf(last);
+        if (viewport is RenderBox) {
+          final viewportBox = viewport as RenderBox;
+          if (viewportBox.attached && viewportBox.hasSize) {
+            final lastRect = last.localToGlobal(Offset.zero) & last.size;
+            final viewportRect =
+                viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+            if (lastRect.overlaps(viewportRect)) {
+              nextActive = _sectionKeys.length - 1;
+            }
+          }
+        }
+      }
+    }
     if (nextScrolled != _scrolled || nextActive != _activeSectionIndex) {
       setState(() {
         _scrolled = nextScrolled;
@@ -173,18 +202,49 @@ class _LegalDocumentLayoutState extends State<LegalDocumentLayout> {
     final duration = reduceMotion
         ? Duration.zero
         : const Duration(milliseconds: 300);
-    unawaited(
-      Scrollable.ensureVisible(
-        targetContext!,
-        duration: duration,
-        curve: Curves.easeOutCubic,
-        alignment: resolveLegalJumpAlignment(context, _scrollController),
-      ).catchError((Object error) {
-        if (kDebugMode) {
-          debugPrint('[LegalJump] ${error.runtimeType}');
-        }
-      }),
-    );
+    final target = targetContext!.findRenderObject();
+    if (target == null ||
+        !target.attached ||
+        _scrollController.positions.length != 1) {
+      return;
+    }
+    final viewport = RenderAbstractViewport.maybeOf(target);
+    if (viewport == null || viewport is! RenderBox) {
+      return;
+    }
+    final viewportBox = viewport as RenderBox;
+    if (!viewportBox.attached || !viewportBox.hasSize) {
+      return;
+    }
+    final viewportRect =
+        viewportBox.localToGlobal(Offset.zero) & viewportBox.size;
+    final header = _compactHeaderKey.currentContext?.findRenderObject();
+    var overlap = 0.0;
+    if (header is RenderBox && header.attached && header.hasSize) {
+      final headerRect = header.localToGlobal(Offset.zero) & header.size;
+      if (headerRect.overlaps(viewportRect)) {
+        overlap = math.max(0.0, headerRect.bottom - viewportRect.top);
+      }
+    }
+    final position = _scrollController.position;
+    final offset = (viewport.getOffsetToReveal(target, 0.0).offset - overlap)
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (!offset.isFinite) {
+      return;
+    }
+    if (duration == Duration.zero) {
+      position.jumpTo(offset);
+    } else {
+      unawaited(
+        position
+            .animateTo(offset, duration: duration, curve: Curves.easeOutCubic)
+            .catchError((Object error) {
+              if (kDebugMode) {
+                debugPrint('[LegalJump] ${error.runtimeType}');
+              }
+            }),
+      );
+    }
   }
 
   void _handleBack() {
@@ -253,6 +313,7 @@ class _LegalDocumentLayoutState extends State<LegalDocumentLayout> {
                 scrollController: _scrollController,
                 body: body,
                 onBack: _handleBack,
+                headerKey: _compactHeaderKey,
               ),
       ),
     );

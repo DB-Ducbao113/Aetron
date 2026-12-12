@@ -49,40 +49,82 @@ class LegalSectionList extends StatelessWidget {
       platform: platform,
     );
 
-    return KeyedSubtree(
-      key: sectionKey,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: KineticTokens.spaceMD),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Semantics(
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: KineticTokens.spaceMD),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          KeyedSubtree(
+            key: sectionKey,
+            child: Semantics(
               header: true,
               label: parsed.semanticLabel,
               excludeSemantics: true,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minWidth: 26.0),
-                    child: Text(parsed.ordinal, style: numberStyle),
-                  ),
-                  const SizedBox(width: 8.0),
-                  Expanded(child: Text(parsed.heading, style: headingStyle)),
-                ],
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  double widthOf(String text, TextStyle style) {
+                    final painter = TextPainter(
+                      text: TextSpan(text: text, style: style),
+                      textDirection: Directionality.of(context),
+                      textScaler: MediaQuery.textScalerOf(context),
+                    )..layout();
+                    final width = painter.width;
+                    painter.dispose();
+                    return width;
+                  }
+
+                  final ordinalWidth = widthOf(
+                    parsed.ordinal,
+                    numberStyle,
+                  ).clamp(26.0, double.infinity);
+                  final words = RegExp(r'\S+').allMatches(parsed.heading);
+                  final widestWord = words.fold<double>(0, (width, word) {
+                    final candidate = widthOf(word.group(0)!, headingStyle);
+                    return candidate > width ? candidate : width;
+                  });
+                  final stacked =
+                      ordinalWidth + 8.0 + widestWord > constraints.maxWidth;
+                  return stacked
+                      ? Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(parsed.ordinal, style: numberStyle),
+                                  Text(parsed.heading, style: headingStyle),
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      : Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(minWidth: 26.0),
+                              child: Text(parsed.ordinal, style: numberStyle),
+                            ),
+                            const SizedBox(width: 8.0),
+                            Expanded(
+                              child: Text(parsed.heading, style: headingStyle),
+                            ),
+                          ],
+                        );
+                },
               ),
             ),
-            const SizedBox(height: 10.0),
-            SelectableText(
-              section.content,
-              style: KineticTypography.bodyMedium.copyWith(
-                color: colors.textPrimary,
-                height: 1.65,
-              ),
+          ),
+          const SizedBox(height: 10.0),
+          SelectableText(
+            section.content,
+            style: KineticTypography.bodyMedium.copyWith(
+              color: colors.textPrimary,
+              height: 1.65,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -12,7 +12,10 @@ import 'package:flutter/widgets.dart';
 final RegExp _digitRunPattern = RegExp(r'\d+');
 const double _activeLegalSectionOffset = 160.0;
 
-int resolveLegalActiveSectionIndex(List<GlobalKey> sectionKeys) {
+int resolveLegalActiveSectionIndex(
+  List<GlobalKey> sectionKeys, {
+  double threshold = _activeLegalSectionOffset,
+}) {
   var active = 0;
   for (var i = 0; i < sectionKeys.length; i++) {
     final renderObject = sectionKeys[i].currentContext?.findRenderObject();
@@ -22,7 +25,7 @@ int resolveLegalActiveSectionIndex(List<GlobalKey> sectionKeys) {
       continue;
     }
     final topY = renderObject.localToGlobal(Offset.zero).dy;
-    if (topY.isFinite && topY <= _activeLegalSectionOffset) {
+    if (topY.isFinite && topY <= threshold) {
       active = i;
     }
   }
@@ -45,24 +48,6 @@ double resolveLegalHeaderClearance(BuildContext context) {
   final scale = MediaQuery.textScalerOf(context).scale(16.0) / 16.0;
   final safeScale = scale.isFinite ? scale.clamp(1.0, 3.5) : 1.0;
   return topInset + math.max(52.0, 4.0 + 38.0 * safeScale) + 24.0;
-}
-
-double resolveLegalJumpAlignment(
-  BuildContext context,
-  ScrollController controller,
-) {
-  if (KineticAdaptiveLayout.of(context).isSplitHorizontal) {
-    return 0.04;
-  }
-  if (controller.positions.length != 1) {
-    return 0.14;
-  }
-  final viewport = controller.position.viewportDimension;
-  if (!viewport.isFinite || viewport <= 0.0) {
-    return 0.14;
-  }
-  final clearance = resolveLegalHeaderClearance(context);
-  return (clearance / viewport).clamp(0.10, 0.38);
 }
 
 class LegalDocumentBody extends StatelessWidget {
