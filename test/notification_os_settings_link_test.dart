@@ -19,6 +19,7 @@ void main() {
   late String mockAuthStatus;
   late bool mockRequestAuthResult;
   late bool mockPendingOpenSettings;
+  late bool mockStatusError;
 
   setUpAll(() {
     tz_data.initializeTimeZones();
@@ -30,6 +31,7 @@ void main() {
     mockAuthStatus = 'authorized';
     mockRequestAuthResult = true;
     mockPendingOpenSettings = false;
+    mockStatusError = false;
 
     SharedPreferences.setMockInitialValues({
       'settings.language.code': 'vi',
@@ -53,6 +55,9 @@ void main() {
           invokedMethods.add(call.method);
           switch (call.method) {
             case 'getAuthorizationStatus':
+              if (mockStatusError) {
+                throw PlatformException(code: 'synthetic_error');
+              }
               return mockAuthStatus;
             case 'requestAuthorization':
               if (mockRequestAuthResult) {
@@ -80,6 +85,77 @@ void main() {
   });
 
   group('iOS & OS Notification Settings Deep-Link Integration', () {
+    testWidgets(
+      'Settings resume displays retrieved notification status and preference',
+      (tester) async {
+        mockAuthStatus = 'denied';
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('settings.notifications.enabled', false);
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: KineticTheme.darkTheme,
+              home: const SettingsScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<CupertinoSwitch>(find.byType(CupertinoSwitch).first)
+              .value,
+          isFalse,
+        );
+        mockAuthStatus = 'authorized';
+        await prefs.setBool('settings.notifications.enabled', true);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          invokedMethods.where((m) => m == 'getAuthorizationStatus').length,
+          greaterThanOrEqualTo(2),
+        );
+        expect(
+          tester
+              .widget<CupertinoSwitch>(find.byType(CupertinoSwitch).first)
+              .value,
+          isTrue,
+        );
+        expect(
+          find.text('Đang bật • Giờ nhắc & khung giờ yên tĩnh'),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets(
+      'Settings initial notification error clears checking without a false grant',
+      (tester) async {
+        mockStatusError = true;
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: KineticTheme.darkTheme,
+              home: const SettingsScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(invokedMethods, contains('getAuthorizationStatus'));
+        expect(find.text('Đang kiểm tra quyền...'), findsNothing);
+        expect(
+          tester
+              .widget<CupertinoSwitch>(find.byType(CupertinoSwitch).first)
+              .value,
+          isFalse,
+        );
+        expect(
+          find.text('Chưa cho phép • Bật trong cài đặt hệ thống'),
+          findsOneWidget,
+        );
+      },
+    );
     testWidgets(
       'NotificationSettingsScreen handles notDetermined by prompting native authorization before jumping to OS Settings',
       (tester) async {

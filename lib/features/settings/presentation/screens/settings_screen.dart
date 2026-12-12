@@ -1,7 +1,6 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
-import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/legal/presentation/screens/privacy_policy_screen.dart';
 import 'package:fitness_exercise_application/features/legal/presentation/screens/terms_of_service_screen.dart';
@@ -11,6 +10,8 @@ import 'package:fitness_exercise_application/features/profile/presentation/provi
 import 'package:fitness_exercise_application/features/profile/presentation/widgets/edit_display_name_sheet.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/notification_settings_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/settings_permission_controller.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/settings_preference_store.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_section.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_top_bar.dart';
@@ -25,14 +26,12 @@ import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:geolocator/geolocator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:photo_manager/photo_manager.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -52,13 +51,24 @@ User? _getSafeUser() {
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen>
     with WidgetsBindingObserver {
-  PermissionStatus _notificationStatus = PermissionStatus.denied;
-  PermissionStatus _cameraStatus = PermissionStatus.denied;
-  PermissionStatus _locationStatus = PermissionStatus.denied;
-  PermissionState _photosStatus = PermissionState.notDetermined;
-  bool _loadingPermissions = true;
-  bool _notificationsEnabled = true;
-  bool _useMetricUnits = true;
+  final SettingsPreferences _preferences = SharedSettingsPreferences();
+  late final SettingsPermissionController _permissions = SettingsPermissionController(
+    platform: const NativeSettingsPermissionPlatform(),
+    isMounted: () => mounted,
+    publish: setState,
+    readNotifications: _preferences.readNotifications,
+    writeNotifications: _persistNotificationsEnabled,
+    writeMetricUnits: _persistMetricUnits,
+  );
+  PermissionStatus get _notificationStatus => _permissions.notification;
+  PermissionStatus get _cameraStatus => _permissions.camera;
+  PermissionStatus get _locationStatus => _permissions.location;
+  PermissionState get _photosStatus => _permissions.photos;
+  bool get _loadingPermissions => _permissions.loading;
+  bool get _notificationsEnabled => _permissions.notificationsEnabled;
+  set _notificationsEnabled(bool value) => _permissions.notificationsEnabled = value;
+  bool get _useMetricUnits => _permissions.useMetricUnits;
+  set _useMetricUnits(bool value) => _permissions.useMetricUnits = value;
   String? _appVersion;
   bool _isClearingCache = false;
   bool _isRefreshing = false;
@@ -86,12 +96,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   }
 
   Future<void> _loadPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
+    await _preferences.load();
     if (!mounted) return;
     setState(() {
-      _notificationsEnabled =
-          prefs.getBool(kNotificationsPrefKey) ?? _notificationsEnabled;
-      _useMetricUnits = prefs.getBool(kMetricUnitsPrefKey) ?? _useMetricUnits;
+      final prefs = _preferences.readBoth();
+      _notificationsEnabled = prefs.notifications ?? _notificationsEnabled;
+      _useMetricUnits = prefs.metric ?? _useMetricUnits;
     });
   }
 
@@ -317,10 +327,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     }
   }
 
-  Future<void> _setNotificationsEnabled(bool value) async {
-    setState(() => _notificationsEnabled = value);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(kNotificationsPrefKey, value);
+  Future<void> _persistNotificationsEnabled(bool value) async {
+    await _preferences.writeNotifications(value);
+    if (!mounted) return;
     ref.invalidate(notificationsPreferenceProvider);
     ref.invalidate(notificationSettingsProvider);
 
@@ -330,32 +339,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     final streak = ref.read(streakProvider).currentStreak;
     final useMetric = _useMetricUnits;
 
-    final workoutReminders = prefs.getBool(kWorkoutRemindersPrefKey) ?? true;
-    final morningTime = prefs.getString(kMorningTimePrefKey) ?? '08:00';
-    final goalProgress = prefs.getBool(kGoalProgressPrefKey) ?? true;
-    final eveningCheckIn = prefs.getBool(kEveningCheckInPrefKey) ?? true;
-    final eveningTime = prefs.getString(kEveningTimePrefKey) ?? '20:00';
-    final achievement = prefs.getBool(kAchievementPrefKey) ?? true;
-    final streakReminders = prefs.getBool(kStreakRemindersPrefKey) ?? true;
-    final inactivityReminders =
-        prefs.getBool(kInactivityRemindersPrefKey) ?? true;
-    final quietHours = prefs.getBool(kQuietHoursPrefKey) ?? true;
-    final quietStart = prefs.getString(kQuietHoursStartPrefKey) ?? '22:00';
-    final quietEnd = prefs.getString(kQuietHoursEndPrefKey) ?? '07:00';
+    final settings = _preferences.notificationSettings(value);
 
     NotificationScheduler.refreshSchedules(
       notificationsEnabled: value,
-      workoutRemindersEnabled: workoutReminders,
-      morningReminderTime: morningTime,
-      goalProgressEnabled: goalProgress,
-      eveningCheckInEnabled: eveningCheckIn,
-      eveningCheckInTime: eveningTime,
-      achievementEnabled: achievement,
-      streakRemindersEnabled: streakReminders,
-      inactivityRemindersEnabled: inactivityReminders,
-      quietHoursEnabled: quietHours,
-      quietHoursStart: quietStart,
-      quietHoursEnd: quietEnd,
+      workoutRemindersEnabled: settings.workoutRemindersEnabled,
+      morningReminderTime: settings.morningTime,
+      goalProgressEnabled: settings.goalProgressEnabled,
+      eveningCheckInEnabled: settings.eveningCheckInEnabled,
+      eveningCheckInTime: settings.eveningTime,
+      achievementEnabled: settings.achievementEnabled,
+      streakRemindersEnabled: settings.streakRemindersEnabled,
+      inactivityRemindersEnabled: settings.inactivityRemindersEnabled,
+      quietHoursEnabled: settings.quietHoursEnabled,
+      quietHoursStart: settings.quietHoursStart,
+      quietHoursEnd: settings.quietHoursEnd,
       lang: lang,
       workouts: workouts,
       activeGoal: activeGoal,
@@ -364,119 +362,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     );
   }
 
-  Future<void> _setUseMetricUnits(bool value) async {
-    setState(() => _useMetricUnits = value);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(kMetricUnitsPrefKey, value);
+  Future<void> _setUseMetricUnits(bool value) => _permissions.setMetricUnits(value);
+
+  Future<void> _persistMetricUnits(bool value) async {
+    await _preferences.writeMetricUnits(value);
+    if (!mounted) return;
     ref.invalidate(metricUnitsPreferenceProvider);
   }
 
-  Future<void> _refreshPermissions() async {
-    if (NotificationService.instance.shouldBypassOsBridgeInTest) {
-      if (!mounted) return;
-      setState(() {
-        _loadingPermissions = false;
-        _notificationStatus = PermissionStatus.denied;
-        _cameraStatus = PermissionStatus.denied;
-        _locationStatus = PermissionStatus.denied;
-        _photosStatus = PermissionState.notDetermined;
-        _notificationsEnabled = false;
-      });
-      return;
-    }
-
-    try {
-      // 1. Notification Permission Check
-      PermissionStatus notifStatus = PermissionStatus.denied;
-      try {
-        final osNotifState = await NotificationService.instance
-            .getOsPermissionState();
-        notifStatus = switch (osNotifState) {
-          NotificationOsPermissionState.granted => PermissionStatus.granted,
-          NotificationOsPermissionState.denied =>
-            PermissionStatus.permanentlyDenied,
-          NotificationOsPermissionState.notDetermined => PermissionStatus.denied,
-        };
-      } catch (_) {
-        notifStatus = PermissionStatus.denied;
-      }
-
-      final skipOtherHardwareInTest =
-          Platform.environment.containsKey('FLUTTER_TEST');
-
-      // 2. Camera Permission Check
-      PermissionStatus camStatus = PermissionStatus.denied;
-      if (!skipOtherHardwareInTest) {
-        try {
-          camStatus = await Permission.camera.status;
-        } catch (_) {
-          camStatus = PermissionStatus.denied;
-        }
-      }
-
-      // 3. Location (GPS) Permission Check - Query Geolocator first across all platforms
-      PermissionStatus locStatus = PermissionStatus.denied;
-      if (!skipOtherHardwareInTest) {
-        try {
-          final geoPerm = await Geolocator.checkPermission();
-          if (geoPerm == LocationPermission.always ||
-              geoPerm == LocationPermission.whileInUse) {
-            locStatus = PermissionStatus.granted;
-          } else if (geoPerm == LocationPermission.deniedForever) {
-            locStatus = PermissionStatus.permanentlyDenied;
-          } else {
-            locStatus = PermissionStatus.denied;
-          }
-        } catch (_) {
-          try {
-            final s = await Permission.locationWhenInUse.status;
-            locStatus = s;
-          } catch (_) {
-            locStatus = PermissionStatus.denied;
-          }
-        }
-      }
-
-      // 4. Photos Permission Check
-      PermissionState photoState = PermissionState.notDetermined;
-      if (!skipOtherHardwareInTest) {
-        try {
-          photoState = await PhotoManager.getPermissionState(
-            requestOption: const PermissionRequestOption(
-              iosAccessLevel: IosAccessLevel.readWrite,
-            ),
-          );
-        } catch (_) {
-          try {
-            final p = await Permission.photos.status;
-            photoState = (p.isGranted || p.isLimited)
-                ? PermissionState.authorized
-                : PermissionState.denied;
-          } catch (_) {
-            photoState = PermissionState.denied;
-          }
-        }
-      }
-
-      if (!mounted) return;
-      final notifGranted = notifStatus.isGranted || notifStatus.isLimited;
-      final prefs = await SharedPreferences.getInstance();
-      final userPref = prefs.getBool(kNotificationsPrefKey) ?? true;
-      setState(() {
-        _notificationStatus = notifStatus;
-        _cameraStatus = camStatus;
-        _locationStatus = locStatus;
-        _photosStatus = photoState;
-        _notificationsEnabled = notifGranted && userPref;
-        _loadingPermissions = false;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _loadingPermissions = false;
-      });
-    }
-  }
+  Future<void> _refreshPermissions() => _permissions.refresh();
 
   bool get _isNotificationGranted =>
       _notificationStatus.isGranted || _notificationStatus.isLimited;
@@ -495,126 +389,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
   bool get _isLocationGranted =>
       _locationStatus.isGranted || _locationStatus.isLimited;
 
-  Future<void> _toggleNotificationPermission(
-    bool value,
-    AppLanguage lang,
-  ) async {
-    final isTestBlocked =
-        NotificationService.instance.shouldBypassOsBridgeInTest;
-    if (value) {
-      if (isTestBlocked) {
-        await _setNotificationsEnabled(false);
-        return;
-      }
-      final osBefore = await NotificationService.instance
-          .getOsPermissionState();
-      if (osBefore == NotificationOsPermissionState.denied) {
-        await NotificationService.instance.openNotificationSettings();
-        await _refreshPermissions();
-        return;
-      }
-      final allowed = await NotificationService.instance.requestPermissions();
-      await _refreshPermissions();
-      if (allowed || _isNotificationGranted) {
-        await _setNotificationsEnabled(true);
-      } else {
-        await _setNotificationsEnabled(false);
-        await NotificationService.instance.openNotificationSettings();
-      }
-    } else {
-      if (!isTestBlocked) {
-        await NotificationService.instance.openNotificationSettings();
-      }
-    }
-  }
-
-  Future<void> _toggleCameraPermission(bool value, AppLanguage lang) async {
-    if (value) {
-      PermissionStatus status;
-      if (Platform.environment.containsKey('FLUTTER_TEST')) {
-        status = PermissionStatus.denied;
-      } else {
-        try {
-          status = await Permission.camera.request();
-        } catch (_) {
-          status = PermissionStatus.denied;
-        }
-      }
-      await _refreshPermissions();
-      if (!status.isGranted && !status.isLimited && mounted) {
-        if (!Platform.environment.containsKey('FLUTTER_TEST')) {
-          await openAppSettings();
-        }
-      }
-    } else {
-      if (!Platform.environment.containsKey('FLUTTER_TEST')) {
-        await openAppSettings();
-      }
-    }
-  }
-
-  Future<void> _togglePhotoPermission(bool value, AppLanguage lang) async {
-    if (value) {
-      PermissionState status;
-      if (Platform.environment.containsKey('FLUTTER_TEST')) {
-        status = PermissionState.denied;
-      } else {
-        try {
-          status = await PhotoManager.requestPermissionExtend(
-            requestOption: const PermissionRequestOption(
-              iosAccessLevel: IosAccessLevel.readWrite,
-            ),
-          );
-        } catch (_) {
-          status = PermissionState.denied;
-        }
-      }
-      await _refreshPermissions();
-      if (!status.isAuth && mounted) {
-        if (!Platform.environment.containsKey('FLUTTER_TEST')) {
-          await openAppSettings();
-        }
-      }
-    } else {
-      if (!Platform.environment.containsKey('FLUTTER_TEST')) {
-        await openAppSettings();
-      }
-    }
-  }
-
-  Future<void> _toggleLocationPermission(bool value, AppLanguage lang) async {
-    if (value) {
-      LocationPermission geoPerm;
-      if (Platform.environment.containsKey('FLUTTER_TEST')) {
-        geoPerm = LocationPermission.denied;
-      } else {
-        try {
-          geoPerm = await Geolocator.requestPermission();
-        } catch (_) {
-          try {
-            final status = await Permission.locationWhenInUse.request();
-            geoPerm = (status.isGranted || status.isLimited)
-                ? LocationPermission.whileInUse
-                : LocationPermission.denied;
-          } catch (_) {
-            geoPerm = LocationPermission.denied;
-          }
-        }
-      }
-      await _refreshPermissions();
-      if (geoPerm != LocationPermission.always &&
-          geoPerm != LocationPermission.whileInUse &&
-          mounted) {
-        if (!Platform.environment.containsKey('FLUTTER_TEST')) {
-          await openAppSettings();
-        }
-      }
-    } else {
-      if (!Platform.environment.containsKey('FLUTTER_TEST')) {
-        await openAppSettings();
-      }
-    }
-  }
+  Future<void> _toggleNotificationPermission(bool value, AppLanguage lang) => _permissions.toggleNotification(value);
+  Future<void> _toggleCameraPermission(bool value, AppLanguage lang) => _permissions.toggleCamera(value);
+  Future<void> _togglePhotoPermission(bool value, AppLanguage lang) => _permissions.togglePhotos(value);
+  Future<void> _toggleLocationPermission(bool value, AppLanguage lang) => _permissions.toggleLocation(value);
 
   Future<void> _clearCache() async {
     if (_isClearingCache) return;
