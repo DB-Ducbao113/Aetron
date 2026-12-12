@@ -10,6 +10,8 @@ import {
 } from "../_shared/measurement_coverage_contract.ts";
 import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
 import { validateAdaptiveCanonical } from "./adaptive_canonical_contract.ts";
+import { collectRawPages } from "./raw_pages.ts";
+export { collectRawPages } from "./raw_pages.ts";
 
 type WorkoutRow = {
   id: string;
@@ -291,20 +293,6 @@ async function fetchWorkout(
     .maybeSingle();
   if (error) throw error;
   return data;
-}
-
-// PostgREST's default row cap is not a complete workout. Stable pagination
-// prevents treating an arbitrarily truncated route as a full raw audit.
-export async function collectRawPages<T>(
-  loadPage: (from: number, to: number) => Promise<T[]>,
-  pageSize = 500,
-): Promise<T[]> {
-  const rows: T[] = [];
-  for (let from = 0;; from += pageSize) {
-    const page = await loadPage(from, from + pageSize - 1);
-    rows.push(...page);
-    if (page.length < pageSize) return rows;
-  }
 }
 
 async function fetchRawGpsPoints(
