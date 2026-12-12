@@ -249,6 +249,11 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                                 gpsAnalysis.effectivePaceSecPerKm,
                             calories: calories,
                             steps: steps,
+                            sensorObservedSteps: kFieldBenchmarkMode
+                                ? ScientificResultMetadata.observedSensorSteps(
+                                    routeMatchMetricsJson,
+                                  )
+                                : null,
                             supportedCadenceSpm:
                                 ScientificResultMetadata.supportedCadence(
                                   routeMatchMetricsJson,

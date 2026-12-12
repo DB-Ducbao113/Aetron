@@ -44,6 +44,24 @@ class ScientificResultMetadata {
         : null;
   }
 
+  /// Observed native step deltas before motion corroboration; diagnostic only.
+  static int? observedSensorSteps(Object? metadata) {
+    final data = decode(metadata);
+    final summary = data['client_research_summary'];
+    final audit = summary is Map ? summary['audit'] : null;
+    final motion =
+        data['motion_validation'] ??
+        (audit is Map ? audit['motion_validation'] : null);
+    if (motion is! Map) return null;
+    final counts = [
+      motion['accepted_steps'],
+      motion['rejected_steps'],
+      motion['uncertain_steps'],
+    ];
+    if (counts.any((count) => count is! int || count < 0)) return null;
+    return (counts[0] as int) + (counts[1] as int) + (counts[2] as int);
+  }
+
   static String fromRemote(Map<String, dynamic> row) {
     final server = decode(row['route_match_metrics_json']);
     // Route metadata is client-writable during recording. It must never serve

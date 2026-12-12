@@ -18,6 +18,7 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
   final bool isCoverageMalformed;
   final int calories;
   final int steps;
+  final int? sensorObservedSteps;
   final bool useMetricUnits;
   final AppLanguage currentLang;
 
@@ -35,6 +36,7 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
     this.isCoverageMalformed = false,
     required this.calories,
     required this.steps,
+    this.sensorObservedSteps,
     required this.useMetricUnits,
     required this.currentLang,
   });
@@ -178,12 +180,20 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
                     MetricAvailabilityStatus.unavailable ||
                 coverage!.metricAvailability.calories ==
                     MetricAvailabilityStatus.notApplicable));
-    final caloriesValue = caloriesUnavailable ? '--' : '$calories';
+    final partialCalories =
+        coverage?.metricAvailability.calories ==
+        MetricAvailabilityStatus.partialEstimate;
+    final caloriesValue = caloriesUnavailable
+        ? '--'
+        : partialCalories
+        ? (calories == 0 ? '<1' : '~$calories')
+        : '$calories';
     final caloriesUnit = caloriesUnavailable ? null : 'kcal';
-    final caloriesSubtitle = AppTranslations.get(
-      'est_calories_gross',
-      currentLang,
-    );
+    final caloriesSubtitle = partialCalories
+        ? (currentLang == AppLanguage.vi
+              ? 'Chỉ phần GPS đủ dữ liệu'
+              : 'Supported GPS portion only')
+        : AppTranslations.get('est_calories_gross', currentLang);
 
     // Fourth Tile: Steps + standardized Cadence (Run/Walk) or measured Max Speed (Cycling)
     final String fourthLabel;
@@ -239,7 +249,13 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
                   cadenceAvailability: coverage?.metricAvailability.cadence,
                   isCoverageMalformed: isCoverageMalformed,
                 );
-      if (cadenceSpm != null) {
+      if (sensorObservedSteps != null &&
+          sensorObservedSteps! >= steps &&
+          sensorObservedSteps! > 0) {
+        fourthSubtitle = currentLang == AppLanguage.vi
+            ? 'Cảm biến: $sensorObservedSteps bước'
+            : 'Sensor: $sensorObservedSteps steps';
+      } else if (cadenceSpm != null) {
         fourthSubtitle =
             '$cadenceSpm spm ${currentLang == AppLanguage.vi ? 'nhịp bước' : 'cadence'}';
       } else if (steps > 0) {

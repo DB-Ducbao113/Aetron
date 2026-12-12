@@ -14,6 +14,8 @@ class _ActiveLaneEpoch {
   final int activeStartUs;
   final positiveGpsTicks = <MicrosecondInterval>[];
   final gpsEdges = <MicrosecondInterval>[];
+  final gpsDistanceEdges =
+      <({MicrosecondInterval interval, double distanceMeters})>[];
   StepSensorSource stepSource = StepSensorSource.unknown;
   DateTime? wallEnd;
   int? activeEndUs;
@@ -33,6 +35,7 @@ class MotionCoverageSnapshot {
     required this.wallClockReversalObserved,
     required this.hasUnsupportedAggregateSteps,
     this.ownedGpsDistanceMeters,
+    this.partialGpsEnergySupport,
   }) : movingIntervalsUs = List.unmodifiable(movingIntervalsUs),
        stationaryIntervalsUs = List.unmodifiable(stationaryIntervalsUs),
        movingIntervalsBySource = UnmodifiableMapView({
@@ -53,6 +56,10 @@ class MotionCoverageSnapshot {
   /// support is also present, with no conflicting source or clock evidence.
   final double? ownedGpsDistanceMeters;
 
+  /// Positive, exclusively owned GPS edges whose entire duration is backed by
+  /// recorded moving ticks. No distance is apportioned across unsupported time.
+  final ({double distanceMeters, int movingMs})? partialGpsEnergySupport;
+
   QuantizedCoveragePartition partition() =>
       MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
         elapsedActiveUs: elapsedActiveUs,
@@ -61,10 +68,22 @@ class MotionCoverageSnapshot {
         stationaryIntervalsUs: stationaryIntervalsUs,
       );
 
-  bool matchesGpsDistanceKm(double distanceKm) =>
-      ownedGpsDistanceMeters != null &&
-      // Compare at the same conversion boundary used to save kilometers.
-      ownedGpsDistanceMeters! / 1000.0 == distanceKm;
+  bool matchesGpsDistanceKm(double distanceKm) {
+    final meters = ownedGpsDistanceMeters;
+    if (meters == null ||
+        !meters.isFinite ||
+        !distanceKm.isFinite ||
+        meters < 0 ||
+        distanceKm < 0) {
+      return false;
+    }
+    final savedMeters = distanceKm * 1000.0;
+    // Independent metres/kilometres addition paths have binary roundoff.
+    // This tolerance (at most a trillionth of distance, or 1 nm) cannot
+    // conceal a physically meaningful mismatch.
+    final tolerance = math.max(1e-9, math.max(meters, savedMeters) * 1e-12);
+    return (meters - savedMeters).abs() <= tolerance;
+  }
 }
 
 /// Accepts only whole native pedometer distance intervals owned by the
@@ -413,6 +432,10 @@ class WorkoutMotionAccounting {
       endUs: next.activeUs,
     );
     next.epoch.gpsEdges.add(interval);
+    next.epoch.gpsDistanceEdges.add((
+      interval: interval,
+      distanceMeters: distanceMeters,
+    ));
     _gpsEdgeDurationUs += interval.lengthUs;
     _addIntersections(interval, next.epoch.positiveGpsTicks, _gpsMoving);
   }
@@ -546,6 +569,30 @@ class WorkoutMotionAccounting {
             _duration(_gpsMoving) == _gpsEdgeDurationUs
         ? _gpsDistance
         : null;
+    double supportedDistance = 0;
+    int supportedTimeUs = 0;
+    if (!_wallClockReversalObserved && oak.isEmpty) {
+      for (final epoch in _epochs) {
+        for (final edge in epoch.gpsDistanceEdges) {
+          final corroborated = <MicrosecondInterval>[];
+          _addIntersections(
+            edge.interval,
+            epoch.positiveGpsTicks,
+            corroborated,
+          );
+          if (_duration(corroborated) == edge.interval.lengthUs) {
+            supportedDistance += edge.distanceMeters;
+            supportedTimeUs += edge.interval.lengthUs;
+          }
+        }
+      }
+    }
+    // Use whole supported GPS edges only. An incomplete interval has no
+    // defensible proportion of its distance assigned to the supported time.
+    final partialEnergySupport =
+        supportedDistance > 0 && supportedTimeUs >= 1000
+        ? (distanceMeters: supportedDistance, movingMs: supportedTimeUs ~/ 1000)
+        : null;
     return MotionCoverageSnapshot(
       elapsedActiveUs: math.max(0, elapsedActiveUs),
       manualPausedUs: math.max(0, manualPausedUs),
@@ -555,6 +602,7 @@ class WorkoutMotionAccounting {
       wallClockReversalObserved: _wallClockReversalObserved,
       hasUnsupportedAggregateSteps: _hasUnsupportedAggregateSteps,
       ownedGpsDistanceMeters: ownedGpsDistance,
+      partialGpsEnergySupport: partialEnergySupport,
     );
   }
 

@@ -264,6 +264,7 @@ class WorkoutSessionFinalizer {
         weightProvenance: weightProvenance,
       );
       CalorieComputationResult? calorieCalc;
+      var partialGpsCalories = false;
       if (isCompendiumDistance) {
         resolvedCalories = 0;
         if (userProfile != null &&
@@ -278,6 +279,37 @@ class WorkoutSessionFinalizer {
             supportedMovingMs: partition.supportedMovingMs,
           );
           resolvedCalories = calorieCalc.kcal;
+        } else {
+          final supported = motionCoverage.partialGpsEnergySupport;
+          // A partially supported workout may report only its independently
+          // covered GPS edges. Never pair the whole route with partial time.
+          if (userProfile != null &&
+              weightKgUsed != null &&
+              supported != null &&
+              state.stepDistanceMeters == 0 &&
+              movingSupportSources.length == 1 &&
+              movingSupportSources.single ==
+                  MovingSupportSource.gpsAcceptedEdgeTicks &&
+              partition.conflictingOverlapUs == 0 &&
+              (distanceSelectionPolicy == kRecordedGpsDistancePolicy ||
+                  distanceSelectionPolicy ==
+                      'adaptive_exclusive_intervals_v1') &&
+              supported.movingMs <= partition.supportedMovingMs) {
+            final estimate =
+                WorkoutMetricsCalculator.computeCaloriesWithProvenance(
+                  profile: userProfile,
+                  activityType: state.activityType,
+                  distanceMeters: supported.distanceMeters,
+                  durationSec: durationSec,
+                  elapsedActiveMs: partition.elapsedActiveMs,
+                  supportedMovingMs: supported.movingMs,
+                );
+            if (estimate.metCode != null && estimate.metValue != null) {
+              calorieCalc = estimate;
+              resolvedCalories = estimate.kcal;
+              partialGpsCalories = true;
+            }
+          }
         }
       } else if (userProfile != null) {
         resolvedCalories = math.max(
@@ -304,6 +336,7 @@ class WorkoutSessionFinalizer {
         weightKgUsed: weightKgUsed,
         distanceKm: distanceKm,
         calorieCalc: calorieCalc,
+        partialGpsCalories: partialGpsCalories,
       );
       final wallReversal = motionCoverage.wallClockReversalObserved;
       coverage = MeasurementCoverage(
@@ -447,6 +480,15 @@ class WorkoutSessionFinalizer {
             : distanceLedger!.maxValidatedSpeedMs! * 3.6,
       },
       'motion_validation': ?motionValidation,
+      if (coverage?.metricAvailability.calories ==
+              MetricAvailabilityStatus.partialEstimate &&
+          motionCoverage?.partialGpsEnergySupport != null) ...{
+        'calorie_supported_gps_distance_m':
+            motionCoverage!.partialGpsEnergySupport!.distanceMeters,
+        'calorie_supported_gps_moving_ms':
+            motionCoverage.partialGpsEnergySupport!.movingMs,
+        'calorie_scope': 'supported_gps_edges_only',
+      },
       'dbscan_enabled': false,
       'filter_branch': kGitBranch,
       'source_revision': kGitRevision,
@@ -700,6 +742,7 @@ _resolveEnergyProvenance({
   required double? weightKgUsed,
   required double distanceKm,
   required CalorieComputationResult? calorieCalc,
+  bool partialGpsCalories = false,
 }) {
   if (partition.elapsedActiveMs == 0) {
     return (
@@ -733,6 +776,14 @@ _resolveEnergyProvenance({
       null,
       null,
       MetricAvailabilityStatus.available,
+    );
+  }
+  if (partialGpsCalories && calorieCalc != null) {
+    return (
+      EnergyBasis.grossCompendium2024_1kcalPerKgH,
+      calorieCalc.metCode,
+      calorieCalc.metValue,
+      MetricAvailabilityStatus.partialEstimate,
     );
   }
   if (distanceTimeAlignment ==

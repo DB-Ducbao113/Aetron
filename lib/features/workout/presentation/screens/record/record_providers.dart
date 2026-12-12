@@ -1502,25 +1502,44 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             partition.supportedMovingMs > 0
         ? partition.supportedMovingMs
         : null;
-    final calculated = WorkoutMetricsCalculator.computeCaloriesKcal(
+    final partialSupport = coverage.partialGpsEnergySupport;
+    final partialGpsCalories =
+        ownedMovingMs == null &&
+        partialSupport != null &&
+        state.stepDistanceMeters == 0 &&
+        state.gpsDistanceMeters > 0 &&
+        partition.conflictingOverlapUs == 0 &&
+        coverage.movingIntervalsBySource.length == 1 &&
+        coverage.movingIntervalsBySource.containsKey(
+          MovingSupportSource.gpsAcceptedEdgeTicks,
+        ) &&
+        partialSupport.movingMs <= partition.supportedMovingMs;
+    final calculation = WorkoutMetricsCalculator.computeCaloriesWithProvenance(
       profile: profile,
       activityType: state.activityType,
-      distanceMeters: activeDistanceMeters,
+      distanceMeters: partialGpsCalories
+          ? partialSupport.distanceMeters
+          : activeDistanceMeters,
       durationSec: durationSec ?? state.durationSeconds,
       movingDurationSec: state.movingTimeSeconds,
       elapsedActiveMs: partition.elapsedActiveMs,
-      supportedMovingMs: ownedMovingMs,
+      supportedMovingMs: partialGpsCalories
+          ? partialSupport.movingMs
+          : ownedMovingMs,
     );
     final available =
         UserProfile.compendiumDistanceMet(activityType: state.activityType) ==
             null ||
         ownedMovingMs != null ||
+        (partialGpsCalories &&
+            calculation.metCode != null &&
+            calculation.metValue != null) ||
         (activeDistanceMeters == 0 &&
             partition.movingAvailability == MovingAvailability.confirmedZero);
     return (
       value: _requiresGpsTracking(state.activityType)
-          ? calculated
-          : math.max(state.caloriesBurned, calculated),
+          ? calculation.kcal
+          : math.max(state.caloriesBurned, calculation.kcal),
       available: available,
     );
   }

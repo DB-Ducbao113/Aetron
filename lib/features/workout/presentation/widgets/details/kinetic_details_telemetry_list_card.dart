@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
@@ -201,7 +202,11 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           calAvail == MetricAvailabilityStatus.notApplicable) {
         caloriesFormatted = '--';
       } else {
-        caloriesFormatted = '${workout.caloriesKcal.round()} kcal';
+        caloriesFormatted = calAvail == MetricAvailabilityStatus.partialEstimate
+            ? (workout.caloriesKcal.round() == 0
+                  ? '<1 kcal'
+                  : '~${workout.caloriesKcal.round()} kcal')
+            : '${workout.caloriesKcal.round()} kcal';
       }
     } else {
       if (workout.caloriesKcal > 0) {
@@ -221,6 +226,11 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           );
     // Steps and standardized Cadence (SPM)
     final showSteps = _hasSteps(workout.activityType) && workout.steps > 0;
+    final observedSensorSteps = kFieldBenchmarkMode
+        ? ScientificResultMetadata.observedSensorSteps(
+            workout.routeMatchMetricsJson,
+          )
+        : null;
     final cadenceSpm = isMalformed
         ? null
         : ScientificResultMetadata.supportedCadence(
@@ -323,6 +333,16 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
               colors: colors,
               isHighlighted: true,
             ),
+            if (observedSensorSteps != null &&
+                observedSensorSteps >= workout.steps) ...[
+              _divider(colors),
+              _TelemetryRow(
+                icon: Icons.sensors_rounded,
+                label: isVi ? 'Bước cảm biến' : 'Sensor steps',
+                value: _formatSteps(observedSensorSteps),
+                colors: colors,
+              ),
+            ],
             _divider(colors),
             _TelemetryRow(
               icon: Icons.timer_3_rounded,
