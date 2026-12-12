@@ -37,6 +37,7 @@ class StepSensorHandler(
     private var eventSink: EventChannel.EventSink? = null
     private var sensorEventListener: SensorEventListener? = null
     private var isTracking = false
+    private var generation = 0L
 
     fun register() {
         methodChannel.setMethodCallHandler(this)
@@ -89,6 +90,8 @@ class StepSensorHandler(
     }
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+        // A replacement sink must not inherit callbacks from an older listener.
+        stopSensor()
         this.eventSink = events
         startSensor()
     }
@@ -101,6 +104,7 @@ class StepSensorHandler(
     private fun startSensor() {
         if (isTracking || sensorManager == null || stepCounterSensor == null) return
 
+        val listenerGeneration = ++generation
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent?) {
                 if (event == null || event.values.isEmpty()) return
@@ -118,7 +122,7 @@ class StepSensorHandler(
                 )
 
                 mainHandler.post {
-                    eventSink?.success(payload)
+                    if (generation == listenerGeneration) eventSink?.success(payload)
                 }
             }
 
@@ -136,6 +140,7 @@ class StepSensorHandler(
     }
 
     private fun stopSensor() {
+        generation++
         sensorEventListener?.let {
             sensorManager?.unregisterListener(it)
         }
