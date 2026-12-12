@@ -9,10 +9,12 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_b
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const kWelcomeSeenPrefKey = 'aetron_welcome_seen_v1';
+export 'package:fitness_exercise_application/features/onboarding/data/welcome_preferences.dart'
+    show kWelcomeSeenPrefKey;
+
+import 'package:fitness_exercise_application/features/onboarding/data/welcome_preferences.dart';
 
 class WelcomeGate extends StatefulWidget {
   const WelcomeGate({super.key});
@@ -22,20 +24,20 @@ class WelcomeGate extends StatefulWidget {
 }
 
 class _WelcomeGateState extends State<WelcomeGate> {
+  final WelcomePreferenceStore _preferences =
+      const SharedWelcomePreferenceStore();
   late final Future<bool> _shouldShowWelcome = _loadShouldShowWelcome();
 
   Future<bool> _loadShouldShowWelcome() async {
     if (Supabase.instance.client.auth.currentSession != null) {
       return false;
     }
-    final prefs = await SharedPreferences.getInstance();
-    return !(prefs.getBool(kWelcomeSeenPrefKey) ?? false);
+    return !await _preferences.wasSeen();
   }
 
   Future<void> _completeWelcome() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(kWelcomeSeenPrefKey, true);
+      await _preferences.markSeen();
     } catch (error) {
       debugPrint('[WelcomeGate] Could not persist welcome state: $error');
     }
@@ -120,7 +122,17 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4000),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
@@ -181,65 +193,65 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
         showBottomScrim: false,
         child: SafeArea(
           child: Column(
-              children: [
-                // ── Top Navigation Bar ──
-                _WelcomeTopBar(
-                  canGoBack: _currentPage > 0,
-                  onBack: _goPrevious,
-                  onSkip: _completeOnboarding,
-                  isProcessing: _isCompleting,
+            children: [
+              // ── Top Navigation Bar ──
+              _WelcomeTopBar(
+                canGoBack: _currentPage > 0,
+                onBack: _goPrevious,
+                onSkip: _completeOnboarding,
+                isProcessing: _isCompleting,
+              ),
+
+              // ── Main Page Slider ──
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: pages.length,
+                  onPageChanged: (page) {
+                    setState(() => _currentPage = page);
+                  },
+                  itemBuilder: (context, index) {
+                    final data = pages[index];
+                    return _OnboardingPageItem(
+                      data: data,
+                      animation: _controller,
+                      isShort: isShort,
+                    );
+                  },
                 ),
+              ),
 
-                // ── Main Page Slider ──
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: pages.length,
-                    onPageChanged: (page) {
-                      setState(() => _currentPage = page);
-                    },
-                    itemBuilder: (context, index) {
-                      final data = pages[index];
-                      return _OnboardingPageItem(
-                        data: data,
-                        animation: _controller,
-                        isShort: isShort,
-                      );
-                    },
-                  ),
-                ),
-
-                // ── Bottom Action Control Area ──
-                Padding(
-                  padding: EdgeInsets.fromLTRB(24, 8, 24, isShort ? 14 : 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Final-page stat strip (board v2/v3 capability stats)
-                      if (isLastPage) ...[
-                        const _WelcomeStatStrip(),
-                        const SizedBox(height: 18),
-                      ],
-
-                      // Next / Get Started Action Button
-                      _ModernActionButton(
-                        label: isLastPage
-                            ? (isVi ? 'Bắt đầu ngay' : 'Get started')
-                            : (isVi ? 'Tiếp tục' : 'Next'),
-                        onPressed: _goNext,
-                        isProcessing: _isCompleting,
-                        isLastPage: isLastPage,
-                      ),
+              // ── Bottom Action Control Area ──
+              Padding(
+                padding: EdgeInsets.fromLTRB(24, 8, 24, isShort ? 14 : 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Final-page stat strip (board v2/v3 capability stats)
+                    if (isLastPage) ...[
+                      const _WelcomeStatStrip(),
                       const SizedBox(height: 18),
-
-                      // Cyber Glowing Page Indicator Dots
-                      _PageDots(count: pages.length, current: _currentPage),
                     ],
-                  ),
+
+                    // Next / Get Started Action Button
+                    _ModernActionButton(
+                      label: isLastPage
+                          ? (isVi ? 'Bắt đầu ngay' : 'Get started')
+                          : (isVi ? 'Tiếp tục' : 'Next'),
+                      onPressed: _goNext,
+                      isProcessing: _isCompleting,
+                      isLastPage: isLastPage,
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Cyber Glowing Page Indicator Dots
+                    _PageDots(count: pages.length, current: _currentPage),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
       ),
     );
   }
@@ -422,10 +434,7 @@ class _OnboardingPageItem extends StatelessWidget {
           _OnboardingHero(data: data, height: heroHeight, animation: animation),
 
           // ── Glassmorphic Cyber Content Card ──
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: _WelcomeCopyCard(data: data),
-          ),
+          _WelcomeCopyCard(data: data),
           const SizedBox(height: 12),
 
           // ── Telemetry Pills ──
@@ -619,72 +628,110 @@ class _WelcomeCopyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
 
-    return KineticCard(
-      useLiquidGlass: true,
-      borderRadius: 21,
-      padding: const EdgeInsets.all(KineticTokens.spaceLG),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Step Counter & Category Tag
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(KineticTokens.radiusSM),
-                  border: Border.all(color: colors.borderAccent),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final titleStyle = KineticTypography.displayXL.copyWith(
+          color: colors.textPrimary,
+          fontSize: 26,
+          height: 1.15,
+        );
+        final titleWidth = TextPainter(
+          text: TextSpan(
+            text: '${data.titlePrefix}${data.titleAccent}${data.titleSuffix}',
+            style: titleStyle,
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout();
+        final availableInset =
+            (constraints.maxWidth -
+                2 * const BorderSide().width -
+                titleWidth.minIntrinsicWidth) /
+            2;
+        final outerPadding = availableInset.clamp(0.0, 20.0);
+        final horizontalPadding = (availableInset - outerPadding).clamp(
+          0.0,
+          KineticTokens.spaceLG,
+        );
+        titleWidth.dispose();
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: outerPadding),
+          child: KineticCard(
+            useLiquidGlass: true,
+            borderRadius: 21,
+            padding: EdgeInsets.symmetric(
+              horizontal: horizontalPadding,
+              vertical: KineticTokens.spaceLG,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Step Counter & Category Tag
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(
+                            KineticTokens.radiusSM,
+                          ),
+                          border: Border.all(color: colors.borderAccent),
+                        ),
+                        child: Text(
+                          data.eyebrow,
+                          style: KineticTypography.sectionEyebrow.copyWith(
+                            color: colors.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      data.step,
+                      style: KineticTypography.caption.copyWith(
+                        color: colors.textMuted,
+                      ),
+                    ),
+                  ],
                 ),
-                child: Text(
-                  data.eyebrow,
-                  style: KineticTypography.sectionEyebrow.copyWith(
-                    color: colors.primary,
+                const SizedBox(height: 14),
+
+                // Title with Neon Accent
+                RichText(
+                  textScaler: MediaQuery.textScalerOf(context),
+                  text: TextSpan(
+                    style: titleStyle,
+                    children: [
+                      TextSpan(text: data.titlePrefix),
+                      TextSpan(
+                        text: data.titleAccent,
+                        style: TextStyle(color: colors.primary),
+                      ),
+                      TextSpan(text: data.titleSuffix),
+                    ],
                   ),
                 ),
-              ),
-              Text(
-                data.step,
-                style: KineticTypography.caption.copyWith(
-                  color: colors.textMuted,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
+                const SizedBox(height: 12),
 
-          // Title with Neon Accent
-          RichText(
-            textScaler: MediaQuery.textScalerOf(context),
-            text: TextSpan(
-              style: KineticTypography.displayXL.copyWith(
-                color: colors.textPrimary,
-                fontSize: 26,
-                height: 1.15,
-              ),
-              children: [
-                TextSpan(text: data.titlePrefix),
-                TextSpan(
-                  text: data.titleAccent,
-                  style: TextStyle(color: colors.primary),
+                // Description
+                Text(
+                  data.description,
+                  style: KineticTypography.bodyMedium.copyWith(
+                    color: colors.textSecondary,
+                    height: 1.6,
+                  ),
                 ),
-                TextSpan(text: data.titleSuffix),
               ],
             ),
           ),
-          const SizedBox(height: 12),
-
-          // Description
-          Text(
-            data.description,
-            style: KineticTypography.bodyMedium.copyWith(
-              color: colors.textSecondary,
-              height: 1.6,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -696,22 +743,23 @@ class _TelemetryPills extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _TelemetryPill(
-            icon: data.primaryIcon,
-            label: data.primaryPill,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: _TelemetryPill(
-            icon: data.secondaryIcon,
-            label: data.secondaryPill,
-          ),
-        ),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) => Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final pill in [
+            (data.primaryIcon, data.primaryPill),
+            (data.secondaryIcon, data.secondaryPill),
+          ])
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: constraints.maxWidth),
+              child: IntrinsicWidth(
+                child: _TelemetryPill(icon: pill.$1, label: pill.$2),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
@@ -734,6 +782,7 @@ class _TelemetryPill extends StatelessWidget {
         border: Border.all(color: colors.borderSubtle),
       ),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(icon, color: colors.primary, size: 16),
@@ -741,8 +790,6 @@ class _TelemetryPill extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: KineticTypography.label.copyWith(
                 color: colors.textPrimary,
                 fontSize: 11,

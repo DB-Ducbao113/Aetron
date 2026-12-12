@@ -20,7 +20,7 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fitness_exercise_application/features/onboarding/data/welcome_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 // Root auth gate.
@@ -220,21 +220,18 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
             }
 
             // 3. Check persisted welcome seen status
-            return FutureBuilder<SharedPreferences>(
-              future: SharedPreferences.getInstance(),
+            return FutureBuilder<bool>(
+              future: ref.read(welcomePreferenceStoreProvider).wasSeen(),
               builder: (context, prefsSnap) {
                 if (prefsSnap.hasData) {
-                  final welcomeSeen =
-                      prefsSnap.data!.getBool(kWelcomeSeenPrefKey) ?? false;
-                  if (welcomeSeen) {
+                  if (prefsSnap.data!) {
                     return const AthleteSetupFlow();
                   }
                 }
                 return WelcomeScreen(
                   onNext: () async {
                     try {
-                      final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool(kWelcomeSeenPrefKey, true);
+                      await ref.read(welcomePreferenceStoreProvider).markSeen();
                     } catch (_) {}
                     if (mounted) {
                       setState(() {
@@ -275,8 +272,8 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
                         const SizedBox(height: 8),
                         Text(
                           isVi
-                              ? 'Không thể tải thông tin tài khoản: $error'
-                              : 'Unable to load account profile: $error',
+                              ? 'Không thể tải thông tin tài khoản'
+                              : 'Unable to load account profile',
                           textAlign: TextAlign.center,
                           style: KineticTypography.bodySmall.copyWith(
                             color: colors.textSecondary,
