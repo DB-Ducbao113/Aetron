@@ -1,4 +1,4 @@
-# Field ↔ Primary Supabase transfer
+# Field ↔ Supabase transfer (staging or production)
 
 This is a **manual, authenticated and append-only** bridge for the user's
 `workout_sessions`, `raw_gps_points` and `raw_step_intervals` across two
@@ -16,10 +16,15 @@ online-to-online transfer.
 
 ## Current Field RC physical source
 
-The installed Field RC 1.0.1(11) uses its own app storage and a local LAN
-backend. For the owner-recorded sessions on 2026-12-12, remote Field Supabase
-has no new rows and the iPhone contains five existing finalized workouts. The
-private read-only iPhone copy is under `build/field-rc11/postinstall-data`.
+Field RC 1.0.1(12) now uses the hosted `Aetron-staging` project
+(`qjspyuaykwiiofcnnnyn`) at
+`https://qjspyuaykwiiofcnnnyn.supabase.co`. It was installed in place
+on 2026-12-12; Isar data and 11 workout archives are verified byte-identical
+across the update. The preceding Field RC11 used a local LAN endpoint.
+Five finalized workouts from 2026-12-12 remain in the private iPhone backup,
+whose inspected snapshot is under `build/field-rc11/private`. The hosted
+staging project had 0 auth users and 0 workouts on inspection; it cannot
+accept the old workouts without a verified account/owner binding.
 
 A single extraction of these sessions has already passed from the copied
 Isar DB using Flutter test mode:
@@ -47,11 +52,13 @@ python3 tooling/field_sync/bridge.py \
 ## Connecting the destination
 
 For actual transfer, the owner must have an authenticated session with the
-primary Supabase project. Place these values in the **local terminal
+destination Supabase project. For the staging target, the user must first
+register and confirm an account inside Field RC12; a normal/production app
+session is not valid for this separate project. Place these values in the **local terminal
 environment**, not in committed files or chat messages:
 
 ```sh
-export AETRON_SYNC_TARGET_URL='https://PROJECT.supabase.co'
+export AETRON_SYNC_TARGET_URL='https://qjspyuaykwiiofcnnnyn.supabase.co'
 export AETRON_SYNC_TARGET_ANON_KEY='<project publishable/anon key>'
 export AETRON_SYNC_TARGET_ACCESS_TOKEN='<user session access JWT>'
 ```
@@ -73,7 +80,7 @@ explicitly gated append-only transfer is:
 ```sh
 python3 tooling/field_sync/bridge.py \
   --source-snapshot build/field-rc11/private/field-sync-source.json \
-  --apply --confirm-target-host PROJECT.supabase.co \
+  --apply --confirm-target-host qjspyuaykwiiofcnnnyn.supabase.co \
   --confirm-source-owner '<UUID from the private snapshot>'
 ```
 
