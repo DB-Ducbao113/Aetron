@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_section.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_top_bar.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/settings/settings_permission_status.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/settings/settings_version_footer.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -42,14 +44,17 @@ void main() {
   });
 
   group('Kinetic Settings Widgets Tests', () {
-    testWidgets('KineticSettingsTopBar displays system tag and title', (WidgetTester tester) async {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+    });
+    testWidgets('KineticSettingsTopBar displays system tag and title', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.darkTheme,
           home: const Scaffold(
-            body: KineticSettingsTopBar(
-              currentLang: AppLanguage.vi,
-            ),
+            body: KineticSettingsTopBar(currentLang: AppLanguage.vi),
           ),
         ),
       );
@@ -58,7 +63,9 @@ void main() {
       expect(find.text('Cài đặt'), findsOneWidget);
     });
 
-    testWidgets('KineticSettingsSectionGroup renders title and tiles', (WidgetTester tester) async {
+    testWidgets('KineticSettingsSectionGroup renders title and tiles', (
+      WidgetTester tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.darkTheme,
@@ -89,7 +96,9 @@ void main() {
       expect(find.text('Giao diện'), findsOneWidget);
     });
 
-    testWidgets('KineticSettingsTile triggers onTap when clicked', (WidgetTester tester) async {
+    testWidgets('KineticSettingsTile triggers onTap when clicked', (
+      WidgetTester tester,
+    ) async {
       bool tapped = false;
       await tester.pumpWidget(
         MaterialApp(
@@ -109,7 +118,9 @@ void main() {
       expect(tapped, isTrue);
     });
 
-    testWidgets('Settings header shows the installed version and build', (tester) async {
+    testWidgets('Settings header shows the installed version and build', (
+      tester,
+    ) async {
       PackageInfo.setMockInitialValues(
         appName: 'Aetron',
         packageName: 'com.aetron.app',
@@ -126,79 +137,101 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('v1.0.1 (2)'), findsOneWidget);
+      final footer = find.byType(SettingsVersionFooter);
+      await tester.ensureVisible(footer);
+      await tester.pump();
+      expect(
+        find.descendant(of: footer, matching: find.text('v1.0.1 (2)')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('SettingsScreen permissions switches are OFF when permissions are not granted', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: const ProviderScope(
-            child: SettingsScreen(),
+    testWidgets(
+      'SettingsScreen permissions switches are OFF when permissions are not granted',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: const ProviderScope(child: SettingsScreen()),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(Switch), findsNothing);
-      final switches = tester.widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch)).toList();
-      expect(switches.length, equals(4));
-      for (final s in switches) {
-        expect(s.value, isFalse, reason: 'Permission switch must be OFF when not granted');
-        expect(s.activeTrackColor, equals(const Color(0xFF34C759)));
-        expect(s.inactiveTrackColor, equals(KineticColors.dark.surface3));
-      }
-    });
-
-    testWidgets('SettingsScreen permission CupertinoSwitches use Option A light inactiveTrackColor in light mode', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.lightTheme,
-          home: const ProviderScope(
-            child: SettingsScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.byType(Switch), findsNothing);
-      final switches = tester.widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch)).toList();
-      expect(switches.length, equals(4));
-      for (final s in switches) {
-        expect(s.activeTrackColor, equals(const Color(0xFF34C759)));
-        expect(s.inactiveTrackColor, equals(KineticColors.light.surface3));
-      }
-    });
-
-    testWidgets('SettingsScreen permission switch taps do not open modal dialogs and run cleanly', (WidgetTester tester) async {
-      tester.view.physicalSize = const Size(390 * 2.0, 844 * 2.0);
-      tester.view.devicePixelRatio = 2.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.lightTheme,
-          home: const ProviderScope(
-            child: SettingsScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // All 4 switches (Notifications, Camera, Photos, Location) toggle cleanly without opening KineticGlassDialog
-      for (int i = 0; i < 4; i++) {
-        final sw = find.byType(CupertinoSwitch).at(i);
-        await tester.ensureVisible(sw);
+        );
         await tester.pumpAndSettle();
-        await tester.tap(sw);
+
+        expect(find.byType(Switch), findsNothing);
+        expect(find.byType(CupertinoSwitch), findsNothing);
+        final badges = tester
+            .widgetList<SettingsPermissionStatusBadge>(
+              find.byType(SettingsPermissionStatusBadge),
+            )
+            .toList();
+        expect(badges.length, equals(4));
+        for (final badge in badges) {
+          expect(
+            badge.isGranted,
+            isFalse,
+            reason: 'Permission status badge must show not granted when denied',
+          );
+          expect(badge.isChecking, isFalse);
+        }
+      },
+    );
+
+    testWidgets(
+      'SettingsScreen permission CupertinoSwitches use Option A light inactiveTrackColor in light mode',
+      (WidgetTester tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.lightTheme,
+            home: const ProviderScope(child: SettingsScreen()),
+          ),
+        );
         await tester.pumpAndSettle();
-        expect(find.byType(KineticGlassDialog), findsNothing);
-        expect(tester.takeException(), isNull);
-      }
-    });
+
+        expect(find.byType(Switch), findsNothing);
+        expect(find.byType(CupertinoSwitch), findsNothing);
+        final badges = tester
+            .widgetList<SettingsPermissionStatusBadge>(
+              find.byType(SettingsPermissionStatusBadge),
+            )
+            .toList();
+        expect(badges.length, equals(4));
+        for (final badge in badges) {
+          expect(badge.isGranted, isFalse);
+          expect(badge.isChecking, isFalse);
+        }
+      },
+    );
+
+    testWidgets(
+      'SettingsScreen permission switch taps do not open modal dialogs and run cleanly',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(390 * 2.0, 844 * 2.0);
+        tester.view.devicePixelRatio = 2.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.lightTheme,
+            home: const ProviderScope(child: SettingsScreen()),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // All 4 switches (Notifications, Camera, Photos, Location) toggle cleanly without opening KineticGlassDialog
+        for (int i = 0; i < 4; i++) {
+          final badge = find.byType(SettingsPermissionStatusBadge).at(i);
+          await tester.ensureVisible(badge);
+          await tester.pumpAndSettle();
+          await tester.tap(badge);
+          await tester.pumpAndSettle();
+          expect(find.byType(KineticGlassDialog), findsNothing);
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
 
     testWidgets(
       'SettingsScreen theme selector sheet opens without overflow at 360x640 (1.0x and 1.3x) and toggles Light/Dark/System',
@@ -253,7 +286,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.text('Chọn giao diện hiển thị'), findsOneWidget);
 
-          await tester.tap(find.text('Tối (Nền tối)'));
+          await tester.tap(find.text('Tối'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(capturedRef.read(themeModeProvider), ThemeMode.dark);
@@ -265,7 +298,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          await tester.tap(find.text('Tự động theo hệ thống'));
+          await tester.tap(find.text('Theo hệ thống'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(capturedRef.read(themeModeProvider), ThemeMode.system);
@@ -277,7 +310,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          await tester.tap(find.text('Sáng (Trắng xanh)'));
+          await tester.tap(find.text('Sáng'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(capturedRef.read(themeModeProvider), ThemeMode.light);
@@ -286,5 +319,3 @@ void main() {
     );
   });
 }
-
-

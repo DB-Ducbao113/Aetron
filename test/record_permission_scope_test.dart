@@ -296,11 +296,11 @@ void main() {
                 reason: 'GPS-only Cycling does not need native steps',
               );
               expect(probe.starts, ['Cycling']);
-              expect(find.text('ENABLE MOTION DATA'), findsNothing);
+              expect(find.text('Enable motion data'), findsNothing);
             } else {
               expect(permissionCalls, contains('checkPermissionStatus'));
               expect(probe.starts, isEmpty);
-              expect(find.text('ENABLE MOTION DATA'), findsOneWidget);
+              expect(find.text('Enable motion data'), findsOneWidget);
               await tester.tap(find.text('Not now'));
               await tester.pump();
               await tester.pump(const Duration(seconds: 4));

@@ -1,5 +1,9 @@
 import 'dart:io';
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_target.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/workout_target_progress_hud.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_top_bar.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/live_unified_status_pill.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/kinetic_live_dock_buttons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_control_dock.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_metrics_hud.dart';
@@ -9,6 +13,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+void expectWholeWords(RenderParagraph paragraph) {
+  final text = paragraph.text.toPlainText();
+  for (final word in RegExp(r'\S+').allMatches(text)) {
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: word.start, extentOffset: word.end),
+    );
+    if (boxes.isNotEmpty) {
+      for (final box in boxes) {
+        expect(
+          (box.top - boxes.first.top).abs(),
+          lessThan(0.5),
+          reason: word.group(0),
+        );
+      }
+    }
+  }
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -30,7 +52,43 @@ void main() {
       );
     }
     await font.load();
+    final metricFont = FontLoader('SpaceGrotesk');
+    metricFont.addFont(rootBundle.load('fonts/SpaceGrotesk-Variable.ttf'));
+    await metricFont.load();
   });
+  testWidgets('target HUD fits narrow large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: KineticTheme.darkTheme,
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 800),
+            textScaler: TextScaler.linear(2),
+          ),
+          child: Scaffold(
+            body: WorkoutTargetProgressHud(
+              target: const WorkoutTarget(
+                type: WorkoutTargetType.distance,
+                value: 10,
+              ),
+              distanceMeters: 1500,
+              durationSeconds: 600,
+              calories: 100,
+              currentLang: AppLanguage.vi,
+              accentColor: Colors.blue,
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(WorkoutTargetProgressHud), findsOneWidget);
+  });
+
   testWidgets('decorative pulse respects reduced motion', (tester) async {
     Widget view(bool reduced, bool paused) => MaterialApp(
       theme: KineticTheme.darkTheme,
@@ -46,6 +104,7 @@ void main() {
             isLargeMetricsMode: false,
             isVi: false,
             onToggleMetricsMode: () {},
+            animateInTests: true,
           ),
         ),
       ),
@@ -54,8 +113,11 @@ void main() {
         .widget<FadeTransition>(
           find
               .descendant(
-                of: find.byType(KineticLiveTopBar),
-                matching: find.byType(FadeTransition),
+                of: find.byType(LiveUnifiedStatusPill),
+                matching: find.byWidgetPredicate(
+                  (widget) =>
+                      widget is FadeTransition && widget.child is DecoratedBox,
+                ),
               )
               .first,
         )
@@ -87,6 +149,29 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(tester.takeException(), isNull);
   });
+  testWidgets('top bar exposes the current GPS source', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: KineticTheme.darkTheme,
+        home: Scaffold(
+          body: KineticLiveTopBar(
+            activityType: 'Walking',
+            isOutdoor: true,
+            isGpsWeak: false,
+            isAutoPaused: false,
+            isPaused: false,
+            isLargeMetricsMode: false,
+            isVi: false,
+            onToggleMetricsMode: () {},
+          ),
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('GPS Good'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('dock guards callbacks and preserves haptic semantics', (
     tester,
   ) async {
@@ -126,7 +211,15 @@ void main() {
     await tester.pumpWidget(dock(saving: false, enabled: false));
     expect(find.bySemanticsLabel('Resume workout'), findsOneWidget);
     expect(
-      tester.widget<ElevatedButton>(find.byType(ElevatedButton)).onPressed,
+      tester
+          .widget<RecordDockCapsuleButton>(
+            find.byWidgetPredicate(
+              (widget) =>
+                  widget is RecordDockCapsuleButton &&
+                  widget.semanticLabel == 'Resume workout',
+            ),
+          )
+          .onTap,
       isNull,
     );
     await tester.tap(find.text('Finish'));
@@ -378,7 +471,6 @@ void main() {
                 final card = find.byType(KineticMiniMetricsCard);
                 for (final text in [
                   'Walking',
-                  'GPS',
                   '00:04',
                   '0.01',
                   '--',
@@ -404,6 +496,7 @@ void main() {
                     isFalse,
                     reason: 'all card text stays readable',
                   );
+                  expectWholeWords(paragraph);
                   expect(
                     paragraph.size.height,
                     greaterThanOrEqualTo(
@@ -414,6 +507,13 @@ void main() {
               }
               if (large) {
                 final hud = find.byType(KineticLiveMetricsHud);
+                expect(find.text(isVi ? 'Bước chân' : 'Steps'), findsOneWidget);
+                expect(
+                  find.textContaining(
+                    isVi ? 'Di chuyển: 00:04' : 'Moving: 00:04',
+                  ),
+                  findsOneWidget,
+                );
                 for (final element
                     in find
                         .descendant(of: hud, matching: find.byType(RichText))
@@ -424,6 +524,7 @@ void main() {
                     isFalse,
                     reason: paragraph.text.toPlainText(),
                   );
+                  expectWholeWords(paragraph);
                   expect(
                     paragraph.size.height,
                     greaterThanOrEqualTo(
@@ -432,7 +533,7 @@ void main() {
                     reason: paragraph.text.toPlainText(),
                   );
                 }
-                for (final text in ['00:04', '0.01', '--', '0', '0.0']) {
+                for (final text in ['00:04', '0.01', '--', '0', '10']) {
                   final value = find.descendant(
                     of: hud,
                     matching: find.text(text),
@@ -501,11 +602,7 @@ void main() {
               ),
             ),
           );
-          final text = find.text(
-            lang == AppLanguage.vi
-                ? 'Chạm để bắt đầu ngay'
-                : 'Tap to start immediately',
-          );
+          final text = find.text(lang == AppLanguage.vi ? 'Bỏ qua' : 'Skip');
           final paragraph = tester.renderObject<RenderParagraph>(
             find.descendant(of: text, matching: find.byType(RichText)).first,
           );

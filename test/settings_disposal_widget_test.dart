@@ -2,7 +2,6 @@
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/settings_screen.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,7 +39,9 @@ void main() {
         const ProviderScope(child: MaterialApp(home: SettingsScreen())),
       );
       await tester.pumpAndSettle();
-      final notification = find.byType(CupertinoSwitch).first;
+      final notification = find.byKey(
+        const ValueKey('settings-permission-notifications'),
+      );
       await tester.ensureVisible(notification);
       await tester.pumpAndSettle();
       await tester.tap(notification);
@@ -68,10 +69,10 @@ void main() {
         const ProviderScope(child: MaterialApp(home: SettingsScreen())),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('KM / H'));
+      await tester.tap(find.text('Metric'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Imperial System'));
-      await tester.pumpAndSettle();
+      await tester.tap(find.text('Imperial'));
+      await tester.pump();
       expect(platform.started.isCompleted, isTrue);
       await tester.pumpWidget(const SizedBox());
       platform.release.complete();

@@ -1,95 +1,183 @@
 import ActivityKit
 import SwiftUI
+import UIKit
 import WidgetKit
 
-// MARK: - Aetron Glassline Dark Palette (aligned with Flutter KineticColors.dark & AetronLogoDrawScreen)
-private enum _AetronPalette {
-  static let background = Color(red: 0.047, green: 0.078, blue: 0.125)      // #0C1420
-  static let surface = Color(red: 0.098, green: 0.153, blue: 0.212)         // #192736
-  static let brandAccent = Color(red: 0.576, green: 0.749, blue: 1.0)       // #93BFFF (Startup dark mark/AE)
-  static let frostInk = Color(red: 0.953, green: 0.969, blue: 1.0)          // #F3F7FF (Startup dark TRON/ink)
-  static let mutedInk = Color(red: 0.580, green: 0.667, blue: 0.761)        // #94AAC2
-  static let glassBorder = Color(red: 0.714, green: 0.863, blue: 1.0)       // #B6DCFF
-  static let activeEmerald = Color(red: 0.204, green: 0.827, blue: 0.600)   // #34D399
-  static let pausedAmber = Color(red: 0.961, green: 0.620, blue: 0.043)     // #F59E0B
-  static let caloriesCoral = Color(red: 0.984, green: 0.573, blue: 0.235)   // #FB923C
+private let _kKmPerMile: Double = 1.609344
+private let _kMaxDurationSeconds: Int = 359_999
+
+private struct _AetronTheme {
+  let colorScheme: ColorScheme
+  let isLuminanceReduced: Bool
+  let isAccented: Bool
+
+  static let dark = _AetronTheme(
+    colorScheme: .dark,
+    isLuminanceReduced: false,
+    isAccented: false
+  )
+
+  var isDark: Bool {
+    colorScheme == .dark
+  }
+
+  var brandAccent: Color {
+    Color(.systemBlue)
+  }
+
+  var ink: Color {
+    .primary
+  }
+
+  var mutedInk: Color {
+    .secondary
+  }
+
+  var borderColor: Color {
+    if isLuminanceReduced {
+      return Color.primary.opacity(0.08)
+    }
+    if isAccented {
+      return Color.primary.opacity(0.18)
+    }
+    return Color.primary.opacity(isDark ? 0.16 : 0.10)
+  }
+
+  var cardFill: Color {
+    if isLuminanceReduced {
+      return Color.primary.opacity(0.06)
+    }
+    if isAccented {
+      return Color.primary.opacity(0.08)
+    }
+    return Color.primary.opacity(isDark ? 0.12 : 0.06)
+  }
+
+  var pillFill: Color {
+    if isLuminanceReduced {
+      return Color.primary.opacity(0.06)
+    }
+    if isAccented {
+      return Color.primary.opacity(0.12)
+    }
+    return Color.primary.opacity(isDark ? 0.12 : 0.06)
+  }
+
+  var legacyTintBackground: Color {
+    isDark ? Color.black : Color(.systemGroupedBackground)
+  }
+
+  var activeEmerald: Color {
+    Color(.systemGreen)
+  }
+
+  var pausedAmber: Color {
+    Color(.systemOrange)
+  }
+
+  var caloriesCoral: Color {
+    Color(.systemRed)
+  }
+
+  func statusColor(_ status: String) -> Color {
+    switch _normalizedStatus(status) {
+    case "paused":
+      return pausedAmber
+    case "ended":
+      return brandAccent
+    default:
+      return activeEmerald
+    }
+  }
 }
 
 struct WorkoutLiveActivityWidget: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: WorkoutLiveActivityAttributes.self) { context in
       WorkoutLiveActivityLockScreenView(context: context)
-        .activityBackgroundTint(_AetronPalette.background.opacity(0.96))
-        .activitySystemActionForegroundColor(_AetronPalette.frostInk)
     } dynamicIsland: { context in
       let state = context.state
+      let theme = _AetronTheme.dark
       let isVi = _isVietnamese(state.languageCode)
       let isCycling = _isCycling(state.activityType)
       let metric = state.useMetricUnits
+      let sportTitle = _activityTitle(state.activityType, isVi: isVi)
+      let statusLabel = _statusTitle(state.status, isVi: isVi)
+      let isPaused = _normalizedStatus(state.status) == "paused"
 
       return DynamicIsland {
-        // Expanded Leading Region: Status + Localized Sport Name
         DynamicIslandExpandedRegion(.leading) {
           HStack(spacing: 6) {
             Circle()
-              .fill(_statusColor(state.status))
+              .fill(theme.statusColor(state.status))
               .frame(width: 8, height: 8)
-              .shadow(color: _statusColor(state.status).opacity(0.6), radius: 3)
+              .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
-              Text(_activityTitle(state.activityType, isVi: isVi).uppercased())
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .foregroundStyle(_AetronPalette.brandAccent)
-                .tracking(0.6)
-              Text(_statusTitle(state.status, isVi: isVi))
-                .font(.system(size: 13, weight: .bold, design: .rounded))
-                .foregroundStyle(_AetronPalette.frostInk)
+              Text(sportTitle)
+                .font(.system(.caption2, design: .rounded).weight(.semibold))
+                .foregroundStyle(theme.brandAccent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+              Text(statusLabel)
+                .font(.system(.footnote, design: .rounded).weight(.bold))
+                .foregroundStyle(theme.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             }
           }
           .padding(.leading, 4)
+          .accessibilityElement(children: .combine)
         }
 
-        // Expanded Trailing Region: Aetron Logo Mark + Primary Pace/Speed
         DynamicIslandExpandedRegion(.trailing) {
-          VStack(alignment: .trailing, spacing: 3) {
+          let heading = _primaryRateHeading(isCycling: isCycling, isVi: isVi, average: true)
+          let metricValue = isCycling
+            ? _speedText(state.avgSpeedKmh, useMetric: metric)
+            : _paceText(state.avgSpeedKmh, useMetric: metric)
+
+          VStack(alignment: .trailing, spacing: 2) {
             HStack(spacing: 4) {
-              _AetronVectorMark(size: 12, color: _AetronPalette.brandAccent)
-              Text(isCycling ? (isVi ? "TỐC ĐỘ" : "SPEED") : (isVi ? "NHỊP ĐỘ" : "PACE"))
-                .font(.system(size: 9, weight: .bold, design: .rounded))
-                .foregroundStyle(_AetronPalette.mutedInk)
-                .tracking(0.5)
+              _AetronVectorMark(size: 12, color: theme.brandAccent)
+                .accessibilityHidden(true)
+              Text(heading)
+                .font(.system(.caption2, design: .rounded).weight(.semibold))
+                .foregroundStyle(theme.mutedInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
             }
-            Text(
-              isCycling
-                ? _speedText(state.avgSpeedKmh, useMetric: metric)
-                : _paceText(state.avgSpeedKmh, useMetric: metric)
-            )
-            .font(.system(size: 14, weight: .heavy, design: .rounded).monospacedDigit())
-            .foregroundStyle(_AetronPalette.brandAccent)
+            Text(metricValue)
+              .font(.system(.subheadline, design: .rounded).weight(.heavy).monospacedDigit())
+              .foregroundStyle(theme.brandAccent)
+              .lineLimit(1)
+              .minimumScaleFactor(0.7)
           }
           .padding(.trailing, 4)
+          .accessibilityElement(children: .combine)
         }
 
-        // Expanded Bottom Region: 3 Glassline Metric Capsules
         DynamicIslandExpandedRegion(.bottom) {
           HStack(spacing: 8) {
-            _IslandMetricCapsule(
-              icon: "timer",
-              title: isVi ? "THỜI GIAN" : "TIME",
-              value: _durationText(state.durationSeconds),
-              accentColor: _AetronPalette.frostInk
+            _IslandDurationCapsule(
+              title: isVi ? "Thời gian" : "Time",
+              status: state.status,
+              durationSeconds: state.durationSeconds,
+              updatedAt: state.updatedAt,
+              theme: theme
             )
             _IslandMetricCapsule(
               icon: _activitySymbol(state.activityType),
-              title: isVi ? "QUÃNG ĐƯỜNG" : "DISTANCE",
+              title: isVi ? "Cự ly" : "Distance",
               value: _distanceText(state.distanceMeters, useMetric: metric),
-              accentColor: _AetronPalette.brandAccent
+              accentColor: theme.brandAccent,
+              theme: theme
             )
             _IslandMetricCapsule(
               icon: "flame.fill",
-              title: isVi ? "CALO" : "CALORIES",
-              value: "\(state.caloriesBurned) kcal",
-              accentColor: _AetronPalette.caloriesCoral
+              title: isVi ? "Calo" : "Calories",
+              value: _caloriesText(state.caloriesBurned),
+              accentColor: theme.caloriesCoral,
+              theme: theme
             )
           }
           .padding(.top, 4)
@@ -97,238 +185,298 @@ struct WorkoutLiveActivityWidget: Widget {
       } compactLeading: {
         HStack(spacing: 4) {
           Circle()
-            .fill(_statusColor(state.status))
+            .fill(theme.statusColor(state.status))
             .frame(width: 6, height: 6)
-          Image(systemName: _activitySymbol(state.activityType))
-            .font(.system(size: 11, weight: .bold))
-            .foregroundStyle(_AetronPalette.brandAccent)
+            .accessibilityHidden(true)
+          Image(systemName: isPaused ? "pause.fill" : _activitySymbol(state.activityType))
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(isPaused ? theme.pausedAmber : theme.brandAccent)
+            .accessibilityHidden(true)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(sportTitle), \(statusLabel)")
       } compactTrailing: {
         Text(_distanceCompactText(state.distanceMeters, useMetric: metric))
-          .font(.system(size: 12, weight: .bold, design: .rounded).monospacedDigit())
-          .foregroundStyle(_AetronPalette.frostInk)
+          .font(.system(.caption, design: .rounded).weight(.bold).monospacedDigit())
+          .foregroundStyle(theme.ink)
+          .lineLimit(1)
+          .minimumScaleFactor(0.7)
+          .accessibilityLabel(
+            _distanceAccessibilityText(state.distanceMeters, useMetric: metric, isVi: isVi)
+          )
       } minimal: {
-        _AetronVectorMark(
-          size: 14,
-          color: state.status.lowercased() == "paused"
-            ? _AetronPalette.pausedAmber
-            : _AetronPalette.brandAccent
-        )
+        Group {
+          if isPaused {
+            Image(systemName: "pause.fill")
+              .font(.caption2.weight(.bold))
+              .foregroundStyle(theme.pausedAmber)
+          } else {
+            _AetronVectorMark(size: 14, color: theme.brandAccent)
+          }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Aetron, \(sportTitle), \(statusLabel)")
       }
+    }
+    ._withSupplementalSmallFamily()
+  }
+}
+
+private extension WidgetConfiguration {
+  func _withSupplementalSmallFamily() -> some WidgetConfiguration {
+    if #available(iOS 18.0, *) {
+      return supplementalActivityFamilies([.small])
+    } else {
+      return self
     }
   }
 }
 
-// MARK: - Glassline Lock Screen View
+private struct _LockScreenChromeModifier: ViewModifier {
+  let theme: _AetronTheme
+
+  func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content
+        .activityBackgroundTint(nil)
+        .activitySystemActionForegroundColor(theme.ink)
+    } else {
+      content
+        .activityBackgroundTint(theme.legacyTintBackground)
+        .activitySystemActionForegroundColor(theme.ink)
+    }
+  }
+}
+
 private struct WorkoutLiveActivityLockScreenView: View {
   let context: ActivityViewContext<WorkoutLiveActivityAttributes>
 
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+  @Environment(\.widgetRenderingMode) private var widgetRenderingMode
+
   var body: some View {
     let state = context.state
+    let theme = _AetronTheme(
+      colorScheme: colorScheme,
+      isLuminanceReduced: isLuminanceReduced,
+      isAccented: widgetRenderingMode == .accented
+    )
     let isVi = _isVietnamese(state.languageCode)
     let isCycling = _isCycling(state.activityType)
     let metric = state.useMetricUnits
+    let modeInfo = _trackingModeDisplay(state.trackingMode, isVi: isVi)
+    let statusColor = theme.statusColor(state.status)
 
     VStack(spacing: 12) {
-      // 1. Top Header Row: Status + Activity Title & Unified AETRON Startup Lockup
       HStack(alignment: .center, spacing: 8) {
         HStack(spacing: 6) {
           ZStack {
             Circle()
-              .fill(_statusColor(state.status).opacity(0.24))
+              .fill(statusColor.opacity(isLuminanceReduced ? 0.14 : 0.24))
               .frame(width: 14, height: 14)
             Circle()
-              .fill(_statusColor(state.status))
+              .fill(statusColor)
               .frame(width: 7, height: 7)
           }
+          .widgetAccentable()
+          .accessibilityHidden(true)
 
-          Text(_statusTitle(state.status, isVi: isVi).uppercased())
-            .font(.system(size: 10.5, weight: .heavy, design: .rounded))
-            .foregroundStyle(_statusColor(state.status))
-            .tracking(0.5)
+          Text(_statusTitle(state.status, isVi: isVi))
+            .font(.system(.caption2, design: .rounded).weight(.bold))
+            .foregroundStyle(statusColor)
+            .widgetAccentable()
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
 
           Text("·")
-            .font(.system(size: 11, weight: .bold))
-            .foregroundStyle(_AetronPalette.mutedInk.opacity(0.6))
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(theme.mutedInk)
+            .accessibilityHidden(true)
 
-          Text(_activityTitle(state.activityType, isVi: isVi).uppercased())
-            .font(.system(size: 10.5, weight: .bold, design: .rounded))
-            .foregroundStyle(_AetronPalette.frostInk.opacity(0.88))
-            .tracking(0.6)
+          Text(_activityTitle(state.activityType, isVi: isVi))
+            .font(.system(.caption2, design: .rounded).weight(.semibold))
+            .foregroundStyle(theme.ink)
             .lineLimit(1)
+            .minimumScaleFactor(0.75)
         }
+        .accessibilityElement(children: .combine)
 
         Spacer(minLength: 6)
 
-        _AetronLiveBrandBadge()
+        _AetronLiveBrandBadge(theme: theme)
       }
 
-      // 2. Center Hero Stat Row: Distance + Pace/Speed Glass Pill
       HStack(alignment: .lastTextBaseline, spacing: 14) {
         VStack(alignment: .leading, spacing: 2) {
-          Text(isVi ? "QUÃNG ĐƯỜNG" : "DISTANCE")
-            .font(.system(size: 9.5, weight: .bold, design: .rounded))
-            .foregroundStyle(_AetronPalette.mutedInk)
-            .tracking(0.8)
+          Text(isVi ? "Quãng đường" : "Distance")
+            .font(.system(.caption2, design: .rounded).weight(.semibold))
+            .foregroundStyle(theme.mutedInk)
+            .lineLimit(1)
 
           HStack(alignment: .lastTextBaseline, spacing: 5) {
             Text(_distanceNumberOnly(state.distanceMeters, useMetric: metric))
-              .font(.system(size: 36, weight: .heavy, design: .rounded).monospacedDigit())
-              .foregroundStyle(_AetronPalette.frostInk)
+              .font(.system(.largeTitle, design: .rounded).weight(.heavy).monospacedDigit())
+              .foregroundStyle(theme.ink)
+              .lineLimit(1)
+              .minimumScaleFactor(0.65)
 
-            Text(metric ? "KM" : "MI")
-              .font(.system(size: 13, weight: .heavy, design: .rounded))
-              .foregroundStyle(_AetronPalette.brandAccent)
+            Text(metric ? "km" : "mi")
+              .font(.system(.footnote, design: .rounded).weight(.bold))
+              .foregroundStyle(theme.brandAccent)
+              .widgetAccentable()
+              .lineLimit(1)
           }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(
+          "\(isVi ? "Quãng đường" : "Distance"): \(_distanceAccessibilityText(state.distanceMeters, useMetric: metric, isVi: isVi))"
+        )
 
-        Spacer()
+        Spacer(minLength: 8)
 
         VStack(alignment: .trailing, spacing: 4) {
-          Text(
-            isCycling
-              ? (isVi ? "TỐC ĐỘ TB" : "AVG SPEED")
-              : (isVi ? "NHỊP ĐỘ TB" : "AVG PACE")
-          )
-          .font(.system(size: 9.5, weight: .bold, design: .rounded))
-          .foregroundStyle(_AetronPalette.mutedInk)
-          .tracking(0.8)
+          Text(_primaryRateHeading(isCycling: isCycling, isVi: isVi, average: true))
+            .font(.system(.caption2, design: .rounded).weight(.semibold))
+            .foregroundStyle(theme.mutedInk)
+            .lineLimit(1)
 
           HStack(spacing: 5) {
             Image(systemName: isCycling ? "speedometer" : "bolt.fill")
-              .font(.system(size: 11, weight: .bold))
-              .foregroundStyle(_AetronPalette.brandAccent)
+              .font(.caption2.weight(.bold))
+              .foregroundStyle(theme.brandAccent)
+              .widgetAccentable()
+              .accessibilityHidden(true)
 
             Text(
               isCycling
                 ? _speedText(state.avgSpeedKmh, useMetric: metric)
                 : _paceText(state.avgSpeedKmh, useMetric: metric)
             )
-            .font(.system(size: 18, weight: .heavy, design: .rounded).monospacedDigit())
-            .foregroundStyle(_AetronPalette.frostInk)
+            .font(.system(.headline, design: .rounded).weight(.bold).monospacedDigit())
+            .foregroundStyle(theme.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
           }
           .padding(.horizontal, 11)
           .padding(.vertical, 5)
           .background(
-            _AetronPalette.brandAccent.opacity(0.14),
+            theme.pillFill,
             in: RoundedRectangle(cornerRadius: 11, style: .continuous)
           )
           .overlay(
             RoundedRectangle(cornerRadius: 11, style: .continuous)
-              .stroke(_AetronPalette.glassBorder.opacity(0.28), lineWidth: 0.9)
+              .stroke(theme.borderColor, lineWidth: 0.8)
           )
         }
+        .accessibilityElement(children: .combine)
       }
 
-      // 3. Bottom 3-Metric Glassline Capsule Row
       HStack(spacing: 8) {
-        _LockScreenMetricCard(
-          icon: "stopwatch.fill",
-          title: isVi ? "THỜI GIAN" : "TIME",
-          value: _durationText(state.durationSeconds),
-          accentColor: _AetronPalette.brandAccent
+        _LockScreenDurationCard(
+          title: isVi ? "Thời gian" : "Time",
+          status: state.status,
+          durationSeconds: state.durationSeconds,
+          updatedAt: state.updatedAt,
+          isLuminanceReduced: isLuminanceReduced,
+          theme: theme
         )
 
         _LockScreenMetricCard(
-          icon: isCycling ? _activitySymbol(state.activityType) : "speedometer",
-          title: isVi ? "TỐC ĐỘ TB" : "AVG SPEED",
-          value: _speedText(state.avgSpeedKmh, useMetric: metric),
-          accentColor: _AetronPalette.brandAccent
+          icon: modeInfo.symbol,
+          title: isVi ? "Chế độ" : "Mode",
+          value: modeInfo.title,
+          accentColor: theme.brandAccent,
+          theme: theme
         )
 
         _LockScreenMetricCard(
           icon: "flame.fill",
-          title: isVi ? "CALO" : "CALORIES",
-          value: "\(state.caloriesBurned) kcal",
-          accentColor: _AetronPalette.caloriesCoral
+          title: isVi ? "Calo" : "Calories",
+          value: _caloriesText(state.caloriesBurned),
+          accentColor: theme.caloriesCoral,
+          theme: theme
         )
       }
     }
     .padding(.horizontal, 16)
     .padding(.vertical, 14)
-    .background(
-      ZStack {
-        _AetronPalette.background
-
-        RadialGradient(
-          colors: [
-            _AetronPalette.brandAccent.opacity(0.13),
-            _AetronPalette.surface.opacity(0.42),
-            Color.clear
-          ],
-          center: .topLeading,
-          startRadius: 0,
-          endRadius: 210
-        )
-      }
-    )
-    .overlay(
-      RoundedRectangle(cornerRadius: 22, style: .continuous)
-        .stroke(
-          LinearGradient(
-            colors: [
-              _AetronPalette.glassBorder.opacity(0.30),
-              Color.white.opacity(0.08),
-              _AetronPalette.brandAccent.opacity(0.16)
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-          ),
-          lineWidth: 1.0
-        )
-    )
-    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+    .dynamicTypeSize(.xSmall ... .accessibility1)
+    .modifier(_LockScreenChromeModifier(theme: theme))
   }
 }
 
-// MARK: - Unified AETRON Startup Brand Badge (Exact Vector Mark + Dual-Tone Wordmark)
+private struct _LiveDurationText: View {
+  let status: String
+  let durationSeconds: Int
+  let updatedAt: Date
+  let isLuminanceReduced: Bool
+  let font: Font
+  let color: Color
+
+  var body: some View {
+    Group {
+      if _isSessionActivelyTicking(status, isLuminanceReduced: isLuminanceReduced),
+         let anchor = _timerStartAnchor(updatedAt: updatedAt, durationSeconds: durationSeconds) {
+        Text(timerInterval: anchor...Date.distantFuture, countsDown: false)
+      } else {
+        Text(_durationText(durationSeconds))
+      }
+    }
+    .font(font.monospacedDigit())
+    .foregroundStyle(color)
+    .lineLimit(1)
+    .minimumScaleFactor(0.7)
+    .multilineTextAlignment(.leading)
+  }
+}
+
 private struct _AetronLiveBrandBadge: View {
+  let theme: _AetronTheme
+
   var body: some View {
     HStack(spacing: 5) {
-      _AetronVectorMark(size: 16, color: _AetronPalette.brandAccent)
+      _AetronVectorMark(size: 16, color: theme.brandAccent)
+        .widgetAccentable()
 
       VStack(alignment: .leading, spacing: 1.5) {
         HStack(spacing: 0) {
           Text("AE")
-            .foregroundStyle(_AetronPalette.brandAccent)
+            .foregroundStyle(theme.brandAccent)
+            .widgetAccentable()
           Text("TRON")
-            .foregroundStyle(_AetronPalette.frostInk)
+            .foregroundStyle(theme.ink)
         }
-        .font(.system(size: 10, weight: .black, design: .default).italic())
-        .tracking(0.8)
+        .font(.caption2.weight(.black).italic())
 
         Capsule()
           .fill(
             LinearGradient(
               colors: [
-                _AetronPalette.brandAccent,
-                _AetronPalette.brandAccent.opacity(0.45),
+                theme.brandAccent,
+                theme.brandAccent.opacity(0.45),
                 Color.clear
               ],
               startPoint: .leading,
               endPoint: .trailing
             )
           )
+          .widgetAccentable()
           .frame(width: 40, height: 1.2)
       }
     }
     .padding(.horizontal, 9)
     .padding(.vertical, 4)
-    .background(
-      _AetronPalette.surface.opacity(0.75),
-      in: Capsule()
-    )
-    .overlay(
-      Capsule()
-        .stroke(_AetronPalette.glassBorder.opacity(0.22), lineWidth: 0.8)
-    )
+    .background(theme.cardFill, in: Capsule())
+    .overlay(Capsule().stroke(theme.borderColor, lineWidth: 0.8))
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("Aetron")
   }
 }
 
-// MARK: - Exact Official AETRON 02B ("E liền nét") Vector Mark Shape
 private struct _AetronVectorMark: View {
-  var size: CGFloat = 16
-  var color: Color = _AetronPalette.brandAccent
+  let size: CGFloat
+  let color: Color
 
   var body: some View {
     let height = size * (866.06742 / 1215.9102)
@@ -354,7 +502,6 @@ private struct _AetronBrandMarkShape: Shape {
     }
 
     var path = Path()
-    // Primary wing + 3-bar continuous "E liền nét"
     path.move(to: pt(697, 254))
     path.addLine(to: pt(804, 431))
     path.addLine(to: pt(408, 1030))
@@ -373,7 +520,6 @@ private struct _AetronBrandMarkShape: Shape {
     path.addLine(to: pt(498.12629, 543))
     path.closeSubpath()
 
-    // Secondary right wing + crossbar
     path.move(to: pt(820, 458))
     path.addLine(to: pt(1118, 1030))
     path.addLine(to: pt(885, 1030))
@@ -388,86 +534,223 @@ private struct _AetronBrandMarkShape: Shape {
   }
 }
 
-// MARK: - Lock Screen Metric Card Component
-private struct _LockScreenMetricCard: View {
+private struct _LockScreenCardShell<ValueContent: View>: View {
   let icon: String
   let title: String
-  let value: String
   let accentColor: Color
+  let theme: _AetronTheme
+  @ViewBuilder let valueContent: () -> ValueContent
 
   var body: some View {
     VStack(alignment: .leading, spacing: 4) {
       HStack(spacing: 4) {
         Image(systemName: icon)
-          .font(.system(size: 10, weight: .bold))
+          .font(.caption2.weight(.bold))
           .foregroundStyle(accentColor)
+          .widgetAccentable()
+          .accessibilityHidden(true)
 
         Text(title)
-          .font(.system(size: 8.5, weight: .bold, design: .rounded))
-          .foregroundStyle(_AetronPalette.mutedInk)
-          .tracking(0.4)
+          .font(.system(.caption2, design: .rounded).weight(.semibold))
+          .foregroundStyle(theme.mutedInk)
           .lineLimit(1)
+          .minimumScaleFactor(0.75)
       }
 
-      Text(value)
-        .font(.system(size: 13, weight: .heavy, design: .rounded).monospacedDigit())
-        .foregroundStyle(_AetronPalette.frostInk)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
+      valueContent()
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, 10)
     .padding(.vertical, 8)
     .background(
-      _AetronPalette.surface.opacity(0.72),
+      theme.cardFill,
       in: RoundedRectangle(cornerRadius: 13, style: .continuous)
     )
     .overlay(
       RoundedRectangle(cornerRadius: 13, style: .continuous)
-        .stroke(_AetronPalette.glassBorder.opacity(0.16), lineWidth: 0.8)
+        .stroke(theme.borderColor, lineWidth: 0.8)
     )
+    .accessibilityElement(children: .combine)
   }
 }
 
-// MARK: - Dynamic Island Metric Capsule Component
-private struct _IslandMetricCapsule: View {
+private struct _LockScreenDurationCard: View {
+  let title: String
+  let status: String
+  let durationSeconds: Int
+  let updatedAt: Date
+  let isLuminanceReduced: Bool
+  let theme: _AetronTheme
+
+  var body: some View {
+    _LockScreenCardShell(
+      icon: "stopwatch.fill",
+      title: title,
+      accentColor: theme.brandAccent,
+      theme: theme
+    ) {
+      _LiveDurationText(
+        status: status,
+        durationSeconds: durationSeconds,
+        updatedAt: updatedAt,
+        isLuminanceReduced: isLuminanceReduced,
+        font: .system(.subheadline, design: .rounded).weight(.bold),
+        color: theme.ink
+      )
+    }
+  }
+}
+
+private struct _LockScreenMetricCard: View {
   let icon: String
   let title: String
   let value: String
   let accentColor: Color
+  let theme: _AetronTheme
+
+  var body: some View {
+    _LockScreenCardShell(
+      icon: icon,
+      title: title,
+      accentColor: accentColor,
+      theme: theme
+    ) {
+      Text(value)
+        .font(.system(.subheadline, design: .rounded).weight(.bold).monospacedDigit())
+        .foregroundStyle(theme.ink)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+  }
+}
+
+private struct _IslandCapsuleShell<ValueContent: View>: View {
+  let icon: String
+  let title: String
+  let accentColor: Color
+  let theme: _AetronTheme
+  @ViewBuilder let valueContent: () -> ValueContent
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
       HStack(spacing: 3) {
         Image(systemName: icon)
-          .font(.system(size: 8, weight: .bold))
+          .font(.caption2.weight(.bold))
           .foregroundStyle(accentColor)
+          .accessibilityHidden(true)
         Text(title)
-          .font(.system(size: 7.5, weight: .bold, design: .rounded))
-          .foregroundStyle(_AetronPalette.mutedInk)
+          .font(.system(.caption2, design: .rounded).weight(.semibold))
+          .foregroundStyle(theme.mutedInk)
           .lineLimit(1)
+          .minimumScaleFactor(0.75)
       }
-      Text(value)
-        .font(.system(size: 11, weight: .heavy, design: .rounded).monospacedDigit())
-        .foregroundStyle(_AetronPalette.frostInk)
-        .lineLimit(1)
-        .minimumScaleFactor(0.75)
+      valueContent()
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.horizontal, 8)
-    .padding(.vertical, 5)
+    .padding(.vertical, 6)
     .background(
-      _AetronPalette.surface.opacity(0.75),
+      theme.cardFill,
       in: RoundedRectangle(cornerRadius: 9, style: .continuous)
     )
     .overlay(
       RoundedRectangle(cornerRadius: 9, style: .continuous)
-        .stroke(_AetronPalette.glassBorder.opacity(0.16), lineWidth: 0.7)
+        .stroke(theme.borderColor, lineWidth: 0.7)
     )
+    .accessibilityElement(children: .combine)
   }
 }
 
-// MARK: - Helpers
+private struct _IslandDurationCapsule: View {
+  let title: String
+  let status: String
+  let durationSeconds: Int
+  let updatedAt: Date
+  let theme: _AetronTheme
+
+  @Environment(\.isLuminanceReduced) private var isLuminanceReduced
+
+  var body: some View {
+    _IslandCapsuleShell(
+      icon: "timer",
+      title: title,
+      accentColor: theme.ink,
+      theme: theme
+    ) {
+      _LiveDurationText(
+        status: status,
+        durationSeconds: durationSeconds,
+        updatedAt: updatedAt,
+        isLuminanceReduced: isLuminanceReduced,
+        font: .system(.caption, design: .rounded).weight(.bold),
+        color: theme.ink
+      )
+    }
+  }
+}
+
+private struct _IslandMetricCapsule: View {
+  let icon: String
+  let title: String
+  let value: String
+  let accentColor: Color
+  let theme: _AetronTheme
+
+  var body: some View {
+    _IslandCapsuleShell(
+      icon: icon,
+      title: title,
+      accentColor: accentColor,
+      theme: theme
+    ) {
+      Text(value)
+        .font(.system(.caption, design: .rounded).weight(.bold).monospacedDigit())
+        .foregroundStyle(theme.ink)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+    }
+  }
+}
+
+private func _primaryRateHeading(isCycling: Bool, isVi: Bool, average: Bool) -> String {
+  if isCycling {
+    if average {
+      return isVi ? "Tốc độ TB" : "Avg speed"
+    }
+    return isVi ? "Tốc độ" : "Speed"
+  }
+  if average {
+    return isVi ? "Nhịp độ TB" : "Avg pace"
+  }
+  return isVi ? "Nhịp độ" : "Pace"
+}
+
+private func _normalizedStatus(_ status: String) -> String {
+  status.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+}
+
+private func _isSessionActivelyTicking(_ status: String, isLuminanceReduced: Bool) -> Bool {
+  if isLuminanceReduced {
+    return false
+  }
+  let normalized = _normalizedStatus(status)
+  return normalized != "paused" && normalized != "ended"
+}
+
+private func _timerStartAnchor(updatedAt: Date, durationSeconds: Int) -> Date? {
+  guard updatedAt.timeIntervalSinceReferenceDate.isFinite else {
+    return nil
+  }
+  let safeSeconds = TimeInterval(max(0, min(durationSeconds, _kMaxDurationSeconds)))
+  let anchor = updatedAt.addingTimeInterval(-safeSeconds)
+  guard anchor.timeIntervalSinceReferenceDate.isFinite,
+        anchor >= Date.distantPast,
+        anchor <= Date.distantFuture else {
+    return nil
+  }
+  return anchor
+}
+
 private func _isVietnamese(_ code: String) -> Bool {
   code.lowercased().hasPrefix("vi")
 }
@@ -501,8 +784,21 @@ private func _activityTitle(_ activityType: String, isVi: Bool) -> String {
   }
 }
 
+private func _trackingModeDisplay(_ mode: String, isVi: Bool) -> (symbol: String, title: String) {
+  switch mode.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() {
+  case "outdoor", "gps":
+    return ("location.fill", isVi ? "Ngoài trời" : "Outdoor")
+  case "indoor", "treadmill", "step_fallback":
+    return ("house.fill", isVi ? "Trong nhà" : "Indoor")
+  case "auto":
+    return ("dot.radiowaves.left.and.right", isVi ? "Tự động" : "Auto")
+  default:
+    return ("record.circle", isVi ? "Đang ghi" : "Tracking")
+  }
+}
+
 private func _statusTitle(_ status: String, isVi: Bool) -> String {
-  switch status.lowercased() {
+  switch _normalizedStatus(status) {
   case "paused":
     return isVi ? "Tạm dừng" : "Paused"
   case "ended":
@@ -512,19 +808,15 @@ private func _statusTitle(_ status: String, isVi: Bool) -> String {
   }
 }
 
-private func _statusColor(_ status: String) -> Color {
-  switch status.lowercased() {
-  case "paused":
-    return _AetronPalette.pausedAmber
-  case "ended":
-    return _AetronPalette.brandAccent
-  default:
-    return _AetronPalette.activeEmerald
+private func _safeKilometers(_ meters: Double) -> Double {
+  guard meters.isFinite, meters > 0 else {
+    return 0
   }
+  return meters / 1000.0
 }
 
 private func _durationText(_ seconds: Int) -> String {
-  let clamped = max(0, seconds)
+  let clamped = max(0, min(seconds, _kMaxDurationSeconds))
   let hours = clamped / 3600
   let minutes = (clamped % 3600) / 60
   let remainingSeconds = clamped % 60
@@ -535,35 +827,61 @@ private func _durationText(_ seconds: Int) -> String {
 }
 
 private func _distanceNumberOnly(_ meters: Double, useMetric: Bool) -> String {
-  let km = max(0, meters) / 1000.0
-  let display = useMetric ? km : km * 0.621371
-  return String(format: "%.2f", display)
+  let km = _safeKilometers(meters)
+  let display = useMetric ? km : km / _kKmPerMile
+  return String(format: "%.2f", display.isFinite ? display : 0)
 }
 
 private func _distanceText(_ meters: Double, useMetric: Bool) -> String {
-  let km = max(0, meters) / 1000.0
-  let display = useMetric ? km : km * 0.621371
-  return String(format: "%.2f %@", display, useMetric ? "km" : "mi")
+  let km = _safeKilometers(meters)
+  let display = useMetric ? km : km / _kKmPerMile
+  return String(format: "%.2f %@", display.isFinite ? display : 0, useMetric ? "km" : "mi")
 }
 
 private func _distanceCompactText(_ meters: Double, useMetric: Bool) -> String {
-  let km = max(0, meters) / 1000.0
-  let display = useMetric ? km : km * 0.621371
-  return String(format: "%.1f %@", display, useMetric ? "km" : "mi")
+  let km = _safeKilometers(meters)
+  let display = useMetric ? km : km / _kKmPerMile
+  return String(format: "%.1f %@", display.isFinite ? display : 0, useMetric ? "km" : "mi")
+}
+
+private func _distanceAccessibilityText(_ meters: Double, useMetric: Bool, isVi: Bool) -> String {
+  let km = _safeKilometers(meters)
+  let display = useMetric ? km : km / _kKmPerMile
+  let safe = display.isFinite ? display : 0
+  if useMetric {
+    return String(format: "%.2f %@", safe, isVi ? "kilômét" : "kilometers")
+  }
+  return String(format: "%.2f %@", safe, isVi ? "dặm" : "miles")
 }
 
 private func _speedText(_ kmh: Double, useMetric: Bool) -> String {
-  let display = useMetric ? max(0, kmh) : max(0, kmh) * 0.621371
-  return String(format: "%.1f %@", display, useMetric ? "km/h" : "mph")
+  let safeKmh = kmh.isFinite && kmh > 0 ? kmh : 0
+  let display = useMetric ? safeKmh : safeKmh / _kKmPerMile
+  return String(format: "%.1f %@", display.isFinite ? display : 0, useMetric ? "km/h" : "mph")
 }
 
 private func _paceText(_ kmh: Double, useMetric: Bool) -> String {
-  let effectiveSpeed = useMetric ? kmh : kmh * 0.621371
-  if effectiveSpeed <= 0.05 {
-    return "--"
+  guard kmh.isFinite, kmh >= 0.1 else {
+    return "—"
   }
-  let totalSeconds = Int((3600.0 / effectiveSpeed).rounded())
+  let effectiveSpeed = useMetric ? kmh : kmh / _kKmPerMile
+  guard effectiveSpeed.isFinite, effectiveSpeed > 0 else {
+    return "—"
+  }
+  let secondsPerUnit = 3600.0 / effectiveSpeed
+  guard secondsPerUnit.isFinite else {
+    return "—"
+  }
+  let rounded = secondsPerUnit.rounded()
+  guard rounded.isFinite, rounded >= 0, rounded <= Double(Int.max) else {
+    return "—"
+  }
+  let totalSeconds = Int(rounded)
   let minutes = totalSeconds / 60
   let seconds = totalSeconds % 60
-  return String(format: "%d'%02d\"", minutes, seconds)
+  return String(format: "%d:%02d/%@", minutes, seconds, useMetric ? "km" : "mi")
+}
+
+private func _caloriesText(_ calories: Int) -> String {
+  "\(max(0, calories)) kcal"
 }

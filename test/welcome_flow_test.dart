@@ -8,6 +8,8 @@ import 'package:fitness_exercise_application/features/auth/presentation/screens/
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_globe_orbit_screen.dart';
 import 'package:fitness_exercise_application/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:fitness_exercise_application/features/onboarding/presentation/widgets/welcome_top_bar.dart'
+    show WelcomeBackButton;
 import 'package:fitness_exercise_application/features/onboarding/data/welcome_preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -108,11 +110,7 @@ void main() {
       expect(find.textContaining(sentinel), findsNothing);
       expect(find.bySemanticsLabel(RegExp(sentinel)), findsNothing);
       expect(
-        find.text(
-          lang == 'vi'
-              ? 'Không thể tải thông tin tài khoản'
-              : 'Unable to load account profile',
-        ),
+        find.text(lang == 'vi' ? 'Lỗi đồng bộ hồ sơ' : 'Profile sync error'),
         findsOneWidget,
       );
       expect(
@@ -135,13 +133,13 @@ void main() {
   ) async {
     await pumpGate(tester);
     page(1);
-    expect(find.byTooltip('Back'), findsNothing);
+    expect(find.byType(WelcomeBackButton), findsNothing);
     expect(find.byType(BackButton), findsNothing);
     await tester.drag(find.byType(PageView), const Offset(330, 0));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     page(1);
-    expect(find.byTooltip('Back'), findsNothing);
+    expect(find.byType(WelcomeBackButton), findsNothing);
     expect(find.byType(BackButton), findsNothing);
   });
 
@@ -150,14 +148,14 @@ void main() {
     (tester) async {
       await pumpGate(tester);
       page(1);
-      expect(find.byTooltip('Back'), findsNothing);
+      expect(find.byType(WelcomeBackButton), findsNothing);
       await advance(tester);
       page(2);
       await advance(tester);
       page(3);
       await advance(tester);
       page(4);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byType(WelcomeBackButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       page(3);
@@ -187,7 +185,7 @@ void main() {
       await advance(tester);
     }
     for (var target = 3; target >= 1; target--) {
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byType(WelcomeBackButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       page(target);

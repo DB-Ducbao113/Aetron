@@ -1,21 +1,17 @@
 import 'dart:async';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/live_lap_toast_card.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/live_lap_toast_mapper.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_hud_formatters.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_surface_helpers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Floating 3D HUD Toast banner shown at the top of the Record screen
-/// whenever a new 1km (or lap) split is recorded.
 class LiveLapHudToast extends StatefulWidget {
-  final WorkoutLapSplit split;
-  final WorkoutLapSplit? previousSplit;
-  final bool useMetricUnits;
-  final AppLanguage currentLang;
-  final VoidCallback onDismiss;
-
   const LiveLapHudToast({
     super.key,
     required this.split,
@@ -25,297 +21,239 @@ class LiveLapHudToast extends StatefulWidget {
     required this.onDismiss,
   });
 
+  final WorkoutLapSplit split;
+  final WorkoutLapSplit? previousSplit;
+  final bool useMetricUnits;
+  final AppLanguage currentLang;
+  final VoidCallback onDismiss;
+
   @override
   State<LiveLapHudToast> createState() => _LiveLapHudToastState();
 }
 
 class _LiveLapHudToastState extends State<LiveLapHudToast>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-  late Animation<Offset> _slideAnim;
-  late Animation<double> _fadeAnim;
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  static const Duration _kVisibleDuration = Duration(milliseconds: 4500);
+
+  late final AnimationController _controller;
+  late final CurvedAnimation _slideCurve;
+  late final CurvedAnimation _fadeCurve;
+  late final Animation<Offset> _slideAnimation;
   Timer? _dismissTimer;
+  bool _started = false;
+  bool _isDismissing = false;
+  bool _appForeground = true;
+  bool _reduceMotion = false;
+  int _presentationId = 0;
+  int? _lastAnnouncedIndex;
+
+  Duration _resolveDuration() => _reduceMotion
+      ? KineticTokens.reducedCrossfadeDuration
+      : KineticTokens.animNormal;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(
+    WidgetsBinding.instance.addObserver(this);
+    _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 400),
+      duration: KineticTokens.animNormal,
     );
-
-    _slideAnim = Tween<Offset>(
-      begin: const Offset(0, -1.2),
+    _slideCurve = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutCubic,
+    );
+    _fadeCurve = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
+    _slideAnimation = Tween<Offset>(
+      begin: const Offset(0.0, -0.35),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeOutBack));
-
-    _fadeAnim = CurvedAnimation(parent: _ctrl, curve: Curves.easeIn);
-
-    _ctrl.forward();
-
-    // Haptic feedback alert
-    HapticFeedback.heavyImpact();
-
-    // Auto dismiss after 5 seconds
-    _dismissTimer = Timer(const Duration(seconds: 5), _hideAndDismiss);
-  }
-
-  Future<void> _hideAndDismiss() async {
-    if (!mounted) return;
-    await _ctrl.reverse();
-    if (mounted) widget.onDismiss();
+    ).animate(_slideCurve);
   }
 
   @override
-  void didUpdateWidget(LiveLapHudToast oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.split != widget.split) {
-      _dismissTimer?.cancel();
-      _ctrl.forward(from: 0.0);
-      HapticFeedback.heavyImpact();
-      _dismissTimer = Timer(const Duration(seconds: 5), _hideAndDismiss);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextReduce =
+        isFlutterTest || NativeLiquidGlass.reduceMotionOf(context);
+    if (!_started) {
+      _started = true;
+      _reduceMotion = nextReduce;
+      _presentCurrentSplit(fromStart: false);
+      return;
+    }
+    if (_reduceMotion != nextReduce) {
+      _reduceMotion = nextReduce;
+      _controller.duration = _resolveDuration();
+      if (nextReduce) {
+        _controller.stop();
+        _controller.value = _isDismissing ? 0.0 : 1.0;
+      }
     }
   }
 
   @override
-  void dispose() {
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final active = state == AppLifecycleState.resumed;
+    if (_appForeground == active) {
+      return;
+    }
+    _appForeground = active;
+    if (!active) {
+      _controller.stop();
+      _dismissTimer?.cancel();
+      _dismissTimer = null;
+      return;
+    }
+    if (_isDismissing) {
+      _controller.value = 0.0;
+      widget.onDismiss();
+      return;
+    }
+    if (!_reduceMotion && _controller.value < 1.0) {
+      guardRecordAsync(_controller.forward(), 'LapToastResume');
+    }
+    _armDismissTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant LiveLapHudToast oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.split.index != widget.split.index ||
+        oldWidget.split.durationSeconds != widget.split.durationSeconds) {
+      _presentCurrentSplit(fromStart: true);
+    }
+  }
+
+  void _armDismissTimer() {
     _dismissTimer?.cancel();
-    _ctrl.dispose();
+    if (!_appForeground) {
+      _dismissTimer = null;
+      return;
+    }
+    _dismissTimer = Timer(
+      _kVisibleDuration,
+      () => guardRecordAsync(_hideAndDismiss(), 'LapToastAutoDismiss'),
+    );
+  }
+
+  void _presentCurrentSplit({required bool fromStart}) {
+    _presentationId++;
+    _isDismissing = false;
+    _dismissTimer?.cancel();
+    _controller.duration = _resolveDuration();
+    if (isFlutterTest || _reduceMotion) {
+      _controller.value = 1.0;
+    } else if (_appForeground) {
+      final future = fromStart
+          ? _controller.forward(from: 0.0)
+          : _controller.forward();
+      guardRecordAsync(future, 'LapToastShow');
+    }
+    HapticFeedback.heavyImpact();
+    _scheduleAnnouncement();
+    _armDismissTimer();
+  }
+
+  void _scheduleAnnouncement() {
+    final index = widget.split.index;
+    if (_lastAnnouncedIndex == index) {
+      return;
+    }
+    _lastAnnouncedIndex = index;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final colors = context.kinetic;
+      final highContrast =
+          colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
+      final data = buildLiveLapToastData(
+        split: widget.split,
+        previousSplit: widget.previousSplit,
+        useMetricUnits: widget.useMetricUnits,
+        isVi: widget.currentLang == AppLanguage.vi,
+        colors: colors,
+        highContrast: highContrast,
+      );
+      announceRecordPolite(context, data.announcement);
+    });
+  }
+
+  Future<void> _hideAndDismiss() async {
+    if (_isDismissing || !mounted) {
+      return;
+    }
+    final id = _presentationId;
+    _isDismissing = true;
+    _dismissTimer?.cancel();
+    _dismissTimer = null;
+    try {
+      if (!isFlutterTest && !_reduceMotion && _appForeground) {
+        await _controller.reverse();
+      } else {
+        _controller.value = 0.0;
+      }
+      if (mounted && _isDismissing && id == _presentationId) {
+        widget.onDismiss();
+      }
+    } finally {
+      if (id == _presentationId) {
+        _isDismissing = false;
+      }
+    }
+  }
+
+  void _requestDismiss() {
+    guardRecordAsync(_hideAndDismiss(), 'LapToastDismiss');
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _dismissTimer?.cancel();
+    _dismissTimer = null;
+    _slideCurve.dispose();
+    _fadeCurve.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
+    final opaque =
+        highContrast || NativeLiquidGlass.reduceTransparencyOf(context);
     final isVi = widget.currentLang == AppLanguage.vi;
-    final split = widget.split;
-    final prev = widget.previousSplit;
-
-    final unitLabel =
-        WorkoutFormatters.distanceUnitLabel(useMetric: widget.useMetricUnits)
-            .toUpperCase();
-    final lapTitle = isVi
-        ? '$unitLabel ${split.index} HOÀN THÀNH!'
-        : '$unitLabel ${split.index} COMPLETED!';
-
-    final paceStr = WorkoutFormatters.formatPaceFromSecondsPerKm(
-      split.durationSeconds.toDouble(),
-      useMetric: widget.useMetricUnits,
+    final data = buildLiveLapToastData(
+      split: widget.split,
+      previousSplit: widget.previousSplit,
+      useMetricUnits: widget.useMetricUnits,
+      isVi: isVi,
+      colors: colors,
+      highContrast: highContrast,
     );
-
-    // Delta pace vs previous lap split
-    String? deltaText;
-    Color deltaColor = colors.primary;
-    IconData deltaIcon = Icons.bolt_rounded;
-
-    if (prev != null) {
-      final diffSec = prev.durationSeconds - split.durationSeconds;
-      if (diffSec > 1) {
-        // Faster
-        deltaText = isVi
-            ? '⚡ Nhanh hơn ${diffSec}s so với $unitLabel ${prev.index}'
-            : '⚡ ${diffSec}s faster than $unitLabel ${prev.index}';
-        deltaColor = const Color(0xFF2AF598);
-        deltaIcon = Icons.trending_up_rounded;
-      } else if (diffSec < -1) {
-        // Slower
-        final absDiff = -diffSec;
-        deltaText = isVi
-            ? '🐢 Chậm hơn ${absDiff}s so với $unitLabel ${prev.index}'
-            : '🐢 ${absDiff}s slower than $unitLabel ${prev.index}';
-        deltaColor = const Color(0xFFFF9F1C);
-        deltaIcon = Icons.trending_down_rounded;
-      } else {
-        // Steady
-        deltaText = isVi ? '🎯 Giữ nhịp độ hoàn hảo' : '🎯 Steady pace maintained';
-        deltaColor = colors.primary;
-        deltaIcon = Icons.remove_rounded;
-      }
+    final semantic = Semantics(
+      liveRegion: true,
+      button: true,
+      label: data.announcement,
+      hint: isVi ? 'Chạm để đóng' : 'Tap to dismiss',
+      excludeSemantics: true,
+      onTap: _requestDismiss,
+      child: LiveLapToastCard(
+        data: data,
+        highContrast: highContrast,
+        opaque: opaque,
+        onTap: _requestDismiss,
+      ),
+    );
+    if (_reduceMotion) {
+      return FadeTransition(opacity: _fadeCurve, child: semantic);
     }
-
     return SlideTransition(
-      position: _slideAnim,
-      child: FadeTransition(
-        opacity: _fadeAnim,
-        child: GestureDetector(
-          onTap: _hideAndDismiss,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16),
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-            decoration: BoxDecoration(
-              gradient: KineticGradients.hudSurface(colors),
-              borderRadius: BorderRadius.circular(KineticTokens.radiusXL),
-              border: Border.all(
-                color: deltaColor.withValues(alpha: 0.6),
-                width: 1.5,
-              ),
-              boxShadow: KineticTokens.shadowPanel(Colors.black),
-            ),
-            child: Row(
-              children: [
-                // Lap Emblem
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: deltaColor.withValues(alpha: 0.18),
-                    border: Border.all(color: deltaColor.withValues(alpha: 0.6)),
-                  ),
-                  child: Center(
-                    child: Text(
-                      '${split.index}',
-                      style: KineticTypography.headlineSmall.copyWith(
-                        fontWeight: FontWeight.w900,
-                        color: deltaColor,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-
-                // Main Info
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        lapTitle,
-                        style: KineticTypography.unitLabel.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: deltaColor,
-                          letterSpacing: 1.1,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Row(
-                        children: [
-                          Text(
-                            paceStr,
-                            style: KineticTypography.metricSmall.copyWith(
-                              color: colors.textPrimary,
-                              height: 1.1,
-                            ),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            isVi ? 'Nhịp độ chặng' : 'Split Pace',
-                            style: KineticTypography.caption.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: colors.textSecondary.withValues(alpha: 0.8),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (deltaText != null) ...[
-                        const SizedBox(height: 3),
-                        Row(
-                          children: [
-                            Icon(deltaIcon, size: 12, color: deltaColor),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                deltaText,
-                                style: KineticTypography.unitLabel.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: deltaColor,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-
-                // Dismiss Icon
-                BladeIcon(
-                  BladeIconName.x,
-                  color: colors.textSecondary,
-                  size: 18,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Live Pace Consistency & Delta Bar Widget
-/// Shows real-time delta between candidate current speed and average speed.
-class LiveDeltaPaceGauge extends StatelessWidget {
-  final double currentSpeedKmh;
-  final double avgSpeedKmh;
-  final bool useMetricUnits;
-  final AppLanguage currentLang;
-
-  const LiveDeltaPaceGauge({
-    super.key,
-    required this.currentSpeedKmh,
-    required this.avgSpeedKmh,
-    required this.useMetricUnits,
-    required this.currentLang,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final isVi = currentLang == AppLanguage.vi;
-
-    final diffKmh = currentSpeedKmh - avgSpeedKmh;
-    final isFaster = diffKmh > 0.3;
-    final isSlower = diffKmh < -0.3;
-
-    final statusColor = isFaster
-        ? const Color(0xFF2AF598)
-        : isSlower
-            ? const Color(0xFFFF9F1C)
-            : colors.primary;
-
-    final statusText = isFaster
-        ? (isVi ? '▲ Nhanh hơn TB' : '▲ Faster than avg')
-        : isSlower
-            ? (isVi ? '▼ Chậm hơn TB' : '▼ Slower than avg')
-            : (isVi ? '● Đúng nhịp độ' : '● On Pace');
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: statusColor.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: statusColor.withValues(alpha: 0.35),
-          width: 1.0,
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: statusColor,
-            ),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            statusText,
-            style: KineticTypography.unitLabel.copyWith(
-              fontWeight: FontWeight.w800,
-              color: statusColor,
-              letterSpacing: 0.4,
-            ),
-          ),
-        ],
-      ),
+      position: _slideAnimation,
+      child: FadeTransition(opacity: _fadeCurve, child: semantic),
     );
   }
 }

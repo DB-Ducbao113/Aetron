@@ -104,14 +104,14 @@ void main() {
 
       expect(find.text('AETRON ARCHIVE'), findsNothing);
       expect(find.text('Chi tiết buổi tập'), findsOneWidget);
-      expect(find.byTooltip('Quay lại'), findsOneWidget);
-      expect(find.byTooltip('Xóa buổi tập'), findsOneWidget);
+      expect(find.bySemanticsLabel('Quay lại'), findsOneWidget);
+      expect(find.bySemanticsLabel('Xóa buổi tập'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.tap(find.bySemanticsLabel('Quay lại'));
       await tester.pump();
       expect(backTapped, isTrue);
 
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pump();
       expect(deleteTapped, isTrue);
     });
@@ -267,8 +267,8 @@ void main() {
       );
 
       expect(find.text('Toàn bộ cung đường'), findsOneWidget);
-      expect(find.text('Kéo để khám phá • Chụm để thu phóng'), findsOneWidget);
-      expect(find.byTooltip('Quay lại'), findsOneWidget);
+      expect(find.text('Kéo để khám phá · Chụm để thu phóng'), findsOneWidget);
+      expect(find.bySemanticsLabel('Quay lại'), findsOneWidget);
       expect(find.text('LỘ TRÌNH ĐÃ GHI'), findsNothing);
 
       final map = tester.widget<WorkoutRoutePreviewMap>(
@@ -293,10 +293,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Phân tách cự ly (Splits)'), findsOneWidget);
-      expect(find.text('KM 1'), findsOneWidget);
-      expect(find.text('KM 2'), findsOneWidget);
-      expect(find.text('2 KM'), findsOneWidget);
+      expect(find.text('Phân tách cự ly'), findsOneWidget);
+      expect(find.text('Km 1'), findsOneWidget);
+      expect(find.text('Km 2'), findsOneWidget);
+      expect(find.text('2 chặng'), findsOneWidget);
     });
   });
 
@@ -318,9 +318,9 @@ void main() {
       expect(find.text('Xóa buổi tập'), findsOneWidget);
       expect(find.textContaining('Bạn có chắc chắn muốn xóa'), findsOneWidget);
       expect(find.text('Hủy'), findsOneWidget);
-      expect(find.text('Xác nhận xóa'), findsOneWidget);
+      expect(find.text('Xóa'), findsOneWidget);
 
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pump();
       expect(deleteConfirmed, isTrue);
     });
@@ -330,15 +330,14 @@ void main() {
     testWidgets(
       'keeps recorded GPS zero kcal before and after sync and never fabricates 62 kcal',
       (tester) async {
-        for (final (metadata, calories) in [
-          ('{"distance_selection_policy":"recorded_gps_distance"}', '0 kcal'),
+        for (final (metadata, caloriesValue, expectUnit) in [
+          ('{"distance_selection_policy":"recorded_gps_distance"}', '0', true),
           (
             '{"client_research_summary":{"audit":{"distance_selection_policy":"recorded_gps_distance"}}}',
-            '0 kcal',
+            '0',
+            true,
           ),
-          // P6-M2 (DISC-WP15-04): legacy distanceKm * 62 fabrication removed;
-          // missing coverage with 0 stored kcal on positive distance shows '--'.
-          ('{}', '--'),
+          ('{}', '—', false),
         ]) {
           await tester.pumpWidget(
             buildTestable(
@@ -355,7 +354,9 @@ void main() {
           );
 
           expect(find.text('62 kcal'), findsNothing);
-          expect(find.text(calories), findsWidgets);
+          expect(find.text('62'), findsNothing);
+          expect(find.text(caloriesValue), findsWidgets);
+          expect(find.text('kcal'), expectUnit ? findsOneWidget : findsNothing);
         }
       },
     );
@@ -373,27 +374,27 @@ void main() {
         ),
       );
 
-      expect(find.text('Thông số chi tiết'), findsOneWidget);
+      expect(find.text('Thời gian di chuyển'), findsOneWidget);
+      expect(find.text('Nhịp độ TB'), findsOneWidget);
+      expect(find.text('Calo'), findsOneWidget);
+      expect(find.text('680'), findsOneWidget);
+      expect(find.text('Số bước'), findsOneWidget);
+      expect(find.text('8,500'), findsOneWidget);
+      expect(find.text('Chi tiết ghi nhận'), findsOneWidget);
+
+      await tester.tap(find.text('Chi tiết ghi nhận'));
+      await tester.pumpAndSettle();
+
       expect(find.text('Quãng đường'), findsOneWidget);
       expect(find.text('10.50 km'), findsOneWidget);
       expect(find.text('Thời gian'), findsOneWidget);
       expect(find.text('1h 0m'), findsOneWidget);
-      expect(find.text('Nhịp độ TB'), findsOneWidget);
-      expect(find.text('Calo'), findsOneWidget);
-      expect(find.text('680 kcal'), findsOneWidget);
-      expect(find.text('Số bước'), findsOneWidget);
-      expect(find.text('8,500 bước'), findsOneWidget);
-      expect(find.text('Nhịp bước'), findsOneWidget);
+      expect(find.text('Guồng chân'), findsOneWidget);
       expect(find.text('150 spm'), findsOneWidget);
-      expect(find.text('Thời gian di chuyển'), findsOneWidget);
-      // P6-M2 (DISC-WP15-05): retired false "Thời gian nghỉ" / "Rest Time"
-      // in favor of truthful "Thời gian đứng yên" / "Stationary".
       expect(find.text('Thời gian đứng yên'), findsOneWidget);
       expect(find.text('Thời gian nghỉ'), findsNothing);
-      // Redundant average speed omitted for running (Pace is the primary metric)
       expect(find.text('Tốc độ trung bình'), findsNothing);
 
-      // Verify that Môi trường (Environment) is strictly omitted
       expect(find.text('Môi trường'), findsNothing);
       expect(find.text('Ngoài trời'), findsNothing);
       expect(find.text('Trong nhà'), findsNothing);
@@ -419,9 +420,13 @@ void main() {
       );
 
       expect(find.text('Số bước'), findsNothing);
-      expect(find.text('Nhịp bước'), findsNothing);
+      expect(find.text('Guồng chân'), findsNothing);
       expect(find.text('Tốc độ TB'), findsOneWidget);
       expect(find.text('Môi trường'), findsNothing);
+
+      await tester.tap(find.text('Chi tiết ghi nhận'));
+      await tester.pumpAndSettle();
+      expect(find.text('Guồng chân'), findsNothing);
     });
   });
 
@@ -488,14 +493,14 @@ void main() {
       );
       await tester.tap(find.text('History root'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pumpAndSettle();
     }
 
     VoidCallback queuedConfirmation(WidgetTester tester) => tester
         .widget<KineticButton>(
           find.ancestor(
-            of: find.text('Xác nhận xóa'),
+            of: find.text('Xóa'),
             matching: find.byType(KineticButton),
           ),
         )
@@ -513,7 +518,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 1);
       expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pumpAndSettle();
       expect(find.byType(KineticDetailsDeleteDialog), findsNothing);
       workouts.pending.complete();
@@ -534,9 +539,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 0);
       expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 1);
       workouts.pending.complete();
@@ -550,10 +555,10 @@ void main() {
     ) async {
       final workouts = _ControlledDeleteList();
       await openDeleteDetails(tester, workouts);
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 1);
-      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.tap(find.bySemanticsLabel('Quay lại'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open other page'));
       await tester.pumpAndSettle();
@@ -568,7 +573,7 @@ void main() {
     ) async {
       final workouts = _ControlledDeleteList();
       await openDeleteDetails(tester, workouts);
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       workouts.pending.completeError(WorkoutMutationCancelled());
       await tester.pumpAndSettle();
@@ -583,16 +588,20 @@ void main() {
     ) async {
       final workouts = _ControlledDeleteList();
       await openDeleteDetails(tester, workouts);
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       workouts.pending.completeError(StateError('controlled failure'));
       await tester.pumpAndSettle();
       expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
-      expect(find.textContaining('controlled failure'), findsOneWidget);
+      expect(find.textContaining('controlled failure'), findsNothing);
+      expect(
+        find.text('Không thể xóa buổi tập. Vui lòng thử lại.'),
+        findsOneWidget,
+      );
       workouts.pending = Completer<void>();
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 2);
       workouts.pending.complete();
@@ -641,16 +650,14 @@ void main() {
       expect(find.text('Chạy bộ'), findsOneWidget);
       // Header has no date label
       expect(find.textContaining('Chủ Nhật'), findsNothing);
-      // Route card rendered below header (in empty route state)
       expect(find.text('Không có dữ liệu bản đồ'), findsOneWidget);
-      // Combined telemetry list card rendered below route card
-      expect(find.text('Thông số chi tiết'), findsOneWidget);
-      expect(find.text('Quãng đường'), findsOneWidget);
-      expect(find.text('10.50 km'), findsOneWidget);
+      expect(find.text('10.50'), findsOneWidget);
+      expect(find.text('KM'), findsOneWidget);
+      expect(find.text('Chi tiết ghi nhận'), findsOneWidget);
       expect(find.text('Nhịp độ TB'), findsOneWidget);
-      // Environment is NOT present
       expect(find.text('Môi trường'), findsNothing);
-      expect(find.text('Phân tách cự ly (Splits)'), findsOneWidget);
+      expect(find.text('Phân tách cự ly'), findsOneWidget);
+      expect(find.bySemanticsLabel('Chia sẻ buổi tập'), findsOneWidget);
     });
   });
 }

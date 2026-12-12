@@ -11,6 +11,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_top_bar.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_metrics_hud.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/locate_button.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_control_orbs.dart';
 import 'package:fitness_exercise_application/features/iod/presentation/widgets/workout_environment_badge.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
@@ -41,6 +42,24 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+void expectWholeWords(RenderParagraph paragraph) {
+  final text = paragraph.text.toPlainText();
+  for (final word in RegExp(r'\S+').allMatches(text)) {
+    final boxes = paragraph.getBoxesForSelection(
+      TextSelection(baseOffset: word.start, extentOffset: word.end),
+    );
+    if (boxes.isNotEmpty) {
+      for (final box in boxes) {
+        expect(
+          (box.top - boxes.first.top).abs(),
+          lessThan(0.5),
+          reason: word.group(0),
+        );
+      }
+    }
+  }
+}
 
 class _RecordingRepository implements WorkoutRepository {
   final attempts = <WorkoutSession>[];
@@ -343,6 +362,9 @@ void main() {
       );
     }
     await font.load();
+    final metricFont = FontLoader('SpaceGrotesk');
+    metricFont.addFont(rootBundle.load('fonts/SpaceGrotesk-Variable.ttf'));
+    await metricFont.load();
     final icons = FontLoader('MaterialIcons');
     icons.addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
     await icons.load();
@@ -412,6 +434,21 @@ void main() {
             await tester.pump(const Duration(milliseconds: 500));
             final renderFailure = tester.takeException();
             try {
+              expect(find.byType(KineticLiveMetricsHud), findsOneWidget);
+              await tester.tap(
+                find.bySemanticsLabel(vi ? 'Xem bản đồ' : 'Map View'),
+              );
+              await tester.pump();
+              await tester.pump(const Duration(milliseconds: 300));
+              expect(find.byType(KineticMiniMetricsCard), findsOneWidget);
+              expect(find.byType(MapControlOrbs), findsOneWidget);
+              expect(
+                tester
+                    .getRect(find.byType(KineticLiveTopBar))
+                    .overlaps(tester.getRect(find.byType(MapControlOrbs))),
+                isFalse,
+                reason: 'top bar must not cover map controls',
+              );
               final metrics = tester.getRect(
                 find.byType(KineticMiniMetricsCard),
               );
@@ -439,6 +476,7 @@ void main() {
                   isFalse,
                   reason: paragraph.text.toPlainText(),
                 );
+                expectWholeWords(paragraph);
                 expect(
                   paragraph.size.height,
                   greaterThanOrEqualTo(
@@ -460,6 +498,7 @@ void main() {
                     .first,
               );
               expect(statusParagraph.didExceedMaxLines, isFalse);
+              expectWholeWords(statusParagraph);
               expect(
                 statusParagraph.size.height,
                 greaterThanOrEqualTo(
@@ -493,12 +532,16 @@ void main() {
               expect(find.bySemanticsLabel(gpsLabel), findsOneWidget);
               expect(
                 find.bySemanticsLabel(
-                  RegExp(vi ? '^Môi trường,' : '^Environment,'),
+                  RegExp(vi ? '^Môi trường:' : '^Environment:'),
                 ),
                 findsOneWidget,
               );
+              final locateWidget = tester.widget<LocateButton>(
+                find.byType(LocateButton),
+              );
+              expect(locateWidget.isFollowEnabled, isTrue);
               final locateAction = find.bySemanticsLabel(
-                vi ? 'Định vị vị trí của tôi' : 'Center on my location',
+                vi ? 'Đang theo dõi vị trí' : 'Following location',
               );
               expect(locateAction, findsOneWidget);
               await tester.tap(locateAction);
@@ -509,11 +552,10 @@ void main() {
                 ),
                 findsOneWidget,
               );
-              ScaffoldMessenger.of(
-                tester.element(find.byType(RecordScreen)),
-              ).hideCurrentSnackBar();
-              await tester.pump(const Duration(seconds: 1));
-              await tester.tap(find.text(vi ? 'Số liệu lớn' : 'Big Metrics'));
+              await tester.pump(const Duration(seconds: 3));
+              await tester.tap(
+                find.bySemanticsLabel(vi ? 'Số liệu lớn' : 'Big Metrics'),
+              );
               await tester.pump();
               expect(find.byType(KineticMiniMetricsCard), findsNothing);
               await tester.pump(const Duration(milliseconds: 300));
@@ -524,19 +566,28 @@ void main() {
                 isFalse,
                 reason: 'top control must not cover distance',
               );
-              final mapLabel = find.text(vi ? 'Xem bản đồ' : 'Map View');
-              final mapParagraph = tester.renderObject<RenderParagraph>(
-                find
-                    .descendant(of: mapLabel, matching: find.byType(RichText))
-                    .first,
+              final mapAction = find.bySemanticsLabel(
+                vi ? 'Xem bản đồ' : 'Map View',
               );
-              expect(
-                mapParagraph.size.width + 0.01,
-                greaterThanOrEqualTo(
-                  mapParagraph.getMinIntrinsicWidth(mapParagraph.size.height),
-                ),
+              expect(mapAction, findsOneWidget);
+              final mapText = find.text(vi ? 'Xem bản đồ' : 'Map View');
+              if (mapText.evaluate().isNotEmpty) {
+                final mapParagraph = tester.renderObject<RenderParagraph>(
+                  find
+                      .descendant(of: mapText, matching: find.byType(RichText))
+                      .first,
+                );
+                expect(mapParagraph.didExceedMaxLines, isFalse);
+                expect(
+                  mapParagraph.size.width + 0.01,
+                  greaterThanOrEqualTo(
+                    mapParagraph.getMinIntrinsicWidth(mapParagraph.size.height),
+                  ),
+                );
+              }
+              await tester.tap(
+                find.bySemanticsLabel(vi ? 'Xem bản đồ' : 'Map View'),
               );
-              await tester.tap(find.text(vi ? 'Xem bản đồ' : 'Map View'));
               await tester.pump();
               expect(find.byType(KineticMiniMetricsCard), findsOneWidget);
               await tester.tap(find.byType(KineticMiniMetricsCard));
@@ -544,22 +595,17 @@ void main() {
               await tester.pump(const Duration(milliseconds: 300));
               expect(find.byType(KineticMiniMetricsCard), findsNothing);
               expect(find.byType(LocateButton), findsNothing);
-              final average = find.text(vi ? 'Tốc độ TB' : 'Avg Speed');
+              final average = find.text(vi ? 'Bước chân' : 'Steps');
               final list = find
-                  .ancestor(of: average, matching: find.byType(ListView))
+                  .ancestor(
+                    of: average,
+                    matching: find.byType(SingleChildScrollView),
+                  )
                   .first;
               await tester.drag(list, const Offset(0, -1500));
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 300));
-              expect(
-                tester
-                    .getRect(average)
-                    .overlaps(
-                      tester.getRect(find.byType(WorkoutEnvironmentBadge)),
-                    ),
-                isFalse,
-                reason: 'average speed remains reachable above environment',
-              );
+              expect(find.byType(WorkoutEnvironmentBadge), findsNothing);
               expect(
                 tester.getRect(average).top,
                 greaterThanOrEqualTo(
@@ -576,7 +622,7 @@ void main() {
               );
               expect(
                 tester
-                    .getRect(find.byType(WorkoutEnvironmentBadge))
+                    .getRect(find.byType(KineticLiveTopBar))
                     .overlaps(
                       tester.getRect(find.byType(KineticLiveControlDock)),
                     ),

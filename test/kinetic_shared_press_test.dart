@@ -45,6 +45,9 @@ void main() {
           final value = tester.widget<ScaleTransition>(scale).scale.value;
           if (reduced || (glass && platform == TargetPlatform.android)) {
             expect(value, 1);
+          } else if (glass && platform == TargetPlatform.iOS) {
+            expect(value, greaterThan(1));
+            expect(value, lessThanOrEqualTo(1.06));
           } else {
             expect(value, lessThan(1));
             expect(value, greaterThanOrEqualTo(.96));

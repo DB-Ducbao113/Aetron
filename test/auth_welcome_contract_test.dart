@@ -5,6 +5,7 @@ import 'package:fitness_exercise_application/features/auth/presentation/screens/
 import 'package:fitness_exercise_application/features/onboarding/data/welcome_preferences.dart';
 import 'package:fitness_exercise_application/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/screens/athlete_setup_flow.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,6 +101,13 @@ void main() {
       store.pending!.complete();
       await tester.pump();
       expect(store.seen, isFalse);
+      for (
+        var i = 0;
+        i < 20 && find.byType(WelcomeScreen).evaluate().isNotEmpty;
+        i++
+      ) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
       expect(find.byType(WelcomeScreen), findsNothing);
       await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(
@@ -119,6 +127,62 @@ void main() {
         await tester.pump(const Duration(milliseconds: 500));
       }
       expect(find.byType(WelcomeScreen), findsOneWidget);
+    },
+  );
+  testWidgets(
+    'same AuthWrapper state reloads seen preference on account re-entry',
+    (tester) async {
+      final store = FakeWelcomeStore();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            hasUserProfileProvider(
+              'welcome-test-user',
+            ).overrideWith((ref) async => false),
+            hasUserProfileProvider(
+              'welcome-second-user',
+            ).overrideWith((ref) async => false),
+            appBootstrapServiceProvider.overrideWith((ref) => FakeBootstrap()),
+            welcomePreferenceStoreProvider.overrideWithValue(store),
+          ],
+          child: const MaterialApp(home: AuthWrapper()),
+        ),
+      );
+      for (var i = 0; i < 24; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(find.byType(WelcomeScreen), findsOneWidget);
+      final originalState = tester.state(find.byType(AuthWrapper));
+      await tester.tap(find.text('Skip'));
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(store.writes, 1);
+      expect(store.seen, isTrue);
+      expect(find.byType(AthleteSetupFlow), findsOneWidget);
+      await Supabase.instance.client.auth.recoverSession(
+        jsonEncode({
+          'access_token': 'synthetic-second',
+          'token_type': 'bearer',
+          'user': {
+            'id': 'welcome-second-user',
+            'aud': 'authenticated',
+            'created_at': '2026-01-01T00:00:00Z',
+            'app_metadata': {'provider': 'google'},
+            'user_metadata': {},
+          },
+        }),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+      expect(
+        identical(tester.state(find.byType(AuthWrapper)), originalState),
+        isTrue,
+      );
+      expect(find.byType(WelcomeScreen), findsNothing);
+      expect(find.byType(AthleteSetupFlow), findsOneWidget);
+      expect(store.writes, 1);
     },
   );
 }

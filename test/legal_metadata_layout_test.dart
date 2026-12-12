@@ -68,13 +68,15 @@ void main() {
               ),
             );
             await tester.pumpAndSettle();
-            final heading = find.text(
-              AppTranslations.get(
-                privacy ? 'privacy_policy' : 'terms_of_service',
-                vi ? AppLanguage.vi : AppLanguage.en,
-              ),
+            final expectedTitle = AppTranslations.get(
+              privacy ? 'privacy_policy' : 'terms_of_service',
+              vi ? AppLanguage.vi : AppLanguage.en,
             );
+            final heading = find.byKey(const ValueKey('legal-document-title'));
             expect(heading, findsOneWidget);
+            expect(tester.widget<Text>(heading).data, expectedTitle);
+            await tester.ensureVisible(heading);
+            await tester.pump();
             final title = tester.renderObject<RenderParagraph>(
               find
                   .descendant(of: heading, matching: find.byType(RichText))
@@ -87,13 +89,21 @@ void main() {
                 title.getMinIntrinsicHeight(title.size.width),
               ),
             );
-            final badge = find.text(
-              vi ? 'Văn bản chính thức' : 'Official document',
+            expect(
+              title.size.width + 0.01,
+              greaterThanOrEqualTo(
+                title.getMinIntrinsicWidth(title.size.height),
+              ),
             );
-            final date = find.text(
+            final badge = find.text(
               vi
-                  ? 'Cập nhật lần cuối: Tháng 7, 2026'
-                  : 'Last updated: July 2026',
+                  ? 'Cảnh báo Sức khỏe & Thể thao'
+                  : 'Fitness & Health Disclaimer',
+            );
+            final date = find.text(vi ? 'Tháng 7, 2026' : 'July 2026');
+            expect(
+              find.text(vi ? 'Cập nhật lần cuối:' : 'Last updated:'),
+              findsOneWidget,
             );
             for (final text in [badge, date]) {
               expect(text, findsOneWidget);
@@ -117,6 +127,12 @@ void main() {
               expect(rect.top, greaterThanOrEqualTo(0));
               expect(rect.bottom, lessThanOrEqualTo(844));
             }
+            final firstBody = find.byType(SelectableText).first;
+            expect(firstBody, findsOneWidget);
+            await tester.ensureVisible(firstBody);
+            await tester.pump();
+            expect(tester.widget<SelectableText>(firstBody).data, isNotEmpty);
+            expect(tester.takeException(), isNull);
           });
         }
       }

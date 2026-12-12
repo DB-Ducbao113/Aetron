@@ -1,5 +1,7 @@
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:fitness_exercise_application/features/onboarding/presentation/widgets/welcome_top_bar.dart'
+    show WelcomeBackButton;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -73,7 +75,7 @@ void main() {
       page(3);
       await advance(tester);
       page(4);
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byType(WelcomeBackButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       page(3);
@@ -104,7 +106,7 @@ void main() {
       await advance(tester);
     }
     for (var target = 3; target >= 1; target--) {
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(find.byType(WelcomeBackButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       page(target);

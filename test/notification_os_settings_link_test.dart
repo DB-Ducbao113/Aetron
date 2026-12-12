@@ -2,8 +2,10 @@ import 'package:fitness_exercise_application/core/services/notification_service.
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/settings_screen.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/settings/settings_permission_status.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_section.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,8 +104,15 @@ void main() {
         await tester.pumpAndSettle();
         expect(
           tester
-              .widget<CupertinoSwitch>(find.byType(CupertinoSwitch).first)
-              .value,
+              .widget<SettingsPermissionStatusBadge>(
+                find.descendant(
+                  of: find.byKey(
+                    const ValueKey('settings-permission-notifications'),
+                  ),
+                  matching: find.byType(SettingsPermissionStatusBadge),
+                ),
+              )
+              .isGranted,
           isFalse,
         );
         mockAuthStatus = 'authorized';
@@ -118,14 +127,27 @@ void main() {
         );
         expect(
           tester
-              .widget<CupertinoSwitch>(find.byType(CupertinoSwitch).first)
-              .value,
+              .widget<SettingsPermissionStatusBadge>(
+                find.descendant(
+                  of: find.byKey(
+                    const ValueKey('settings-permission-notifications'),
+                  ),
+                  matching: find.byType(SettingsPermissionStatusBadge),
+                ),
+              )
+              .isGranted,
           isTrue,
         );
+        expect(find.text('Đã cho phép · Chạm để mở Cài đặt'), findsOneWidget);
+        final reminders = find.ancestor(
+          of: find.text('Lịch nhắc tập luyện'),
+          matching: find.byType(KineticSettingsTile),
+        );
         expect(
-          find.text('Đang bật • Giờ nhắc & khung giờ yên tĩnh'),
+          find.descendant(of: reminders, matching: find.text('Bật')),
           findsOneWidget,
         );
+        expect(prefs.getBool('settings.notifications.enabled'), isTrue);
       },
     );
 
@@ -143,17 +165,28 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(invokedMethods, contains('getAuthorizationStatus'));
-        expect(find.text('Đang kiểm tra quyền...'), findsNothing);
+        final badge = tester.widget<SettingsPermissionStatusBadge>(
+          find.descendant(
+            of: find.byKey(const ValueKey('settings-permission-notifications')),
+            matching: find.byType(SettingsPermissionStatusBadge),
+          ),
+        );
+        expect(badge.isChecking, isFalse);
+        expect(badge.isLimited, isFalse);
         expect(
           tester
-              .widget<CupertinoSwitch>(find.byType(CupertinoSwitch).first)
-              .value,
+              .widget<SettingsPermissionStatusBadge>(
+                find.descendant(
+                  of: find.byKey(
+                    const ValueKey('settings-permission-notifications'),
+                  ),
+                  matching: find.byType(SettingsPermissionStatusBadge),
+                ),
+              )
+              .isGranted,
           isFalse,
         );
-        expect(
-          find.text('Chưa cho phép • Bật trong cài đặt hệ thống'),
-          findsOneWidget,
-        );
+        expect(find.text('Chưa cho phép · Bật trong Cài đặt'), findsOneWidget);
       },
     );
     testWidgets(
@@ -268,17 +301,27 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(NotificationSettingsScreen), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BladeIcon && w.name == BladeIconName.chevL,
+          ),
+        );
         await tester.pumpAndSettle();
 
-        // First CupertinoSwitch in Privacy & Access is Notifications (reflecting OS authorized = true)
-        final notifSwitchFinder = find.byType(CupertinoSwitch).first;
-        await tester.ensureVisible(notifSwitchFinder);
+        final notifRowFinder = find.byKey(
+          const ValueKey('settings-permission-notifications'),
+        );
+        await tester.ensureVisible(notifRowFinder);
         await tester.pumpAndSettle();
-        expect(tester.widget<CupertinoSwitch>(notifSwitchFinder).value, isTrue);
+        final badge = tester.widget<SettingsPermissionStatusBadge>(
+          find.descendant(
+            of: notifRowFinder,
+            matching: find.byType(SettingsPermissionStatusBadge),
+          ),
+        );
+        expect(badge.isGranted, isTrue);
 
-        // Toggling OFF an OS-granted permission opens iPhone/OS Notification Settings directly
-        await tester.tap(notifSwitchFinder);
+        await tester.tap(notifRowFinder);
         await tester.pumpAndSettle();
 
         expect(invokedMethods, contains('openNotificationSettings'));

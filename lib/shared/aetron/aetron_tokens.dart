@@ -3,24 +3,22 @@ import 'package:flutter/material.dart';
 class AetronColors {
   const AetronColors._();
 
-  // Core Palette - Kinetic Aligned
-  static const voidBlack = Color(0xFF0C1113);
-  static const space = Color(0xFF12181B);
-  static const panel = Color(0xFF192226);
-  static const panelHigh = Color(0xFF192226);
-  static const panelBright = Color(0xFF222F35);
-  static const cyan = Color(0xFFA8DCE7);
-  static const cyanDim = Color(0xFF7CB8C4);
-  static const cyanSoft = Color(0xFFE2F4F7);
-  static const blue = Color(0xFFA8DCE7);
-  static const gold = Color(0xFFFFD54F);
-  static const mint = Color(0xFF2AF598);
-  static const danger = Color(0xFFFF5252);
-  static const muted = Color(0xFF75838A);
-  static const text = Color(0xFFF3F7F8);
-  static const border = Color(0x14ffffff);
+  static const voidBlack = Color(0xFF0C1420);
+  static const space = Color(0xFF192736);
+  static const panel = Color(0xFF192736);
+  static const panelHigh = Color(0xFF213245);
+  static const panelBright = Color(0xFF2B3E52);
+  static const cyan = Color(0xFF93BFFF);
+  static const cyanDim = Color(0xFF66A6F8);
+  static const cyanSoft = Color(0xFFEAF3FF);
+  static const blue = Color(0xFF93BFFF);
+  static const gold = Color(0xFFEFCB82);
+  static const mint = Color(0xFF4ADE80);
+  static const danger = Color(0xFFF87171);
+  static const muted = Color(0xFFB1C0D1);
+  static const text = Color(0xFFF1F6FF);
+  static const border = Color(0xFF2D4054);
 
-  // Semantic Tokens
   static const primary = cyan;
   static const secondary = mint;
   static const background = voidBlack;
@@ -29,12 +27,12 @@ class AetronColors {
   static const cardElevated = panelHigh;
   static const textPrimary = text;
   static const textSecondary = muted;
-  static const borderSubtle = Color(0x14ffffff);
-  static const borderAccent = Color(0x28A8DCE7);
+  static const borderSubtle = border;
+  static const borderAccent = Color(0x4793BFFF);
   static const success = mint;
   static const warning = gold;
   static const error = danger;
-  static const disabled = Color(0xff334155);
+  static const disabled = Color(0xFF34495F);
   static const workoutActive = mint;
 }
 

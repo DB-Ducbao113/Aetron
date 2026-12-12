@@ -2,28 +2,20 @@ import 'dart:async';
 
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/app/bootstrap.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/helpers/auth_wrapper_helpers.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/force_password_upgrade_screen.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/startup_globe_gate.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/screens/athlete_setup_flow.dart';
-import 'package:fitness_exercise_application/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_wrapper_error_view.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_wrapper_loading_view.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
-import 'package:fitness_exercise_application/core/services/notification_service.dart';
-import 'package:fitness_exercise_application/shared/aetron/aetron_globe_orbit_screen.dart';
-import 'package:fitness_exercise_application/shared/aetron/aetron_logo_draw_screen.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
+import 'package:fitness_exercise_application/shared/aetron/aetron_globe_orbit_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitness_exercise_application/features/onboarding/data/welcome_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-// Root auth gate.
 
 class AuthWrapper extends ConsumerStatefulWidget {
   const AuthWrapper({super.key});
@@ -33,9 +25,15 @@ class AuthWrapper extends ConsumerStatefulWidget {
 }
 
 class _AuthWrapperState extends ConsumerState<AuthWrapper> {
-  late final Stream<AuthState> _authStream;
+  late final StreamSubscription<AuthState> _authSubscription;
+  late Future<bool> _prefsFuture;
+  Session? _latestSession;
+  Object? _latestAuthError;
+  bool _explicitSignedOut = false;
+  bool _isCompletingWelcome = false;
   bool _isPasswordRecovery = false;
-  bool _isRetrying = false; // loading state for retry button
+  bool _isRetrying = false;
+  bool _isSigningOut = false;
   bool _passwordRecoveryCompleted = false;
   String? _activeUserId;
   bool _showingWelcomeGlobe = false;
@@ -46,319 +44,254 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
   @override
   void initState() {
     super.initState();
-    _authStream = Supabase.instance.client.auth.onAuthStateChange;
-  }
-
-  void _resetAccountScopedState({String? previousUserId}) {
-    // Logout is not deletion. Keep offline workouts until their owner syncs.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      ref.invalidate(workoutListProvider);
-      ref.invalidate(userGoalProvider);
-      ref.invalidate(avatarUploadProvider);
-      if (previousUserId != null) {
-        ref.invalidate(userProfileProvider(previousUserId));
-        ref.invalidate(hasUserProfileProvider(previousUserId));
-      }
-      unawaited(NotificationService.instance.cancelAll());
-    });
+    final auth = Supabase.instance.client.auth;
+    _latestSession = auth.currentSession;
+    _prefsFuture = _loadPrefs();
+    _authSubscription = auth.onAuthStateChange.listen(
+      _handleAuthEvent,
+      onError: _handleAuthError,
+    );
   }
 
   @override
   void dispose() {
-    // No explicit subscription to cancel; StreamBuilder handles stream lifecycle.
+    unawaited(_authSubscription.cancel());
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final isVi = ref.watch(appLanguageProvider) == AppLanguage.vi;
+  Future<bool> _loadPrefs() =>
+      ref.read(welcomePreferenceStoreProvider).wasSeen();
 
-    return StreamBuilder<AuthState>(
-      stream: _authStream,
-      builder: (context, snapshot) {
-        if (kDebugBypassAuth) {
-          return const MainShell();
-        }
+  void _handleAuthEvent(AuthState authState) {
+    final event = authState.event;
+    _latestAuthError = null;
+    if (event == AuthChangeEvent.passwordRecovery &&
+        !_passwordRecoveryCompleted) {
+      _isPasswordRecovery = true;
+    }
+    if (event == AuthChangeEvent.signedOut) {
+      _isPasswordRecovery = false;
+      _passwordRecoveryCompleted = false;
+      _explicitSignedOut = true;
+      _latestSession = null;
+    } else {
+      _explicitSignedOut = false;
+      _latestSession = authState.session;
+    }
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
-        if (_startupLogoGate.shouldShow || _startupGlobeGate.shouldShow) {
-          return ColoredBox(
-            color: const Color(0xFF0C1420),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 360),
-              switchInCurve: const Interval(0.45, 1.0, curve: Curves.easeOut),
-              switchOutCurve: const Interval(0.45, 1.0, curve: Curves.easeIn),
-              transitionBuilder: (child, animation) {
-                return FadeTransition(opacity: animation, child: child);
-              },
-              child: _startupLogoGate.shouldShow
-                  ? AetronLogoDrawScreen(
-                      key: const ValueKey('startup-logo-draw'),
-                      duration: const Duration(milliseconds: 1500),
-                      onComplete: () {
-                        if (!mounted) return;
-                        setState(_startupLogoGate.complete);
-                      },
-                    )
-                  : AetronGlobeOrbitScreen(
-                      key: const ValueKey('startup-globe-orbit'),
-                      duration: const Duration(milliseconds: 1400),
-                      customTitle: 'Aetron',
-                      forceDarkPalette: true,
-                      onComplete: () {
-                        if (!mounted) return;
-                        setState(_startupGlobeGate.complete);
-                      },
-                    ),
-            ),
-          );
-        }
+  void _handleAuthError(Object error, StackTrace stackTrace) {
+    _latestAuthError = error;
+    logAuthWrapperError('auth stream error', error);
+    if (mounted) {
+      setState(() {});
+    }
+  }
 
-        final session =
-            snapshot.data?.session ??
-            Supabase.instance.client.auth.currentSession;
-        final event = snapshot.data?.event;
+  void _resetAccountScopedState({String? previousUserId}) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        invalidateAuthAccountProviders(ref, previousUserId: previousUserId);
+      }
+    });
+  }
 
-        if (event == AuthChangeEvent.passwordRecovery &&
-            !_passwordRecoveryCompleted) {
-          _isPasswordRecovery = true;
-        }
+  void _syncActiveUser(String userId) {
+    if (_activeUserId == userId) {
+      return;
+    }
+    final previousUserId = _activeUserId;
+    _activeUserId = userId;
+    _prefsFuture = _loadPrefs();
+    _showingWelcomeGlobe = false;
+    _isCompletingWelcome = false;
+    _welcomeSeen = null;
+    _resetAccountScopedState(previousUserId: previousUserId);
+    unawaited(hydrateAuthUser(ref, userId));
+  }
 
-        if (session == null) {
-          if (_activeUserId != null) {
-            _resetAccountScopedState(previousUserId: _activeUserId);
-            _activeUserId = null;
-            _showingWelcomeGlobe = false;
-            _welcomeSeen = null;
-          }
-          _isPasswordRecovery = false;
-          _passwordRecoveryCompleted = false;
-          final error = snapshot.error;
-          String? loginError;
-          if (error != null) {
-            final errStr = error.toString().toLowerCase();
-            if (errStr.contains('expired') ||
-                errStr.contains('invalid token') ||
-                errStr.contains('otp')) {
-              loginError = isVi
-                  ? 'Đường dẫn khôi phục mật khẩu đã hết hạn hoặc không hợp lệ. Vui lòng yêu cầu lại.'
-                  : 'Password reset link has expired or is invalid. Please request a new one.';
-            }
-          }
-          return LoginScreen(initialErrorMessage: loginError);
-        }
+  Future<void> _completeWelcome(String userId) async {
+    if (_isCompletingWelcome) {
+      return;
+    }
+    _isCompletingWelcome = true;
+    try {
+      try {
+        await ref.read(welcomePreferenceStoreProvider).markSeen();
+      } catch (error) {
+        logAuthWrapperError('welcome pref error', error);
+      }
+    } finally {
+      _isCompletingWelcome = false;
+    }
+    if (mounted && _activeUserId == userId) {
+      setState(() => _showingWelcomeGlobe = true);
+    }
+  }
 
-        if (_isPasswordRecovery) {
-          return ResetPasswordScreen(
-            onPasswordUpdated: () {
-              if (mounted) {
-                setState(() {
-                  _isPasswordRecovery = false;
-                  _passwordRecoveryCompleted = true;
-                });
-              }
-            },
-          );
-        }
+  Future<void> _retryProfileLoad(String userId) async {
+    if (_isRetrying || _isSigningOut) {
+      return;
+    }
+    setState(() => _isRetrying = true);
+    try {
+      await refreshAuthProfileWithTimeout(ref, userId);
+    } catch (error) {
+      logAuthWrapperError('retryProfileLoad error', error);
+    } finally {
+      if (mounted) {
+        setState(() => _isRetrying = false);
+      }
+    }
+  }
 
-        // Check if user has upgraded to strong password policy
-        final userMetadata = session.user.userMetadata ?? {};
+  Future<void> _handleSignOut() async {
+    if (_isSigningOut) {
+      return;
+    }
+    final navigator = Navigator.of(context);
+    final route = ModalRoute.of(context);
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final isVi = ref.read(appLanguageProvider) == AppLanguage.vi;
+    final previousUserId =
+        _activeUserId ?? Supabase.instance.client.auth.currentUser?.id;
+    setState(() => _isSigningOut = true);
+    try {
+      await Supabase.instance.client.auth.signOut();
+      if (mounted) {
+        _clearLocalAccountStateSync(previousUserId);
+      }
+      navigateToAuthLogin(navigator, route);
+    } catch (error) {
+      logAuthWrapperError('signOut error', error);
+      showAuthSignOutErrorToast(overlay, isVi);
+    } finally {
+      if (mounted) {
+        setState(() => _isSigningOut = false);
+      }
+    }
+  }
 
-        final isOAuthUser = _isOAuthUser(session);
-        final isPasswordUpgraded =
-            isOAuthUser || (userMetadata['password_upgraded_v1'] == true);
+  void _clearAccountFlags({required bool signedOut}) {
+    _activeUserId = null;
+    _welcomeSeen = null;
+    _showingWelcomeGlobe = false;
+    _isCompletingWelcome = false;
+    _isPasswordRecovery = false;
+    _passwordRecoveryCompleted = false;
+    if (signedOut) {
+      _explicitSignedOut = true;
+      _latestSession = null;
+    }
+  }
 
-        if (!isPasswordUpgraded) {
-          return const ForcePasswordUpgradeScreen();
-        }
+  void _clearLocalAccountStateSync(String? previousUserId) {
+    _clearAccountFlags(signedOut: true);
+    invalidateAuthAccountProviders(ref, previousUserId: previousUserId);
+  }
 
-        // Route signed-in users by profile state.
-        final userId = session.user.id;
-        if (_activeUserId != userId) {
-          final previousUserId = _activeUserId;
-          _activeUserId = userId;
-          _showingWelcomeGlobe = false;
-          _welcomeSeen = null;
-          _resetAccountScopedState(previousUserId: previousUserId);
-          unawaited(() async {
-            try {
-              await ref.read(appBootstrapServiceProvider).hydrateUser(userId);
-            } catch (e) {
-              debugPrint('[AuthWrapper] hydrateUser error: $e');
-            }
-          }());
-        }
-        final hasProfileAsync = ref.watch(hasUserProfileProvider(userId));
+  void _completeGate(StartupGlobeGate gate) {
+    if (mounted) {
+      setState(gate.complete);
+    }
+  }
 
-        final colors = context.kinetic;
-        return hasProfileAsync.when(
-          data: (hasProfile) {
-            if (hasProfile) return MainShell();
+  void _handlePasswordUpdated() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _isPasswordRecovery = false;
+      _passwordRecoveryCompleted = true;
+    });
+  }
 
-            // 1. If currently displaying the globe transition after welcome
-            if (_showingWelcomeGlobe) {
-              return AetronGlobeOrbitScreen(
-                duration: const Duration(milliseconds: 2400),
-                customTitle: 'Aetron',
-                customSubtitle: isVi
-                    ? 'Đang thiết lập định vị vệ tinh GPS...'
-                    : 'Calibrating GPS satellite positioning...',
-                onComplete: () {
-                  if (mounted) {
-                    setState(() {
-                      _showingWelcomeGlobe = false;
-                      _welcomeSeen = true;
-                    });
-                  }
-                },
-              );
-            }
+  void _handleWelcomeGlobeComplete(String userId) {
+    if (!mounted || _activeUserId != userId) {
+      return;
+    }
+    setState(() {
+      _showingWelcomeGlobe = false;
+      _welcomeSeen = true;
+    });
+  }
 
-            // 2. If welcome has already been seen in this session, show setup flow
-            if (_welcomeSeen == true) {
-              return const AthleteSetupFlow();
-            }
+  Session? _resolveCurrentSession() => _explicitSignedOut
+      ? null
+      : _latestSession ?? Supabase.instance.client.auth.currentSession;
 
-            // 3. Check persisted welcome seen status
-            return FutureBuilder<bool>(
-              future: ref.read(welcomePreferenceStoreProvider).wasSeen(),
-              builder: (context, prefsSnap) {
-                if (prefsSnap.hasData) {
-                  if (prefsSnap.data!) {
-                    return const AthleteSetupFlow();
-                  }
-                }
-                return WelcomeScreen(
-                  onNext: () async {
-                    try {
-                      await ref.read(welcomePreferenceStoreProvider).markSeen();
-                    } catch (_) {}
-                    if (mounted) {
-                      setState(() {
-                        _showingWelcomeGlobe = true;
-                      });
-                    }
-                  },
-                );
-              },
-            );
-          },
-          loading: () => const AetronGlobeOrbitScreen(customTitle: 'Aetron'),
-          error: (error, stackTrace) {
-            debugPrint('[AuthWrapper] hasProfile error: $error');
-            return Scaffold(
-              backgroundColor: colors.background,
-              body: SafeArea(
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.cloud_off_rounded,
-                          size: 48,
-                          color: colors.tertiary,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          isVi ? 'Lỗi đồng bộ hồ sơ' : 'Profile sync error',
-                          style: KineticTypography.headlineSmall.copyWith(
-                            color: colors.textPrimary,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          isVi
-                              ? 'Không thể tải thông tin tài khoản'
-                              : 'Unable to load account profile',
-                          textAlign: TextAlign.center,
-                          style: KineticTypography.bodySmall.copyWith(
-                            color: colors.textSecondary,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
-                        // Retry button
-                        Semantics(
-                          button: true,
-                          label: isVi
-                              ? 'Thử lại – tải lại hồ sơ người dùng'
-                              : 'Retry – reload user profile',
-                          child: KineticButton(
-                            label: isVi ? 'Thử lại' : 'Retry',
-                            icon: Icons.refresh_rounded,
-                            variant: KineticButtonVariant.primary,
-                            isLoading: _isRetrying,
-                            onPressed: () async {
-                              setState(() => _isRetrying = true);
-                              // Invalidate the profile provider to trigger a reload
-                              ref.invalidate(hasUserProfileProvider(userId));
-                              // Wait for the provider to complete (max 5 s) then hide spinner
-                              await Future.any([
-                                ref.watch(
-                                  hasUserProfileProvider(userId).future,
-                                ),
-                                Future.delayed(const Duration(seconds: 5)),
-                              ]);
-                              if (mounted) setState(() => _isRetrying = false);
-                            },
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        // Logout button
-                        Semantics(
-                          button: true,
-                          label: isVi
-                              ? 'Đăng xuất – quay lại màn hình đăng nhập'
-                              : 'Sign out – return to login screen',
-                          child: KineticButton(
-                            label: isVi ? 'Đăng xuất' : 'Sign out',
-                            icon: Icons.logout_rounded,
-                            variant: KineticButtonVariant.secondary,
-                            onPressed: () async {
-                              final navigator = Navigator.of(context);
-                              await Supabase.instance.client.auth.signOut();
-                              if (!mounted) return;
-                              navigator.pushAndRemoveUntil(
-                                MaterialPageRoute(
-                                  builder: (_) => const LoginScreen(),
-                                ),
-                                (route) => false,
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-        );
-      },
+  Widget _buildOnboardingOrSetup(String userId, bool isVi) =>
+      AuthWrapperOnboardingView(
+        isVi: isVi,
+        showingWelcomeGlobe: _showingWelcomeGlobe,
+        welcomeSeen: _welcomeSeen,
+        prefsFuture: _prefsFuture,
+        onGlobeComplete: () => _handleWelcomeGlobeComplete(userId),
+        onWelcomeNext: () => _completeWelcome(userId),
+      );
+
+  Widget _buildSignedOut(bool isVi) {
+    if (_activeUserId != null) {
+      _resetAccountScopedState(previousUserId: _activeUserId);
+    }
+    _clearAccountFlags(signedOut: false);
+    return LoginScreen(
+      hostedByAuthWrapper: true,
+      initialErrorMessage: resolveAuthLoginError(_latestAuthError, isVi),
     );
   }
 
-  // Helper method to determine if the user signed in via an OAuth provider.
-  bool _isOAuthUser(Session session) {
-    final appMetadata = session.user.appMetadata;
-    final provider = (appMetadata['provider'] ?? '').toString().toLowerCase();
-    final providers =
-        (appMetadata['providers'] as List?)
-            ?.map((e) => e.toString().toLowerCase())
-            .toList() ??
-        [];
-    final identities = session.user.identities ?? [];
-    return provider == 'google' ||
-        provider == 'facebook' ||
-        provider == 'apple' ||
-        provider == 'oauth' ||
-        providers.contains('google') ||
-        providers.contains('facebook') ||
-        providers.contains('apple') ||
-        identities.any((i) => i.provider.toLowerCase() != 'email');
+  Widget _buildSignedIn(Session session, bool isVi) {
+    if (!isAuthPasswordUpgraded(session)) {
+      return const ForcePasswordUpgradeScreen();
+    }
+    final userId = session.user.id;
+    _syncActiveUser(userId);
+    return ref
+        .watch(hasUserProfileProvider(userId))
+        .when(
+          data: (hasProfile) => hasProfile
+              ? const MainShell()
+              : _buildOnboardingOrSetup(userId, isVi),
+          loading: () => const AetronGlobeOrbitScreen(customTitle: 'Aetron'),
+          error: (error, _) {
+            logAuthWrapperError('hasProfile error', error);
+            return AuthWrapperErrorView(
+              isVi: isVi,
+              isRetrying: _isRetrying,
+              isSigningOut: _isSigningOut,
+              onRetry: () => _retryProfileLoad(userId),
+              onSignOut: _handleSignOut,
+            );
+          },
+        );
   }
+
+  Widget _buildAuthState(bool isVi) {
+    if (kDebugBypassAuth) {
+      return const MainShell();
+    }
+    if (_startupLogoGate.shouldShow || _startupGlobeGate.shouldShow) {
+      return AuthWrapperStartupView(
+        showLogo: _startupLogoGate.shouldShow,
+        onLogoComplete: () => _completeGate(_startupLogoGate),
+        onGlobeComplete: () => _completeGate(_startupGlobeGate),
+      );
+    }
+    final session = _resolveCurrentSession();
+    if (session == null) {
+      return _buildSignedOut(isVi);
+    }
+    if (_isPasswordRecovery) {
+      return ResetPasswordScreen(onPasswordUpdated: _handlePasswordUpdated);
+    }
+    return _buildSignedIn(session, isVi);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _buildAuthState(ref.watch(appLanguageProvider) == AppLanguage.vi);
 }

@@ -1,0 +1,312 @@
+import 'dart:async';
+
+import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_surface_helpers.dart';
+import 'package:fitness_exercise_application/shared/aetron/aetron_permission_sheet.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:permission_handler/permission_handler.dart';
+
+class RecordStartupPreflight {
+  RecordStartupPreflight({
+    required this.ref,
+    required this.isMounted,
+    required this.contextOf,
+    required this.activityType,
+    required this.requireGps,
+    required this.onChanged,
+    required this.onError,
+  });
+
+  static const int countdownSeconds = 3;
+
+  final WidgetRef ref;
+  final bool Function() isMounted;
+  final BuildContext Function() contextOf;
+  final String activityType;
+  final bool requireGps;
+  final VoidCallback onChanged;
+  final ValueChanged<String> onError;
+
+  Timer? _countdownTimer;
+  int _countdown = countdownSeconds;
+  bool _isPreparing = true;
+  bool _hasStarted = false;
+  bool _hasSkippedGpsLock = false;
+  bool _preflightVerified = false;
+  int _attemptId = 0;
+  Future<Position?>? _gpsLockFuture;
+
+  int get countdown => _countdown;
+  bool get isPreparing => _isPreparing;
+  bool get preflightVerified => _preflightVerified;
+
+  bool _isStale(int attempt) => !isMounted() || attempt != _attemptId;
+
+  bool _isAlreadyRunning(RecordingState status) =>
+      status == RecordingState.initializing ||
+      status == RecordingState.active ||
+      status == RecordingState.paused ||
+      status == RecordingState.stopping ||
+      status == RecordingState.error;
+
+  void _emit() {
+    if (isMounted()) {
+      onChanged();
+    }
+  }
+
+  void cancel() {
+    _attemptId++;
+    _preflightVerified = false;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+  }
+
+  void startWithStepsAfterGpsFailure() {
+    _attemptId++;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _preflightVerified = true;
+    _isPreparing = false;
+    _hasStarted = true;
+    _emit();
+    ref
+        .read(workoutSessionProvider.notifier)
+        .startWorkout(activityType, startupGpsLock: null);
+  }
+
+  void _resetForAttempt() {
+    _preflightVerified = false;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    _gpsLockFuture = null;
+    _hasSkippedGpsLock = false;
+    _isPreparing = true;
+    _hasStarted = false;
+    _countdown = countdownSeconds;
+    _emit();
+  }
+
+  Future<bool> _runPermissionPreflight(int attempt) async {
+    try {
+      if (requireGps) {
+        final locationService = ref.read(locationTrackingServiceProvider);
+        await locationService.ensurePermissionsOrThrow();
+        if (_isStale(attempt)) {
+          return false;
+        }
+        _gpsLockFuture = locationService
+            .acquireStartupLock(
+              activityType: activityType,
+              maxWait: const Duration(seconds: 6),
+            )
+            .catchError((Object error) {
+              if (kDebugMode) {
+                debugPrint('[RecordGpsLock] ${error.runtimeType}');
+              }
+              return null;
+            });
+      }
+      await _ensureMotionPermissionOrThrow(attempt: attempt);
+      return !_isStale(attempt);
+    } catch (error) {
+      if (kDebugMode) {
+        debugPrint('[RecordStartup] preflight failed: ${error.runtimeType}');
+      }
+      if (!_isStale(attempt)) {
+        onError(error.toString().replaceAll('Exception: ', ''));
+      }
+      return false;
+    }
+  }
+
+  Future<void> begin() async {
+    final existing = ref.read(workoutSessionProvider);
+    if (_isAlreadyRunning(existing.status)) {
+      _isPreparing = false;
+      _hasStarted = true;
+      _emit();
+      return;
+    }
+    final attempt = ++_attemptId;
+    _resetForAttempt();
+    final notifier = ref.read(workoutSessionProvider.notifier);
+    final passed = await _runPermissionPreflight(attempt);
+    if (!passed || _isStale(attempt)) {
+      return;
+    }
+    _preflightVerified = true;
+    _emit();
+    _syncUserProfile(notifier, attempt: attempt);
+    _startTimer(notifier, attempt: attempt);
+  }
+
+  Future<void> _fetchAndApplyProfile(
+    WorkoutSessionNotifier notifier,
+    String userId,
+    int attempt,
+  ) async {
+    final profile = await ref.read(userProfileProvider(userId).future);
+    if (!_isStale(attempt) && profile != null) {
+      notifier.setUserProfile(
+        weightKg: profile.weightKg,
+        heightCm: profile.heightCm,
+        gender: profile.gender,
+      );
+    }
+  }
+
+  void _syncUserProfile(
+    WorkoutSessionNotifier notifier, {
+    required int attempt,
+  }) {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) {
+      return;
+    }
+    final cached = ref.read(userProfileProvider(userId)).valueOrNull;
+    if (cached != null) {
+      notifier.setUserProfile(
+        weightKg: cached.weightKg,
+        heightCm: cached.heightCm,
+        gender: cached.gender,
+      );
+      return;
+    }
+    guardRecordAsync(
+      _fetchAndApplyProfile(notifier, userId, attempt),
+      'RecordProfileSync',
+    );
+  }
+
+  void _startTimer(WorkoutSessionNotifier notifier, {required int attempt}) {
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_isStale(attempt) || !_preflightVerified) {
+        timer.cancel();
+        return;
+      }
+      if (_countdown <= 1) {
+        timer.cancel();
+        guardRecordAsync(
+          _startAfterCountdown(notifier, attempt: attempt),
+          'RecordCountdownStart',
+        );
+        return;
+      }
+      _countdown -= 1;
+      _emit();
+    });
+  }
+
+  Future<void> _startAfterCountdown(
+    WorkoutSessionNotifier notifier, {
+    required int attempt,
+  }) async {
+    if (_hasStarted || !_preflightVerified || _isStale(attempt)) {
+      return;
+    }
+    _countdown = 0;
+    _isPreparing = false;
+    _hasStarted = true;
+    _emit();
+    final startupGpsLock = await _resolveStartupPosition();
+    if (!_preflightVerified || _isStale(attempt)) {
+      return;
+    }
+    notifier.startWorkout(activityType, startupGpsLock: startupGpsLock);
+  }
+
+  Future<Position?> _resolveStartupPosition() async {
+    if (!requireGps) {
+      return null;
+    }
+    final future = _hasSkippedGpsLock
+        ? Geolocator.getLastKnownPosition()
+        : _gpsLockFuture?.timeout(
+            const Duration(milliseconds: 600),
+            onTimeout: () => null,
+          );
+    if (future == null) {
+      return null;
+    }
+    try {
+      final position = await future;
+      if (_hasSkippedGpsLock &&
+          !ref
+              .read(locationTrackingServiceProvider)
+              .isFreshStartupLock(position, activityType: activityType)) {
+        return null;
+      }
+      return position;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void skipCountdown() {
+    if (!_preflightVerified || !isMounted() || _hasStarted) {
+      return;
+    }
+    _hasSkippedGpsLock = true;
+    _countdownTimer?.cancel();
+    _countdownTimer = null;
+    final notifier = ref.read(workoutSessionProvider.notifier);
+    guardRecordAsync(
+      _startAfterCountdown(notifier, attempt: _attemptId),
+      'RecordSkipStart',
+    );
+  }
+
+  void _throwIfPermanentlyDenied(PermissionStatus status) {
+    if (status.isPermanentlyDenied || status.isRestricted) {
+      throw Exception('activity_permission_denied_forever');
+    }
+  }
+
+  Future<void> _ensureMotionPermissionOrThrow({required int attempt}) async {
+    if (kIsWeb || activityType.toLowerCase() == 'cycling') {
+      return;
+    }
+    final platform = Theme.of(contextOf()).platform;
+    final permission = platform == TargetPlatform.iOS
+        ? Permission.sensors
+        : Permission.activityRecognition;
+    final status = await permission.status;
+    if (_isStale(attempt) || status.isGranted || status.isLimited) {
+      return;
+    }
+    if (requireGps && (status.isPermanentlyDenied || status.isRestricted)) {
+      return;
+    }
+    _throwIfPermanentlyDenied(status);
+    final isVi = ref.read(appLanguageProvider) == AppLanguage.vi;
+    final accepted = await showAetronPermissionSheet(
+      contextOf(),
+      kind: AetronPermissionKind.motion,
+      isVietnamese: isVi,
+      highLegibility: true,
+    );
+    if (_isStale(attempt)) {
+      return;
+    }
+    if (!accepted) {
+      if (requireGps) return;
+      throw Exception('activity_permission_denied');
+    }
+    final requested = await permission.request();
+    if (_isStale(attempt) || requested.isGranted || requested.isLimited) {
+      return;
+    }
+    if (requireGps) return;
+    _throwIfPermanentlyDenied(requested);
+    throw Exception('activity_permission_denied');
+  }
+}

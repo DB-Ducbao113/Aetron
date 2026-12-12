@@ -14,135 +14,12 @@ import 'package:fitness_exercise_application/features/profile/presentation/provi
 import 'package:fitness_exercise_application/features/settings/presentation/providers/notification_settings_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
-import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
 
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-
-class AetronTheme {
-  const AetronTheme._();
-
-  static ThemeData get darkTheme {
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: AetronColors.background,
-      colorScheme: const ColorScheme.dark(
-        surface: AetronColors.surface,
-        primary: AetronColors.primary,
-        secondary: AetronColors.secondary,
-        tertiary: AetronColors.warning,
-        error: AetronColors.error,
-        onSurface: AetronColors.textPrimary,
-        onPrimary: AetronColors.space,
-      ),
-      fontFamily: AetronTypography.fontFamily,
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.transparent,
-        foregroundColor: AetronColors.textPrimary,
-        elevation: 0,
-        centerTitle: true,
-        scrolledUnderElevation: 0,
-      ),
-      cardTheme: CardThemeData(
-        color: AetronColors.card,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AetronRadius.large),
-          side: const BorderSide(color: AetronColors.borderAccent),
-        ),
-      ),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AetronColors.primary,
-          foregroundColor: AetronColors.space,
-          minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AetronRadius.medium),
-          ),
-          textStyle: AetronTypography.button,
-          elevation: 0,
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          foregroundColor: AetronColors.primary,
-          minimumSize: const Size.fromHeight(52),
-          side: const BorderSide(color: AetronColors.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AetronRadius.medium),
-          ),
-          textStyle: AetronTypography.button,
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AetronColors.panelHigh,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 16,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AetronRadius.medium),
-          borderSide: const BorderSide(color: AetronColors.borderSubtle),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AetronRadius.medium),
-          borderSide: const BorderSide(color: AetronColors.borderSubtle),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AetronRadius.medium),
-          borderSide: const BorderSide(color: AetronColors.primary, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AetronRadius.medium),
-          borderSide: const BorderSide(color: AetronColors.error),
-        ),
-        hintStyle: AetronTypography.body.copyWith(
-          color: AetronColors.textSecondary,
-        ),
-        labelStyle: AetronTypography.bodySmall.copyWith(
-          color: AetronColors.textSecondary,
-        ),
-      ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AetronColors.surface,
-        modalBackgroundColor: AetronColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(
-            top: Radius.circular(AetronRadius.extraLarge),
-          ),
-        ),
-      ),
-      dialogTheme: DialogThemeData(
-        backgroundColor: AetronColors.card,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AetronRadius.large),
-          side: const BorderSide(color: AetronColors.borderAccent),
-        ),
-      ),
-      dividerTheme: const DividerThemeData(
-        color: AetronColors.borderSubtle,
-        thickness: 1,
-        space: 1,
-      ),
-      textTheme: const TextTheme(
-        displayLarge: AetronTypography.display,
-        headlineLarge: AetronTypography.headingLarge,
-        headlineMedium: AetronTypography.headingMedium,
-        headlineSmall: AetronTypography.headingSmall,
-        bodyLarge: AetronTypography.bodyLarge,
-        bodyMedium: AetronTypography.body,
-        bodySmall: AetronTypography.bodySmall,
-        labelLarge: AetronTypography.button,
-        labelMedium: AetronTypography.label,
-        labelSmall: AetronTypography.caption,
-      ),
-    );
-  }
-}
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 
 class MyApp extends ConsumerWidget {
   const MyApp({super.key});
@@ -156,20 +33,30 @@ class MyApp extends ConsumerWidget {
       title: 'Aetron',
       theme: KineticTheme.lightTheme,
       darkTheme: KineticTheme.darkTheme,
+      highContrastTheme: KineticTheme.highContrastLightTheme,
+      highContrastDarkTheme: KineticTheme.highContrastDarkTheme,
       themeMode: themeMode,
       debugShowCheckedModeBanner: false,
       scrollBehavior: const KineticScrollBehavior(),
       builder: (context, child) {
         final isDark = Theme.of(context).brightness == Brightness.dark;
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: isDark
-                ? Brightness.light
-                : Brightness.dark,
-            statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+        return NativeAccessibilityScope(
+          notifier: NativeLiquidGlass.accessibilityNotifier,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+              statusBarBrightness: isDark ? Brightness.dark : Brightness.light,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarIconBrightness: isDark
+                  ? Brightness.light
+                  : Brightness.dark,
+              systemNavigationBarContrastEnforced: false,
+            ),
+            child: child ?? const SizedBox.shrink(),
           ),
-          child: child ?? const SizedBox.shrink(),
         );
       },
       home: const NotificationLifecycleObserver(child: AuthWrapper()),

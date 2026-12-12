@@ -3,7 +3,6 @@ import 'dart:ui' show Tristate;
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/kinetic_performance_story_bento.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -85,7 +84,7 @@ void main() {
     await tester.ensureVisible(find.text('Mon'));
     await tester.tap(find.text('Mon'));
     await tester.pump();
-    expect(find.text('Mon · $precise km'), findsOneWidget);
+    expect(find.text('Mon · 0.18 km'), findsOneWidget);
     expect(
       find.byKey(const Key('stats05-selected-day-detail')),
       findsOneWidget,
@@ -94,7 +93,7 @@ void main() {
     await tester.tap(find.text('Sun'));
     await tester.pump();
     expect(find.text('Sun · 2.25 km'), findsOneWidget);
-    expect(find.text('Mon · $precise km'), findsNothing);
+    expect(find.text('Mon · 0.18 km'), findsNothing);
   });
 
   testWidgets('missing days and empty periods respond with honest zero', (
@@ -130,7 +129,7 @@ void main() {
     );
     await tester.tap(find.text('Mon'));
     await tester.pump();
-    expect(find.text('Mon · 1.375 km'), findsOneWidget);
+    expect(find.text('Mon · 1.38 km'), findsOneWidget);
 
     await tester.pumpWidget(
       bentoApp(
@@ -139,10 +138,10 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.text('Mon · 1.375 km'), findsNothing);
+    expect(find.text('Mon · 1.38 km'), findsNothing);
     await tester.tap(find.text('Mon'));
     await tester.pump();
-    expect(find.text('Mon · 7.125 km'), findsOneWidget);
+    expect(find.text('Mon · 7.13 km'), findsOneWidget);
   });
 
   testWidgets(
@@ -157,8 +156,7 @@ void main() {
       );
       await tester.tap(find.text('CN'));
       await tester.pump();
-      final converted = WorkoutFormatters.kmToMi(2.25).toString();
-      expect(find.text('CN · $converted mi'), findsOneWidget);
+      expect(find.text('CN · 1.4 mi'), findsOneWidget);
     },
   );
 
@@ -188,7 +186,7 @@ void main() {
     );
     await tester.tap(find.text('Mon'));
     await tester.pump();
-    expect(find.text('Mon · 0.3125 km'), findsOneWidget);
+    expect(find.text('Mon · 0.31 km'), findsOneWidget);
   });
 
   testWidgets(
@@ -198,13 +196,13 @@ void main() {
       await tester.pumpWidget(bentoApp(workouts: sessions));
       await tester.tap(find.text('Mon'));
       await tester.pump();
-      expect(find.text('Mon · 1.609344 km'), findsOneWidget);
+      expect(find.text('Mon · 1.61 km'), findsOneWidget);
 
       await tester.pumpWidget(
         bentoApp(workouts: sessions, useMetricUnits: false),
       );
       await tester.pump();
-      expect(find.text('Mon · 1.0 mi'), findsOneWidget);
+      expect(find.text('Mon · 1 mi'), findsOneWidget);
 
       await tester.pumpWidget(
         bentoApp(
@@ -220,7 +218,7 @@ void main() {
       );
       await tester.tap(find.text('Mon'));
       await tester.pump();
-      expect(find.text('Mon · 1.0 mi'), findsOneWidget);
+      expect(find.text('Mon · 1 mi'), findsOneWidget);
     },
   );
 
@@ -243,7 +241,7 @@ void main() {
     await tester.pump();
     await tester.tap(find.text('Sun'));
     await tester.pump();
-    expect(find.text('Sun · 0.0625 km'), findsOneWidget);
+    expect(find.text('Sun · 0.06 km'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -286,7 +284,7 @@ void main() {
     final sundayTarget = find.byKey(const Key('stats05-weekday-6'));
     await tester.tap(sundayTarget);
     await tester.pump();
-    expect(find.text('Sun · 0.0625 km'), findsOneWidget);
+    expect(find.text('Sun · 0.06 km'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -316,10 +314,10 @@ void main() {
         SemanticsAction.tap,
       );
       await tester.pump();
-      expect(find.text('Mon · $precise km'), findsOneWidget);
+      expect(find.text('Mon · 0.18 km'), findsOneWidget);
       node = tester.getSemantics(mondayFinder);
       expect(node.flagsCollection.isSelected, Tristate.isTrue);
-      expect(node.label, contains(precise.toString()));
+      expect(node.label, contains('0.18'));
 
       final animations = tester.widgetList<AnimatedFractionallySizedBox>(
         find.byType(AnimatedFractionallySizedBox),

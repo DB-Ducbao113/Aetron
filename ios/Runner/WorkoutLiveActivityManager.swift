@@ -18,6 +18,7 @@ enum WorkoutLiveActivityError: LocalizedError {
 @available(iOS 16.1, *)
 final class WorkoutLiveActivityManager {
   static let shared = WorkoutLiveActivityManager()
+  private static let staleInterval: TimeInterval = 30 * 60
 
   private var activity: Activity<WorkoutLiveActivityAttributes>?
 
@@ -33,7 +34,6 @@ final class WorkoutLiveActivityManager {
     )
     let contentState = contentState(from: payload)
 
-    // Re-attach to an existing active Live Activity if the app process restarted.
     let existing = resolveActiveActivity()
     if let existing {
       self.activity = existing
@@ -44,7 +44,10 @@ final class WorkoutLiveActivityManager {
     if #available(iOS 16.2, *) {
       activity = try Activity.request(
         attributes: attributes,
-        content: ActivityContent(state: contentState, staleDate: nil),
+        content: ActivityContent(
+          state: contentState,
+          staleDate: Date().addingTimeInterval(Self.staleInterval)
+        ),
         pushType: nil
       )
     } else {
@@ -92,7 +95,12 @@ final class WorkoutLiveActivityManager {
     state: WorkoutLiveActivityAttributes.ContentState
   ) async throws {
     if #available(iOS 16.2, *) {
-      await activity.update(ActivityContent(state: state, staleDate: nil))
+      await activity.update(
+        ActivityContent(
+          state: state,
+          staleDate: Date().addingTimeInterval(Self.staleInterval)
+        )
+      )
     } else {
       await activity.update(using: state)
     }

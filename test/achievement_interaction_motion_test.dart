@@ -110,7 +110,7 @@ void main() {
         'distance_25k',
       );
       expect(
-        find.descendant(of: sheet, matching: find.text('100% HOÀN THÀNH')),
+        find.descendant(of: sheet, matching: find.text('Đã hoàn thành')),
         findsOneWidget,
       );
       await _tap(
@@ -132,7 +132,10 @@ void main() {
         find.descendant(of: sheet, matching: find.text('Đóng')),
       );
       expect(sheet, findsNothing);
-      await tester.drag(find.byType(ListView).first, const Offset(0, 650));
+      await tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, 650),
+      );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('Tất cả'));
       expect(_badge('first_signal'), findsOneWidget);
@@ -158,7 +161,10 @@ void main() {
         expect(widget.records.longestDistance.numericValue, distance);
         expect(find.byType(AchievementBadgeItem), findsNothing);
       }
-      await tester.drag(find.byType(ListView).first, const Offset(0, 650));
+      await tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, 650),
+      );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('Huy hiệu'));
       expect(wall, findsNothing);

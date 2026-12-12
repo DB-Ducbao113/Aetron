@@ -1,17 +1,15 @@
-import 'dart:math' as math;
-import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_split_row.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/tabular_text_span_helper.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 
-class KineticSummarySplitsCard extends StatelessWidget {
-  final List<WorkoutLapSplit> lapSplits;
-  final bool useMetricUnits;
-  final AppLanguage currentLang;
-  final bool showSpeed;
+typedef _SplitPaceBounds = ({double minPace, double maxPace, int? fastestPos});
 
+class KineticSummarySplitsCard extends StatefulWidget {
   const KineticSummarySplitsCard({
     super.key,
     required this.lapSplits,
@@ -20,218 +18,235 @@ class KineticSummarySplitsCard extends StatelessWidget {
     this.showSpeed = false,
   });
 
+  final List<WorkoutLapSplit> lapSplits;
+  final bool useMetricUnits;
+  final AppLanguage currentLang;
+  final bool showSpeed;
+
   @override
-  Widget build(BuildContext context) {
-    if (lapSplits.isEmpty) {
-      return const SizedBox.shrink();
-    }
+  State<KineticSummarySplitsCard> createState() =>
+      _KineticSummarySplitsCardState();
+}
 
-    final colors = context.kinetic;
+class _KineticSummarySplitsCardState extends State<KineticSummarySplitsCard> {
+  static const int _collapsedLimit = 10;
+  bool _expanded = false;
 
-    // Find the fastest split (lowest pace min/km)
-    double minPace = double.infinity;
-    double maxPace = 0.0;
-    int fastestIndex = -1;
-
-    for (final split in lapSplits) {
-      final pace = WorkoutFormatters.splitOrderingPace(split, showSpeed: showSpeed);
-      if (pace > 0) {
-        if (pace < minPace) {
-          minPace = pace;
-          fastestIndex = split.index;
-        }
-        if (pace > maxPace) {
-          maxPace = pace;
-        }
+  _SplitPaceBounds _computeBounds() {
+    var minPace = double.infinity;
+    var maxPace = 0.0;
+    int? fastestPos;
+    for (var i = 0; i < widget.lapSplits.length; i++) {
+      final split = widget.lapSplits[i];
+      final pace = WorkoutFormatters.splitOrderingPace(
+        split,
+        showSpeed: widget.showSpeed,
+      );
+      if (!pace.isFinite || pace <= 0) {
+        continue;
+      }
+      if (pace < minPace) {
+        minPace = pace;
+        fastestPos = i;
+      }
+      if (pace > maxPace) {
+        maxPace = pace;
       }
     }
+    return (minPace: minPace, maxPace: maxPace, fastestPos: fastestPos);
+  }
+
+  double _computeBarRatio(WorkoutLapSplit split, _SplitPaceBounds bounds) {
+    final pace = WorkoutFormatters.splitOrderingPace(
+      split,
+      showSpeed: widget.showSpeed,
+    );
+    if (!pace.isFinite || pace <= 0) {
+      return 0.2;
+    }
+    final range = bounds.maxPace - bounds.minPace;
+    if (!range.isFinite || range <= 0) {
+      return 1.0;
+    }
+    final raw = 1.0 - ((pace - bounds.minPace) / range) * 0.7;
+    return raw.isFinite ? raw.clamp(0.3, 1.0).toDouble() : 0.3;
+  }
+
+  String _toggleLabel(bool isVi, int totalCount) {
+    if (_expanded) {
+      return isVi ? 'Thu gọn' : 'Show less';
+    }
+    return isVi
+        ? 'Xem tất cả $totalCount chặng'
+        : 'Show all $totalCount splits';
+  }
+
+  Widget _buildColumnHeader(
+    KineticColors colors,
+    bool isVi,
+    bool showDurationColumn,
+  ) {
+    final style = KineticTypography.caption.copyWith(
+      color: colors.textSecondary,
+      fontSize: 11.5,
+      fontWeight: FontWeight.w600,
+    );
+    final String rateTitle;
+    if (widget.showSpeed) {
+      rateTitle = isVi ? 'Tốc độ' : 'Speed';
+    } else {
+      rateTitle = isVi ? 'Nhịp độ' : 'Pace';
+    }
+    return Row(
+      children: [
+        SizedBox(
+          width: widget.useMetricUnits ? 58 : 68,
+          child: Text(
+            isVi ? 'Chặng' : 'Split',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            isVi ? 'Phân bổ' : 'Distribution',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+        if (showDurationColumn) ...[
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 56,
+            child: Text(
+              isVi ? 'Thời gian' : 'Time',
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style,
+            ),
+          ),
+        ],
+        const SizedBox(width: 10),
+        ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 74, maxWidth: 96),
+          child: Text(
+            rateTitle,
+            textAlign: TextAlign.right,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style,
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final totalCount = widget.lapSplits.length;
+    if (totalCount == 0) {
+      return const SizedBox.shrink();
+    }
+    final colors = context.kinetic;
+    final platform = Theme.of(context).platform;
+    final isVi = widget.currentLang == AppLanguage.vi;
+    final bounds = _computeBounds();
+    final hasOverflow = totalCount > _collapsedLimit;
+    final visibleCount = hasOverflow && !_expanded
+        ? _collapsedLimit
+        : totalCount;
+    final showDurationColumn =
+        MediaQuery.sizeOf(context).width >= 420 &&
+        MediaQuery.textScalerOf(context).scale(1.0) < 1.4;
+    final countLabel = WorkoutFormatters.formatSplitCount(
+      totalCount,
+      widget.currentLang,
+    );
 
     return KineticCard(
-      useLiquidGlass: true,
-      borderRadius: 21,
-      padding: const EdgeInsets.all(17),
+      useLiquidGlass: false,
+      borderRadius: KineticTokens.radiusCardLarge,
+      padding: const EdgeInsets.all(16),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  BladeIcon(
-                    BladeIconName.chart,
-                    size: 15,
-                    color: colors.primary,
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    currentLang == AppLanguage.vi ? 'Phân tách cự ly' : 'Splits breakdown',
-                    style: KineticTypography.unitLabel.copyWith(
-                      color: colors.textPrimary,
-                      letterSpacing: 1.1,
+              Expanded(
+                child: Row(
+                  children: [
+                    BladeIcon(
+                      BladeIconName.chart,
+                      size: 16,
+                      color: colors.primary,
                     ),
-                  ),
-                ],
-              ),
-              Text(
-                WorkoutFormatters.formatSplitCount(lapSplits.length, currentLang),
-                style: KineticTypography.bodySmall.copyWith(
-                  color: colors.textMuted,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-
-          // Splits List
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: lapSplits.length,
-            separatorBuilder: (_, _) => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const SizedBox(height: 9),
-                Container(height: 1, color: colors.borderSubtle),
-                const SizedBox(height: 9),
-              ],
-            ),
-            itemBuilder: (context, i) {
-              final split = lapSplits[i];
-              final isFastest = split.index == fastestIndex;
-              final pace = WorkoutFormatters.splitOrderingPace(split, showSpeed: showSpeed);
-              final double paceRatio = pace <= 0
-                  ? 0.0
-                  : maxPace > minPace
-                  ? 1.0 - ((pace - minPace) / (maxPace - minPace)).clamp(0.0, 0.7)
-                  : 1.0;
-
-              final formattedRate = showSpeed
-                  ? WorkoutFormatters.formatSplitSpeed(split, useMetric: useMetricUnits)
-                  : WorkoutFormatters.formatSplitPace(split.paceMinPerKm, useMetric: useMetricUnits);
-              final splitDuration = WorkoutFormatters.formatDurationFromSeconds(
-                split.durationSeconds,
-              );
-              final isFullKm = (split.distanceKm - 1.0).abs() < 0.01;
-              final imperialDistanceLabel =
-                  '${WorkoutFormatters.kmToMi(split.distanceKm).toStringAsFixed(2)} mi';
-
-              return Row(
-                children: [
-                  // Split Index — preserves 1.0 km split basis in imperial display
-                  SizedBox(
-                    width: useMetricUnits ? 48 : 60,
-                    child: useMetricUnits
-                        ? Text(
-                            isFullKm
-                                ? 'Km ${split.index}'
-                                : '${split.distanceKm.toStringAsFixed(2)} km',
-                            style: KineticTypography.bodySmall.copyWith(
-                              color: isFastest
-                                  ? colors.primary
-                                  : colors.textSecondary,
-                              fontWeight: isFastest
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                            ),
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${currentLang == AppLanguage.vi ? 'Chặng' : 'Split'} ${split.index}',
-                                style: KineticTypography.caption.copyWith(
-                                  color: isFastest
-                                      ? colors.primary
-                                      : colors.textSecondary,
-                                  fontWeight: isFastest
-                                      ? FontWeight.w700
-                                      : FontWeight.w600,
-                                ),
-                              ),
-                              Text(
-                                imperialDistanceLabel,
-                                style: KineticTypography.caption.copyWith(
-                                  color: colors.textMuted,
-                                ),
-                              ),
-                            ],
-                          ),
-                  ),
-
-                  // Pace progress bar
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      child: Stack(
-                        children: [
-                          Container(
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: colors.primaryTint,
-                              borderRadius: BorderRadius.circular(3),
-                            ),
-                          ),
-                          FractionallySizedBox(
-                            widthFactor: math.max(0.2, paceRatio),
-                            child: Container(
-                              height: 6,
-                              decoration: BoxDecoration(
-                                color: isFastest
-                                    ? colors.primary
-                                    : colors.primary.withValues(alpha: 0.45),
-                                borderRadius: BorderRadius.circular(3),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  // Fastest badge if applicable
-                  if (isFastest) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      margin: const EdgeInsets.only(right: 8),
-                      decoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-                      ),
+                    const SizedBox(width: 8),
+                    Flexible(
                       child: Text(
-                        currentLang == AppLanguage.vi ? 'Nhanh nhất' : 'Fastest',
-                        style: KineticTypography.unitLabel.copyWith(
-                          color: colors.primary,
+                        isVi ? 'Phân tách cự ly' : 'Splits',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: KineticTypography.sectionTitle.copyWith(
+                          color: colors.textPrimary,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                   ],
-
-                  // Pace value & duration
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        formattedRate,
-                        style: KineticTypography.bodySmall.copyWith(
-                          color: isFastest ? colors.primary : colors.textPrimary,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: KineticTypography.tabularFigures,
-                        ),
-                      ),
-                      Text(
-                        splitDuration,
-                        style: KineticTypography.caption.copyWith(
-                          color: colors.textMuted,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              );
-            },
+                ),
+              ),
+              const SizedBox(width: 8),
+              buildTabularMixedText(
+                countLabel,
+                baseStyle: KineticTypography.bodySmall.copyWith(
+                  color: colors.textSecondary,
+                  fontWeight: FontWeight.w600,
+                ),
+                platform: platform,
+                maxLines: 1,
+                softWrap: false,
+              ),
+            ],
           ),
+          const SizedBox(height: 12),
+          _buildColumnHeader(colors, isVi, showDurationColumn),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: KineticHairline(),
+          ),
+          for (var i = 0; i < visibleCount; i++) ...[
+            KineticSplitRow(
+              split: widget.lapSplits[i],
+              isFastest: bounds.fastestPos != null && i == bounds.fastestPos,
+              barRatio: _computeBarRatio(widget.lapSplits[i], bounds),
+              useMetricUnits: widget.useMetricUnits,
+              showSpeed: widget.showSpeed,
+              showDurationColumn: showDurationColumn,
+              currentLang: widget.currentLang,
+            ),
+            if (i < visibleCount - 1)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 10),
+                child: KineticHairline(),
+              ),
+          ],
+          if (hasOverflow) ...[
+            const SizedBox(height: 12),
+            Center(
+              child: KineticTextAction(
+                label: _toggleLabel(isVi, totalCount),
+                style: KineticTextActionStyle.tinted,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                onPressed: () => setState(() => _expanded = !_expanded),
+              ),
+            ),
+          ],
         ],
       ),
     );

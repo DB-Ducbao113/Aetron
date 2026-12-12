@@ -32,21 +32,28 @@ final class WorkoutLiveActivityPlugin: NSObject, FlutterPlugin {
       Task {
         do {
           try await WorkoutLiveActivityManager.shared.syncWorkout(payload: payload)
-          result(nil)
+          await MainActor.run {
+            result(nil)
+          }
         } catch {
-          result(
-            FlutterError(
-              code: "sync_failed",
-              message: error.localizedDescription,
-              details: nil
+          let message = error.localizedDescription
+          await MainActor.run {
+            result(
+              FlutterError(
+                code: "sync_failed",
+                message: message,
+                details: nil
+              )
             )
-          )
+          }
         }
       }
     case "endWorkout":
       Task {
         await WorkoutLiveActivityManager.shared.endWorkout(payload: payload)
-        result(nil)
+        await MainActor.run {
+          result(nil)
+        }
       }
     default:
       result(FlutterMethodNotImplemented)
