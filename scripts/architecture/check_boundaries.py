@@ -27,30 +27,38 @@ WEIGHT_IMPORTS = {
 def strongly_connected(graph):
     indices, low, stack, active, components = {}, {}, [], set(), []
 
-    def visit(node):
+    def enter(node):
         indices[node] = low[node] = len(indices)
         stack.append(node)
         active.add(node)
-        for child in sorted(graph.get(node, ())):
-            if child not in indices:
-                visit(child)
-                low[node] = min(low[node], low[child])
-            elif child in active:
-                low[node] = min(low[node], indices[child])
-        if low[node] == indices[node]:
-            component = []
-            while True:
-                child = stack.pop()
-                active.remove(child)
-                component.append(child)
-                if child == node:
-                    break
-            if len(component) > 1 or node in graph.get(node, ()):
-                components.append(sorted(component))
+        return iter(sorted(graph.get(node, ())))
 
     for node in sorted(graph):
         if node not in indices:
-            visit(node)
+            frames = [(node, enter(node))]
+            while frames:
+                current, children = frames[-1]
+                child = next(children, None)
+                if child is not None:
+                    if child not in indices:
+                        frames.append((child, enter(child)))
+                    elif child in active:
+                        low[current] = min(low[current], indices[child])
+                    continue
+                frames.pop()
+                if frames:
+                    parent = frames[-1][0]
+                    low[parent] = min(low[parent], low[current])
+                if low[current] == indices[current]:
+                    component = []
+                    while True:
+                        member = stack.pop()
+                        active.remove(member)
+                        component.append(member)
+                        if member == current:
+                            break
+                    if len(component) > 1 or current in graph.get(current, ()):
+                        components.append(sorted(component))
     return sorted(components)
 
 

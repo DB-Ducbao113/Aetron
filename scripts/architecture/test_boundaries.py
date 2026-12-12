@@ -7,6 +7,11 @@ def file(path, *targets):
 
 
 class ArchitectureCheckTests(unittest.TestCase):
+    def test_deep_dependency_chain_still_detects_cycle(self):
+        graph = {str(i): {str(i + 1)} for i in range(1500)}
+        graph['1500'] = {'1499'}
+        self.assertEqual(strongly_connected(graph), [['1499', '1500']])
+
     def test_cycle_negative_control(self):
         files = [file('lib/a.dart', 'lib/b.dart'), file('lib/b.dart', 'lib/a.dart')]
         self.assertEqual(strongly_connected(graph_for(files)), [['lib/a.dart', 'lib/b.dart']])
