@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/dock_tab_spec.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/widgets/analytics_navigation_icon.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_pressable.dart';
@@ -11,6 +12,7 @@ class DockNavTabItem extends StatelessWidget {
   const DockNavTabItem({
     super.key,
     required this.bladeIcon,
+    this.isAnalytics = false,
     required this.label,
     required this.positionHint,
     required this.selected,
@@ -21,6 +23,7 @@ class DockNavTabItem extends StatelessWidget {
   });
 
   final BladeIconName bladeIcon;
+  final bool isAnalytics;
   final String label;
   final String positionHint;
   final bool selected;
@@ -53,12 +56,18 @@ class DockNavTabItem extends StatelessWidget {
                   scale: isIOS && selected ? 1.05 : 1.0,
                   duration: duration,
                   curve: Curves.easeOutCubic,
-                  child: BladeIcon(
-                    bladeIcon,
-                    size: iconSize,
-                    color: itemColor,
-                    strokeWidth: selected ? 1.9 : 1.65,
-                  ),
+                  child: isAnalytics
+                      ? AnalyticsNavigationIcon(
+                          size: iconSize,
+                          color: itemColor,
+                          strokeWidth: selected ? 1.9 : 1.65,
+                        )
+                      : BladeIcon(
+                          bladeIcon,
+                          size: iconSize,
+                          color: itemColor,
+                          strokeWidth: selected ? 1.9 : 1.65,
+                        ),
                 ),
               ),
             ),

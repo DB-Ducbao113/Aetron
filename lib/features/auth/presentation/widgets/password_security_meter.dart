@@ -2,6 +2,8 @@ import 'package:fitness_exercise_application/core/localization/app_translations.
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/password_validator.dart'
     show PasswordSecurityResult, evaluatePasswordSecurity;
 import 'package:fitness_exercise_application/features/auth/presentation/widgets/password_rule_pill.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_form_copy.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart' show Theme;
@@ -13,11 +15,13 @@ class PasswordSecurityMeter extends StatelessWidget {
     required this.password,
     required this.lang,
     this.username,
+    this.compact = false,
   });
 
   final String password;
   final AppLanguage lang;
   final String? username;
+  final bool compact;
 
   (Color color, String label) _resolveStrength({
     required KineticColors colors,
@@ -177,6 +181,66 @@ class PasswordSecurityMeter extends StatelessWidget {
     );
     final scoreLabel = '$displayScore/$maxScore';
     final rules = _buildRules(result, hasUsernameRule, isVi);
+    if (compact) {
+      final copy = RegisterFormCopy.resolve(isVi);
+      return Padding(
+        padding: const EdgeInsets.only(top: 10.0, left: 2.0),
+        child: result.isValid
+            ? Semantics(
+                liveRegion: true,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    BladeIcon(
+                      BladeIconName.check,
+                      size: 16,
+                      color: colors.successText,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        copy.passwordValid,
+                        style: KineticTypography.caption.copyWith(
+                          color: colors.successText,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : Semantics(
+                container: true,
+                liveRegion: true,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      copy.stillNeeded,
+                      style: KineticTypography.caption.copyWith(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final rule in rules)
+                          if (!rule.$2)
+                            PasswordRulePill(
+                              label: rule.$1,
+                              isMet: false,
+                              isVi: isVi,
+                            ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+      );
+    }
     final borderColor = highContrast
         ? colors.borderControl
         : strengthColor.withValues(alpha: 0.34);

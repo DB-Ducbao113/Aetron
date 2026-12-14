@@ -8,7 +8,7 @@ enum GlassSymbolFactory {
         "house",
         "clock.arrow.circlepath",
         "plus",
-        "chart.bar",
+        "aetron.analytics",
         "person.crop.circle",
     ]
 
@@ -16,7 +16,7 @@ enum GlassSymbolFactory {
         "house.fill",
         "clock.arrow.circlepath",
         "plus",
-        "chart.bar.fill",
+        "aetron.analytics.active",
         "person.crop.circle.fill",
     ]
 
@@ -30,6 +30,24 @@ enum GlassSymbolFactory {
         let metrics = UIFontMetrics(forTextStyle: textStyle)
         let scaled = metrics.scaledValue(for: pointSize)
         let resolvedSize = maxPointSize.map { min(scaled, $0) } ?? scaled
+        if name == "aetron.analytics" || name == "aetron.analytics.active" {
+            let size = CGSize(width: resolvedSize, height: resolvedSize)
+            let renderer = UIGraphicsImageRenderer(size: size)
+            let image = renderer.image { context in
+                let canvas = context.cgContext
+                canvas.setStrokeColor(UIColor.black.cgColor)
+                canvas.setLineCap(.round)
+                canvas.setLineWidth(resolvedSize * (name == "aetron.analytics.active" ? 1.9 : 1.65) / 21.0)
+                let tops: [CGFloat] = [0.42, 0.14, 0.48, 0.27]
+                for (index, top) in tops.enumerated() {
+                    let x = resolvedSize * (0.2 + 0.2 * CGFloat(index))
+                    canvas.move(to: CGPoint(x: x, y: resolvedSize * top))
+                    canvas.addLine(to: CGPoint(x: x, y: resolvedSize * 0.82))
+                }
+                canvas.strokePath()
+            }
+            return image.withRenderingMode(.alwaysTemplate)
+        }
         let config = UIImage.SymbolConfiguration(pointSize: resolvedSize, weight: weight)
         return UIImage(systemName: name, withConfiguration: config)
     }

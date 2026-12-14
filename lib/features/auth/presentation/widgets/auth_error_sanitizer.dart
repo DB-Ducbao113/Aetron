@@ -94,9 +94,7 @@ String mapRegisterAuthError(String raw, {required bool isVi}) {
         ? 'Tên đăng nhập này đã được sử dụng.'
         : 'This username is already registered.';
   }
-  final fallback = genericRegisterError(isVi);
-  final sanitized = sanitizeAuthErrorMessage(raw, fallback: fallback);
-  return sanitized.toLowerCase().contains('email') ? fallback : sanitized;
+  return genericRegisterError(isVi);
 }
 
 String mapRegisterGenericError(Object error, {required bool isVi}) {

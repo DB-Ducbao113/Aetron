@@ -1,6 +1,7 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/dock_surface_style.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/dock_tab_spec.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/widgets/analytics_navigation_icon.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_pressable.dart';
@@ -110,12 +111,18 @@ class _SidebarNavItemState extends State<SidebarNavItem> {
     return SizedBox.square(
       dimension: KineticTokens.minTouchTarget,
       child: Center(
-        child: BladeIcon(
-          widget.spec.icon,
-          size: 21.0,
-          color: iconColor,
-          strokeWidth: widget.selected ? 1.9 : 1.65,
-        ),
+        child: widget.spec.isAnalytics
+            ? AnalyticsNavigationIcon(
+                size: 21.0,
+                color: iconColor,
+                strokeWidth: widget.selected ? 1.9 : 1.65,
+              )
+            : BladeIcon(
+                widget.spec.icon,
+                size: 21.0,
+                color: iconColor,
+                strokeWidth: widget.selected ? 1.9 : 1.65,
+              ),
       ),
     );
   }

@@ -74,6 +74,7 @@ class AetronBottomBarFallback extends StatelessWidget {
     }
     return DockNavTabItem(
       bladeIcon: spec.icon,
+      isAnalytics: spec.isAnalytics,
       label: label,
       positionHint: hint,
       selected: selected,

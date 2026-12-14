@@ -54,6 +54,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     _meterListenable = Listenable.merge([
       _usernameController,
       _passwordController,
+      _confirmPasswordController,
     ]);
   }
 

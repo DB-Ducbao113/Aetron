@@ -82,6 +82,7 @@ class RegisterFormCard extends StatelessWidget {
             password: password,
             lang: lang,
             username: usernameController.text,
+            compact: true,
           );
         }
         return Padding(
@@ -92,6 +93,60 @@ class RegisterFormCard extends StatelessWidget {
               fontSize: 11.5,
               color: colors.textSecondary,
               height: 1.35,
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildConfirmationFeedback(
+    RegisterFormCopy copy,
+    KineticColors colors,
+  ) {
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        meterListenable,
+        confirmPasswordController,
+      ]),
+      builder: (context, _) {
+        final value = confirmPasswordController.text;
+        if (value.trim().isEmpty) return const SizedBox.shrink();
+        final matches = value == passwordController.text;
+        final valid = evaluatePasswordSecurity(
+          passwordController.text,
+          username: usernameController.text,
+        ).isValid;
+        final success = matches && valid;
+        final label = !matches
+            ? copy.confirmMismatch
+            : valid
+            ? copy.confirmMatch
+            : copy.confirmInvalid;
+        final color = success ? colors.successText : colors.dangerText;
+        return Padding(
+          padding: const EdgeInsets.only(top: 8.0, left: 2.0),
+          child: Semantics(
+            liveRegion: true,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BladeIcon(
+                  success ? BladeIconName.check : BladeIconName.x,
+                  size: 16,
+                  color: color,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: KineticTypography.caption.copyWith(
+                      color: color,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -179,6 +234,7 @@ class RegisterFormCard extends StatelessWidget {
                 onSubmitted: (_) => onSubmit(),
                 validator: (value) => _validateConfirmPassword(value, copy),
               ),
+              _buildConfirmationFeedback(copy, colors),
               const SizedBox(height: 18.0),
               const KineticHairline(),
               const SizedBox(height: 16.0),

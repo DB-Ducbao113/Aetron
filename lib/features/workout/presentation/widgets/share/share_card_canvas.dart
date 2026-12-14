@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/share/share_aspect_selector.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/share/share_card_metrics.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/share/share_card_poster_sections.dart';
@@ -40,7 +38,6 @@ class ShareCardCanvas extends StatelessWidget {
       KineticTokens.radiusPartialSheet,
       _posterSheetInset,
     );
-    final innerRadius = math.max(0.0, cornerRadius - borderWidth);
     final frameBorderColor = highContrast
         ? colors.borderControl
         : palette.borderColor;
@@ -56,15 +53,18 @@ class ShareCardCanvas extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: frameRadius,
-            border: Border.all(color: frameBorderColor, width: borderWidth),
             boxShadow: highContrast
                 ? null
                 : KineticTokens.shadowPanel(const Color(0xFF0F172A)),
           ),
-          child: Padding(
-            padding: EdgeInsets.all(borderWidth),
+          child: DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: frameRadius,
+              border: Border.all(color: frameBorderColor, width: borderWidth),
+            ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(innerRadius),
+              borderRadius: frameRadius,
               child: RepaintBoundary(
                 key: captureKey,
                 child: _PosterSurface(

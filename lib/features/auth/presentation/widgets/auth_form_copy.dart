@@ -85,6 +85,11 @@ class RegisterFormCopy {
     required this.signIn,
     required this.emptyConfirm,
     required this.mismatchConfirm,
+    required this.stillNeeded,
+    required this.passwordValid,
+    required this.confirmMismatch,
+    required this.confirmInvalid,
+    required this.confirmMatch,
   });
 
   factory RegisterFormCopy.resolve(bool isVi) => isVi ? _vi : _en;
@@ -107,6 +112,11 @@ class RegisterFormCopy {
     signIn: 'Đăng nhập ngay',
     emptyConfirm: 'Vui lòng xác nhận mật khẩu',
     mismatchConfirm: 'Mật khẩu không khớp',
+    stillNeeded: 'Còn thiếu',
+    passwordValid: 'Mật khẩu đáp ứng yêu cầu',
+    confirmMismatch: 'Mật khẩu không khớp',
+    confirmInvalid: 'Mật khẩu chưa đáp ứng yêu cầu',
+    confirmMatch: 'Mật khẩu đã khớp',
   );
 
   static const RegisterFormCopy _en = RegisterFormCopy(
@@ -127,6 +137,11 @@ class RegisterFormCopy {
     signIn: 'Sign in',
     emptyConfirm: 'Please confirm your password',
     mismatchConfirm: 'Passwords do not match',
+    stillNeeded: 'Still needed',
+    passwordValid: 'Password meets requirements',
+    confirmMismatch: 'Passwords do not match',
+    confirmInvalid: 'Password requirements not met',
+    confirmMatch: 'Passwords match',
   );
 
   final String usernameLabel;
@@ -144,4 +159,9 @@ class RegisterFormCopy {
   final String signIn;
   final String emptyConfirm;
   final String mismatchConfirm;
+  final String stillNeeded;
+  final String passwordValid;
+  final String confirmMismatch;
+  final String confirmInvalid;
+  final String confirmMatch;
 }

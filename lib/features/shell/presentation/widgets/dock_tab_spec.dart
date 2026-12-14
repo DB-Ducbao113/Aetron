@@ -19,6 +19,8 @@ class DockTabSpec {
   final BladeIconName icon;
   final bool isRecordAction;
 
+  bool get isAnalytics => tabIndex == analyticsTabIndex;
+
   String label(AppLanguage lang) => AppTranslations.get(labelKey, lang);
 
   String sfSymbol({bool active = false}) =>
