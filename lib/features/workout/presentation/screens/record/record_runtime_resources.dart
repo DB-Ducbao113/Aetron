@@ -34,9 +34,11 @@ final class RecordRuntimeResources {
     elapsed.stop();
     paused.stop();
     timers.cancelRecordingTimers();
-    await subscriptions.stopGps(locationService);
-    await subscriptions.stopSteps(stepService);
-    await environmentController.stop();
+    await Future.wait([
+      subscriptions.stopGps(locationService),
+      subscriptions.stopSteps(stepService),
+      environmentController.stop(),
+    ]);
   }
 
   /// Clear all previous recording observations and derived cache state.

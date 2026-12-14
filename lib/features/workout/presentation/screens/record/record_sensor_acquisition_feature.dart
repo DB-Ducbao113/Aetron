@@ -102,9 +102,22 @@ final class RecordSensorAcquisitionFeature {
     'cycling',
   }.contains(activityType.toLowerCase());
 
+  bool Function() _captureOwnership() {
+    final sessionId = _processingState.sessionId;
+    final generation = _subscriptions.acquisitionGeneration;
+    return () =>
+        _isMounted() &&
+        !_subscriptions.isDisposed &&
+        _processingState.sessionId == sessionId &&
+        _processingState.status == RecordingState.active &&
+        generation == _subscriptions.acquisitionGeneration;
+  }
+
   Future<void> initServicesInBackground(
     WorkoutSessionStartPlan startPlan,
   ) async {
+    final owns = _captureOwnership();
+    if (!owns()) return;
     try {
       if (startPlan.requiresGps) {
         try {
@@ -117,6 +130,10 @@ final class RecordSensorAcquisitionFeature {
         } catch (e) {
           debugPrint('[Workout] environment controller init error: $e');
         }
+        if (!owns()) {
+          await _environmentController.stop();
+          return;
+        }
         if (_isMounted()) {
           _processingState = _sessionStarter.applyGpsBootstrap(
             _processingState,
@@ -127,10 +144,12 @@ final class RecordSensorAcquisitionFeature {
         try {
           await _environmentController.stop();
         } catch (_) {}
+        if (!owns()) return;
         final locationService = _locationService();
         final lastKnown = await _sensorController.getLastKnownPosition(
           locationService,
         );
+        if (!owns()) return;
         final seededState = lastKnown == null
             ? _processingState
             : _sensorBootstrapper.applyLastKnownPosition(
@@ -141,6 +160,7 @@ final class RecordSensorAcquisitionFeature {
         _processingState = _sessionStarter.applyIndoorBootstrap(seededState);
         _refreshIndoorWatchdog();
       }
+      if (!owns()) return;
       if (startPlan.activityType.toLowerCase() != 'cycling') {
         unawaited(startStepCounterBackground());
         _refreshIndoorWatchdog();
@@ -158,24 +178,27 @@ final class RecordSensorAcquisitionFeature {
   // GPS
 
   Future<void> startGpsBackground(String activityType) async {
+    final owns = _captureOwnership();
+    if (!owns()) return;
     debugPrint('[Workout] GPS startup begin at ${_now()}');
     final locationService = _locationService();
 
-    final lastKnown = await _sensorController.getLastKnownPosition(
-      locationService,
-    );
-    if (lastKnown != null &&
-        _isMounted() &&
-        _processingState.initialPosition == null &&
-        _processingState.routePoints.isEmpty) {
-      _processingState = _sensorBootstrapper.applyLastKnownPosition(
-        current: _processingState,
-        latitude: lastKnown.latitude,
-        longitude: lastKnown.longitude,
-      );
-    }
-
     try {
+      final lastKnown = await _sensorController.getLastKnownPosition(
+        locationService,
+      );
+      if (!owns()) return;
+      if (lastKnown != null &&
+          _isMounted() &&
+          _processingState.initialPosition == null &&
+          _processingState.routePoints.isEmpty) {
+        _processingState = _sensorBootstrapper.applyLastKnownPosition(
+          current: _processingState,
+          latitude: lastKnown.latitude,
+          longitude: lastKnown.longitude,
+        );
+      }
+
       await _subscriptions.replaceGps(
         locationService: locationService,
         activityType: activityType,
@@ -202,6 +225,7 @@ final class RecordSensorAcquisitionFeature {
           unawaited(recoverGpsStream(activityType, reason: 'stream_done'));
         },
       );
+      if (!owns()) return;
       _gpsTimeline.startStream(_now());
       startGpsHealthWatchdog(activityType);
       debugPrint(
@@ -209,7 +233,7 @@ final class RecordSensorAcquisitionFeature {
       );
     } catch (e) {
       debugPrint('[Workout] GPS error: $e');
-      if (_isMounted()) {
+      if (owns()) {
         _processingState = _sensorBootstrapper.applyGpsStartupFailure(
           _processingState,
           e.toString().replaceAll('Exception: ', ''),
@@ -277,6 +301,8 @@ final class RecordSensorAcquisitionFeature {
   }) => _recoverGps(activityType, reason);
 
   Future<void> subscribeRecoveredGpsStream(String activityType) async {
+    final owns = _captureOwnership();
+    if (!owns()) return;
     final locationService = _locationService();
     await _subscriptions.startGps(
       locationService: locationService,

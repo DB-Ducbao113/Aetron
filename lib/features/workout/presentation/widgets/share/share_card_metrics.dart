@@ -33,6 +33,7 @@ class ShareCardMetrics {
     required this.paceDisplay,
     required this.caloriesDisplay,
     required this.hasCalories,
+    this.hasPartialCalories = false,
     required this.stepsDisplay,
     required this.hasSteps,
     required this.dateDisplay,
@@ -49,6 +50,7 @@ class ShareCardMetrics {
   final String paceDisplay;
   final String caloriesDisplay;
   final bool hasCalories;
+  final bool hasPartialCalories;
   final String stepsDisplay;
   final bool hasSteps;
   final String dateDisplay;
@@ -113,8 +115,15 @@ class ShareCardMetrics {
         WorkoutFormatters.isMetricAvailable(
           coverage?.metricAvailability.calories,
         );
+    final partialCalories =
+        hasCalories &&
+        coverage?.metricAvailability.calories ==
+            MetricAvailabilityStatus.partialEstimate;
+    final calorieValue = partialCalories
+        ? (calories == 0 ? '<1' : '~${_integerFormatter.format(calories)}')
+        : _integerFormatter.format(calories);
     final caloriesDisplay = hasCalories
-        ? '${_integerFormatter.format(calories)} kcal'
+        ? '$calorieValue kcal'
         : kShareMetricPlaceholder;
     final supportsSteps =
         kind == ShareActivityKind.running ||
@@ -142,6 +151,7 @@ class ShareCardMetrics {
       paceDisplay: paceDisplay,
       caloriesDisplay: caloriesDisplay,
       hasCalories: hasCalories,
+      hasPartialCalories: partialCalories,
       stepsDisplay: stepsDisplay,
       hasSteps: hasSteps,
       dateDisplay: _formatDate(localTimestamp),

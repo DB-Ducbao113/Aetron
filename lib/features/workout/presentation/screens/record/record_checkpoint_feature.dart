@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_checkpoint_store.dart';
@@ -21,6 +24,7 @@ final class RecordCheckpointFeature {
     required WorkoutSessionFinalization Function() prepareSnapshot,
     required WorkoutRepository Function() repository,
     required void Function() markPauseSaved,
+    Future<Map<String, dynamic>> Function()? captureEvidence,
   }) : _timers = timers,
        _store = store,
        _readSession = readSession,
@@ -29,7 +33,8 @@ final class RecordCheckpointFeature {
        _pauseSaved = pauseSaved,
        _prepareSnapshot = prepareSnapshot,
        _repository = repository,
-       _markPauseSaved = markPauseSaved;
+       _markPauseSaved = markPauseSaved,
+       _captureEvidence = captureEvidence;
 
   final RecordTimerRegistry _timers;
   final RecordCheckpointStore _store;
@@ -40,6 +45,7 @@ final class RecordCheckpointFeature {
   final WorkoutSessionFinalization Function() _prepareSnapshot;
   final WorkoutRepository Function() _repository;
   final void Function() _markPauseSaved;
+  final Future<Map<String, dynamic>> Function()? _captureEvidence;
 
   static bool shouldPersist({
     required WorkoutSessionState state,
@@ -84,10 +90,21 @@ final class RecordCheckpointFeature {
     try {
       final isPauseSnapshot = session.status == RecordingState.paused;
       final finalized = _prepareSnapshot();
+      final evidence = await _captureEvidence?.call();
+      final snapshot = evidence == null
+          ? finalized.session
+          : finalized.session.copyWith(
+              routeMatchMetricsJson: jsonEncode({
+                ...ScientificResultMetadata.decode(
+                  finalized.session.routeMatchMetricsJson,
+                ),
+                'checkpoint_evidence': evidence,
+              }),
+            );
       await _store.persist(
         queue: queue,
         repository: _repository(),
-        finalizedSession: finalized.session,
+        finalizedSession: snapshot,
         isPauseSnapshot: isPauseSnapshot,
         force: force,
         onPauseSaved: _markPauseSaved,

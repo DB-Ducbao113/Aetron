@@ -108,6 +108,8 @@ void main() {
       expect(workouts.refreshes, 2);
       expect(history, findsNothing);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
     },
   );
 

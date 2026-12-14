@@ -1,8 +1,32 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:fitness_exercise_application/app/notification_navigation.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class _Auth extends Fake implements GoTrueClient {
+  @override
+  Session get currentSession => Session(
+    accessToken: 'fixture',
+    tokenType: 'bearer',
+    user: User(
+      id: 'owner',
+      appMetadata: {},
+      userMetadata: {},
+      aud: 'authenticated',
+      createdAt: '2026-01-01T00:00:00Z',
+    ),
+  );
+}
+
+class _Client extends Fake implements SupabaseClient {
+  @override
+  GoTrueClient get auth => _Auth();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -16,15 +40,28 @@ void main() {
     testWidgets('${entry.key} uses its registered named route', (tester) async {
       expect(notificationRouteName(entry.key), entry.value);
       await tester.pumpWidget(
-        MaterialApp(
-          navigatorKey: aetronNavigatorKey,
-          home: const Scaffold(body: Text('Home')),
-          routes: {
-            entry.value: (context) =>
-                Scaffold(body: Text(ModalRoute.of(context)!.settings.name!)),
-          },
+        ProviderScope(
+          overrides: [
+            supabaseClientProvider.overrideWithValue(_Client()),
+            hasUserProfileProvider("owner").overrideWith((_) async => true),
+          ],
+          child: Consumer(
+            builder: (context, ref, child) {
+              ref.watch(hasUserProfileProvider("owner"));
+              return MaterialApp(
+                navigatorKey: aetronNavigatorKey,
+                home: const Scaffold(body: Text('Home')),
+                routes: {
+                  entry.value: (context) => Scaffold(
+                    body: Text(ModalRoute.of(context)!.settings.name!),
+                  ),
+                },
+              );
+            },
+          ),
         ),
       );
+      await tester.pumpAndSettle();
       navigateFromNotification(entry.key);
       await tester.pumpAndSettle();
       expect(find.text(entry.value), findsOneWidget);

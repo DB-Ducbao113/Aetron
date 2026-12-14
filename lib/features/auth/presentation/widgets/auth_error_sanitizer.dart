@@ -64,8 +64,7 @@ String? mapInitialLoginError(String? raw, {required bool isVi}) {
         ? 'Đường dẫn khôi phục mật khẩu đã hết hạn hoặc không hợp lệ. Vui lòng yêu cầu lại.'
         : 'Password reset link has expired or is invalid. Please request a new one.';
   }
-  final sanitized = sanitizeAuthErrorMessage(raw, fallback: fallback);
-  return sanitized.toLowerCase().contains('email') ? fallback : sanitized;
+  return localizedAuthFailure(raw, isVi: isVi, fallback: fallback);
 }
 
 String mapLoginAuthError(String raw, {required bool isVi}) {
@@ -81,8 +80,7 @@ String mapLoginAuthError(String raw, {required bool isVi}) {
         : 'This account has not been confirmed yet.';
   }
   final fallback = genericSignInError(isVi);
-  final sanitized = sanitizeAuthErrorMessage(raw, fallback: fallback);
-  return sanitized.toLowerCase().contains('email') ? fallback : sanitized;
+  return localizedAuthFailure(raw, isVi: isVi, fallback: fallback);
 }
 
 String mapRegisterAuthError(String raw, {required bool isVi}) {
@@ -135,5 +133,50 @@ String mapPasswordUpdateAuthError(
         ? 'Mật khẩu chưa đạt yêu cầu bảo mật tối thiểu.'
         : 'Password does not meet minimum security requirements.';
   }
-  return sanitizeAuthErrorMessage(raw, fallback: fallback);
+  return localizedAuthFailure(raw, isVi: isVi, fallback: fallback);
 }
+
+String localizedAuthFailure(
+  String raw, {
+  required bool isVi,
+  required String fallback,
+}) {
+  final lower = raw.toLowerCase();
+  if (_controlCharsPattern.hasMatch(raw)) return fallback;
+  if (lower.contains('too many') ||
+      lower.contains('rate limit') ||
+      lower.contains('rate_limit') ||
+      lower.contains('429')) {
+    return isVi
+        ? 'Bạn đã gửi yêu cầu quá nhiều lần. Vui lòng đợi rồi thử lại.'
+        : 'Too many requests. Please wait before trying again.';
+  }
+  if (lower.contains('network') ||
+      lower.contains('socket') ||
+      lower.contains('timeout') ||
+      lower.contains('timed out') ||
+      lower.contains('connection') ||
+      lower.contains('clientexception')) {
+    return isVi
+        ? 'Không thể kết nối. Vui lòng kiểm tra mạng và thử lại.'
+        : 'Could not connect. Please check your network and try again.';
+  }
+  if (lower.contains('session') ||
+      lower.contains('jwt') ||
+      lower.contains('refresh_token') ||
+      lower.contains('unauthorized')) {
+    return isVi
+        ? 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.'
+        : 'Your session has expired or is invalid. Please sign in again.';
+  }
+  return fallback;
+}
+
+String mapForgotPasswordAuthError(String raw, {required bool isVi}) =>
+    localizedAuthFailure(
+      raw,
+      isVi: isVi,
+      fallback: isVi
+          ? 'Không thể gửi email khôi phục. Vui lòng thử lại.'
+          : 'Could not send reset email. Please try again.',
+    );

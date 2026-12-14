@@ -58,6 +58,7 @@ class WorkoutSummaryScreen extends ConsumerStatefulWidget {
     this.routeSegments = const [],
     this.lapSplits = const [],
     this.isSynced = false,
+    this.startedAt,
   });
 
   final String sessionId;
@@ -75,6 +76,7 @@ class WorkoutSummaryScreen extends ConsumerStatefulWidget {
   final List<List<LatLng>> routeSegments;
   final List<WorkoutLapSplit> lapSplits;
   final bool isSynced;
+  final DateTime? startedAt;
 
   @override
   ConsumerState<WorkoutSummaryScreen> createState() =>
@@ -155,6 +157,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
         steps: widget.steps,
         useMetricUnits: useMetric,
         currentLang: lang,
+        startedAt: widget.startedAt ?? _findCachedWorkout()?.startedAt,
       );
     } finally {
       _shareSheetActive = false;

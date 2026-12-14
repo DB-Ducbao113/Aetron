@@ -36,6 +36,8 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
   bool _isDeleting = false;
   bool _lastMetricUnits = true;
   bool _scrolled = false;
+  bool _dirty = false;
+  bool _hydrated = false;
 
   bool get _isBusy => _isSaving || _isDeleting;
 
@@ -44,7 +46,9 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
     super.initState();
     _primaryScrollController.addListener(_handleScroll);
     _secondaryScrollController.addListener(_handleScroll);
-    final existing = ref.read(userGoalProvider).valueOrNull;
+    final initial = ref.read(userGoalProvider);
+    _hydrated = initial is AsyncData<UserGoal?>;
+    final existing = initial.valueOrNull;
     _lastMetricUnits =
         ref.read(metricUnitsPreferenceProvider).valueOrNull ?? true;
     if (existing != null) {
@@ -110,6 +114,7 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
       return;
     }
     setState(() {
+      _dirty = true;
       _selectedType = type;
       _selectedPeriod = period;
       _targetValue = _targetFor(type, period, _lastMetricUnits);
@@ -132,6 +137,7 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
     );
     final clamped = clampGoalValue(value, minVal, maxVal);
     setState(() {
+      _dirty = true;
       _targetValue = clamped;
       _draftTargets[(_selectedType, _selectedPeriod)] = clamped;
     });
@@ -146,7 +152,8 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
     required ValueChanged<bool> setFlag,
     required Future<bool> Function() action,
   }) async {
-    if (_isBusy) {
+    final goalState = ref.read(userGoalProvider);
+    if (_isBusy || goalState.isLoading || goalState.hasError) {
       return;
     }
     setState(() => setFlag(true));
@@ -204,6 +211,21 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
         }
       },
     );
+    ref.listen<AsyncValue<UserGoal?>>(userGoalProvider, (_, next) {
+      if (_hydrated || next is! AsyncData<UserGoal?>) return;
+      setState(() {
+        _hydrated = true;
+        final goal = next.value;
+        if (_dirty || goal == null) return;
+        _selectedType = goal.goalType;
+        _selectedPeriod = goal.period;
+        _targetValue = existingGoalDisplayTarget(
+          goal,
+          useMetric: _lastMetricUnits,
+        );
+      });
+    });
+    final goalState = ref.watch(userGoalProvider);
     final colors = context.kinetic;
     final isVi = ref.watch(
       appLanguageProvider.select((lang) => lang == AppLanguage.vi),
@@ -242,7 +264,7 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
       isVi: isVi,
       hasGoal: hasGoal,
       isSaving: _isSaving,
-      isBusy: _isBusy,
+      isBusy: _isBusy || goalState.isLoading || goalState.hasError,
       horizontalPadding: hPad,
       includeHorizontalMargin: !isSplit,
       onSave: _save,
@@ -255,29 +277,49 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
         showBottomScrim: false,
         child: Stack(
           children: [
-            GoalScreenBody(
-              primaryScrollController: _primaryScrollController,
-              secondaryScrollController: _secondaryScrollController,
-              selectedType: _selectedType,
-              selectedPeriod: _selectedPeriod,
-              targetValue: _targetValue,
-              minValue: minVal,
-              maxValue: maxVal,
-              step: stepSizeForGoal(_selectedType),
-              unit: unit,
-              accent: accent,
-              useMetricUnits: useMetricUnits,
-              isVi: isVi,
-              horizontalPadding: hPad,
-              topPadding: headerInset + KineticTokens.spaceSM,
-              compactBottomPadding: compactBottom,
-              splitDock: dock,
-              onTypeChanged: (type) => _selectPair(type, _selectedPeriod),
-              onPeriodChanged: (period) => _selectPair(_selectedType, period),
-              onAdjust: _adjustTarget,
-              onSelectPreset: _updateTarget,
-              onEditDirect: () => _openDirectEditor(isVi),
-            ),
+            if (goalState.hasError)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  hPad,
+                  headerInset + KineticTokens.spaceMD,
+                  hPad,
+                  compactBottom,
+                ),
+                child: KineticStatePanel(
+                  tone: KineticStateTone.error,
+                  language: isVi ? AppLanguage.vi : AppLanguage.en,
+                  title: isVi
+                      ? 'Không thể tải mục tiêu'
+                      : 'Could not load goal',
+                  message: isVi ? 'Vui lòng thử lại.' : 'Please try again.',
+                  onRetry: () =>
+                      unawaited(ref.read(userGoalProvider.notifier).refresh()),
+                ),
+              )
+            else
+              GoalScreenBody(
+                primaryScrollController: _primaryScrollController,
+                secondaryScrollController: _secondaryScrollController,
+                selectedType: _selectedType,
+                selectedPeriod: _selectedPeriod,
+                targetValue: _targetValue,
+                minValue: minVal,
+                maxValue: maxVal,
+                step: stepSizeForGoal(_selectedType),
+                unit: unit,
+                accent: accent,
+                useMetricUnits: useMetricUnits,
+                isVi: isVi,
+                horizontalPadding: hPad,
+                topPadding: headerInset + KineticTokens.spaceSM,
+                compactBottomPadding: compactBottom,
+                splitDock: dock,
+                onTypeChanged: (type) => _selectPair(type, _selectedPeriod),
+                onPeriodChanged: (period) => _selectPair(_selectedType, period),
+                onAdjust: _adjustTarget,
+                onSelectPreset: _updateTarget,
+                onEditDirect: () => _openDirectEditor(isVi),
+              ),
             Positioned(
               top: 0,
               left: 0,
@@ -288,7 +330,9 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
                 scrolled: _scrolled,
                 horizontalPadding: hPad,
                 onBack: () => Navigator.of(context).maybePop(),
-                onDelete: _isBusy ? null : () => unawaited(_delete(isVi)),
+                onDelete: _isBusy || goalState.isLoading || goalState.hasError
+                    ? null
+                    : () => unawaited(_delete(isVi)),
               ),
             ),
             if (!isSplit) Positioned(left: 0, right: 0, bottom: 0, child: dock),

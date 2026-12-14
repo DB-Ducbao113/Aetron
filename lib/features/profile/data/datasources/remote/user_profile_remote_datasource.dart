@@ -67,7 +67,7 @@ class UserProfileRemoteDataSource {
   }
 
   Future<void> updateProfile(UserProfileModel profile) async {
-    await _supabase
+    final updated = await _supabase
         .from(DbTables.userProfiles)
         .update({
           'weight_kg': profile.weightKg,
@@ -77,7 +77,12 @@ class UserProfileRemoteDataSource {
           'avatar_url': avatarStoragePathFromValue(profile.avatarUrl),
           'updated_at': DateTime.now().toIso8601String(),
         })
-        .eq('user_id', profile.userId);
+        .eq('user_id', profile.userId)
+        .select('user_id')
+        .maybeSingle();
+    if (updated == null || updated['user_id'] != profile.userId) {
+      throw StateError('Profile update did not return the requested user row.');
+    }
   }
 
   /// Upload [imageBytes] or [imageFile] to a fresh Supabase Storage object.

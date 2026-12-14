@@ -110,6 +110,7 @@ class StepMotionGate {
   ({MotionDecision decision, bool terminal, String reason})? decisionAt(
     DateTime capture,
   ) {
+    if (experimentalPolicy == null) return _productionDecisions[capture];
     final interval = _experimentalIntervals[capture];
     return interval == null
         ? null
@@ -426,6 +427,24 @@ class StepMotionGate {
   final _uncertainIntervals =
       <({DateTime start, DateTime end, int steps, String reason})>[];
   final _reasonTotals = <MotionDecision, Map<String, int>>{};
+  final _productionDecisions =
+      <DateTime, ({MotionDecision decision, bool terminal, String reason})>{};
+  final _gpsChecks = <DateTime, Object>{};
+  DateTime? _lastReconciledAcceleration;
+
+  void _prunePending(DateTime now) {
+    final cutoff = now.subtract(observationHistory);
+    // Expiry removes recovery eligibility, never the conserved uncertainty.
+    _uncertainIntervals.removeWhere((i) => i.end.isBefore(cutoff));
+    while (_uncertainIntervals.length > maxPendingIntervals) {
+      _uncertainIntervals.removeAt(0);
+    }
+    _productionDecisions.removeWhere((at, _) => at.isBefore(cutoff));
+    while (_productionDecisions.length > maxPendingIntervals) {
+      _productionDecisions.remove(_productionDecisions.keys.first);
+    }
+    _gpsChecks.removeWhere((at, _) => !_productionDecisions.containsKey(at));
+  }
 
   void _countReason(MotionDecision decision, String reason, int steps) {
     if (steps == 0) return;
@@ -438,11 +457,12 @@ class StepMotionGate {
     }
   }
 
-  /// Late GPS support may resolve uncertain observations. Rejected counts are
-  /// never queued, so shaking cannot be revived by later genuine walking.
+  /// Late GPS or a completed startup IMU window may resolve uncertain counts.
+  /// Rejected counts are never queued; IMU cannot revive stationary conflicts.
   void reconcileGpsSupport(
     bool Function(DateTime start, DateTime end) supports, {
     DateTime? now,
+    Object? gpsRevision,
   }) {
     if (experimentalPolicy != null) {
       if (now ?? _lastExperimentalReceipt case final receipt?) {
@@ -450,12 +470,44 @@ class StepMotionGate {
       }
       return;
     }
+    if (now != null) _prunePending(now);
+    final samples = _observations[MotionSensorKind.acceleration];
+    final accelerationAt = samples == null || samples.isEmpty
+        ? null
+        : samples.last.at;
+    final newAcceleration = accelerationAt != _lastReconciledAcceleration;
+    _lastReconciledAcceleration = accelerationAt;
     _uncertainIntervals.removeWhere((interval) {
-      if (!supports(interval.start, interval.end)) return false;
+      final checkGps =
+          gpsRevision == null || _gpsChecks[interval.end] != gpsRevision;
+      final gps = checkGps && supports(interval.start, interval.end);
+      if (gpsRevision != null) _gpsChecks[interval.end] = gpsRevision;
+      final motion =
+          !gps &&
+              now != null &&
+              newAcceleration &&
+              interval.reason == 'insufficient_aligned_motion'
+          ? _completedStartupWindow(interval.start, interval.end, now)
+          : null;
+      if (!gps && motion == null) return false;
+      _productionDecisions[interval.end] = (
+        decision: MotionDecision.accepted,
+        terminal: true,
+        reason: gps ? 'gps_displacement' : motion!.reason,
+      );
+      _gpsChecks.remove(interval.end);
       uncertainSteps -= interval.steps;
       acceptedSteps += interval.steps;
       _countReason(MotionDecision.uncertain, interval.reason, -interval.steps);
-      _countReason(MotionDecision.accepted, 'gps_displacement', interval.steps);
+      _countReason(
+        MotionDecision.accepted,
+        gps ? 'gps_displacement' : motion!.reason,
+        interval.steps,
+      );
+      if (_lastAcceptedStepTime == null ||
+          interval.end.isAfter(_lastAcceptedStepTime!)) {
+        _lastAcceptedStepTime = interval.end;
+      }
       _cadenceSteps += interval.steps;
       _cadenceUs += interval.end.difference(interval.start).inMicroseconds;
       return true;
@@ -487,6 +539,9 @@ class StepMotionGate {
   void clearObservationWindow() {
     _observations.clear();
     _uncertainIntervals.clear();
+    _productionDecisions.clear();
+    _gpsChecks.clear();
+    _lastReconciledAcceleration = null;
     if (experimentalPolicy != null) {
       expiredUncertainSteps += pendingSteps;
       _experimentalIntervals.clear();
@@ -516,6 +571,8 @@ class StepMotionGate {
             _reasonTotals[decision] ?? const {},
           ),
       },
+    if (experimentalPolicy == null)
+      'pending_intervals': _uncertainIntervals.length,
     'accepted_steps': acceptedSteps,
     'rejected_steps': rejectedSteps,
     'uncertain_steps': uncertainSteps,
@@ -579,71 +636,25 @@ class StepMotionGate {
         'gps_displacement',
       );
     } else {
-      // Every part of a delayed batch must have support. No extrapolation from
-      // only the final window into an earlier shaking or missing-sensor span.
-      var windowEnd = end;
-      var decision = MotionDecision.accepted;
-      do {
-        var windowStart = windowEnd.subtract(kActiveBoutTimeout);
-        // A non-multiple delayed batch uses an overlapping first window,
-        // without demanding observations captured before its actual start.
-        if (end.difference(start) >= kActiveBoutTimeout &&
-            windowStart.isBefore(start)) {
-          windowStart = start;
-          windowEnd = start.add(kActiveBoutTimeout);
-        }
-        final accel = _window(
-          MotionSensorKind.acceleration,
-          windowStart,
-          windowEnd,
-        );
-        final gyro = _window(MotionSensorKind.rotation, windowStart, windowEnd);
-        final magnetic = _window(
-          MotionSensorKind.magneticField,
-          windowStart,
-          windowEnd,
-        );
-        // Capture field variation for audit only; uniform fields and treadmill
-        // use make SLAC's indoor magnetic veto unsuitable here.
-        if (magnetic != null) _lastMagneticVariation = _variation(magnetic);
-        final a = accel == null ? null : _rhythm(accel);
-        final r = gyro == null ? null : _rhythm(gyro);
-        if (a != null && a >= 0.5) {
-          // Rhythmic native detections have corroboration, including treadmill
-          // and walking while rotating the handset. Gyro cannot override this.
-        } else if (a != null && a < 0.5 && r != null && r < 0.5) {
-          decision = MotionDecision.rejected;
-          break;
-        } else {
-          decision = MotionDecision.uncertain;
-        }
-        windowEnd = windowStart;
-      } while (windowEnd.isAfter(start));
-      final observedNonGait = decision == MotionDecision.rejected;
-      // A point stationary fix conflicts with rhythmic motion, but cannot
-      // distinguish gait from identically rhythmic shaking.
-      if (stationaryGps && decision == MotionDecision.accepted) {
-        decision = MotionDecision.uncertain;
-      } else if (stationaryGps && decision == MotionDecision.uncertain) {
-        decision = MotionDecision.rejected;
-      }
-      result = MotionValidationResult(decision, switch (decision) {
-        MotionDecision.accepted => 'acceleration_rhythm',
-        MotionDecision.rejected =>
-          observedNonGait
-              ? 'non_gait_acceleration_and_rotation'
-              : 'stationary_without_aligned_motion',
-        MotionDecision.uncertain =>
-          stationaryGps
-              ? 'stationary_gait_conflict'
-              : 'insufficient_aligned_motion',
-      });
+      result = _motionDecision(start, end, stationaryGps);
     }
+
+    _productionDecisions[end] = (
+      decision: result.decision,
+      terminal:
+          result.decision != MotionDecision.uncertain ||
+          result.reason == 'missing_capture_support',
+      reason: result.reason,
+    );
     _countReason(result.decision, result.reason, steps);
     switch (result.decision) {
       case MotionDecision.accepted:
         acceptedSteps += steps;
-        if (steps > 0) _lastAcceptedStepTime = end;
+        if (steps > 0 &&
+            (_lastAcceptedStepTime == null ||
+                end.isAfter(_lastAcceptedStepTime!))) {
+          _lastAcceptedStepTime = end;
+        }
         if (start != null && end.isAfter(start)) {
           _cadenceSteps += steps;
           _cadenceUs += end.difference(start).inMicroseconds;
@@ -656,6 +667,7 @@ class StepMotionGate {
             start != null &&
             end.isAfter(start) &&
             !end.isAfter(receivedAt)) {
+          _lastReconciledAcceleration = null;
           _uncertainIntervals.add((
             start: start,
             end: end,
@@ -664,7 +676,125 @@ class StepMotionGate {
           ));
         }
     }
+    _prunePending(receivedAt);
     return result;
+  }
+
+  MotionValidationResult _motionDecision(
+    DateTime start,
+    DateTime end,
+    bool stationaryGps,
+  ) {
+    // Every part of a delayed batch must have support. No extrapolation from
+    // only the final window into an earlier shaking or missing-sensor span.
+    var windowEnd = end;
+    var decision = MotionDecision.accepted;
+    do {
+      var windowStart = windowEnd.subtract(kActiveBoutTimeout);
+      // A non-multiple delayed batch uses an overlapping first window,
+      // without demanding observations captured before its actual start.
+      if (end.difference(start) >= kActiveBoutTimeout &&
+          windowStart.isBefore(start)) {
+        windowStart = start;
+        windowEnd = start.add(kActiveBoutTimeout);
+      }
+      final accel = _window(
+        MotionSensorKind.acceleration,
+        windowStart,
+        windowEnd,
+      );
+      final gyro = _window(MotionSensorKind.rotation, windowStart, windowEnd);
+      final magnetic = _window(
+        MotionSensorKind.magneticField,
+        windowStart,
+        windowEnd,
+      );
+      // Capture field variation for audit only; uniform fields and treadmill
+      // use make SLAC's indoor magnetic veto unsuitable here.
+      if (magnetic != null) _lastMagneticVariation = _variation(magnetic);
+      final a = accel == null ? null : _rhythm(accel);
+      final r = gyro == null ? null : _rhythm(gyro);
+      if (a != null && a >= 0.5) {
+        // Rhythmic native detections have corroboration, including treadmill
+        // and walking while rotating the handset. Gyro cannot override this.
+      } else if (a != null && a < 0.5 && r != null && r < 0.5) {
+        decision = MotionDecision.rejected;
+        break;
+      } else {
+        decision = MotionDecision.uncertain;
+      }
+      windowEnd = windowStart;
+    } while (windowEnd.isAfter(start));
+    final observedNonGait = decision == MotionDecision.rejected;
+    // A point stationary fix conflicts with rhythmic motion, but cannot
+    // distinguish gait from identically rhythmic shaking.
+    if (stationaryGps && decision == MotionDecision.accepted) {
+      decision = MotionDecision.uncertain;
+    } else if (stationaryGps && decision == MotionDecision.uncertain) {
+      decision = MotionDecision.rejected;
+    }
+    return MotionValidationResult(decision, switch (decision) {
+      MotionDecision.accepted => 'acceleration_rhythm',
+      MotionDecision.rejected =>
+        observedNonGait
+            ? 'non_gait_acceleration_and_rotation'
+            : 'stationary_without_aligned_motion',
+      MotionDecision.uncertain =>
+        stationaryGps
+            ? 'stationary_gait_conflict'
+            : 'insufficient_aligned_motion',
+    });
+  }
+
+  MotionValidationResult? _completedStartupWindow(
+    DateTime start,
+    DateTime end,
+    DateTime now,
+  ) {
+    final samples = _observations[MotionSensorKind.acceleration];
+    if (samples == null || samples.isEmpty) return null;
+    final intersection = samples
+        .where((s) => !s.at.isBefore(start) && !s.at.isAfter(end))
+        .map((s) => s.value)
+        .toList();
+    if (intersection.length < 3 || !_hasDynamicEnergy(intersection)) {
+      return null;
+    }
+    final first = samples.first.at;
+    // Only the first contiguous acquisition window can complete a short batch.
+    // Never borrow a later walking bout to corroborate an earlier interval.
+    if (first.difference(start) > const Duration(milliseconds: 250) ||
+        !end.isAfter(first) ||
+        end.difference(first) >= kActiveBoutTimeout) {
+      return null;
+    }
+    final windowStart = first.isAfter(start) ? start : first;
+    final windowEnd = windowStart.add(kActiveBoutTimeout);
+    if (windowEnd.isAfter(now)) return null;
+    final accel = _window(
+      MotionSensorKind.acceleration,
+      windowStart,
+      windowEnd,
+    );
+    if (accel == null) return null;
+    // Startup corroboration must persist through both halves. A rhythmic
+    // prefix must not normalize a later quiet/noisy suffix into gait. This is
+    // an application consistency veto using the existing 0.5 rhythm cutoff;
+    // the full window above still requires 35 samples and 250 ms continuity.
+    final peak = _rhythmPeak(accel);
+    if (peak.score < 0.5) return null;
+    final midpoint = windowStart.add(kActiveBoutTimeout ~/ 2);
+    for (final bounds in [(windowStart, midpoint), (midpoint, windowEnd)]) {
+      final half = samples
+          .where((s) => !s.at.isBefore(bounds.$1) && !s.at.isAfter(bounds.$2))
+          .toList();
+      if (half.length < 3 ||
+          _lagCorrelation(half.map((s) => s.value).toList(), peak.lag) < 0.5) {
+        return null;
+      }
+    }
+    final decision = _motionDecision(windowStart, windowEnd, false);
+    return decision.decision == MotionDecision.accepted ? decision : null;
   }
 
   double? _lastMagneticVariation;
@@ -752,30 +882,56 @@ class StepMotionGate {
     return best;
   }
 
-  static double _rhythm(List<double> values) {
-    final mean = values.reduce((a, b) => a + b) / values.length;
-    var best = 0.0;
+  static double _rhythm(List<double> values) => _rhythmPeak(values).score;
+
+  static ({int lag, double score}) _rhythmPeak(List<double> values) {
+    var best = (lag: 0, score: 0.0);
+    if (!_hasDynamicEnergy(values)) return best;
     // Normalized autocorrelation, without creating a step event. Existing gait
     // band: 0.65–4.5 Hz. Magnitude can contain the second gait harmonic.
     final sampleRate =
         (values.length - 1) / (kActiveBoutTimeout.inMilliseconds / 1000);
+    final mean = values.reduce((a, b) => a + b) / values.length;
     for (
       var lag = (sampleRate / 4.5).ceil();
       lag <= (sampleRate / 0.65).floor() && lag < values.length ~/ 2;
       lag++
     ) {
-      var cross = 0.0, left = 0.0, right = 0.0;
-      for (var i = lag; i < values.length; i++) {
-        final a = values[i] - mean, b = values[i - lag] - mean;
-        cross += a * b;
-        left += a * a;
-        right += b * b;
-      }
-      if (left > 0 && right > 0) {
-        best = math.max(best, cross / math.sqrt(left * right));
-      }
+      final score = _lagCorrelation(values, lag, mean: mean);
+      if (score.isNaN) return (lag: lag, score: score);
+      if (score > best.score) best = (lag: lag, score: score);
     }
     return best;
+  }
+
+  static bool _hasDynamicEnergy(List<double> values) {
+    if (values.length < 3) return false;
+    var minimum = values.first, maximum = values.first;
+    for (final v in values) {
+      minimum = math.min(minimum, v);
+      maximum = math.max(maximum, v);
+    }
+    // IEEE-754 roundoff guard, not a calibrated motion threshold.
+    final roundoff =
+        math.max(minimum.abs(), maximum.abs()) *
+        values.length *
+        2.220446049250313e-16;
+    return maximum - minimum > roundoff;
+  }
+
+  static double _lagCorrelation(List<double> values, int lag, {double? mean}) {
+    if (lag <= 0 || lag >= values.length || !_hasDynamicEnergy(values)) {
+      return 0;
+    }
+    mean ??= values.reduce((a, b) => a + b) / values.length;
+    var cross = 0.0, left = 0.0, right = 0.0;
+    for (var i = lag; i < values.length; i++) {
+      final a = values[i] - mean, b = values[i - lag] - mean;
+      cross += a * b;
+      left += a * a;
+      right += b * b;
+    }
+    return left > 0 && right > 0 ? cross / math.sqrt(left * right) : 0;
   }
 
   /// Minimum consecutive rhythmic steps required to confirm locomotion from rest.

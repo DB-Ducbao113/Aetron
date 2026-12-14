@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
@@ -11,6 +12,7 @@ class StreakData {
 }
 
 final streakProvider = Provider<StreakData>((ref) {
+  final today = ref.watch(localDateProvider);
   final workouts = WorkoutEligibility.credited(
     ref.watch(workoutListProvider).valueOrNull ?? [],
   );
@@ -25,8 +27,7 @@ final streakProvider = Provider<StreakData>((ref) {
           .toList()
         ..sort((a, b) => b.compareTo(a));
 
-  final today = DateTimeHelper.localDateOnly(DateTime.now());
-  final yesterday = today.subtract(const Duration(days: 1));
+  final yesterday = DateTime(today.year, today.month, today.day - 1);
 
   int current = 0;
   if (workoutDays.isNotEmpty &&
@@ -35,7 +36,7 @@ final streakProvider = Provider<StreakData>((ref) {
     for (final day in workoutDays) {
       if (day == check) {
         current++;
-        check = check.subtract(const Duration(days: 1));
+        check = DateTime(check.year, check.month, check.day - 1);
       } else if (day.isBefore(check)) {
         break;
       }
@@ -46,7 +47,15 @@ final streakProvider = Provider<StreakData>((ref) {
   int temp = 1;
   final sorted = workoutDays.toList()..sort();
   for (var i = 1; i < sorted.length; i++) {
-    final diff = sorted[i].difference(sorted[i - 1]).inDays;
+    final diff = DateTime.utc(sorted[i].year, sorted[i].month, sorted[i].day)
+        .difference(
+          DateTime.utc(
+            sorted[i - 1].year,
+            sorted[i - 1].month,
+            sorted[i - 1].day,
+          ),
+        )
+        .inDays;
     if (diff == 1) {
       temp++;
       if (temp > longest) longest = temp;

@@ -169,14 +169,19 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     );
   }
 
-  void _advanceGuidedDuration(int nextDuration) {
+  void _advanceGuidedDuration(
+    WorkoutSessionState? previous,
+    WorkoutSessionState next,
+  ) {
+    final nextDuration = next.durationSeconds;
     final program = widget.guidedProgram;
     final active =
         nextDuration > _lastHandledDuration &&
         canAdvanceGuidedStep(
           program: program,
           isCompleted: _isGuidedProgramCompleted,
-          status: ref.read(workoutSessionProvider).status,
+          status: next.status,
+          previousStatus: previous?.status,
           isPreparing: _preflight.isPreparing,
         );
     if (!active) {
@@ -278,9 +283,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       );
     }
     ref.listen<WorkoutSessionState>(workoutSessionProvider, _onSessionChanged);
-    ref.listen<int>(
-      workoutSessionProvider.select((s) => s.durationSeconds),
-      (_, next) => _advanceGuidedDuration(next),
+    ref.listen<WorkoutSessionState>(
+      workoutSessionProvider,
+      _advanceGuidedDuration,
     );
     final useMetric =
         ref.watch(metricUnitsPreferenceProvider).valueOrNull ?? true;

@@ -102,6 +102,7 @@ final workoutSessionProvider =
     >((ref) {
       final notifier = WorkoutSessionNotifier(ref);
       ref.listen<IodState>(iodControllerProvider, (previous, next) {
+        notifier._observeIodSession(next);
         if (previous?.latestSnapshot != next.latestSnapshot) {
           notifier._ingestIodEnvironmentSample(next);
         }
@@ -120,6 +121,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   set _processingState(WorkoutSessionState next) => _commitSessionState(next);
 
   final Ref _ref;
+  IodController? _iodController;
+  String? _observedIodSessionId;
   final WorkoutRecordingCoordinator _recordingCoordinator;
   final WorkoutTrackingEngine _trackingEngine = const WorkoutTrackingEngine();
   RecordGpsFilterPort _gpsSmoothingService = GpsSmoothingService();
@@ -254,6 +257,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         queue: () => _lifecycleRuntime.persistence,
         pauseSaved: () => _lifecycleRuntime.pauseCheckpointSaved,
         prepareSnapshot: _prepareCheckpointSnapshot,
+        captureEvidence: _recordingCoordinator.captureCheckpointEvidence,
         repository: () => _ref.read(workoutRepositoryProvider),
         markPauseSaved: () => _lifecycleRuntime.pauseCheckpointSaved = true,
       );
@@ -531,6 +535,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           recordingSource: 'gps',
         ),
       ) {
+    _observeIodSession(_ref.read(iodControllerProvider));
     addListener((next) {
       _fieldTrial.observe(next);
       final lane = next.status == RecordingState.active
@@ -646,6 +651,71 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   Future<void> stopWorkout() => _sessionFeature.stopWorkout();
 
+  Future<void> discardWorkout() async {
+    final sessionId = state.sessionId;
+    if (sessionId == null) return;
+    if (_lifecycleRuntime.isStopping) {
+      throw StateError('Recording is already stopping');
+    }
+    final owner =
+        _lifecycleRuntime.recordingOwnerId ??
+        _ref.read(currentUserIdProvider) ??
+        'local_user';
+    if ((_ref.read(currentUserIdProvider) ?? 'local_user') != owner) {
+      throw StateError('Recording owner changed before discard');
+    }
+    _lifecycleRuntime.isStopping = true;
+    _lifecycleRuntime.persistence.seal();
+    _subscriptions.invalidateAcquisition();
+    _processingState = state.copyWith(status: RecordingState.stopping);
+    try {
+      await _lifecycleRuntime.pauseOperation;
+      await _shutdownTrackingInfrastructure();
+      _stopOwnedMotionSession(sessionId);
+      await _endLiveActivity(state);
+      await _lifecycleRuntime.persistence.drained;
+      await _recordingCoordinator.drainLocalWrites();
+      _recordingCoordinator.dispose();
+      if ((_ref.read(currentUserIdProvider) ?? 'local_user') != owner) {
+        throw StateError('Recording owner changed during discard');
+      }
+      await _ref.read(workoutRepositoryProvider).deleteSession(sessionId);
+      LocalDB.unregisterRecording(sessionId);
+      RiverpodRecordSessionStore(
+        _ref,
+        _recordingCoordinator,
+      ).invalidateHistory();
+      if (mounted) {
+        _processingState = WorkoutSessionState(
+          status: RecordingState.idle,
+          activityType: state.activityType,
+          trackingMode: state.trackingMode,
+        );
+      }
+      _lifecycleRuntime.recordingKeepAlive?.close();
+      _lifecycleRuntime.recordingKeepAlive = null;
+    } catch (_) {
+      if (mounted) {
+        _processingState = state.copyWith(status: RecordingState.error);
+      }
+      rethrow;
+    } finally {
+      _lifecycleRuntime.isStopping = false;
+    }
+  }
+
+  void _observeIodSession(IodState iod) {
+    _iodController = _ref.read(iodControllerProvider.notifier);
+    _observedIodSessionId = iod.isRecording ? iod.sessionId : null;
+  }
+
+  void _stopOwnedMotionSession(String sessionId) {
+    final controller = _iodController;
+    if (_observedIodSessionId == sessionId && controller?.mounted == true) {
+      controller!.stopSession();
+    }
+  }
+
   List<WorkoutLapSplit> _captureLapSplits(double totalDistanceMeters) =>
       _lapTracker.capture(
         totalDistanceMeters: totalDistanceMeters,
@@ -663,6 +733,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     existingSplits: state.lapSplits,
   );
 
+  bool _liveCaloriesPartial = false;
+  bool _liveCaloriesLessThanOne = false;
+
   ({int value, bool available}) _computeCalories({
     double? distanceMeters,
     int? durationSec,
@@ -675,6 +748,27 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       elapsedActiveUs: _stopwatch.elapsedMicroseconds,
       manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
     );
+    if (calculator is StandardRecordCalorieCalculator) {
+      final result = calculator.calculateDisclosure(
+        profile: profile,
+        activityType: state.activityType,
+        distanceMeters: distanceMeters ?? state.distanceMeters,
+        durationSec: durationSec ?? state.durationSeconds,
+        movingDurationSec: state.movingTimeSeconds,
+        previousCalories: state.caloriesBurned,
+        coverage: coverage,
+        requiresGpsTracking: _requiresGpsTracking(state.activityType),
+        hasDistanceLedger: _distanceLedger != null,
+        weightProvenance: _athlete.weightProvenance,
+        stepDistanceMeters: state.stepDistanceMeters,
+        gpsDistanceMeters: state.gpsDistanceMeters,
+      );
+      _liveCaloriesPartial = result.partial;
+      _liveCaloriesLessThanOne = result.lessThanOne;
+      return (value: result.value, available: result.available);
+    }
+    _liveCaloriesPartial = false;
+    _liveCaloriesLessThanOne = false;
     if (calculator is RecordCalorieEvidenceCalculator) {
       return calculator.calculate(
         profile: profile,
@@ -703,7 +797,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     );
   }
 
-  void _syncLiveActivityState() => _liveActivityPublisher.sync(state);
+  void _syncLiveActivityState() => _liveActivityPublisher.sync(
+    state,
+    caloriesPartial: _liveCaloriesPartial,
+    caloriesLessThanOne: _liveCaloriesLessThanOne,
+  );
 
   Future<void> _endLiveActivity(WorkoutSessionState finalState) =>
       _liveActivityPublisher.end(finalState);
@@ -759,6 +857,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   );
 
   void _resetRuntimeTrackingState() {
+    _liveCaloriesPartial = false;
+    _liveCaloriesLessThanOne = false;
     _fieldTrial.reset();
     _lifecycleRuntime.resetForStart();
     _lastRouteSnapshotTime = null;
@@ -862,6 +962,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _pauseStopwatch.stop();
     _timers.cancelAll();
     _subscriptions.dispose();
+    if (sessionId != null) {
+      _stopOwnedMotionSession(sessionId);
+      unawaited(
+        _endLiveActivity(state).catchError((Object error) {
+          debugPrint('[Workout] Live Activity disposal: $error');
+        }),
+      );
+    }
     unawaited(_environmentController.stop());
     _recordingCoordinator.dispose();
     super.dispose();

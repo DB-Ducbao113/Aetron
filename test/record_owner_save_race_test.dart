@@ -109,6 +109,15 @@ class _RecordingRepository implements WorkoutRepository {
 }
 
 class _NoStorageCoordinator implements WorkoutRecordingCoordinator {
+  @override
+  Future<Map<String, dynamic>> captureCheckpointEvidence() async => {
+    'version': 1,
+    'gps_max_local_id': 0,
+    'step_max_local_id': 0,
+    'gps': <List<Object?>>[],
+    'steps': <List<Object?>>[],
+  };
+
   bool finalizationSucceeds = false;
   final events = <String>[];
   Completer<void>? drainBlocker;

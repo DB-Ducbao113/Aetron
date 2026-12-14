@@ -82,12 +82,18 @@ final class WorkoutLiveActivityManager {
 
   private func resolveActiveActivity() -> Activity<WorkoutLiveActivityAttributes>? {
     if let current = self.activity,
-       current.activityState == .active || current.activityState == .stale {
+       isUsable(current) {
       return current
     }
     return Activity<WorkoutLiveActivityAttributes>.activities.first(where: {
-      $0.activityState == .active || $0.activityState == .stale
+      isUsable($0)
     })
+  }
+
+  private func isUsable(_ activity: Activity<WorkoutLiveActivityAttributes>) -> Bool {
+    if activity.activityState == .active { return true }
+    if #available(iOS 16.2, *) { return activity.activityState == .stale }
+    return false
   }
 
   private func update(
@@ -117,6 +123,9 @@ final class WorkoutLiveActivityManager {
       distanceMeters: doubleValue(payload["distanceMeters"]),
       avgSpeedKmh: doubleValue(payload["avgSpeedKmh"]),
       caloriesBurned: intValue(payload["caloriesBurned"]),
+      caloriesAvailable: boolValue(payload["caloriesAvailable"], fallback: false),
+      caloriesPartial: boolValue(payload["caloriesPartial"], fallback: false),
+      caloriesLessThanOne: boolValue(payload["caloriesLessThanOne"], fallback: false),
       useMetricUnits: boolValue(payload["useMetricUnits"], fallback: true),
       languageCode: stringValue(payload["languageCode"], fallback: "vi"),
       updatedAt: Date()

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/features/workout/data/models/workout_session_model.dart';
@@ -28,6 +29,29 @@ class WorkoutRemoteDataSource {
 
   WorkoutRemoteDataSource(this._supabase);
 
+  static final _writeTails = Expando<Future<void>>();
+  static final _deleted = Expando<Set<String>>();
+  Set<String> get _tombstones => _deleted[_supabase] ??= <String>{};
+  String _key(String owner, String id) => '$owner:$id';
+
+  Future<void> _serializeWrite(Future<void> Function() write) {
+    final next = (_writeTails[_supabase] ?? Future<void>.value()).then(
+      (_) => write(),
+    );
+    _writeTails[_supabase] = next.then<void>(
+      (_) {},
+      onError: (Object e, StackTrace s) {},
+    );
+    return next;
+  }
+
+  void _requireWritable(String owner, String id) {
+    _requireOwner(owner);
+    if (_tombstones.contains(_key(owner, id))) {
+      throw StateError('Workout was deleted');
+    }
+  }
+
   String _requireOwner([String? expected]) {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null || (expected != null && expected != userId)) {
@@ -43,8 +67,8 @@ class WorkoutRemoteDataSource {
     required String mode,
     required DateTime startedAt,
     required DateTime createdAt,
-  }) async {
-    _requireOwner(userId);
+  }) => _serializeWrite(() async {
+    _requireWritable(userId, id);
     await _supabase.from(DbTables.workoutSessions).upsert({
       'id': id,
       'user_id': userId,
@@ -57,11 +81,11 @@ class WorkoutRemoteDataSource {
       'metrics_version': kClientMetricsVersion,
     });
     _requireOwner(userId);
-  }
+  });
 
   /// Saves the complete session to the cloud database
-  Future<void> saveSession(WorkoutSession session) async {
-    _requireOwner(session.userId);
+  Future<void> saveSession(WorkoutSession session) => _serializeWrite(() async {
+    _requireWritable(session.userId, session.id);
     final model = WorkoutSessionModel.fromEntity(session);
     final payload = model.toJson()
       ..remove('gps_analysis')
@@ -84,7 +108,7 @@ class WorkoutRemoteDataSource {
       'metrics_version': kClientMetricsVersion,
     });
     _requireOwner(session.userId);
-  }
+  });
 
   /// Immutable-in-meaning final client result, separate from server audit.
   /// This is an unverified client claim, not proof of exact server replay.
@@ -346,23 +370,27 @@ class WorkoutRemoteDataSource {
   }
 
   /// Delete workout from Supabase
-  Future<void> deleteSession(String id) async {
-    try {
-      final userId = _requireOwner();
-      await _supabase
-          .from(DbTables.workoutSessions)
-          .delete()
-          .eq('id', id)
-          .eq('user_id', userId);
-      _requireOwner(userId);
-    } catch (e) {
-      debugPrint('[WorkoutRemoteDataSource] deleteSession error: $e');
-      rethrow;
-    }
+  Future<void> deleteSession(String id) {
+    final userId = _requireOwner();
+    _tombstones.add(_key(userId, id));
+    return _serializeWrite(() async {
+      try {
+        _requireOwner(userId);
+        await _supabase
+            .from(DbTables.workoutSessions)
+            .delete()
+            .eq('id', id)
+            .eq('user_id', userId);
+        _requireOwner(userId);
+      } catch (e) {
+        debugPrint('[WorkoutRemoteDataSource] deleteSession error: $e');
+        rethrow;
+      }
+    });
   }
 
   /// Delete all workouts for a user from Supabase
-  Future<void> deleteAllSessions(String userId) async {
+  Future<void> deleteAllSessions(String userId) => _serializeWrite(() async {
     try {
       _requireOwner(userId);
       await _supabase
@@ -374,7 +402,7 @@ class WorkoutRemoteDataSource {
       debugPrint('[WorkoutRemoteDataSource] deleteAllSessions error: $e');
       rethrow;
     }
-  }
+  });
 }
 
 List<dynamic> _decodeRouteSafely(String encoded) {

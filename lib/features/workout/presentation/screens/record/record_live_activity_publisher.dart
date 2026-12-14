@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'dart:async';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
@@ -7,16 +9,32 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class RecordLiveActivityPublisher {
-  const RecordLiveActivityPublisher(this._ref);
+  RecordLiveActivityPublisher(this._ref);
 
   final Ref _ref;
+  static RecordLiveActivityPublisher? _owner;
+  IosLiveActivityService? _service;
+  bool _useMetricUnits = true;
+  String _languageCode = 'vi';
+  bool _lastPartial = false;
+  bool _lastLessThanOne = false;
 
-  void sync(WorkoutSessionState state) {
+  void sync(
+    WorkoutSessionState state, {
+    bool caloriesPartial = false,
+    bool caloriesLessThanOne = false,
+  }) {
+    _owner = this;
+    _lastPartial = caloriesPartial;
+    _lastLessThanOne = caloriesLessThanOne;
     final liveActivity = _ref.read(iosLiveActivityServiceProvider);
     if (!liveActivity.isSupportedPlatform) return;
     final useMetricUnits =
         _ref.read(metricUnitsPreferenceProvider).value ?? true;
     final lang = _ref.read(appLanguageProvider);
+    _service = liveActivity;
+    _useMetricUnits = useMetricUnits;
+    _languageCode = lang.name;
     final effectiveStatus = state.isAutoPaused ? 'paused' : state.status.name;
     unawaited(
       liveActivity.syncWorkout(
@@ -27,6 +45,9 @@ class RecordLiveActivityPublisher {
         distanceMeters: state.distanceMeters,
         avgSpeedKmh: state.avgSpeedKmh,
         caloriesBurned: state.caloriesBurned,
+        caloriesAvailable: state.liveCaloriesAvailable == true,
+        caloriesPartial: caloriesPartial,
+        caloriesLessThanOne: caloriesLessThanOne,
         useMetricUnits: useMetricUnits,
         languageCode: lang.name,
       ),
@@ -34,11 +55,19 @@ class RecordLiveActivityPublisher {
   }
 
   Future<void> end(WorkoutSessionState state) {
-    final liveActivity = _ref.read(iosLiveActivityServiceProvider);
-    if (!liveActivity.isSupportedPlatform) return Future<void>.value();
-    final useMetricUnits =
-        _ref.read(metricUnitsPreferenceProvider).value ?? true;
-    final lang = _ref.read(appLanguageProvider);
+    if (!identical(_owner, this)) return Future<void>.value();
+    _owner = null;
+    final coverage = ScientificResultMetadata.resolveCoverage(
+      state.finalRouteMatchMetricsJson,
+      storedDurationSec: state.durationSeconds,
+      storedMovingTimeSec: state.movingTimeSeconds,
+      activityType: state.activityType,
+      canonicalDistanceKm: state.distanceMeters / 1000,
+    ).coverage;
+    final liveActivity = _service;
+    if (liveActivity == null || !liveActivity.isSupportedPlatform) {
+      return Future<void>.value();
+    }
     return liveActivity.endWorkout(
       activityType: state.activityType,
       trackingMode: state.trackingMode,
@@ -46,8 +75,18 @@ class RecordLiveActivityPublisher {
       distanceMeters: state.distanceMeters,
       avgSpeedKmh: state.avgSpeedKmh,
       caloriesBurned: state.caloriesBurned,
-      useMetricUnits: useMetricUnits,
-      languageCode: lang.name,
+      caloriesAvailable: state.liveCaloriesAvailable == true,
+      caloriesPartial: coverage == null
+          ? _lastPartial
+          : coverage.metricAvailability.calories ==
+                MetricAvailabilityStatus.partialEstimate,
+      caloriesLessThanOne: coverage == null
+          ? _lastLessThanOne
+          : state.liveCaloriesAvailable == true &&
+                state.caloriesBurned == 0 &&
+                (coverage.metValueUsed ?? 0) > 0,
+      useMetricUnits: _useMetricUnits,
+      languageCode: _languageCode,
     );
   }
 }

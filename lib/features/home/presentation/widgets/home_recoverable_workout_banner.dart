@@ -106,6 +106,10 @@ class _HomeRecoverableWorkoutBannerState
           ScientificResultMetadata.decode(widget.session.routeMatchMetricsJson)
             ..remove('recording_checkpoint')
             ..['recording_recovered'] = true
+            ..putIfAbsent(
+              'raw_evidence_cutoff',
+              () => widget.session.endedAt.toUtc().toIso8601String(),
+            )
             ..['scientific_result_version'] = 1;
       final recovered = widget.session.copyWith(
         routeMatchMetricsJson: jsonEncode(metadata),

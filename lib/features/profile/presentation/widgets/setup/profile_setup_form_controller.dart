@@ -20,6 +20,7 @@ class ProfileSetupFieldBundle {
   final TextEditingController heightFeet;
   final TextEditingController heightInches;
   final TextEditingController age;
+  String? _initialAge;
 
   final FocusNode displayNameFocus = FocusNode();
   final FocusNode weightFocus = FocusNode();
@@ -64,6 +65,7 @@ class ProfileSetupFieldBundle {
   void populate(UserProfile? profile, bool useMetricUnits) {
     if (profile == null) {
       _clearBiometrics();
+      _initialAge = null;
       return;
     }
     final displayWeight = _resolveDisplayWeight(profile, useMetricUnits);
@@ -82,6 +84,7 @@ class ProfileSetupFieldBundle {
     heightInches.text = hasImperial ? '$inches' : '';
     final validAge = profile.age >= 10 && profile.age <= 120;
     age.text = validAge ? '${profile.age}' : '';
+    _initialAge = age.text;
   }
 
   void _convertWeightField({required bool toMetric}) {
@@ -168,7 +171,12 @@ class ProfileSetupFieldBundle {
         ? enteredWeight
         : convertWeightValue(enteredWeight, toMetric: true);
     final invalidHeight =
-        heightCm == null || !heightCm.isFinite || heightCm <= 0;
+        heightCm == null ||
+        !heightCm.isFinite ||
+        heightCm < 100 ||
+        heightCm > 250 ||
+        (!useMetricUnits &&
+            validateImperialHeight(cleanFeet, cleanInches, false) != null);
     final invalidWeight =
         weightKg == null || !weightKg.isFinite || weightKg <= 0;
     final invalidAge = parsedAge < 10 || parsedAge > 120;
@@ -181,7 +189,10 @@ class ProfileSetupFieldBundle {
       userId: user.id,
       weightKg: weightKg,
       heightCm: heightCm,
-      dateOfBirth: approximateDateOfBirth(parsedAge),
+      dateOfBirth:
+          existing?.dateOfBirth != null && age.text.trim() == _initialAge
+          ? existing!.dateOfBirth
+          : approximateDateOfBirth(parsedAge),
       legacyAge: parsedAge,
       gender: normalizeSetupGender(gender),
       createdAt: existing?.createdAt ?? now,

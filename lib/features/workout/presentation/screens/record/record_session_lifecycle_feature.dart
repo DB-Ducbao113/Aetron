@@ -478,6 +478,7 @@ final class RecordSessionLifecycleFeature {
               _motionTimeline.resumedAt ?? _processingState.startedAt!,
             )) {
           _stepMotionGate.observe(sample);
+          _refreshDefaultMotion();
         }
       });
     }
@@ -574,12 +575,12 @@ final class RecordSessionLifecycleFeature {
     _gpsEvidence.resetStreamingProcessor();
     _gpsFilter().reset();
     _gpsTimeline.receivedAt(_now());
-    if (requiresGpsTracking(_processingState.activityType)) {
-      unawaited(_acquisition.startGps(_processingState.activityType));
-    }
     _motionTimeline.markResumed(_now());
     _oakTimeline.clear();
     _processingState = _sessionLifecycle.resume(_processingState);
+    if (requiresGpsTracking(_processingState.activityType)) {
+      unawaited(_acquisition.startGps(_processingState.activityType));
+    }
     // The ledger must open the active epoch before its duration clock runs.
     _pauseStopwatch.stop();
     _stopwatch.start();
@@ -628,7 +629,14 @@ final class RecordSessionLifecycleFeature {
           lapSplits: finalSplits,
         ),
       );
-      _lifecycleRuntime.stopRequestedAt = _now();
+      final wallTime = _now();
+      final monotonicEnd = _processingState.startedAt?.add(
+        _stopwatch.elapsed + _pauseStopwatch.elapsed,
+      );
+      _lifecycleRuntime.stopRequestedAt =
+          monotonicEnd != null && wallTime.isBefore(monotonicEnd)
+          ? monotonicEnd
+          : wallTime;
       _lifecycleRuntime.frozenCoverageSnapshot = _motionAccounting
           .buildSnapshot(
             elapsedActiveUs: _stopwatch.elapsedMicroseconds,

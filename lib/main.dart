@@ -79,14 +79,18 @@ void main() async {
       _logStartup('[Startup] local db initialized');
     }
 
+    final container = ProviderContainer();
     await NotificationService.instance.initialize(
-      onNavigate: navigateFromNotification,
+      onNavigate: (payload) =>
+          navigateFromNotification(payload, container: container),
     );
     await NotificationStateStore.instance.init();
     _logStartup('[Startup] notification service & state store initialized');
 
     await NativeLiquidGlass.initialize();
-    runApp(const ProviderScope(child: MyApp()));
+    runApp(
+      UncontrolledProviderScope(container: container, child: const MyApp()),
+    );
     _logStartup('[Startup] runApp');
   } catch (error) {
     runApp(_StartupErrorApp(message: error.toString()));

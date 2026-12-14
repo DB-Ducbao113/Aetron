@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/app/notification_navigation.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
@@ -58,11 +63,13 @@ class MyApp extends ConsumerWidget {
                   : Brightness.dark,
               systemNavigationBarContrastEnforced: false,
             ),
-            child: child ?? const SizedBox.shrink(),
+            child: NotificationLifecycleObserver(
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         );
       },
-      home: const NotificationLifecycleObserver(child: AuthWrapper()),
+      home: const AuthWrapper(),
       routes: {
         AppRouteNames.auth: (_) => const AuthWrapper(),
         AppRouteNames.login: (_) => const LoginScreen(),
@@ -93,6 +100,7 @@ class NotificationLifecycleObserver extends ConsumerStatefulWidget {
 class _NotificationLifecycleObserverState
     extends ConsumerState<NotificationLifecycleObserver>
     with WidgetsBindingObserver {
+  int _refreshEpoch = 0;
   @override
   void initState() {
     super.initState();
@@ -111,9 +119,16 @@ class _NotificationLifecycleObserverState
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      _refreshNotificationSchedules();
+      unawaited(_refreshOnResume());
       unawaited(_syncWorkoutEvidenceOnResume());
     }
+  }
+
+  Future<void> _refreshOnResume() async {
+    await NotificationService.instance.refreshLocalTimezone();
+    if (!mounted) return;
+    ref.read(localDateProvider.notifier).refresh();
+    await _refreshNotificationSchedules();
   }
 
   Future<void> _syncWorkoutEvidenceOnResume() async {
@@ -126,19 +141,42 @@ class _NotificationLifecycleObserverState
   }
 
   Future<void> _refreshNotificationSchedules() async {
+    final epoch = ++_refreshEpoch;
     try {
+      final auth = ref.read(supabaseClientProvider).auth;
+      final userId = auth.currentSession?.user.id;
+      if (userId == null) {
+        await NotificationScheduler.invalidateAndCancelForAuthChange();
+        return;
+      }
       final settings = await ref.read(notificationSettingsProvider.future);
+      if (!mounted ||
+          epoch != _refreshEpoch ||
+          auth.currentSession?.user.id != userId) {
+        return;
+      }
       final osAllowed = await NotificationService.instance
           .areNotificationsAllowed();
-      if (!mounted) return;
+      if (!mounted ||
+          epoch != _refreshEpoch ||
+          auth.currentSession?.user.id != userId) {
+        return;
+      }
 
       final lang = ref.read(appLanguageProvider);
-      final workouts = ref.read(workoutListProvider).valueOrNull ?? [];
+      final workoutState = ref.read(workoutListProvider);
+      final hasLoadedWorkouts =
+          !workoutState.isLoading &&
+          !workoutState.hasError &&
+          workoutState.hasValue;
+      final workouts = workoutState.valueOrNull ?? [];
       final activeGoal = ref.read(userGoalProvider).valueOrNull;
       final streak = ref.read(streakProvider).currentStreak;
       final useMetric = ref.read(metricUnitsPreferenceProvider).value ?? true;
 
       await NotificationScheduler.refreshSchedules(
+        userId: userId,
+        isAuthenticated: true,
         notificationsEnabled: settings.notificationsEnabled && osAllowed,
         workoutRemindersEnabled: settings.workoutRemindersEnabled,
         morningReminderTime: settings.morningTime,
@@ -153,15 +191,44 @@ class _NotificationLifecycleObserverState
         quietHoursEnd: settings.quietHoursEnd,
         lang: lang,
         workouts: workouts,
+        hasLoadedWorkouts: hasLoadedWorkouts,
         activeGoal: activeGoal,
         currentStreak: streak,
         useMetricUnits: useMetric,
       );
-    } catch (_) {}
+    } catch (_) {
+      if (mounted && epoch == _refreshEpoch) {
+        await NotificationScheduler.invalidateAndCancelForAuthChange();
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<AsyncValue<AuthState>>(authStateChangesProvider, (
+      previous,
+      next,
+    ) {
+      ++_refreshEpoch;
+      final event = next.valueOrNull;
+      if (event == null ||
+          event.session?.user.id != previous?.valueOrNull?.session?.user.id) {
+        unawaited(NotificationScheduler.invalidateAndCancelForAuthChange());
+      }
+      if (event == null) return;
+      if (event.event == AuthChangeEvent.signedOut) {
+        clearPendingNotificationDestination(
+          ProviderScope.containerOf(context, listen: false),
+        );
+      }
+      unawaited(_refreshNotificationSchedules());
+    });
+    ref.listen(workoutListProvider, (_, next) {
+      unawaited(_refreshNotificationSchedules());
+    });
+    ref.listen(userGoalProvider, (_, next) {
+      unawaited(_refreshNotificationSchedules());
+    });
     return widget.child;
   }
 }

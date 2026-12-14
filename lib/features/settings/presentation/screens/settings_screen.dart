@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
@@ -120,14 +121,25 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     ref.invalidate(notificationSettingsProvider);
 
     final lang = ref.read(appLanguageProvider);
-    final workouts = ref.read(workoutListProvider).valueOrNull ?? [];
+    final workoutState = ref.read(workoutListProvider);
+    final workouts = workoutState.valueOrNull ?? const [];
     final activeGoal = ref.read(userGoalProvider).valueOrNull;
     final streak = ref.read(streakProvider).currentStreak;
     final useMetric = _useMetricUnits;
 
     final settings = _preferences.notificationSettings(value);
+    String? userId;
+    var isAuthenticated = false;
+    try {
+      userId = ref.read(currentUserIdProvider);
+      isAuthenticated = userId != null && userId.isNotEmpty;
+    } catch (_) {
+      userId = null;
+    }
 
     NotificationScheduler.refreshSchedules(
+      userId: userId,
+      isAuthenticated: isAuthenticated,
       notificationsEnabled: value,
       workoutRemindersEnabled: settings.workoutRemindersEnabled,
       morningReminderTime: settings.morningTime,
@@ -142,6 +154,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
       quietHoursEnd: settings.quietHoursEnd,
       lang: lang,
       workouts: workouts,
+      hasLoadedWorkouts:
+          !workoutState.isLoading &&
+          !workoutState.hasError &&
+          workoutState.hasValue,
       activeGoal: activeGoal,
       currentStreak: streak,
       useMetricUnits: useMetric,

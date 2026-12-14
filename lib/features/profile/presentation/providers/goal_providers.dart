@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
@@ -27,6 +28,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
   }
 
   final SupabaseClient? _supabase;
+  int _generation = 0;
 
   Future<UserGoal?> _fetchGoal(String userId) async {
     final client = _supabase;
@@ -51,6 +53,8 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
   }
 
   Future<void> _load() async {
+    final generation = ++_generation;
+    state = const AsyncValue.loading();
     if (kDebugBypassAuth) {
       state = AsyncValue.data(
         UserGoal(
@@ -77,9 +81,9 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
     }
     try {
       final goal = await _fetchGoal(userId);
-      if (mounted) state = AsyncValue.data(goal);
+      if (mounted && generation == _generation) state = AsyncValue.data(goal);
     } catch (e, st) {
-      if (mounted) state = AsyncValue.error(e, st);
+      if (mounted && generation == _generation) state = AsyncValue.error(e, st);
     }
   }
 
@@ -87,22 +91,26 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
 
   /// Save or update the goal.
   Future<void> saveGoal(UserGoal goal) async {
+    final generation = ++_generation;
     try {
       await _upsertGoal(goal);
-      if (mounted) state = AsyncValue.data(goal);
+      if (mounted && generation == _generation) state = AsyncValue.data(goal);
     } catch (e, st) {
-      if (mounted) state = AsyncValue.error(e, st);
+      if (mounted && generation == _generation) state = AsyncValue.error(e, st);
       rethrow;
     }
   }
 
   Future<void> deleteGoal() async {
+    final generation = ++_generation;
     final client = _supabase;
     if (client == null) return;
     final userId = client.auth.currentUser?.id;
     if (userId == null) return;
     await client.from(DbTables.userGoals).delete().eq('user_id', userId);
-    if (mounted) state = const AsyncValue.data(null);
+    if (mounted && generation == _generation) {
+      state = const AsyncValue.data(null);
+    }
   }
 }
 
@@ -138,6 +146,7 @@ class GoalProgress {
 
 /// Computes goal progress from cached workouts.
 final goalProgressProvider = Provider<GoalProgress?>((ref) {
+  final today = ref.watch(localDateProvider);
   final goalAsync = ref.watch(userGoalProvider);
   final workoutsAsync = ref.watch(workoutListProvider);
   final useMetricUnits = ref.watch(metricUnitsPreferenceProvider).value ?? true;
@@ -148,9 +157,9 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
   if (goal == null || workouts == null) return null;
 
   // Period start
-  final now = DateTimeHelper.localDateOnly(DateTime.now());
+  final now = today;
   final periodStart = goal.period == GoalPeriod.weekly
-      ? now.subtract(Duration(days: now.weekday - 1))
+      ? DateTime(now.year, now.month, now.day - now.weekday + 1)
       : DateTime(now.year, now.month, 1);
 
   final creditMetric = switch (goal.goalType) {

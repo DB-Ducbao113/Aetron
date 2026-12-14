@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_adaptive_shell.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_error_sanitizer.dart';
@@ -104,7 +106,15 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       _completionTimer?.cancel();
       _completionTimer = Timer(const Duration(milliseconds: 600), () {
         if (mounted && !_didPop) {
-          widget.onPasswordUpdated?.call();
+          final onUpdated = widget.onPasswordUpdated;
+          if (onUpdated != null) {
+            onUpdated();
+          } else {
+            _didPop = true;
+            Navigator.of(
+              context,
+            ).pushNamedAndRemoveUntil<void>(AppRouteNames.auth, (_) => false);
+          }
         }
       });
     } on AuthException catch (error) {

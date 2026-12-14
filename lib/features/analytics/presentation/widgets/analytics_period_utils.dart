@@ -22,11 +22,11 @@ extension TimePeriodLabelX on TimePeriod {
     final end = DateTimeHelper.localDateOnly(referenceDate);
     switch (this) {
       case TimePeriod.week:
-        final start = end.subtract(const Duration(days: 6));
+        final start = DateTime(end.year, end.month, end.day - 6);
         final suffix = isVi ? '7 ngày' : '7 days';
         return '${formatShortDayMonth(start)} – ${formatShortDayMonth(end)} ($suffix)';
       case TimePeriod.month:
-        final start = end.subtract(const Duration(days: 29));
+        final start = DateTime(end.year, end.month, end.day - 29);
         final suffix = isVi ? '30 ngày' : '30 days';
         return '${formatShortDayMonth(start)} – ${formatShortDayMonth(end)} ($suffix)';
       case TimePeriod.year:
@@ -60,19 +60,25 @@ List<WorkoutSession> _workoutsInRange(
 
 (DateTime, DateTime) _currentWindow(DateTime refDay, TimePeriod period) =>
     switch (period) {
-      TimePeriod.week => (refDay.subtract(const Duration(days: 6)), refDay),
-      TimePeriod.month => (refDay.subtract(const Duration(days: 29)), refDay),
+      TimePeriod.week => (
+        DateTime(refDay.year, refDay.month, refDay.day - 6),
+        refDay,
+      ),
+      TimePeriod.month => (
+        DateTime(refDay.year, refDay.month, refDay.day - 29),
+        refDay,
+      ),
       TimePeriod.year => (DateTime(refDay.year, 1, 1), refDay),
     };
 
 (DateTime, DateTime) _previousWindow(DateTime refDay, TimePeriod period) {
   switch (period) {
     case TimePeriod.week:
-      final prevEnd = refDay.subtract(const Duration(days: 7));
-      return (prevEnd.subtract(const Duration(days: 6)), prevEnd);
+      final prevEnd = DateTime(refDay.year, refDay.month, refDay.day - 7);
+      return (DateTime(prevEnd.year, prevEnd.month, prevEnd.day - 6), prevEnd);
     case TimePeriod.month:
-      final prevEnd = refDay.subtract(const Duration(days: 30));
-      return (prevEnd.subtract(const Duration(days: 29)), prevEnd);
+      final prevEnd = DateTime(refDay.year, refDay.month, refDay.day - 30);
+      return (DateTime(prevEnd.year, prevEnd.month, prevEnd.day - 29), prevEnd);
     case TimePeriod.year:
       final prevYear = refDay.year - 1;
       final maxDay = DateTime(prevYear, refDay.month + 1, 0).day;

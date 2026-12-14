@@ -1,30 +1,36 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Lightweight persistence store for notification delivery state and metadata.
-/// Uses SharedPreferences to prevent duplicate notifications across app restarts.
+/// Delivery metadata is isolated by account; null retains legacy caller support.
 class NotificationStateStore {
-  NotificationStateStore._();
+  NotificationStateStore({String? userId}) : _userId = userId;
 
-  static final instance = NotificationStateStore._();
+  static final instance = NotificationStateStore();
 
-  static const _kLastWorkoutReminderDate =
-      'notif_store.last_workout_reminder_date';
-  static const _kLastGoalProgressDate =
-      'notif_store.last_goal_progress_date';
-  static const _kLastEveningNotificationDate =
-      'notif_store.last_evening_date';
-  static const _kLastInactivityTimestamp =
-      'notif_store.last_inactivity_timestamp';
-  static const _kLastAchievementDate =
-      'notif_store.last_achievement_date';
+  static const _workoutDate = 'notif_store.last_workout_reminder_date';
+  static const _goalDate = 'notif_store.last_goal_progress_date';
+  static const _eveningDate = 'notif_store.last_evening_date';
+  static const _inactivityTime = 'notif_store.last_inactivity_timestamp';
+  static const _achievementDate = 'notif_store.last_achievement_date';
+  static const _keys = [
+    _workoutDate,
+    _goalDate,
+    _eveningDate,
+    _inactivityTime,
+    _achievementDate,
+  ];
 
-  late SharedPreferences _prefs;
-  bool _initialized = false;
+  SharedPreferences? _prefs;
+  String? _userId;
+
+  void setUser(String? userId) => _userId = userId;
 
   Future<void> init() async {
-    if (_initialized) return;
-    _prefs = await SharedPreferences.getInstance();
-    _initialized = true;
+    _prefs ??= await SharedPreferences.getInstance();
+  }
+
+  String _key(String base, {String? userId}) {
+    final owner = userId ?? _userId;
+    return owner == null ? base : '$base.user.${Uri.encodeComponent(owner)}';
   }
 
   String _todayString() {
@@ -32,65 +38,58 @@ class NotificationStateStore {
     return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
   }
 
-  // --- WORKOUT REMINDER DATE ---
-  Future<void> markWorkoutReminderSentToday() async {
+  Future<void> _markToday(String base, String? userId) async {
+    // Pin the key before await so a user switch cannot redirect a pending write.
+    final key = _key(base, userId: userId);
+    final today = _todayString();
     await init();
-    await _prefs.setString(_kLastWorkoutReminderDate, _todayString());
+    await _prefs!.setString(key, today);
   }
 
-  bool isWorkoutReminderSentToday() {
-    if (!_initialized) return false;
-    return _prefs.getString(_kLastWorkoutReminderDate) == _todayString();
-  }
+  bool _sentToday(String base, String? userId) =>
+      _prefs?.getString(_key(base, userId: userId)) == _todayString();
 
-  // --- GOAL PROGRESS NOTIFICATION DATE ---
-  Future<void> markGoalProgressSentToday() async {
+  Future<void> markWorkoutReminderSentToday({String? userId}) =>
+      _markToday(_workoutDate, userId);
+  bool isWorkoutReminderSentToday({String? userId}) =>
+      _sentToday(_workoutDate, userId);
+
+  Future<void> markGoalProgressSentToday({String? userId}) =>
+      _markToday(_goalDate, userId);
+  bool isGoalProgressSentToday({String? userId}) =>
+      _sentToday(_goalDate, userId);
+
+  Future<void> markEveningNotificationSentToday({String? userId}) =>
+      _markToday(_eveningDate, userId);
+  bool isEveningNotificationSentToday({String? userId}) =>
+      _sentToday(_eveningDate, userId);
+
+  Future<void> markAchievementSentToday({String? userId}) =>
+      _markToday(_achievementDate, userId);
+  bool isAchievementSentToday({String? userId}) =>
+      _sentToday(_achievementDate, userId);
+
+  Future<void> markInactivityNotificationSent({String? userId}) async {
+    final key = _key(_inactivityTime, userId: userId);
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
     await init();
-    await _prefs.setString(_kLastGoalProgressDate, _todayString());
+    await _prefs!.setInt(key, timestamp);
   }
 
-  bool isGoalProgressSentToday() {
-    if (!_initialized) return false;
-    return _prefs.getString(_kLastGoalProgressDate) == _todayString();
+  bool isInactivityCooldownActive({int cooldownHours = 12, String? userId}) {
+    final timestamp = _prefs?.getInt(_key(_inactivityTime, userId: userId));
+    return timestamp != null &&
+        DateTime.now().difference(
+              DateTime.fromMillisecondsSinceEpoch(timestamp),
+            ) <
+            Duration(hours: cooldownHours);
   }
 
-  // --- EVENING CHECK-IN DATE ---
-  Future<void> markEveningNotificationSentToday() async {
+  /// Removes only this account's delivery state, keeping other accounts intact.
+  Future<void> clearForUser(String userId) async {
     await init();
-    await _prefs.setString(_kLastEveningNotificationDate, _todayString());
-  }
-
-  bool isEveningNotificationSentToday() {
-    if (!_initialized) return false;
-    return _prefs.getString(_kLastEveningNotificationDate) == _todayString();
-  }
-
-  // --- INACTIVITY NOTIFICATION TIMESTAMP & COOLDOWN (12 HOURS) ---
-  Future<void> markInactivityNotificationSent() async {
-    await init();
-    await _prefs.setInt(
-      _kLastInactivityTimestamp,
-      DateTime.now().millisecondsSinceEpoch,
-    );
-  }
-
-  bool isInactivityCooldownActive({int cooldownHours = 12}) {
-    if (!_initialized) return false;
-    final lastTs = _prefs.getInt(_kLastInactivityTimestamp);
-    if (lastTs == null) return false;
-    final lastTime = DateTime.fromMillisecondsSinceEpoch(lastTs);
-    final diff = DateTime.now().difference(lastTime);
-    return diff.inHours < cooldownHours;
-  }
-
-  // --- ACHIEVEMENT NOTIFICATION DATE ---
-  Future<void> markAchievementSentToday() async {
-    await init();
-    await _prefs.setString(_kLastAchievementDate, _todayString());
-  }
-
-  bool isAchievementSentToday() {
-    if (!_initialized) return false;
-    return _prefs.getString(_kLastAchievementDate) == _todayString();
+    for (final base in _keys) {
+      await _prefs!.remove(_key(base, userId: userId));
+    }
   }
 }

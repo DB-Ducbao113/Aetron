@@ -63,7 +63,8 @@ class ProfileHeightFields extends StatelessWidget {
       isNumeric: true,
       enabled: enabled,
       onSubmitted: (_) => inchesFocus.requestFocus(),
-      validator: validateHeightFeet,
+      validator: (value) =>
+          validateImperialHeight(value, inchesController.text, isVi),
     );
     final inchesField = ProfileSetupInputField(
       controller: inchesController,
@@ -76,7 +77,8 @@ class ProfileHeightFields extends StatelessWidget {
       isNumeric: true,
       enabled: enabled,
       onSubmitted: (_) => ageFocus.requestFocus(),
-      validator: validateHeightInches,
+      validator: (value) =>
+          validateImperialHeight(feetController.text, value, isVi),
     );
 
     final stacked =

@@ -130,6 +130,8 @@ Future<bool> persistUserGoal({
   required bool isVi,
   required bool Function() isMounted,
 }) async {
+  final goalState = ref.read(userGoalProvider);
+  if (goalState.isLoading || goalState.hasError) return false;
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   final navigator = Navigator.of(context);
   final route = ModalRoute.of(context);

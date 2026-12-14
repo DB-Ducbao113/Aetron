@@ -61,6 +61,11 @@ class ShareCardStatsGrid extends StatelessWidget {
               child: _ShareMetricCell(
                 icon: BladeIconName.flame,
                 label: isVi ? 'Calo đốt' : 'Calories',
+                subtitle: metrics.hasPartialCalories
+                    ? (isVi
+                          ? 'Chỉ phần GPS đủ dữ liệu'
+                          : 'Supported GPS portion only')
+                    : null,
                 value: metrics.caloriesDisplay,
                 palette: palette,
                 platform: platform,
@@ -92,11 +97,13 @@ class _ShareMetricCell extends StatelessWidget {
     required this.value,
     required this.palette,
     required this.platform,
+    this.subtitle,
   });
 
   final BladeIconName icon;
   final String label;
   final String value;
+  final String? subtitle;
   final ShareCardPalette palette;
   final TargetPlatform platform;
 
@@ -141,6 +148,15 @@ class _ShareMetricCell extends StatelessWidget {
                   alignment: Alignment.centerLeft,
                   child: Text(value, maxLines: 1, style: valueStyle),
                 ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 3),
+                  Text(
+                    subtitle!,
+                    style: KineticTypography.unitLabel.copyWith(
+                      color: palette.secondaryInk,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

@@ -51,6 +51,15 @@ class _NoStorageCoordinator implements WorkoutRecordingCoordinator {
   Future<void> drainLocalWrites() async {}
 
   @override
+  Future<Map<String, dynamic>> captureCheckpointEvidence() async => {
+    'version': 1,
+    'gps_max_local_id': 0,
+    'step_max_local_id': 0,
+    'gps': <List<Object?>>[],
+    'steps': <List<Object?>>[],
+  };
+
+  @override
   void dispose() {}
 
   @override

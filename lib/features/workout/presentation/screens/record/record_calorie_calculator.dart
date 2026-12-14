@@ -59,6 +59,38 @@ final class StandardRecordCalorieCalculator
     double stepDistanceMeters = 0,
     double gpsDistanceMeters = 0,
   }) {
+    final result = calculateDisclosure(
+      profile: profile,
+      activityType: activityType,
+      distanceMeters: distanceMeters,
+      durationSec: durationSec,
+      movingDurationSec: movingDurationSec,
+      previousCalories: previousCalories,
+      coverage: coverage,
+      requiresGpsTracking: requiresGpsTracking,
+      hasDistanceLedger: hasDistanceLedger,
+      weightProvenance: weightProvenance,
+      stepDistanceMeters: stepDistanceMeters,
+      gpsDistanceMeters: gpsDistanceMeters,
+    );
+    return (value: result.value, available: result.available);
+  }
+
+  ({int value, bool available, bool partial, bool lessThanOne})
+  calculateDisclosure({
+    required UserProfile profile,
+    required String activityType,
+    required double distanceMeters,
+    required int durationSec,
+    required int movingDurationSec,
+    required int previousCalories,
+    required MotionCoverageSnapshot coverage,
+    required bool requiresGpsTracking,
+    bool hasDistanceLedger = false,
+    WeightProvenance? weightProvenance,
+    double stepDistanceMeters = 0,
+    double gpsDistanceMeters = 0,
+  }) {
     final partition = coverage.partition();
     final ownedMovingMs =
         coverage.matchesGpsDistanceKm(distanceMeters / 1000.0) &&
@@ -115,6 +147,15 @@ final class StandardRecordCalorieCalculator
           ? calculation.kcal
           : math.max(previousCalories, calculation.kcal),
       available: available,
+      partial:
+          available &&
+          (partialGpsCalories ||
+              partition.movingAvailability == MovingAvailability.partial),
+      lessThanOne:
+          available &&
+          calculation.kcal == 0 &&
+          calculation.unroundedKcal > 0 &&
+          calculation.unroundedKcal < 1,
     );
   }
 }

@@ -1,5 +1,7 @@
 import 'dart:collection';
 
+import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
+
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/models/personal_records.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
@@ -167,19 +169,26 @@ final analyticsPeriodSnapshotProvider = Provider.autoDispose
           ref.watch(workoutListProvider.select((async) => async.valueOrNull)) ??
           const <WorkoutSession>[];
       final coverageById = ref.watch(analyticsCoverageIndexProvider);
-      final telemetryFiltered = filterAnalyticsWorkouts(workouts, period);
+      final today = ref.watch(localDateProvider);
+      final telemetryFiltered = filterAnalyticsWorkouts(
+        workouts,
+        period,
+        now: today,
+      );
       final filtered = filterAnalyticsWorkouts(
         WorkoutEligibility.creditedForMetrics(workouts, [
           FitnessCreditMetric.distance,
           FitnessCreditMetric.workout,
         ]),
         period,
+        now: today,
       );
       final comparison = computeAnalyticsComparison(
         workouts,
         filtered,
         period,
         coverageById: coverageById,
+        now: today,
       );
       return AnalyticsPeriodSnapshot(
         filtered: filtered,

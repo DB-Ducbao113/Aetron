@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/features/workout/data/repositories/workout_repository_impl.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/workout_evidence_window.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -6,6 +8,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
+import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
@@ -39,6 +42,71 @@ class WorkoutList extends _$WorkoutList {
   String? _observedOwnerId;
   int _ownerEpoch = 0;
   Future<void> _cacheWriteBarrier = Future<void>.value();
+  Timer? _foregroundRefreshTimer;
+  int _scheduleGeneration = 0;
+  int _verdictPollAttempts = 0;
+  static const _maxVerdictPollAttempts = 60;
+
+  void _cancelForegroundRefresh() {
+    ++_scheduleGeneration;
+    _foregroundRefreshTimer?.cancel();
+    _foregroundRefreshTimer = null;
+  }
+
+  Future<void> _scheduleForegroundRefresh() async {
+    _cancelForegroundRefresh();
+    final schedule = _scheduleGeneration;
+    final owner = ref.read(currentUserIdProvider);
+    final epoch = _ownerEpoch;
+    if (owner == null || ref.read(appConnectionProvider).valueOrNull == false) {
+      return;
+    }
+    final repository = ref.read(workoutRepositoryProvider);
+    DateTime? deadline;
+    try {
+      if (repository is WorkoutRepositoryImpl) {
+        deadline = await repository.nextPendingSyncAttempt(owner);
+      }
+    } catch (error) {
+      debugPrint('[WorkoutList] Retry deadline unavailable: $error');
+    }
+    if (!_isOriginalOwnerSession(owner, epoch) ||
+        schedule != _scheduleGeneration) {
+      return;
+    }
+    final awaitingVerdict = (state.valueOrNull ?? const <WorkoutSession>[]).any(
+      (session) =>
+          session.userId == owner &&
+          WorkoutRepositoryImpl.hasUploadableMetrics(session) &&
+          WorkoutEligibility.status(session) ==
+              WorkoutEligibilityStatus.pending,
+    );
+    final pollVerdict =
+        awaitingVerdict && _verdictPollAttempts < _maxVerdictPollAttempts;
+    if (pollVerdict) {
+      final pollAt = DateTime.now().add(const Duration(seconds: 5));
+      if (deadline == null || pollAt.isBefore(deadline)) {
+        deadline = pollAt;
+      }
+    }
+    if (deadline == null) return;
+    final delay = deadline.difference(DateTime.now());
+    // Clamp overdue operations to avoid a tight retry loop during storage errors.
+    _foregroundRefreshTimer = Timer(
+      delay < const Duration(milliseconds: 100)
+          ? const Duration(milliseconds: 100)
+          : delay,
+      () {
+        if (!_isOriginalOwnerSession(owner, epoch) ||
+            schedule != _scheduleGeneration ||
+            ref.read(appConnectionProvider).valueOrNull == false) {
+          return;
+        }
+        if (pollVerdict) _verdictPollAttempts++;
+        unawaited(refresh());
+      },
+    );
+  }
 
   // A→B→A is a new authentication lifecycle even though the final user ID
   // matches the first one. Token renewal for the same user leaves this epoch
@@ -47,6 +115,8 @@ class WorkoutList extends _$WorkoutList {
     if (_observedOwnerId == userId) return;
     _observedOwnerId = userId;
     ++_ownerEpoch;
+    _verdictPollAttempts = 0;
+    _cancelForegroundRefresh();
   }
 
   bool _isOriginalOwnerSession(String? ownerId, int ownerEpoch) =>
@@ -98,10 +168,14 @@ class WorkoutList extends _$WorkoutList {
       _observeOwner(next);
     });
     _disposed = false;
-    ref.onDispose(() => _disposed = true);
+    ref.onDispose(() {
+      _disposed = true;
+      _cancelForegroundRefresh();
+    });
     if (user == null) return const [];
 
     ref.listen(appConnectionProvider, (previous, next) {
+      if (next.valueOrNull == false) _cancelForegroundRefresh();
       if (previous?.valueOrNull == false && next.valueOrNull == true) {
         unawaited(_syncAfterReconnect());
       }
@@ -151,6 +225,10 @@ class WorkoutList extends _$WorkoutList {
       }
     } catch (e) {
       debugPrint('[WorkoutList] Background sync notice: $e');
+    } finally {
+      if (_isLatestRemoteRequest(user, generation)) {
+        unawaited(_scheduleForegroundRefresh());
+      }
     }
   }
 
@@ -196,6 +274,16 @@ class WorkoutList extends _$WorkoutList {
     }
     if (!rawCustodyUnavailable && pendingIds.isEmpty && rawPendingIds.isEmpty) {
       return remote;
+    }
+    for (final session in remote.where((s) => rawPendingIds.contains(s.id))) {
+      final window = WorkoutEvidenceWindow(session);
+      final gps = await LocalDB.getUnsyncedGpsPointsForSession(session.id);
+      final steps = await LocalDB.getUnsyncedStepIntervalsForSession(
+        session.id,
+      );
+      if (!gps.any(window.includesGps) && !steps.any(window.includesSteps)) {
+        rawPendingIds.remove(session.id);
+      }
     }
     final merged = {for (final s in remote) s.id: s};
     for (final session in remote) {
@@ -355,6 +443,8 @@ class WorkoutList extends _$WorkoutList {
         userId: activeUserId,
       ),
     );
+    _verdictPollAttempts = 0;
+    unawaited(_scheduleForegroundRefresh());
   }
 
   List<WorkoutSession> _mergePendingLocalSessions(
@@ -444,6 +534,10 @@ class WorkoutList extends _$WorkoutList {
       final local = await repository.getSessionsLocal(user);
       if (_isLatestRemoteRequest(user, generation)) {
         state = AsyncData(_mergePendingLocalSessions(local, userId: user));
+      }
+    } finally {
+      if (_isLatestRemoteRequest(user, generation)) {
+        unawaited(_scheduleForegroundRefresh());
       }
     }
   }
@@ -676,6 +770,24 @@ class WorkoutRoutePresentation {
   }
 }
 
+/// Empty canonical geometry is an explicit decision, never raw GPS approval.
+bool hasCanonicalRouteContract(WorkoutSession workout) {
+  final metadata = ScientificResultMetadata.decode(
+    workout.routeMatchMetricsJson,
+  );
+  final summary = metadata['client_research_summary'];
+  final audit = summary is Map ? summary['audit'] : null;
+  bool modern(Map data) =>
+      data.containsKey('coverage') ||
+      data.containsKey('distance_selection_policy') ||
+      data.containsKey('raw_gps_fix_count') ||
+      data.containsKey('scientific_result_version');
+  return modern(metadata) ||
+      (summary is Map) ||
+      (audit is Map && modern(audit)) ||
+      ScientificResultMetadata.hasFinalServerVerdict(metadata);
+}
+
 final workoutRoutePresentationProvider =
     FutureProvider.family<WorkoutRoutePresentation, String>((ref, id) async {
       final workout = await ref.watch(workoutProvider(id).future);
@@ -693,9 +805,7 @@ final workoutRoutePresentationProvider =
 
       final fromSession = WorkoutRoutePresentation.fromWorkout(workout);
       if (fromSession.routePoints.isNotEmpty ||
-          ScientificResultMetadata.hasFinalServerVerdict(
-            workout.routeMatchMetricsJson,
-          )) {
+          hasCanonicalRouteContract(workout)) {
         return fromSession;
       }
 
@@ -856,7 +966,7 @@ class TodayStats {
 
 final todayStatsProvider = Provider<TodayStats>((ref) {
   final workouts = ref.watch(workoutListProvider).valueOrNull ?? [];
-  final today = DateTimeHelper.localDateOnly(DateTime.now());
+  final today = ref.watch(localDateProvider);
 
   List<WorkoutSession> todayCredited(FitnessCreditMetric metric) =>
       WorkoutEligibility.credited(workouts, metric: metric)
@@ -866,22 +976,18 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
   final creditedWorkouts = todayCredited(FitnessCreditMetric.workout);
 
   return TodayStats(
-    distanceKm: todayCredited(FitnessCreditMetric.distance).fold(
-      0.0,
-      (sum, workout) => sum + workout.distanceKm,
-    ),
-    durationSec: todayCredited(FitnessCreditMetric.duration).fold(
-      0,
-      (sum, workout) => sum + workout.durationSec,
-    ),
-    caloriesKcal: todayCredited(FitnessCreditMetric.calories).fold(
-      0,
-      (sum, workout) => sum + workout.caloriesKcal.round(),
-    ),
-    steps: todayCredited(FitnessCreditMetric.steps).fold(
-      0,
-      (sum, workout) => sum + workout.steps,
-    ),
+    distanceKm: todayCredited(
+      FitnessCreditMetric.distance,
+    ).fold(0.0, (sum, workout) => sum + workout.distanceKm),
+    durationSec: todayCredited(
+      FitnessCreditMetric.duration,
+    ).fold(0, (sum, workout) => sum + workout.durationSec),
+    caloriesKcal: todayCredited(
+      FitnessCreditMetric.calories,
+    ).fold(0, (sum, workout) => sum + workout.caloriesKcal.round()),
+    steps: todayCredited(
+      FitnessCreditMetric.steps,
+    ).fold(0, (sum, workout) => sum + workout.steps),
     workoutCount: creditedWorkouts.length,
   );
 });

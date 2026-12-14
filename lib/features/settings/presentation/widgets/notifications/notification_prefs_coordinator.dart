@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
@@ -181,14 +182,24 @@ void triggerNotificationScheduler({
     container.invalidate(notificationSettingsProvider);
     container.invalidate(notificationsPreferenceProvider);
     final lang = container.read(appLanguageProvider);
-    final workouts =
-        container.read(workoutListProvider).valueOrNull ?? const [];
+    final workoutState = container.read(workoutListProvider);
+    final workouts = workoutState.valueOrNull ?? const [];
     final activeGoal = container.read(userGoalProvider).valueOrNull;
     final streak = container.read(streakProvider).currentStreak;
     final useMetric =
         container.read(metricUnitsPreferenceProvider).valueOrNull ?? true;
+    String? userId;
+    var isAuthenticated = false;
+    try {
+      userId = container.read(currentUserIdProvider);
+      isAuthenticated = userId != null && userId.isNotEmpty;
+    } catch (_) {
+      userId = null;
+    }
     unawaited(
       NotificationScheduler.refreshSchedules(
+        userId: userId,
+        isAuthenticated: isAuthenticated,
         notificationsEnabled: state.masterEnabled,
         workoutRemindersEnabled: state.workoutAndStreakEnabled,
         morningReminderTime: state.morningTime,
@@ -203,6 +214,10 @@ void triggerNotificationScheduler({
         quietHoursEnd: state.quietEnd,
         lang: lang,
         workouts: workouts,
+        hasLoadedWorkouts:
+            !workoutState.isLoading &&
+            !workoutState.hasError &&
+            workoutState.hasValue,
         activeGoal: activeGoal,
         currentStreak: streak,
         useMetricUnits: useMetric,

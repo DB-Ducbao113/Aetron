@@ -73,25 +73,29 @@ bool isSameLocalCalendarDay(DateTime a, DateTime b) {
 
 List<WorkoutSession> filterHistoryByRangeSorted(
   List<WorkoutSession> workouts,
-  HistoryRange range,
-) {
+  HistoryRange range, {
+  DateTime? now,
+}) {
   final List<WorkoutSession> filtered;
   if (range == HistoryRange.all) {
     filtered = List<WorkoutSession>.of(workouts);
   } else {
-    final now = DateTime.now();
+    final localNow = (now ?? DateTime.now()).toLocal();
     final maxDays = switch (range) {
       HistoryRange.all => 0,
       HistoryRange.week => 7,
       HistoryRange.month => 30,
       HistoryRange.year => 365,
     };
+    final start = DateTime(
+      localNow.year,
+      localNow.month,
+      localNow.day - maxDays + 1,
+    );
+    final end = DateTime(localNow.year, localNow.month, localNow.day + 1);
     filtered = workouts.where((workout) {
-      if (workout.startedAt.isAfter(now)) {
-        return false;
-      }
-      final diff = now.difference(workout.startedAt);
-      return !diff.isNegative && diff.inDays <= maxDays;
+      final local = workout.startedAt.toLocal();
+      return !local.isBefore(start) && local.isBefore(end);
     }).toList();
   }
   return filtered..sort((a, b) => b.startedAt.compareTo(a.startedAt));

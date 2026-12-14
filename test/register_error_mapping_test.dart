@@ -16,10 +16,14 @@ void main() {
       );
     });
   }
-  test('other authentication mapper retains existing handling', () {
+  test('login mapper localizes unknown errors safely', () {
     expect(
       mapLoginAuthError('synthetic-provider-detail', isVi: false),
-      'synthetic-provider-detail',
+      'Could not sign in right now. Please check your credentials.',
+    );
+    expect(
+      mapLoginAuthError('synthetic-provider-detail', isVi: true),
+      'Không thể đăng nhập lúc này. Vui lòng kiểm tra lại thông tin.',
     );
   });
 }

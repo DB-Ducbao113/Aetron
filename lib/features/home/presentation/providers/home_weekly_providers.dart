@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import 'package:fitness_exercise_application/features/home/domain/weekly_distance_goal.dart';
@@ -96,11 +97,15 @@ class HomeActiveDates {
 
 DateTime startOfHomeWeek(DateTime date) {
   final local = DateTimeHelper.localDateOnly(date);
-  return local.subtract(Duration(days: local.weekday - 1));
+  return DateTime(local.year, local.month, local.day - local.weekday + 1);
 }
 
 String formatHomeWeekDateRange(DateTime startOfWeek) {
-  final endOfWeek = startOfWeek.add(const Duration(days: 6));
+  final endOfWeek = DateTime(
+    startOfWeek.year,
+    startOfWeek.month,
+    startOfWeek.day + 6,
+  );
   final startDay = startOfWeek.day.toString().padLeft(2, '0');
   final startMonth = startOfWeek.month.toString().padLeft(2, '0');
   final endDay = endOfWeek.day.toString().padLeft(2, '0');
@@ -111,7 +116,11 @@ String formatHomeWeekDateRange(DateTime startOfWeek) {
 double monthlyTargetToWeeklyTarget(double monthlyTarget, DateTime startOfWeek) {
   final monthStart = DateTime(startOfWeek.year, startOfWeek.month, 1);
   final nextMonth = DateTime(monthStart.year, monthStart.month + 1, 1);
-  final daysInMonth = nextMonth.difference(monthStart).inDays;
+  final daysInMonth = DateTime.utc(
+    nextMonth.year,
+    nextMonth.month,
+    1,
+  ).difference(DateTime.utc(monthStart.year, monthStart.month, 1)).inDays;
   return monthlyTarget / (daysInMonth / 7.0);
 }
 
@@ -154,8 +163,8 @@ final homeWeeklyStatsProvider = Provider<HomeWeeklyStats>((ref) {
   final workouts =
       ref.watch(workoutListProvider.select((async) => async.valueOrNull)) ??
       const <WorkoutSession>[];
-  final start = startOfHomeWeek(DateTime.now());
-  final end = start.add(const Duration(days: 6));
+  final start = startOfHomeWeek(ref.watch(localDateProvider));
+  final end = DateTime(start.year, start.month, start.day + 6);
 
   final weeklyWorkouts = workouts.where((workout) {
     final date = DateTimeHelper.localDateOnly(workout.startedAt);

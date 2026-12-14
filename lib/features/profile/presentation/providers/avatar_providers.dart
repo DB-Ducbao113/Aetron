@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_error_sanitizer.dart';
+
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
@@ -138,9 +140,13 @@ final avatarUploadProvider =
 
 class AvatarUploadNotifier extends StateNotifier<AvatarState> {
   final Ref _ref;
-  final _picker = ImagePicker();
+  final ImagePicker _picker;
+  final bool _isIOS;
 
-  AvatarUploadNotifier(this._ref) : super(const AvatarState());
+  AvatarUploadNotifier(this._ref, {ImagePicker? picker, bool? isIOS})
+    : _picker = picker ?? ImagePicker(),
+      _isIOS = isIOS ?? (!kIsWeb && Platform.isIOS),
+      super(const AvatarState());
 
   bool _isActive(String userId) =>
       mounted &&
@@ -161,6 +167,8 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
       return;
     }
 
+    final previousState = state;
+    var profileUpdated = false;
     state = state.copyWith(isUploading: true, errorMessage: null);
     try {
       final permissionError = await _requestImagePermission(source);
@@ -194,6 +202,15 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
         userId,
         publicUrl,
         previousAvatarUrl: profile.avatarUrl,
+        onUpdated: () {
+          profileUpdated = true;
+          state = state.copyWith(
+            avatarUrlOverride: publicUrl,
+            hasAvatarUrlOverride: true,
+            localAvatarPathOverride: null,
+            localAvatarBytesOverride: null,
+          );
+        },
       );
       if (!_isActive(userId)) return;
       await repository.cacheLocal(
@@ -209,13 +226,15 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
       );
     } catch (error) {
       if (!_isActive(userId)) return;
-      state = state.copyWith(
+      state = (profileUpdated ? state : previousState).copyWith(
         errorMessage: switch (error) {
           StorageException e => _storageErrorMessage(e),
           PostgrestException e => _profileUpdateErrorMessage(e),
           _ => _unknownAvatarErrorMessage(
             error,
-            fallback: 'Could not upload your photo.',
+            fallback: _ref.read(appLanguageProvider) == AppLanguage.vi
+                ? 'Không thể tải ảnh đại diện lên. Vui lòng thử lại.'
+                : 'Could not upload your photo. Please try again.',
           ),
         },
       );
@@ -309,24 +328,19 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
           : 'Camera access is needed to take a photo.';
     }
 
-    if (!kIsWeb && Platform.isIOS) {
+    if (_isIOS) {
       final ps = await PhotoManager.requestPermissionExtend(
         requestOption: const PermissionRequestOption(
           iosAccessLevel: IosAccessLevel.readWrite,
         ),
       );
-      if (ps.isAuth) return null;
-      if (ps == PermissionState.limited) {
-        return isVi
-            ? 'Cần toàn quyền truy cập ảnh. Vui lòng chuyển thành Toàn quyền trong Cài đặt.'
-            : 'Full photo access is needed. Change Photos to Full Access in Settings.';
-      }
+      if (ps.isAuth || ps == PermissionState.limited) return null;
 
       final status = await Permission.photos.status;
       if (status.isPermanentlyDenied) {
         return isVi
             ? 'Quyền truy cập thư viện ảnh bị chặn. Vui lòng cấp quyền trong Cài đặt.'
-            : 'Photo access is blocked. Allow Full Access in Settings.';
+            : 'Photo access is blocked. Allow access in Settings.';
       }
       return isVi
           ? 'Cần quyền truy cập ảnh để chọn ảnh đại diện.'
@@ -385,7 +399,7 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
           ? 'Lỗi kết nối mạng khi tải ảnh. Vui lòng thử lại.'
           : 'Network error while updating your photo. Please try again.';
     }
-    return fallback;
+    return localizedAuthFailure(message, isVi: isVi, fallback: fallback);
   }
 
   Future<void> _syncRemoteAvatarUrl(
@@ -393,10 +407,12 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
     String userId,
     String? avatarUrl, {
     String? previousAvatarUrl,
+    VoidCallback? onUpdated,
   }) async {
     if (!_isActive(userId)) return;
     await remoteDatasource.updateAvatarUrl(userId, avatarUrl);
     if (!_isActive(userId)) return;
+    onUpdated?.call();
     if (previousAvatarUrl != null && previousAvatarUrl.isNotEmpty) {
       await remoteDatasource.deleteAvatarObject(
         userId,

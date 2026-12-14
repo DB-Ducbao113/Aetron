@@ -24,10 +24,27 @@ class FakeSensor extends Fake implements WorkoutSensorPort {
   final List<String> events;
   FakeSensor(this.events);
   @override
+  Future<StreamSubscription<Position>> startGpsTracking({
+    required LocationTrackingService locationService,
+    required String activityType,
+    required void Function(Position position) onPosition,
+    void Function(Object error, StackTrace stackTrace)? onError,
+    void Function()? onDone,
+  }) async {
+    events.add('gps-start');
+    return const Stream<Position>.empty().listen(
+      onPosition,
+      onError: onError,
+      onDone: onDone,
+    );
+  }
+
+  @override
   Future<void> stopGpsTracking({
     required LocationTrackingService locationService,
     required StreamSubscription<Position>? subscription,
   }) async {
+    await subscription?.cancel();
     events.add('gps-stop');
   }
 
@@ -49,10 +66,12 @@ void main() {
       final events = <String>[];
       final steps = FakeSteps(events);
       final sensor = FakeSensor(events);
+      final location = FakeLocation();
+      final subscriptions = RecordSensorSubscriptions(sensor);
       final provider = Provider<RecordAcquisitionLifecycle>(
         (ref) => RiverpodRecordAcquisition(
           ref: ref,
-          subscriptions: RecordSensorSubscriptions(sensor),
+          subscriptions: subscriptions,
           sensor: sensor,
           initialize: (_) async {},
           startGpsBackground: (_) async {},
@@ -61,16 +80,27 @@ void main() {
       );
       final container = ProviderContainer(
         overrides: [
-          locationTrackingServiceProvider.overrideWithValue(FakeLocation()),
+          locationTrackingServiceProvider.overrideWithValue(location),
           stepTrackingServiceProvider.overrideWithValue(steps),
         ],
       );
       addTearDown(container.dispose);
+      await subscriptions.startGps(
+        locationService: location,
+        activityType: 'Running',
+        onPosition: (_) {},
+      );
       final acquisition = container.read(provider);
       expect(acquisition.flushPendingWalkingSteps(), isNull);
       await acquisition.pauseSensors();
       acquisition.resumeSteps();
-      expect(events, ['flush', 'gps-stop', 'step-pause', 'step-resume']);
+      expect(events, [
+        'gps-start',
+        'flush',
+        'gps-stop',
+        'step-pause',
+        'step-resume',
+      ]);
     },
   );
 }

@@ -90,9 +90,43 @@ final class RecordMotionEvidenceValidator implements RecordMotionEvidencePort {
         deviceSource: '${update.source.name}_observational',
       );
     }
-    final motionStart = _timeline.lastMotionCapture;
+    var motionStart = _timeline.lastMotionCapture;
+    final resumedAt = _timeline.resumedAt;
+    // A paused observation cannot anchor steps after Resume.
+    if (resumedAt != null &&
+        motionStart != null &&
+        motionStart.isBefore(resumedAt)) {
+      motionStart = null;
+    }
+    if (motionStart == null && capture != null && !capture.isAfter(receipt)) {
+      final segmentStart = _timeline.resumedAt ?? input.startedAt;
+      final nativeStart = update.nativeDistanceStartedAt;
+      final hasResumeSupport =
+          _timeline.resumedAt == null ||
+          (nativeStart != null &&
+              !nativeStart.isBefore(segmentStart!) &&
+              nativeStart.isBefore(capture));
+      if (segmentStart != null &&
+          segmentStart.isBefore(capture) &&
+          hasResumeSupport) {
+        final nativeStart = update.nativeDistanceStartedAt;
+        motionStart =
+            nativeStart != null &&
+                !nativeStart.isBefore(segmentStart) &&
+                nativeStart.isBefore(capture)
+            ? nativeStart
+            : segmentStart;
+      }
+    }
+    if (capture == null) motionStart = null;
+    if (resumedAt != null &&
+        update.nativeDistanceStartedAt != null &&
+        update.nativeDistanceStartedAt!.isBefore(resumedAt)) {
+      motionStart = null;
+    }
     if (capture != null &&
         !capture.isAfter(receipt) &&
+        (resumedAt == null || !capture.isBefore(resumedAt)) &&
         (motionStart == null || capture.isAfter(motionStart))) {
       _timeline.recordMotionCapture(capture);
     }

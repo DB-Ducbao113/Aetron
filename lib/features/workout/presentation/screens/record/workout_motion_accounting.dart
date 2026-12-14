@@ -178,16 +178,26 @@ class NativeStepDistanceAuthority {
   }) {
     final credited =
         <({DateTime capture, double meters, bool nativeDistance})>[];
+    if (_lane != 'step_fallback' ||
+        ledger.isPaused ||
+        ledger.source != DistanceSource.motion) {
+      _pendingDistances.clear();
+      return credited;
+    }
     while (_pendingDistances.isNotEmpty) {
       final first = _pendingDistances.first;
       final status = gate.decisionAt(first.capture);
       if (first.generation == ledger.generation &&
+          receivedAt.difference(first.end) <=
+              StepMotionGate.observationHistory &&
           status != null &&
           !status.terminal) {
         break;
       }
       _pendingDistances.removeFirst();
       if (first.generation != ledger.generation ||
+          receivedAt.difference(first.end) >
+              StepMotionGate.observationHistory ||
           status?.decision != MotionDecision.accepted) {
         continue;
       }

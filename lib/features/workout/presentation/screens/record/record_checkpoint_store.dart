@@ -39,6 +39,9 @@ final class LocalRecordCheckpointStore implements RecordCheckpointStore {
       routeMatchMetricsJson: jsonEncode({
         ...metrics,
         'recording_checkpoint': true,
+        'raw_evidence_cutoff': finalizedSession.endedAt
+            .toUtc()
+            .toIso8601String(),
       }),
     );
     return queue.checkpoint(

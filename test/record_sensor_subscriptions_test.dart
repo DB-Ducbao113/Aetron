@@ -231,10 +231,11 @@ void main() {
         onPosition: (_) => received++,
       );
       await Future<void>.delayed(Duration.zero);
-      await subscriptions.stopGps(location);
+      final stopping = subscriptions.stopGps(location);
       spy.gps.add(gpsFix());
       spy.completeGpsStart.complete();
       await pending;
+      await stopping;
       spy.gps.add(gpsFix());
       expect(received, 0);
       expect(subscriptions.hasGps, false);

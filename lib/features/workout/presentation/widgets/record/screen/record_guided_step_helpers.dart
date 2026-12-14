@@ -25,11 +25,14 @@ bool canAdvanceGuidedStep({
   required StructuredRunningProgram? program,
   required bool isCompleted,
   required RecordingState status,
+  RecordingState? previousStatus,
   required bool isPreparing,
 }) =>
     program != null &&
     !isCompleted &&
-    status == RecordingState.active &&
+    (status == RecordingState.active ||
+        (status == RecordingState.paused &&
+            previousStatus == RecordingState.active)) &&
     !isPreparing;
 
 GuidedStepProgressUpdate computeGuidedStepAdvance({

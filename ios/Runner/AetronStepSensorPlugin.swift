@@ -7,6 +7,7 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
     private var isTracking = false
     private var eventSink: FlutterEventSink?
     private var generation: UInt64 = 0
+    private var deliveredSessionBaseline = false
 
     init(pedometer: AetronPedometerDriver = CoreMotionPedometerDriver()) {
         self.pedometer = pedometer
@@ -149,14 +150,14 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
             return
         }
 
-        let systemUptime = ProcessInfo.processInfo.systemUptime
-        let timeNow = Date().timeIntervalSince1970
-        let dateOfLastReboot = Date(timeIntervalSince1970: timeNow - systemUptime)
+        // Cumulative interval contract: developer.apple.com/documentation/coremotion/cmpedometer/startupdates(from:withhandler:)
+        let sessionStart = Date()
+        deliveredSessionBaseline = false
 
         isTracking = true
         generation &+= 1
         let updateGeneration = generation
-        pedometer.startUpdates(from: dateOfLastReboot) { [weak self] data, error in
+        pedometer.startUpdates(from: sessionStart) { [weak self] data, error in
             guard let self = self, let data = data, error == nil else {
                 if let error = error {
                     DispatchQueue.main.async {
@@ -188,6 +189,17 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
 
             DispatchQueue.main.async {
                 guard self.isTracking, self.generation == updateGeneration else { return }
+                // Core Motion counts from sessionStart. Deliver its explicit zero
+                // anchor before the first positive callback reaches Dart.
+                if !self.deliveredSessionBaseline && data.startDate >= sessionStart && data.endDate > sessionStart {
+                    self.deliveredSessionBaseline = true
+                    self.eventSink?([
+                        "rawSteps": 0,
+                        "timestampMs": Int64(sessionStart.timeIntervalSince1970 * 1000),
+                        "distance": 0.0,
+                        "source": "iosCoreMotion"
+                    ])
+                }
                 self.eventSink?(payload)
             }
         }

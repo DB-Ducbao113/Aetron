@@ -34,7 +34,7 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   Future<void> cacheLocal(UserProfile profile) async {
     final model = UserProfileModel.fromEntity(profile);
     // Try to update, if missing insert. The local data source handles this via insert/update
-    await _localDataSource.insertProfile(model);
+    await _localDataSource.cacheProfile(model);
   }
 
   @override
@@ -75,34 +75,33 @@ class UserProfileRepositoryImpl implements UserProfileRepository {
   Future<void> createProfile(UserProfile profile) async {
     final model = UserProfileModel.fromEntity(profile);
 
-    // 1. Save locally (safe across web and mobile)
+    final write = await _localDataSource.writeOptimistically(
+      model,
+      create: true,
+    );
     try {
-      await _localDataSource.insertProfile(model);
-    } catch (e) {
-      debugPrint(
-        '[UserProfileRepositoryImpl] Local cache warning during creation: $e',
-      );
+      await _remoteDataSource.createProfile(model);
+    } catch (_) {
+      await write.rollback();
+      rethrow;
     }
-
-    // 2. Sync to remote Supabase
-    await _remoteDataSource.createProfile(model);
+    await write.commit();
   }
 
   @override
   Future<void> updateProfile(UserProfile profile) async {
     final model = UserProfileModel.fromEntity(profile);
-
-    // 1. Update locally
+    final write = await _localDataSource.writeOptimistically(
+      model,
+      create: false,
+    );
     try {
-      await _localDataSource.updateProfile(model);
-    } catch (e) {
-      debugPrint(
-        '[UserProfileRepositoryImpl] Local cache warning during update: $e',
-      );
+      await _remoteDataSource.updateProfile(model);
+    } catch (_) {
+      await write.rollback();
+      rethrow;
     }
-
-    // 2. Sync to remote Supabase
-    await _remoteDataSource.updateProfile(model);
+    await write.commit();
   }
 
   @override

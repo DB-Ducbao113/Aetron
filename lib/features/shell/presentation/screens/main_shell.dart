@@ -34,12 +34,13 @@ class _MainShellState extends ConsumerState<MainShell>
     with WidgetsBindingObserver {
   // Keep tab indices [0..4] stable for cross-tab callers across the app:
   // 0 = Home, 1 = Record/Activity (center CTA), 2 = History, 3 = Analytics, 4 = Profile.
-  static const _screens = [
-    HomeScreen(),
-    ActivityScreen(),
-    CalendarScreen(),
-    StatsScreen(),
-    ProfileScreen(),
+  final _profileScrollController = ScrollController();
+  late final _screens = [
+    const HomeScreen(),
+    const ActivityScreen(),
+    const CalendarScreen(),
+    const StatsScreen(),
+    ProfileScreen(scrollController: _profileScrollController),
   ];
   final Set<int> _visitedTabs = {};
   HttpServer? _debugServer;
@@ -140,6 +141,7 @@ class _MainShellState extends ConsumerState<MainShell>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _debugServer?.close(force: true);
+    _profileScrollController.dispose();
     super.dispose();
   }
 
@@ -155,7 +157,9 @@ class _MainShellState extends ConsumerState<MainShell>
   }
 
   void _scrollActiveTabToTop() {
-    final controller = PrimaryScrollController.maybeOf(context);
+    final controller = ref.read(mainTabControllerProvider) == 4
+        ? _profileScrollController
+        : PrimaryScrollController.maybeOf(context);
     if (controller == null || controller.positions.length != 1) {
       return;
     }

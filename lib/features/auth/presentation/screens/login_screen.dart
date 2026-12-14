@@ -101,7 +101,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     navigator.pushReplacement(
       buildKineticAdaptiveRoute<void>(
         navigator.context,
-        (_) => const ResetPasswordScreen(),
+        (_) => ResetPasswordScreen(
+          onPasswordUpdated: () {
+            if (navigator.mounted) {
+              navigator.pushNamedAndRemoveUntil<void>(
+                AppRouteNames.auth,
+                (_) => false,
+              );
+            }
+          },
+        ),
       ),
     );
   }
@@ -210,9 +219,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
           () => _errorMessage = mapLoginAuthError(error.message, isVi: _isVi),
         );
       }
-    } catch (_) {
+    } catch (error) {
       if (_isActive) {
-        setState(() => _errorMessage = genericSignInError(_isVi));
+        setState(
+          () => _errorMessage = localizedAuthFailure(
+            error.toString(),
+            isVi: _isVi,
+            fallback: genericSignInError(_isVi),
+          ),
+        );
       }
     } finally {
       if (_isActive) {
@@ -243,15 +258,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
     } on AuthException catch (error) {
       if (_isActive) {
         setState(() {
-          _errorMessage = sanitizeAuthErrorMessage(
+          _errorMessage = localizedAuthFailure(
             error.message,
+            isVi: _isVi,
             fallback: googleSignInError(_isVi),
           );
         });
       }
-    } catch (_) {
+    } catch (error) {
       if (_isActive) {
-        setState(() => _errorMessage = googleSignInError(_isVi));
+        setState(
+          () => _errorMessage = localizedAuthFailure(
+            error.toString(),
+            isVi: _isVi,
+            fallback: googleSignInError(_isVi),
+          ),
+        );
       }
     } finally {
       _googleInFlight = false;

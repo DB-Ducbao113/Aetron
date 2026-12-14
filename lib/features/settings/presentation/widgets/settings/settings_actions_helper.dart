@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
@@ -49,12 +50,22 @@ Future<void> persistSettingsNotificationsEnabled({
     container.invalidate(notificationsPreferenceProvider);
     container.invalidate(notificationSettingsProvider);
     final lang = container.read(appLanguageProvider);
-    final workouts =
-        container.read(workoutListProvider).valueOrNull ?? const [];
+    final workoutState = container.read(workoutListProvider);
+    final workouts = workoutState.valueOrNull ?? const [];
     final activeGoal = container.read(userGoalProvider).valueOrNull;
     final streak = container.read(streakProvider).currentStreak;
+    String? userId;
+    var isAuthenticated = false;
+    try {
+      userId = container.read(currentUserIdProvider);
+      isAuthenticated = userId != null && userId.isNotEmpty;
+    } catch (_) {
+      userId = null;
+    }
     unawaited(
       NotificationScheduler.refreshSchedules(
+        userId: userId,
+        isAuthenticated: isAuthenticated,
         notificationsEnabled: value,
         workoutRemindersEnabled:
             prefs.getBool(kWorkoutRemindersPrefKey) ?? true,
@@ -71,6 +82,10 @@ Future<void> persistSettingsNotificationsEnabled({
         quietHoursEnd: prefs.getString(kQuietHoursEndPrefKey) ?? '07:00',
         lang: lang,
         workouts: workouts,
+        hasLoadedWorkouts:
+            !workoutState.isLoading &&
+            !workoutState.hasError &&
+            workoutState.hasValue,
         activeGoal: activeGoal,
         currentStreak: streak,
         useMetricUnits: useMetricUnits,

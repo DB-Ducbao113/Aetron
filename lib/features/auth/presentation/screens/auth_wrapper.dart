@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/app/notification_navigation.dart';
+
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/helpers/auth_wrapper_helpers.dart';
@@ -70,6 +72,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
       _isPasswordRecovery = true;
     }
     if (event == AuthChangeEvent.signedOut) {
+      ref.read(pendingNotificationDestinationProvider.notifier).state = null;
       _isPasswordRecovery = false;
       _passwordRecoveryCompleted = false;
       _explicitSignedOut = true;
@@ -253,9 +256,22 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
     return ref
         .watch(hasUserProfileProvider(userId))
         .when(
-          data: (hasProfile) => hasProfile
-              ? const MainShell()
-              : _buildOnboardingOrSetup(userId, isVi),
+          data: (hasProfile) {
+            if (!hasProfile) return _buildOnboardingOrSetup(userId, isVi);
+            if (ref.read(pendingNotificationDestinationProvider) != null) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!mounted ||
+                    _resolveCurrentSession()?.user.id != userId ||
+                    _isPasswordRecovery) {
+                  return;
+                }
+                consumePendingNotificationDestination(
+                  ProviderScope.containerOf(context, listen: false),
+                );
+              });
+            }
+            return const MainShell();
+          },
           loading: () => const AetronGlobeOrbitScreen(customTitle: 'Aetron'),
           error: (error, _) {
             logAuthWrapperError('hasProfile error', error);

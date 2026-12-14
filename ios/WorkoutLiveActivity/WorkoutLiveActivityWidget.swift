@@ -175,7 +175,7 @@ struct WorkoutLiveActivityWidget: Widget {
             _IslandMetricCapsule(
               icon: "flame.fill",
               title: isVi ? "Calo" : "Calories",
-              value: _caloriesText(state.caloriesBurned),
+              value: _caloriesText(state),
               accentColor: theme.caloriesCoral,
               theme: theme
             )
@@ -393,7 +393,7 @@ private struct WorkoutLiveActivityLockScreenView: View {
         _LockScreenMetricCard(
           icon: "flame.fill",
           title: isVi ? "Calo" : "Calories",
-          value: _caloriesText(state.caloriesBurned),
+          value: _caloriesText(state),
           accentColor: theme.caloriesCoral,
           theme: theme
         )
@@ -882,6 +882,9 @@ private func _paceText(_ kmh: Double, useMetric: Bool) -> String {
   return String(format: "%d:%02d/%@", minutes, seconds, useMetric ? "km" : "mi")
 }
 
-private func _caloriesText(_ calories: Int) -> String {
-  "\(max(0, calories)) kcal"
+private func _caloriesText(_ state: WorkoutLiveActivityAttributes.ContentState) -> String {
+  guard state.caloriesAvailable == true else { return "--" }
+  if state.caloriesLessThanOne == true { return "<1 kcal" }
+  let prefix = state.caloriesPartial == true ? "~" : ""
+  return "\(prefix)\(max(0, state.caloriesBurned)) kcal"
 }

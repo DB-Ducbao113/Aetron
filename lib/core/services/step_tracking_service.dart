@@ -34,8 +34,9 @@ const Duration _kEmitThrottle = Duration(milliseconds: 300);
 /// cumulative counts rather than per-step timestamps. When a delayed batch arrives
 /// near a pause/resume transition, individual steps within the batch cannot be
 /// strictly partitioned between paused and active states with sub-second accuracy.
-/// In such cases, the service allocates the steps to the state active when the event
-/// is processed and documents this inherent hardware limitation.
+/// Native totals remain observational candidates. A first unpartitionable batch
+/// after Resume has no capture support; Record retains it as uncertain and uses
+/// its real capture time as the anchor for the next batch.
 class StepTrackingService {
   final DateTime Function() _now;
   final StepSensorAdapter _osAdapter;
@@ -549,6 +550,7 @@ class StepTrackingService {
       final hasNativeDistanceDelta =
           !_isPaused && distanceDeltaMeters != null && distanceDeltaMeters >= 0;
       if (_activeResearchAdapter != null ||
+          isNative ||
           hasNativeDistanceDelta ||
           (!_isPaused && sample.nativeCadenceStepsPerSec != null)) {
         _emitUpdate(
@@ -605,7 +607,12 @@ class StepTrackingService {
       _pausedStepsOffset += rawDelta;
       _currentCadenceSpm = 0;
       _hasInstantCadence = false;
-      _emitUpdate(delta: 0, timestamp: now, source: sample.source);
+      _emitUpdate(
+        delta: 0,
+        timestamp: now,
+        source: sample.source,
+        capturedAt: sample.capturedAt,
+      );
       return;
     }
 

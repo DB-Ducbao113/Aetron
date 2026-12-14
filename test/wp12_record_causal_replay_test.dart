@@ -1154,11 +1154,18 @@ void main() {
               as _Row;
       final audit = claim['audit'] as _Row;
       final motion = audit['motion_validation'] as _Row;
-      // All nine non-stationary observations survive the archive, but their
-      // entire capture intervals are not covered by positive GPS/IMU evidence.
+      // The first anchored batch now receives the stationary veto. Remaining
+      // batches lack whole-interval support; all nine counts stay archived.
       expect(saved['steps'], 0);
-      expect(motion['uncertain_steps'], 9);
+      expect(motion['uncertain_steps'], 7);
+      expect(motion['rejected_steps'], 2);
       expect(motion['accepted_steps'], 0);
+      expect(
+        (motion['accepted_steps'] as int) +
+            (motion['uncertain_steps'] as int) +
+            (motion['rejected_steps'] as int),
+        9,
+      );
       final ledger = audit['adaptive_tracking'] as _Row;
       final edges = (ledger['eligibility_gps_edges'] as _Row)['edges'] as List;
       expect(

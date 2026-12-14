@@ -33,7 +33,11 @@ final class RiverpodRecordSessionStore implements RecordSessionStore {
   @override
   KeepAliveLink keepAlive() => ref.keepAlive();
   @override
-  void invalidateHistory() => ref.invalidate(workoutListProvider);
+  void invalidateHistory() {
+    ref.invalidate(workoutListProvider);
+    ref.invalidate(recoverableInterruptedSessionProvider);
+  }
+
   @override
   Future<WorkoutRepository> saveFinalLocally(
     WorkoutSessionFinalization finalization,

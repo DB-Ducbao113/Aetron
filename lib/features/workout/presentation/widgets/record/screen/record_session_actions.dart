@@ -20,14 +20,14 @@ WorkoutSummaryScreen buildWorkoutSummaryScreen(
     finalState.filteredRoutePoints,
     finalState.smoothedRoutePoints,
     finalState.routePoints,
-  ].firstWhere((pts) => pts.length >= 2, orElse: () => const <LatLng>[]);
+  ].firstWhere((pts) => pts.isNotEmpty, orElse: () => const <LatLng>[]);
   final routeSegments =
       <List<List<LatLng>>>[
             finalState.smoothedRouteSegments,
             finalState.routeSegments,
           ]
           .map(
-            (segs) => segs.where((s) => s.length >= 2).toList(growable: false),
+            (segs) => segs.where((s) => s.isNotEmpty).toList(growable: false),
           )
           .firstWhere(
             (segs) => segs.isNotEmpty,
@@ -48,6 +48,7 @@ WorkoutSummaryScreen buildWorkoutSummaryScreen(
     routePoints: routePoints,
     routeSegments: routeSegments,
     lapSplits: finalState.lapSplits,
+    startedAt: finalState.startedAt,
   );
 }
 
@@ -221,6 +222,7 @@ Future<bool> _confirmStopIfNeeded({
   required String activityType,
   required bool useMetricUnits,
   required bool isVi,
+  VoidCallback? onDiscard,
 }) async {
   if (state.status == RecordingState.error) {
     return true;
@@ -237,6 +239,7 @@ Future<bool> _confirmStopIfNeeded({
     activityType: activityType,
     useMetricUnits: useMetricUnits,
     isVi: isVi,
+    onDiscard: onDiscard,
   );
   return confirmed == true;
 }
@@ -275,6 +278,16 @@ Future<bool> runStopWorkoutFlow({
     final confirmed = await _confirmStopIfNeeded(
       context: context,
       state: state,
+      onDiscard: () {
+        guardRecordAsync(() async {
+          try {
+            await notifier.discardWorkout();
+            if (isMounted() && context.mounted) Navigator.of(context).pop();
+          } catch (_) {
+            _showGenericStopError(overlay, isVi: isVi);
+          }
+        }(), 'RecordDiscard');
+      },
       activityType: activityType,
       useMetricUnits: useMetricUnits,
       isVi: isVi,

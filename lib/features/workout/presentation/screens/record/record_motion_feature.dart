@@ -127,6 +127,9 @@ final class RecordMotionFeature {
   final WorkoutRecordingCoordinator _recordingCoordinator;
   final Map<String, double> _motionDistanceSources;
 
+  DateTime? _pausedNativeSession;
+  DateTime? _pausedNativeCapture;
+
   WorkoutSessionState get _processingState => _readState();
   set _processingState(WorkoutSessionState next) => _publish(next);
 
@@ -155,21 +158,61 @@ final class RecordMotionFeature {
       return;
     }
     final previous = _stepMotionGate.acceptedSteps;
-    _stepMotionGate.reconcileGpsSupport(hasGpsMotionSupport);
+    final ledger = _ledger();
+    _stepMotionGate.reconcileGpsSupport(
+      hasGpsMotionSupport,
+      now: _now(),
+      gpsRevision: (
+        ledger,
+        ledger?.generation,
+        _gpsTimeline.lastAcceptedCapture,
+        ledger?.supportedMilliseconds,
+      ),
+    );
+    _drainNativeDistances();
     final delta = _stepMotionGate.acceptedSteps - previous;
     if (delta <= 0) return;
     _processingState = _processingState.copyWith(
       stepCount: _processingState.stepCount + delta,
     );
+    final kcal = _computeCalories();
+    _processingState = _processingState.copyWith(
+      caloriesBurned: kcal.value,
+      liveCaloriesAvailable: kcal.available,
+      avgCadenceSpm: _stepMotionGate.supportedCadenceSpm?.round() ?? 0,
+    );
     final now = _now();
-    _motionTimeline.recordSupportedStep(now);
+    _motionTimeline.recordSupportedStep(
+      _stepMotionGate.lastAcceptedStepTime ?? now,
+    );
     _environmentController.addStepDelta(delta, now: now);
     _onIodStepDelta(delta);
   }
 
+  void _drainNativeDistances() {
+    final ledger = _ledger();
+    final origin = _processingState.startedAt;
+    if (ledger == null || origin == null) return;
+    for (final credit in _nativeDistanceAuthority.drainValidated(
+      gate: _stepMotionGate,
+      ledger: ledger,
+      origin: origin,
+      receivedAt: _now(),
+    )) {
+      _motionTimeline.recordSupportedStep(credit.capture);
+      applyIndoorNativeDistance(
+        credit.meters,
+        usedNativeDistance: credit.nativeDistance,
+      );
+    }
+  }
+
   void refreshExperimentalMotion({bool finish = false}) {
-    if (_stepMotionGate.experimentalPolicy == null ||
-        _processingState.status != RecordingState.active) {
+    if (_stepMotionGate.experimentalPolicy == null) {
+      refreshDefaultMotion();
+      return;
+    }
+    if (_processingState.status != RecordingState.active) {
       return;
     }
     _stepMotionGate.resolvePending(_now(), gpsSupports: hasGpsMotionSupport);
@@ -238,16 +281,38 @@ final class RecordMotionFeature {
         _recordXuObservation(update.observedXuSteps, update.timestamp);
         return null;
       case RecordStepAdmissionKind.paused:
+        if (update.capturedAt != null &&
+            (update.source == StepSensorSource.iosCoreMotion ||
+                update.source == StepSensorSource.androidStepCounter)) {
+          _pausedNativeSession = _processingState.startedAt;
+          _pausedNativeCapture = update.capturedAt;
+        }
         _nativeDistanceAuthority.changeLane(null, _now());
         _stepEpoch.observeNativeWhilePaused(update.activeSessionSteps);
         _processingState = _processingState.copyWith(currentCadenceSpm: 0);
         return null;
       case RecordStepAdmissionKind.preResume:
+        if (update.capturedAt != null &&
+            (update.source == StepSensorSource.iosCoreMotion ||
+                update.source == StepSensorSource.androidStepCounter)) {
+          _pausedNativeSession = _processingState.startedAt;
+          _pausedNativeCapture = update.capturedAt;
+        }
         _stepEpoch.consumeHistoricalNative(update.activeSessionSteps);
         return null;
       case RecordStepAdmissionKind.active:
         break;
     }
+    if (_pausedNativeSession != null &&
+        _pausedNativeSession == _processingState.startedAt &&
+        _motionTimeline.resumedAt != null &&
+        _pausedNativeCapture != null &&
+        !_pausedNativeCapture!.isBefore(_motionTimeline.resumedAt!) &&
+        !_pausedNativeCapture!.isAfter(preflight.receivedAt!)) {
+      _motionTimeline.recordMotionCapture(_pausedNativeCapture!);
+    }
+    _pausedNativeSession = null;
+    _pausedNativeCapture = null;
     final capturedAt = update.capturedAt;
     final receipt = preflight.receivedAt!;
     final elapsedActiveUs = _elapsedActiveUs();
@@ -356,7 +421,15 @@ final class RecordMotionFeature {
     }
     if (result.validation.decision != MotionDecision.accepted ||
         result.excessiveDistance) {
-      _nativeDistanceAuthority.reset();
+      final recoverable =
+          !result.excessiveDistance &&
+          result.validation.decision == MotionDecision.uncertain &&
+          result.validation.reason == 'insufficient_aligned_motion';
+      if (recoverable || (admission.rawDelta == 0 && capturedAt != null)) {
+        _deferNativeDistance(update);
+      } else {
+        _nativeDistanceAuthority.reset();
+      }
       if (result.excessiveDistance &&
           capturedAt != null &&
           _processingState.startedAt != null) {
@@ -372,6 +445,31 @@ final class RecordMotionFeature {
       return null;
     }
     return (movingTime: result.movingTime, validation: result.validation);
+  }
+
+  void _deferNativeDistance(WorkoutStepUpdate update) {
+    final distance = _nativeDistanceAuthority.accept(
+      update,
+      lane: _processingState.recordingSource,
+      activityType: _processingState.activityType,
+      active: _processingState.status == RecordingState.active,
+      receivedAt: _now(),
+      metersPerStep: _pedestrianStepMeters(),
+    );
+    final start = _nativeDistanceAuthority.acceptedStart;
+    final ledger = _ledger();
+    if (distance != null &&
+        start != null &&
+        ledger != null &&
+        update.capturedAt != null) {
+      _nativeDistanceAuthority.deferDistance(
+        capture: update.capturedAt!,
+        start: start,
+        end: update.capturedAt!,
+        meters: distance,
+        generation: ledger.generation,
+      );
+    }
   }
 
   void _applyValidatedStep(

@@ -74,23 +74,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     });
   }
 
-  String _mapAuthError(String raw, bool isVi) {
-    final lower = raw.toLowerCase();
-    if (lower.contains('rate limit') || lower.contains('too many')) {
-      return isVi
-          ? 'Bạn đã gửi yêu cầu quá nhiều lần. Vui lòng đợi trong giây lát.'
-          : 'Too many requests. Please wait before trying again.';
-    }
-    if (lower.contains('not found') || lower.contains('user not found')) {
-      return isVi
-          ? 'Không tìm thấy tài khoản với email này.'
-          : 'No account found with this email.';
-    }
-    final fallback = isVi
-        ? 'Không thể gửi email khôi phục. Vui lòng thử lại.'
-        : 'Could not send reset email. Please try again.';
-    return sanitizeAuthErrorMessage(raw, fallback: fallback);
-  }
+  String _mapAuthError(String raw, bool isVi) =>
+      mapForgotPasswordAuthError(raw, isVi: isVi);
 
   String? _resolveTargetEmail(bool isVi) {
     if (!_isSent) {
@@ -154,13 +139,9 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
       if (mounted && !_didPop) {
         setState(() => _errorMessage = _mapAuthError(error.message, isVi));
       }
-    } catch (_) {
+    } catch (error) {
       if (mounted && !_didPop) {
-        setState(() {
-          _errorMessage = isVi
-              ? 'Không thể gửi email khôi phục. Vui lòng thử lại.'
-              : 'Could not send reset email. Please try again.';
-        });
+        setState(() => _errorMessage = _mapAuthError(error.toString(), isVi));
       }
     } finally {
       if (mounted && !_didPop) {

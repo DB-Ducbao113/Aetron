@@ -148,8 +148,8 @@ String? validateHeightFeet(String? value) {
 String? validateHeightInches(String? value) {
   final cleaned = (value ?? '').trim().replaceAll(',', '.');
   final inches = double.tryParse(cleaned);
-  if (inches == null || !inches.isFinite || inches < 0 || inches >= 12) {
-    return '0-11.9 in';
+  if (inches == null || !inches.isFinite || inches < 0 || inches > 11) {
+    return '0-11 in';
   }
   return null;
 }
@@ -164,4 +164,16 @@ String? validateAge(String? value, bool isVi) {
     return isVi ? 'Tuổi phải từ 10-120' : 'Age must be between 10-120 years';
   }
   return null;
+}
+
+String? validateImperialHeight(String? feet, String? inches, bool isVi) {
+  final feetError = validateHeightFeet(feet);
+  if (feetError != null) return feetError;
+  final inchesError = validateHeightInches(inches);
+  if (inchesError != null) return inchesError;
+  final cm = convertFeetInchesToCm(
+    int.parse(feet!.trim()),
+    double.parse(inches!.trim().replaceAll(',', '.')),
+  );
+  return validateHeightCm(cm?.toString(), isVi);
 }

@@ -24,7 +24,12 @@ String formatShareCaptionFromMetrics(
   required AppLanguage currentLang,
 }) {
   final isVi = currentLang == AppLanguage.vi;
-  final energy = metrics.hasCalories ? ' 🔥 ${metrics.caloriesDisplay}' : '';
+  final scope = metrics.hasPartialCalories
+      ? (isVi ? ' (Chỉ phần GPS đủ dữ liệu)' : ' (Supported GPS portion only)')
+      : '';
+  final energy = metrics.hasCalories
+      ? ' 🔥 ${metrics.caloriesDisplay}$scope'
+      : '';
   final duration = metrics.durationDisplay;
 
   if (!metrics.canShowDistance) {

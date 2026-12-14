@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_exercise_application/app/bootstrap.dart';
-import 'package:fitness_exercise_application/core/services/notification_service.dart';
+import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
@@ -35,7 +35,7 @@ void invalidateAuthAccountProviders(WidgetRef ref, {String? previousUserId}) {
     ref.invalidate(hasUserProfileProvider(previousUserId));
   }
   unawaited(
-    NotificationService.instance.cancelAll().catchError(
+    NotificationScheduler.invalidateAndCancelForAuthChange().catchError(
       (Object error) => logAuthWrapperError('cancelAll error', error),
     ),
   );

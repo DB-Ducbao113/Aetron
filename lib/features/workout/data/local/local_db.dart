@@ -21,6 +21,15 @@ class LocalDB {
   static bool _terminalOpenFailure = false;
   static bool _recoveryAttempted = false;
   static final Set<String> _activeRecordingIds = {};
+  static final Map<String, String> _rawSessionOwners = {};
+
+  static void bindRawSessionOwner(String sessionId, String ownerId) {
+    final existing = _rawSessionOwners[sessionId];
+    if (existing != null && existing != ownerId) {
+      throw StateError('Raw workout belongs to another account');
+    }
+    _rawSessionOwners[sessionId] = ownerId;
+  }
 
   static void registerRecording(String id) => _activeRecordingIds.add(id);
   static void unregisterRecording(String id) => _activeRecordingIds.remove(id);
@@ -409,7 +418,10 @@ class LocalDB {
         if (existing.userId != workout.userId) {
           throw StateError('Workout id belongs to another account');
         }
-        if (workout.endedAt.isBefore(existing.endedAt) ||
+        final terminalReplacesCheckpoint =
+            !isRecordingCheckpoint(workout) && isRecordingCheckpoint(existing);
+        if ((!terminalReplacesCheckpoint &&
+                workout.endedAt.isBefore(existing.endedAt)) ||
             (isRecordingCheckpoint(workout) &&
                 !isRecordingCheckpoint(existing))) {
           throw StateError('Stale workout snapshot');
@@ -494,6 +506,43 @@ class LocalDB {
         .filter()
         .sessionIdEqualTo(sessionId)
         .findFirst();
+  }
+
+  /// Session-key deletion also covers raw rows written before the first checkpoint.
+  static Future<void> deleteSessionData(
+    String sessionId, {
+    required String ownerId,
+  }) async {
+    if (kIsWeb) return;
+    await init();
+    final isar = _isar;
+    // A signed-out lookup can run before storage startup. Real Discard first
+    // drains its raw writes, so its database must already be open.
+    if (isar == null && ownerId == 'local_user') return;
+    if (isar == null) throw StateError('Workout deletion storage unavailable');
+    await isar.writeTxn(() async {
+      final workout = await isar.localWorkouts
+          .filter()
+          .sessionIdEqualTo(sessionId)
+          .findFirst();
+      if (workout != null && workout.userId != ownerId) {
+        throw StateError('Workout id belongs to another account');
+      }
+      final rawOwner = _rawSessionOwners[sessionId];
+      if (workout == null && rawOwner != null && rawOwner != ownerId) {
+        throw StateError('Raw workout belongs to another account');
+      }
+      await isar.localGPSPoints
+          .filter()
+          .sessionIdEqualTo(sessionId)
+          .deleteAll();
+      await isar.localStepIntervals
+          .filter()
+          .sessionIdEqualTo(sessionId)
+          .deleteAll();
+      if (workout != null) await isar.localWorkouts.delete(workout.id);
+    });
+    _rawSessionOwners.remove(sessionId);
   }
 
   static Future<bool> deleteWorkout(int id) async {

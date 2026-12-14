@@ -14,6 +14,8 @@ import { AdaptiveCanonicalInvalid } from "./adaptive_canonical_invalid.ts";
 import { assessAchievementEligibility } from "./achievement_eligibility_policy.ts";
 import { type ReplayEvidence, utcMicroseconds } from "./eligibility_evidence_alignment.ts";
 import { collectRawPages } from "./raw_pages.ts";
+import { checkpointEvidence, scopeCheckpointEvidence } from "./checkpoint_evidence.ts";
+export { scopeCheckpointEvidence } from "./checkpoint_evidence.ts";
 export { collectRawPages } from "./raw_pages.ts";
 
 type WorkoutRow = {
@@ -226,11 +228,12 @@ async function handleRequestWithStages(
     let exhausted = false;
     let metrics: CanonicalMetrics | undefined;
     try {
-      const [rawGpsPoints, rawStepIntervals, userProfile] = await Promise.all([
+      const [allGpsPoints, allStepIntervals, userProfile] = await Promise.all([
         fetchRawGpsPoints(supabase, workout.id),
         fetchRawStepIntervals(supabase, workout.id),
         fetchUserProfile(supabase, workout.user_id),
       ]);
+      const { rawGpsPoints, rawStepIntervals } = scopeCheckpointEvidence(workout, allGpsPoints, allStepIntervals);
       reason = incompleteRawEvidence(workout, rawGpsPoints, rawStepIntervals);
       if (reason) {
         exhausted = attempt >= MAX_ATTEMPTS;
@@ -532,6 +535,7 @@ export function computeCanonicalMetrics(input: {
   userProfile: UserProfileRow | null;
   clientFilteredRoute?: unknown;
 }): CanonicalMetrics {
+  input = { ...input, ...scopeCheckpointEvidence(input.workout, input.rawGpsPoints, input.rawStepIntervals) };
   const adaptive = validateAdaptiveCanonical(input.workout);
   if (adaptive) {
     const claim = objectRecord(input.workout.client_research_result_json)!;
@@ -1481,6 +1485,11 @@ export function incompleteRawEvidence(
   gps: RawGpsPoint[],
   steps: RawStepInterval[],
 ): string | null {
+  ({ rawGpsPoints: gps, rawStepIntervals: steps } = scopeCheckpointEvidence(workout, gps, steps));
+  const boundary = checkpointEvidence(workout);
+  if (boundary && (gps.length < boundary.gps.length || steps.length < boundary.steps.length)) {
+    return 'awaiting_checkpoint_evidence_upload';
+  }
   const claim = objectRecord(workout.client_research_result_json);
   const audit = objectRecord(claim?.audit);
   if (
@@ -2078,6 +2087,7 @@ export function evaluateWorkoutCredit(
   rawStepIntervals: RawStepInterval[],
   metrics: CanonicalMetrics,
 ) {
+  ({ rawGpsPoints, rawStepIntervals } = scopeCheckpointEvidence(workout, rawGpsPoints, rawStepIntervals));
   const claim = objectRecord(workout.client_research_result_json);
   const claimAudit = objectRecord(claim?.audit);
   const coverage = objectRecord(metrics.routeMatchMetricsJson.coverage);

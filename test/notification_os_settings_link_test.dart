@@ -1,3 +1,6 @@
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/app/notification_navigation.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
@@ -14,6 +17,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
+
+class _NotificationAuth extends Fake implements GoTrueClient {
+  @override
+  Session get currentSession => Session(
+    accessToken: 'fixture',
+    tokenType: 'bearer',
+    user: User(
+      id: 'owner',
+      appMetadata: {},
+      userMetadata: {},
+      aud: 'authenticated',
+      createdAt: '2026-01-01T00:00:00Z',
+    ),
+  );
+}
+
+class _NotificationClient extends Fake implements SupabaseClient {
+  @override
+  GoTrueClient get auth => _NotificationAuth();
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -343,20 +366,31 @@ void main() {
 
         await tester.pumpWidget(
           ProviderScope(
-            child: MaterialApp(
-              navigatorKey: aetronNavigatorKey,
-              theme: KineticTheme.darkTheme,
-              routes: {
-                AppRouteNames.notificationSettings: (_) =>
-                    const NotificationSettingsScreen(),
+            overrides: [
+              supabaseClientProvider.overrideWithValue(_NotificationClient()),
+              hasUserProfileProvider('owner').overrideWith((_) async => true),
+            ],
+            child: Consumer(
+              builder: (context, ref, child) {
+                ref.watch(hasUserProfileProvider('owner'));
+                return MaterialApp(
+                  navigatorKey: aetronNavigatorKey,
+                  theme: KineticTheme.darkTheme,
+                  routes: {
+                    AppRouteNames.notificationSettings: (_) =>
+                        const NotificationSettingsScreen(),
+                  },
+                  home: const Scaffold(body: Text('Home Root')),
+                );
               },
-              home: const Scaffold(body: Text('Home Root')),
             ),
           ),
         );
+        await tester.pumpAndSettle();
         await NotificationService.instance.initialize(
           onNavigate: navigateFromNotification,
         );
+        tester.binding.scheduleFrame();
         await tester.pumpAndSettle();
 
         expect(
