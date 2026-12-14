@@ -63,6 +63,7 @@ class TrackingMapWidget extends StatefulWidget {
   final String activityType;
   final LatLng? initialPosition;
   final LatLng? currentLocation;
+  // Legacy caller metadata; gap locations never become map markers.
   final LatLng? gpsGapMarker;
   final List<GpsGapSegment> gpsGapSegments;
   final bool isGpsSignalWeak;
@@ -280,7 +281,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
           enableTilt: widget.enableTilt,
           tiltAnimation: _tilt.animation,
           displayRoute: _routeCache.displayRoute,
-          displaySegments: _routeCache.displaySegments,
           routePoints: widget.routePoints,
           routeSegments: widget.routeSegments,
           activityType: widget.activityType,
@@ -291,7 +291,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
               ? widget.headingDegrees! % 360
               : null,
           markerPosition: markerPos,
-          gpsGapMarker: widget.gpsGapMarker,
           avatarImage: widget.avatarImage,
           initials: widget.initials,
           onPositionChanged: _handlePositionChanged,

@@ -172,30 +172,26 @@ class _WorkoutRoutePreviewMapState extends State<WorkoutRoutePreviewMap> {
               ),
               MarkerLayer(
                 markers: [
-                  for (final segment in cache.segments)
-                    if (segment.length == 1)
-                      Marker(
-                        point: segment.single,
-                        width: 14,
-                        height: 14,
-                        alignment: Alignment.center,
-                        child: const _RouteObservationDot(),
-                      ),
-                  if (cache.route.length > 1)
-                    Marker(
-                      point: cache.route.first,
-                      width: 24,
-                      height: 24,
-                      alignment: Alignment.center,
-                      child: const _RouteAnchorOrb(isFinish: false),
+                  Marker(
+                    point: cache.route.first,
+                    width: 24,
+                    height: 24,
+                    alignment: Alignment.center,
+                    child: const _RouteAnchorOrb(
+                      key: ValueKey('route-start-anchor'),
+                      isFinish: false,
                     ),
+                  ),
                   if (cache.route.length > 1)
                     Marker(
                       point: cache.route.last,
                       width: 28,
                       height: 28,
                       alignment: Alignment.center,
-                      child: const _RouteAnchorOrb(isFinish: true),
+                      child: const _RouteAnchorOrb(
+                        key: ValueKey('route-end-anchor'),
+                        isFinish: true,
+                      ),
                     ),
                 ],
               ),
@@ -259,7 +255,7 @@ class _WorkoutRoutePreviewMapState extends State<WorkoutRoutePreviewMap> {
 }
 
 class _RouteAnchorOrb extends StatelessWidget {
-  const _RouteAnchorOrb({required this.isFinish});
+  const _RouteAnchorOrb({super.key, required this.isFinish});
 
   final bool isFinish;
 
@@ -304,18 +300,4 @@ class _RouteAnchorOrb extends StatelessWidget {
       ),
     );
   }
-}
-
-class _RouteObservationDot extends StatelessWidget {
-  const _RouteObservationDot();
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    key: const ValueKey('route-observation-dot'),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: context.kinetic.primary,
-      border: Border.all(color: Colors.white, width: 2),
-    ),
-  );
 }

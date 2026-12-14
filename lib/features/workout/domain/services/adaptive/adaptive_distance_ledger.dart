@@ -30,7 +30,7 @@ class _MeasuredInterval {
 }
 
 /// Exclusive source ownership on captured intervals, independent of I/O labels.
-/// Only this ledger sums distance; no source can backfill an earlier epoch.
+/// Only this ledger sums distance. Motion may cover uncredited capture gaps.
 class AdaptiveDistanceLedger {
   AdaptiveDistanceLedger({required String activityType})
     : activityType = activityType.toLowerCase() {
@@ -151,6 +151,13 @@ class AdaptiveDistanceLedger {
     return _change(DistanceSource.unavailable, atUs, force: true);
   }
 
+  bool _crossesPausedEpoch(int startUs, int endUs) => _epochs.any(
+    (epoch) =>
+        epoch.paused &&
+        startUs < (epoch.endUs ?? endUs) &&
+        endUs > epoch.startUs,
+  );
+
   bool credit(
     DistanceSource offered, {
     required int startUs,
@@ -169,7 +176,11 @@ class AdaptiveDistanceLedger {
         !meters.isFinite ||
         meters < 0 ||
         !(distanceMeters + meters).isFinite ||
-        startUs < _epochs.last.startUs ||
+        startUs < 0 ||
+        (offered == DistanceSource.motion
+            ? endUs < _epochs.last.startUs ||
+                  _crossesPausedEpoch(startUs, endUs)
+            : startUs < _epochs.last.startUs) ||
         startUs < (_rejectedUntilUs[offered] ?? 0) ||
         endUs <= startUs ||
         endUs > receivedAtUs ||

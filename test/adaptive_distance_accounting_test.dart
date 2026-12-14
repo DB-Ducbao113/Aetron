@@ -120,20 +120,20 @@ void main() {
     });
 
     test(
-      'GPS owns its interval and each switch resets step distance anchor',
+      'GPS captures retain the native baseline across active lane switches',
       () {
         final authority = NativeStepDistanceAuthority()
           ..changeLane('gps', at(0));
         expect(accept(authority, 1, lane: 'gps'), isNull);
         expect(accept(authority, 2, lane: 'gps', meters: 12), isNull);
         authority.changeLane('step_fallback', at(3));
-        // Delta from a sensor sample before the switch is indivisible.
-        expect(accept(authority, 4, meters: 15), isNull);
+        // The ledger, not a lane reset, rejects any GPS overlap.
+        expect(accept(authority, 4, meters: 15), 15);
         expect(accept(authority, 5, meters: 2), 2);
         authority.changeLane('gps', at(6));
         expect(accept(authority, 7, lane: 'gps', meters: 4), isNull);
         authority.changeLane('step_fallback', at(8));
-        expect(accept(authority, 9, meters: 5), isNull);
+        expect(accept(authority, 9, meters: 5), 5);
         expect(accept(authority, 10, meters: 3), 3);
       },
     );

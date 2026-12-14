@@ -112,10 +112,9 @@ class MotionCoverageSnapshot {
 }
 
 /// Accepts only whole native pedometer distance intervals owned by the
-/// walking/running step lane. A delta is cumulative between sensor captures,
-/// so the first capture after a source switch or pause is an anchor, not
-/// distance. The service has already checked cumulative counter continuity;
-/// this second gate enforces Record's independent lane ownership.
+/// walking/running step lane. Active GPS/step transitions retain captures;
+/// pause, producer changes and session reset require a new anchor.
+/// The ledger independently rejects any overlap with credited GPS intervals.
 class NativeStepDistanceAuthority {
   String? _lane;
   DateTime? _laneStartedAt;
@@ -124,6 +123,7 @@ class NativeStepDistanceAuthority {
   int? _previousSteps;
   StepSensorSource? _previousSource;
   bool usedNativeDistance = false;
+  bool _canUseNativeStart = false;
   final _pendingDistances =
       Queue<
         ({
@@ -210,6 +210,7 @@ class NativeStepDistanceAuthority {
 
   void reset() {
     _lane = null;
+    _canUseNativeStart = false;
     _laneStartedAt = null;
     _previousCapture = null;
     _previousSteps = null;
@@ -218,14 +219,20 @@ class NativeStepDistanceAuthority {
 
   void changeLane(String? lane, DateTime at) {
     if (lane == _lane) return;
+    final continuous =
+        const {'gps', 'step_fallback', 'unavailable'}.contains(_lane) &&
+        const {'gps', 'step_fallback', 'unavailable'}.contains(lane);
     _lane = lane;
     _pendingDistances.clear();
+    _canUseNativeStart = continuous && lane == 'step_fallback';
+    if (continuous) return;
     _laneStartedAt = at;
     _previousCapture = null;
     _previousSteps = null;
   }
 
   void resume(DateTime at) {
+    _canUseNativeStart = false;
     _pendingDistances.clear();
     _laneStartedAt = at;
     _previousCapture = null;
@@ -249,19 +256,21 @@ class NativeStepDistanceAuthority {
         activityType.toLowerCase() == 'running';
     if (!active ||
         update.isPaused ||
-        lane != 'step_fallback' ||
+        (lane != 'step_fallback' && lane != 'gps') ||
         !validActivity ||
         (update.source != StepSensorSource.iosCoreMotion &&
             update.source != StepSensorSource.androidStepCounter) ||
         capture == null ||
         capture.isAfter(receivedAt) ||
         (_laneStartedAt != null && capture.isBefore(_laneStartedAt!))) {
+      _canUseNativeStart = false;
       _previousCapture = null;
       _previousSteps = null;
       return null;
     }
 
     if (_previousSource != update.source) {
+      if (_previousSource != null) _canUseNativeStart = false;
       _pendingDistances.clear();
       _previousCapture = null;
       _previousSteps = null;
@@ -273,18 +282,23 @@ class NativeStepDistanceAuthority {
       return null;
     }
     final previousSteps = _previousSteps;
+    final canUseNativeStart = _canUseNativeStart;
+    _canUseNativeStart = false;
     _previousCapture = capture;
     _previousSteps = update.activeSessionSteps;
-    if (previous == null ||
-        previousSteps == null ||
-        update.activeSessionSteps < previousSteps) {
+    if (lane != 'step_fallback' ||
+        (previousSteps != null && update.activeSessionSteps < previousSteps)) {
       return null;
     }
     final delta = update.nativeDistanceDeltaMeters;
     final start = update.nativeDistanceStartedAt;
     if (update.source == StepSensorSource.iosCoreMotion &&
         start != null &&
-        !start.isBefore(previous) &&
+        (previous != null
+            ? !start.isBefore(previous)
+            : canUseNativeStart &&
+                  _laneStartedAt != null &&
+                  !start.isBefore(_laneStartedAt!)) &&
         capture.isAfter(start) &&
         delta != null &&
         delta.isFinite &&
@@ -293,7 +307,9 @@ class NativeStepDistanceAuthority {
       usedNativeDistance = true;
       return delta;
     }
-    if (metersPerStep != null &&
+    if (previous != null &&
+        previousSteps != null &&
+        metersPerStep != null &&
         metersPerStep.isFinite &&
         metersPerStep > 0 &&
         update.activeSessionSteps >= previousSteps) {

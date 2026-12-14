@@ -57,7 +57,7 @@ void main() {
     });
   }
 
-  test('handover is exclusive and cannot backfill an older native batch', () {
+  test('handover credits only non-overlapping native gaps', () {
     final ledger = AdaptiveDistanceLedger(activityType: 'walking');
     ledger.updateSources(
       atUs: 0,
@@ -99,10 +99,10 @@ void main() {
         DistanceSource.motion,
         startUs: 1000000,
         endUs: 3000000,
-        meters: 8,
+        meters: 2,
         receivedAtUs: 3000000,
       ),
-      isFalse,
+      isTrue,
     );
     expect(
       ledger.credit(
@@ -112,7 +112,7 @@ void main() {
         meters: 2,
         receivedAtUs: 4000000,
       ),
-      isTrue,
+      isFalse,
     );
     expect(
       ledger.credit(

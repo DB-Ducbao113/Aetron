@@ -3,7 +3,6 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_camera_controller.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_control_orbs.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_markers.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_geo_math.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_tile_layers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_type_provider.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -32,14 +31,12 @@ class TrackingMapCanvasView extends StatelessWidget {
     required this.enableTilt,
     required this.tiltAnimation,
     required this.displayRoute,
-    required this.displaySegments,
     required this.routePoints,
     required this.routeSegments,
     required this.activityType,
     required this.useLitePolyline,
     this.headingDegrees,
     required this.markerPosition,
-    required this.gpsGapMarker,
     required this.avatarImage,
     required this.initials,
     required this.onPositionChanged,
@@ -65,14 +62,12 @@ class TrackingMapCanvasView extends StatelessWidget {
   final bool enableTilt;
   final Animation<double> tiltAnimation;
   final List<LatLng> displayRoute;
-  final List<List<LatLng>> displaySegments;
   final List<LatLng> routePoints;
   final List<List<LatLng>> routeSegments;
   final String activityType;
   final bool useLitePolyline;
   final double? headingDegrees;
   final LatLng? markerPosition;
-  final LatLng? gpsGapMarker;
   final ImageProvider? avatarImage;
   final String initials;
   final PositionCallback onPositionChanged;
@@ -82,34 +77,15 @@ class TrackingMapCanvasView extends StatelessWidget {
   final VoidCallback onOpenStylePicker;
 
   List<Marker> _buildMarkers() {
-    final gapMarker = gpsGapMarker;
     final userPos = markerPosition;
     return <Marker>[
-      if (showRoute)
-        for (final segment in displaySegments)
-          if (segment.length == 1)
-            Marker(
-              point: segment.single,
-              width: 14,
-              height: 14,
-              alignment: Alignment.center,
-              child: MapRouteObservationMarker(isVi: isVi),
-            ),
-      if (showRoute && displayRoute.length > 1)
+      if (showRoute && displayRoute.isNotEmpty)
         Marker(
           point: displayRoute.first,
           width: 24,
           height: 24,
           alignment: Alignment.center,
           child: MapStartAnchorMarker(isVi: isVi),
-        ),
-      if (showRoute && gapMarker != null && isValidMapLatLng(gapMarker))
-        Marker(
-          point: gapMarker,
-          width: 24,
-          height: 24,
-          alignment: Alignment.center,
-          child: MapGpsGapAnchorMarker(isVi: isVi),
         ),
       if (userPos != null)
         Marker(

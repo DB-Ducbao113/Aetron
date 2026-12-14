@@ -649,13 +649,13 @@ void main() {
       expect(
         (audit['step_distance_sources_m']
             as _Row)['android_pratama_population_estimate'],
-        closeTo(6 * .415 * 1.8, 1e-8),
+        closeTo(8 * .415 * 1.8, 1e-8),
       );
-      // Transition packet is an anchor; only subsequent owned capture spans count.
-      expect(snapshot['distance_m'], closeTo(6 * .415 * 1.8, 1e-8));
+      // The first native packet anchors; four later two-step batches retain IMU support.
+      expect(snapshot['distance_m'], closeTo(8 * .415 * 1.8, 1e-8));
       expect(
         (observations['persisted'] as List).last['distance_km'],
-        closeTo(6 * .415 * 1.8 / 1000, 1e-10),
+        closeTo(8 * .415 * 1.8 / 1000, 1e-10),
       );
       _writeCanonicalRecordFixture(worker);
     },
@@ -710,15 +710,15 @@ void main() {
         elapsed,
       );
       final saved = (observations['persisted'] as List).last as _Row;
-      expect(saved['distance_km'], .002);
+      expect(saved['distance_km'], .010);
       final rows = (observations['observations'] as List).cast<_Row>();
-      expect(rows[8]['distance_m'], 2);
-      expect(rows[9]['distance_m'], 2);
+      expect(rows[8]['distance_m'], 10);
+      expect(rows[9]['distance_m'], 10);
       final worker = observations['worker_input'] as _Row;
       final claim =
           (worker['workout'] as _Row)['client_research_result_json'] as _Row;
       final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
-      expect(snapshot['distance_m'], 2);
+      expect(snapshot['distance_m'], 10);
       expect(snapshot['distance_availability'], 'partial_estimate');
       _writeCanonicalRecordFixture(worker);
     },
@@ -781,9 +781,9 @@ void main() {
     final steps = rows.where((r) => r['kind'] == 'step_delivery').toList();
     final held = steps.singleWhere((row) => row['receipt_ms'] == 5010);
     final before = steps.singleWhere((row) => row['receipt_ms'] == 4010);
-    expect(held['current_cadence_spm'], 0);
-    expect(held['steps'], before['steps']);
-    expect(held['distance_m'], before['distance_m']);
+    expect(held['current_cadence_spm'], 180);
+    expect(held['steps'], (before['steps'] as int) + 3);
+    expect(held['distance_m'], greaterThan(before['distance_m'] as num));
     expect(held['source'], 'step_fallback');
     expect(steps.last['steps'], greaterThan(held['steps'] as int));
     _writeCanonicalRecordFixture(result['worker_input'] as _Row);

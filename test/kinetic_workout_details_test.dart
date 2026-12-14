@@ -375,10 +375,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('View full map'), findsOneWidget);
-      expect(
-        find.byKey(const ValueKey('route-observation-dot')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('route-observation-dot')), findsNothing);
+      expect(find.byKey(const ValueKey('route-start-anchor')), findsOneWidget);
+      expect(find.byKey(const ValueKey('route-end-anchor')), findsNothing);
+      final markers = tester.widget<MarkerLayer>(find.byType(MarkerLayer));
+      expect(markers.markers, hasLength(1));
+      expect(markers.markers.single.point, const LatLng(10, 106));
       final layer = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
       expect(layer.polylines, isEmpty);
     },

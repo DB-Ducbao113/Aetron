@@ -38,10 +38,10 @@ void main() {
         gps(11);
         expect(at(11, MeasurementEnvironment.indoor), DistanceSource.gps);
         gps(12, strong: false);
-        expect(at(12, MeasurementEnvironment.indoor), DistanceSource.motion);
+        expect(at(12, MeasurementEnvironment.indoor), DistanceSource.gps);
         expect(
           at(13, MeasurementEnvironment.uncertain, motion: false),
-          DistanceSource.unavailable,
+          DistanceSource.gps,
         );
         gps(14);
         gps(15);

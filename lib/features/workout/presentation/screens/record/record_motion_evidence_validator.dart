@@ -115,7 +115,7 @@ final class RecordMotionEvidenceValidator implements RecordMotionEvidencePort {
       start: motionStart,
       end: capture ?? update.timestamp,
       receivedAt: receipt,
-      stationaryGps: input.isOutdoor && input.stationaryGpsLock,
+      stationaryGps: input.stationaryGpsLock,
       gpsMovement:
           motionStart != null &&
           capture != null &&

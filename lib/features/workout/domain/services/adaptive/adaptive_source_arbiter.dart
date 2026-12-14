@@ -10,6 +10,7 @@ class AdaptiveSourceArbiter {
   static const gpsFreshness = Duration(seconds: 5);
   final bool _cycling;
   DateTime? _lastObservation;
+  DateTime? _degradedSince;
   DateTime? _lastValid;
   bool _valid = false;
   bool _strong = false;
@@ -18,7 +19,7 @@ class AdaptiveSourceArbiter {
   DistanceSource _source = DistanceSource.unavailable;
 
   void reset() {
-    _lastObservation = _lastValid = null;
+    _lastObservation = _lastValid = _degradedSince = null;
     _valid = _strong = false;
     _recoveryFixes = 0;
     _hasUsedGps = false;
@@ -70,8 +71,21 @@ class AdaptiveSourceArbiter {
     final quality =
         _valid &&
         (environment != MeasurementEnvironment.indoor || _strong || _cycling);
-    // Losing usable support invalidates the recovery generation. A later
-    // label change cannot recycle old captures to reopen GPS ownership.
+    // Reuse the acquisition freshness budget as a loss dwell, not an
+    // accuracy threshold. Scene flicker alone cannot tear down a GPS lock.
+    if (quality) {
+      _degradedSince = null;
+    } else {
+      _degradedSince ??= _lastObservation ?? now;
+    }
+    final holdingGps =
+        !_cycling &&
+        _source == DistanceSource.gps &&
+        fresh &&
+        !quality &&
+        now.difference(_degradedSince!) < gpsFreshness;
+    if (holdingGps) return DistanceSource.gps;
+    // A lost lock must recover with new admitted captures, not label changes.
     if (!fresh || !quality) _recoveryFixes = 0;
     // Two consecutive admitted captures re-establish pedestrian GPS after
     // an interruption. Cycling remains direct GPS-only processing.

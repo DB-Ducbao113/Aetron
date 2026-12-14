@@ -1,4 +1,3 @@
-import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/widgets.dart';
 
@@ -54,59 +53,4 @@ class MapStartAnchorMarker extends StatelessWidget {
       ),
     );
   }
-}
-
-class MapGpsGapAnchorMarker extends StatelessWidget {
-  const MapGpsGapAnchorMarker({super.key, this.isVi = true});
-
-  final bool isVi;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final label = isVi ? 'Điểm gián đoạn tín hiệu GPS' : 'GPS signal gap point';
-
-    return Semantics(
-      label: label,
-      readOnly: true,
-      excludeSemantics: true,
-      child: Container(
-        width: 22,
-        height: 22,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: colors.surface1,
-          border: Border.all(color: colors.tertiaryText, width: 2),
-        ),
-        child: Center(
-          child: BladeIcon(
-            BladeIconName.info,
-            size: 12,
-            color: colors.tertiaryText,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class MapRouteObservationMarker extends StatelessWidget {
-  const MapRouteObservationMarker({super.key, this.isVi = true});
-
-  final bool isVi;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: isVi ? 'Điểm GPS ghi nhận' : 'Observed GPS point',
-    readOnly: true,
-    excludeSemantics: true,
-    child: DecoratedBox(
-      key: const ValueKey('live-route-observation-dot'),
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: context.kinetic.primary,
-        border: Border.all(color: _kAnchorBorderWhite, width: 2),
-      ),
-    ),
-  );
 }

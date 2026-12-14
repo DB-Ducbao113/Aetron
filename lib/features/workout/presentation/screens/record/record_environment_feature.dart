@@ -126,7 +126,13 @@ final class RecordEnvironmentFeature {
   final void Function() _refreshIndoorWatchdog;
   final void Function()? _clearMotionObservations;
 
-  void beforeLaneChange() => _clearMotionObservations?.call();
+  void beforeLaneChange() {
+    // Source ownership changes do not interrupt the active sensor timeline.
+    if (_readState().status != RecordingState.active) {
+      _clearMotionObservations?.call();
+    }
+  }
+
   final RecordEnvironmentPolicy _policy;
 
   void ingestIod(IodState iod) {
