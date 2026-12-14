@@ -1,0 +1,19 @@
+\begin{tikzpicture}[node distance=7mm and 10mm]
+\node[sbox,text width=11.5cm] (record) {One workout lifecycle and session identity\\Activity: Walking / Running / Cycling};
+\node[box,below=of record,text width=5.1cm,xshift=-3.2cm] (gps) {GPS acquisition and activity processing\\Walking Kalman; Running IIR\\Cycling quality checks};
+\node[box,right=of gps,text width=5.1cm] (native) {Native pedestrian observations\\Eligible counts, cadence or native metres};
+\node[ebox,below=of gps,text width=5.1cm] (env) {Magnetic / GNSS / optional light evidence\\Environment: Indoor / Outdoor / Uncertain};
+\node[box,below=of native,text width=5.1cm] (fallback) {Supported pedestrian distance estimate\\Optional personal refinement};
+\node[sbox,below=15mm of env,xshift=3.2cm,text width=11.5cm] (arbiter) {Single Adaptive Source Arbiter\\GPS primary; supported Pedometer Fallback; otherwise Unavailable};
+\node[box,below=of arbiter,text width=11.5cm] (ledger) {Exclusive captured-interval ledger\\One canonical workout distance; route display has no extra credit};
+\node[box,below=of ledger,text width=11.5cm] (saved) {Finalization and local Isar record\\Synchronization payload / deterministic worker / History};
+\draw[arr] (record.south west)--(gps.north);
+\draw[arr] (record.south east)--(native.north);
+\draw[arr] (gps)--(env);
+\draw[arr] (native)--(fallback);
+\draw[arr] (gps.west) -- ++(-.35,0) |- (arbiter.west);
+\draw[arr] (env.south)--(arbiter.north west);
+\draw[arr] (fallback.south)--(arbiter.north east);
+\draw[arr] (arbiter)--(ledger);
+\draw[arr] (ledger)--(saved);
+\end{tikzpicture}

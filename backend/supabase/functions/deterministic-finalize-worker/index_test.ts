@@ -1251,3 +1251,25 @@ Deno.test("raw paging reads all samples and empty terminal page", async () => {
   assertEquals(JSON.stringify(result), JSON.stringify(rows));
   assertEquals(JSON.stringify(calls), "[0,2,4,6]");
 });
+
+Deno.test("raw paging stops on a short page without requesting another", async () => {
+  const calls: string[] = [];
+  const rows = await collectRawPages((from, to) => {
+    calls.push(`${from}-${to}`);
+    return Promise.resolve(from === 0 ? [1, 2] : [3]);
+  }, 2);
+  assertEquals(JSON.stringify(rows), "[1,2,3]");
+  assertEquals(JSON.stringify(calls), '["0-1","2-3"]');
+});
+
+Deno.test("raw paging propagates a failed later page without returning partial rows", async () => {
+  const failure = new Error("page failed");
+  let caught: unknown;
+  try {
+    await collectRawPages((from) =>
+      from === 0 ? Promise.resolve([1, 2]) : Promise.reject(failure), 2);
+  } catch (error) {
+    caught = error;
+  }
+  assertEquals(caught, failure);
+});

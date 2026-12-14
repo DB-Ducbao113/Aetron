@@ -164,8 +164,14 @@ void main() {
                   .value,
               contains('Avg: 5:05/km'),
             );
-            expect(find.bySemanticsLabel(RegExp(r'^Steps')), findsNothing);
-            expect(find.textContaining('spm'), findsNothing);
+            expect(
+              tester
+                  .getSemantics(find.bySemanticsLabel(RegExp(r'^Steps')))
+                  .getSemanticsData()
+                  .value,
+              '1000 steps, 168 spm',
+            );
+            expect(find.textContaining('168 spm'), findsOneWidget);
           }
         } finally {
           semantics.dispose();
@@ -205,8 +211,9 @@ void main() {
       expect(find.text('Nhịp độ tức thì'), findsOneWidget);
       expect(find.text('Thời gian'), findsOneWidget);
       expect(find.text('Calo'), findsOneWidget);
-      expect(find.text('Bước chân'), findsNothing);
-      expect(find.text('Tốc độ TB'), findsOneWidget);
+      expect(find.text('Bước chân'), findsOneWidget);
+      expect(find.text('4200'), findsOneWidget);
+      expect(find.text('Tốc độ TB'), findsNothing);
     });
 
     testWidgets('renders cycling cadence/speed correctly without step count', (
@@ -235,7 +242,9 @@ void main() {
       expect(find.text('15.80'), findsOneWidget);
       expect(find.text('Tốc độ tức thì'), findsOneWidget);
       // Cycling does not render step count
-      expect(find.text('Số bước chân'), findsNothing);
+      expect(find.text('Bước chân'), findsNothing);
+      expect(find.text('Tốc độ TB'), findsOneWidget);
+      expect(find.text('23.5'), findsOneWidget);
     });
   });
 

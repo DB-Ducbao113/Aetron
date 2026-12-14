@@ -12,6 +12,7 @@ import 'package:fitness_exercise_application/features/settings/presentation/prov
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -122,7 +123,7 @@ void main() {
         ),
       );
 
-      expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
+      expect(find.byType(KineticOfflineBanner), findsOneWidget);
     });
   });
 
@@ -211,6 +212,44 @@ void main() {
   });
 
   group('KineticWorkoutHistoryCard Widget Tests', () {
+    for (final selected in [false, true]) {
+      for (final entry in {
+        'pending': 'Verification pending',
+        'unverified': 'Unverified · Not credited',
+        'invalid': 'Ineligible · Not credited',
+      }.entries) {
+        testWidgets(
+          'keeps ${entry.key} history visible and spoken, selected=$selected',
+          (tester) async {
+            final semantics = tester.ensureSemantics();
+            final session = mockWorkoutSession.copyWith(
+              routeMatchMetricsJson:
+                  '{"achievement_eligibility":{"version":1,"authority":"server","status":"${entry.key}"}}',
+            );
+            await tester.pumpWidget(
+              buildTestable(
+                KineticWorkoutHistoryCard(
+                  workout: session,
+                  useMetricUnits: true,
+                  currentLang: AppLanguage.en,
+                  isSelected: selected,
+                  onTap: () {},
+                ),
+              ),
+            );
+            expect(find.text(entry.value), findsOneWidget);
+            expect(find.text('10.50'), findsOneWidget);
+            expect(
+              tester.getSemantics(find.byType(KineticWorkoutHistoryCard)).label,
+              contains(entry.value),
+            );
+            expect(tester.takeException(), isNull);
+            semantics.dispose();
+          },
+        );
+      }
+    }
+
     testWidgets('renders running workout card with formatted metrics', (
       tester,
     ) async {
@@ -246,7 +285,12 @@ void main() {
       );
 
       expect(find.text('Bắt đầu buổi tập'), findsOneWidget);
-      expect(find.byIcon(Icons.history_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is BladeIcon && w.name == BladeIconName.hist,
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets(

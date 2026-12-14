@@ -1,0 +1,15 @@
+{
+  "passed": true,
+  "source_files": 68,
+  "sealed_run": "run-20261205T170834Z-2e356730a37e",
+  "tables_checked": 9,
+  "frozen_runtime_source_files": 363,
+  "internal_evidence_links_checked": 54,
+  "historical_runtime_commit": "9c7800d2e77475b801787752f089a97a8a2af6f7",
+  "current_runtime_commit": "3cbc33331e02c2c84625c2c75f2353250857e62f",
+  "quality_aware_table_checked": true,
+  "quality_aware_source_units": 914,
+  "evidence_snapshot_commit": "6995939ec06e9c94e421622305ccdca07237733c",
+  "scoring_source_sha256": "263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046",
+  "runtime_source_fingerprint": "13d420957df637a8f51167e560721b11d42b9a81174d942309f5a1023b98241b"
+}

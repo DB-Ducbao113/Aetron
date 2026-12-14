@@ -1,21 +1,13 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_runtime_env.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
 
-/// Staggered card entrance — fade + gentle slide-up
-/// (motion spec: 280–380ms easeOutCubic, 60ms stagger).
-///
-/// Instant (no animation) when OS Reduce Motion is enabled.
-/// Text and semantics are always in the tree, so accessibility
-/// and widget tests see content immediately.
 class KineticEntrance extends StatefulWidget {
   final Widget child;
-
-  /// Zero-based position in the stagger sequence.
   final int index;
-
-  /// Delay between successive entrances.
   final Duration stagger;
 
   const KineticEntrance({
@@ -31,6 +23,18 @@ class KineticEntrance extends StatefulWidget {
 
 class _KineticEntranceState extends State<KineticEntrance>
     with SingleTickerProviderStateMixin {
+  static const int _maxStaggerIndex = 6;
+  static const Curve _slideCurve = Cubic(0.22, 1.0, 0.36, 1.0);
+
+  static final Animatable<double> _fadeTween = CurveTween(
+    curve: KineticTokens.motionEntranceCurve,
+  );
+
+  static final Animatable<Offset> _slideTween = Tween<Offset>(
+    begin: const Offset(0, 0.02),
+    end: Offset.zero,
+  ).chain(CurveTween(curve: _slideCurve));
+
   late final AnimationController _controller;
   late final Animation<double> _fade;
   late final Animation<Offset> _slide;
@@ -40,38 +44,31 @@ class _KineticEntranceState extends State<KineticEntrance>
   @override
   void initState() {
     super.initState();
-    // Created once here — never in build().
     _controller = AnimationController(
       vsync: this,
       duration: KineticTokens.motionCardEntrance,
     );
-    _fade = CurvedAnimation(
-      parent: _controller,
-      curve: KineticTokens.motionEntranceCurve,
-    );
-    _slide = Tween<Offset>(
-      begin: const Offset(0, 0.02),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _controller,
-        curve: KineticTokens.motionEntranceCurve,
-      ),
-    );
+    _fade = _controller.drive(_fadeTween);
+    _slide = _controller.drive(_slideTween);
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Reduce Motion is an inherited (MediaQuery) dependency —
-    // safe to read here, not in initState().
-    if (_motionStarted) return;
+    if (_motionStarted) {
+      return;
+    }
     _motionStarted = true;
-    if (KineticTokens.reduceMotionOf(context)) {
+    if (NativeLiquidGlass.reduceMotionOf(context) || isFlutterTest) {
       _controller.value = 1.0;
-    } else if (widget.index > 0) {
-      _timer = Timer(widget.stagger * widget.index, () {
-        if (mounted) _controller.forward();
+      return;
+    }
+    final clampedIndex = widget.index.clamp(0, _maxStaggerIndex);
+    if (clampedIndex > 0) {
+      _timer = Timer(widget.stagger * clampedIndex, () {
+        if (mounted) {
+          _controller.forward();
+        }
       });
     } else {
       _controller.forward();
@@ -86,13 +83,8 @@ class _KineticEntranceState extends State<KineticEntrance>
   }
 
   @override
-  Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fade,
-      child: SlideTransition(
-        position: _slide,
-        child: widget.child,
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _fade,
+    child: SlideTransition(position: _slide, child: widget.child),
+  );
 }

@@ -1,10 +1,13 @@
-import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_hud_formatters.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_surface_helpers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/stop_sheet_telemetry_builder.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/stop_sheet_telemetry_grid.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-/// Shows the premium Cyber-Kinetic Workout Stop Confirmation Sheet
 Future<bool?> showKineticWorkoutStopConfirmation(
   BuildContext context, {
   required double distanceMeters,
@@ -14,33 +17,34 @@ Future<bool?> showKineticWorkoutStopConfirmation(
   required String activityType,
   required bool useMetricUnits,
   required bool isVi,
+  double? avgSpeedKmh,
+  String distanceSource = 'gps',
+  bool caloriesAvailable = true,
+  VoidCallback? onDiscard,
 }) {
   HapticFeedback.mediumImpact();
-  return showModalBottomSheet<bool>(
+  return showKineticGlassSheet<bool>(
     context: context,
-    backgroundColor: Colors.transparent,
-    isScrollControlled: true,
-    builder: (ctx) => KineticWorkoutStopSheet(
-      distanceMeters: distanceMeters,
-      durationSeconds: durationSeconds,
-      caloriesBurned: caloriesBurned,
-      speedKmh: speedKmh,
-      activityType: activityType,
-      useMetricUnits: useMetricUnits,
-      isVi: isVi,
+    builder: (ctx) => alignToRightPaneIfSplit(
+      ctx,
+      KineticWorkoutStopSheet(
+        distanceMeters: distanceMeters,
+        durationSeconds: durationSeconds,
+        caloriesBurned: caloriesBurned,
+        speedKmh: speedKmh,
+        avgSpeedKmh: avgSpeedKmh,
+        distanceSource: distanceSource,
+        caloriesAvailable: caloriesAvailable,
+        activityType: activityType,
+        useMetricUnits: useMetricUnits,
+        isVi: isVi,
+        onDiscard: onDiscard,
+      ),
     ),
   );
 }
 
-class KineticWorkoutStopSheet extends StatelessWidget {
-  final double distanceMeters;
-  final int durationSeconds;
-  final int caloriesBurned;
-  final double speedKmh;
-  final String activityType;
-  final bool useMetricUnits;
-  final bool isVi;
-
+class KineticWorkoutStopSheet extends StatefulWidget {
   const KineticWorkoutStopSheet({
     super.key,
     required this.distanceMeters,
@@ -50,230 +54,190 @@ class KineticWorkoutStopSheet extends StatelessWidget {
     required this.activityType,
     required this.useMetricUnits,
     required this.isVi,
+    this.avgSpeedKmh,
+    this.distanceSource = 'gps',
+    this.caloriesAvailable = true,
+    this.onDiscard,
   });
+
+  final double distanceMeters;
+  final int durationSeconds;
+  final int caloriesBurned;
+  final double speedKmh;
+  final double? avgSpeedKmh;
+  final String distanceSource;
+  final bool caloriesAvailable;
+  final String activityType;
+  final bool useMetricUnits;
+  final bool isVi;
+  final VoidCallback? onDiscard;
+
+  @override
+  State<KineticWorkoutStopSheet> createState() =>
+      _KineticWorkoutStopSheetState();
+}
+
+class _KineticWorkoutStopSheetState extends State<KineticWorkoutStopSheet> {
+  bool _isDiscarding = false;
+
+  List<StopSheetTelemetryCell> _buildTelemetryItems() =>
+      buildStopSheetTelemetryItems(
+        distanceMeters: widget.distanceMeters,
+        durationSeconds: widget.durationSeconds,
+        caloriesBurned: widget.caloriesBurned,
+        speedKmh: widget.speedKmh,
+        avgSpeedKmh: widget.avgSpeedKmh,
+        distanceSource: widget.distanceSource,
+        caloriesAvailable: widget.caloriesAvailable,
+        activityType: widget.activityType,
+        useMetricUnits: widget.useMetricUnits,
+        isVi: widget.isVi,
+      );
+
+  Future<void> _handleDiscard() async {
+    final handler = widget.onDiscard;
+    if (handler == null || _isDiscarding) {
+      return;
+    }
+    final navigator = Navigator.maybeOf(context);
+    final route = ModalRoute.of(context);
+    _isDiscarding = true;
+    var didPop = false;
+    try {
+      final confirmed = await showDiscardWorkoutConfirmDialog(
+        context,
+        isVi: widget.isVi,
+      );
+      final canPop =
+          confirmed == true &&
+          navigator != null &&
+          navigator.mounted &&
+          (route?.isCurrent ?? false) &&
+          navigator.canPop();
+      if (canPop) {
+        navigator.pop(false);
+        didPop = true;
+      }
+    } finally {
+      _isDiscarding = false;
+    }
+    if (didPop) {
+      handler();
+    }
+  }
+
+  void _popWithResult(bool value) {
+    if (_isDiscarding) {
+      return;
+    }
+    if (value) {
+      HapticFeedback.heavyImpact();
+    } else {
+      HapticFeedback.lightImpact();
+    }
+    popRecordRouteIfCurrent(context, value);
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-
-    final distanceDisplay = useMetricUnits
-        ? (distanceMeters / 1000.0).toStringAsFixed(2)
-        : (distanceMeters / 1609.34).toStringAsFixed(2);
-    final distanceUnit = useMetricUnits ? 'KM' : 'MI';
-
-    final durationDisplay = WorkoutFormatters.formatElapsedClock(
-      durationSeconds,
-    );
-    final isCycling = activityType.toLowerCase() == 'cycling';
-    final paceOrSpeedLabel = isCycling
-        ? (isVi ? 'Tốc độ' : 'Speed')
-        : (isVi ? 'Nhịp độ' : 'Pace');
-    final paceOrSpeedValue = isCycling
-        ? speedKmh.toStringAsFixed(1)
-        : (speedKmh > 0.1
-              ? WorkoutFormatters.formatPaceFromSpeedKmh(
-                  speedKmh,
-                  useMetric: useMetricUnits,
-                ).replaceAll('/km', '').replaceAll('/mi', '')
-              : '--');
-    final paceOrSpeedUnit = isCycling
-        ? (useMetricUnits ? 'km/h' : 'mph')
-        : (useMetricUnits ? '/km' : '/mi');
+    final isVi = widget.isVi;
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
+    final title = isVi ? 'Bạn có chắc chắn muốn dừng?' : 'Finish this workout?';
 
     return KineticGlassBottomSheet(
       floating: true,
-      borderRadius: 28,
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Hero Warning / Stop Badge
-            Align(
-              alignment: Alignment.center,
-              child: Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.primaryTint,
-                ),
-                child: BladeIcon(
-                  BladeIconName.flag,
-                  size: 32,
-                  color: colors.primary,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            // Title
-            Text(
-              isVi ? 'Bạn có chắc chắn muốn dừng?' : 'Finish this workout?',
-              textAlign: TextAlign.center,
-              style: KineticTypography.headlineSmall.copyWith(
-                fontWeight: FontWeight.w900,
-                color: colors.textPrimary,
-                letterSpacing: -0.2,
-              ),
-            ),
-            const SizedBox(height: 6),
-
-            // Subtitle
-            Text(
-              isVi
-                  ? 'Quãng đường và thông số bài tập sẽ được lưu vào lịch sử hoạt động.'
-                  : 'Your workout metrics and route will be saved to your history.',
-              textAlign: TextAlign.center,
-              style: KineticTypography.bodySmall.copyWith(
-                color: colors.textSecondary,
-                height: 1.4,
-              ),
-            ),
-            const SizedBox(height: 18),
-
-            // Quick Telemetry Snapshot Bento
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(
-                color: colors.surface2,
-                borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
-                border: Border.all(
-                  color: colors.borderSubtle.withValues(alpha: 0.8),
-                  width: 1.2,
-                ),
-              ),
-              child: Row(
+      highLegibility: true,
+      borderRadius: KineticTokens.radiusPartialSheet,
+      showCloseButton: true,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+      child: Builder(
+        builder: (sheetBodyContext) => SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Distance
-                  Expanded(
-                    child: _MiniMetricItem(
-                      label: isVi ? 'Quãng đường' : 'Distance',
-                      value: distanceDisplay,
-                      unit: distanceUnit,
-                      colors: colors,
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: colors.glassInnerTint(
+                        sheetBodyContext,
+                        colors.primary,
+                        opaqueFallback: colors.primaryTint,
+                      ),
+                    ),
+                    child: SizedBox.square(
+                      dimension: 48,
+                      child: Center(
+                        child: BladeIcon(
+                          BladeIconName.flag,
+                          size: 22,
+                          color: colors.primary,
+                        ),
+                      ),
                     ),
                   ),
-                  Container(
-                    width: 1,
-                    height: 36,
-                    color: colors.borderSubtle.withValues(alpha: 0.6),
-                  ),
-                  // Time
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: _MiniMetricItem(
-                      label: isVi ? 'Thời gian' : 'Duration',
-                      value: durationDisplay,
-                      unit: '',
-                      colors: colors,
-                    ),
-                  ),
-                  Container(
-                    width: 1,
-                    height: 36,
-                    color: colors.borderSubtle.withValues(alpha: 0.6),
-                  ),
-                  // Pace or Speed / Calories
-                  Expanded(
-                    child: _MiniMetricItem(
-                      label: paceOrSpeedLabel,
-                      value: paceOrSpeedValue,
-                      unit: paceOrSpeedUnit,
-                      colors: colors,
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.start,
+                        style: KineticTypography.headlineSmall.copyWith(
+                          fontWeight: FontWeight.w800,
+                          color: colors.textPrimary,
+                          letterSpacing: -0.2,
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-            ),
-            const SizedBox(height: 22),
-
-            // Primary Action: STOP & SAVE WORKOUT
-            KineticButton(
-              label: isVi ? 'Kết thúc & lưu bài tập' : 'Finish & save session',
-              icon: Icons.flag_rounded,
-              height: KineticTokens.buttonHeightPrimary,
-              onPressed: () {
-                HapticFeedback.heavyImpact();
-                Navigator.of(context).pop(true);
-              },
-            ),
-            const SizedBox(height: 10),
-
-            // Secondary Action: CONTINUE WORKOUT (Dismiss sheet & continue)
-            KineticButton(
-              label: isVi ? 'Tiếp tục tập luyện' : 'Continue workout',
-              icon: Icons.play_arrow_rounded,
-              variant: KineticButtonVariant.secondary,
-              height: KineticTokens.buttonHeight,
-              onPressed: () {
-                HapticFeedback.lightImpact();
-                Navigator.of(context).pop(false);
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _MiniMetricItem extends StatelessWidget {
-  final String label;
-  final String value;
-  final String unit;
-  final KineticColors colors;
-
-  const _MiniMetricItem({
-    required this.label,
-    required this.value,
-    required this.unit,
-    required this.colors,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          label,
-          style: KineticTypography.caption.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textSecondary,
-            letterSpacing: 0.6,
+              const SizedBox(height: 16),
+              StopSheetTelemetryGrid(
+                items: _buildTelemetryItems(),
+                highContrast: highContrast,
+              ),
+              const SizedBox(height: 18),
+              KineticButton(
+                label: isVi
+                    ? 'Kết thúc & lưu bài tập'
+                    : 'Finish & save session',
+                icon: BladeIcon.iconDataFor(BladeIconName.flag),
+                height: 52,
+                preferNativeGlass: false,
+                onPressed: () => _popWithResult(true),
+              ),
+              const SizedBox(height: 10),
+              KineticButton(
+                label: isVi ? 'Tiếp tục tập luyện' : 'Continue workout',
+                icon: BladeIcon.iconDataFor(BladeIconName.play),
+                variant: KineticButtonVariant.secondary,
+                height: KineticTokens.buttonHeightHero,
+                preferNativeGlass: false,
+                onPressed: () => _popWithResult(false),
+              ),
+              if (widget.onDiscard != null) ...[
+                const SizedBox(height: 16),
+                KineticButton(
+                  label: isVi ? 'Hủy bỏ buổi tập' : 'Discard workout',
+                  icon: BladeIcon.iconDataFor(BladeIconName.trash),
+                  variant: KineticButtonVariant.danger,
+                  height: KineticTokens.buttonHeight,
+                  preferNativeGlass: false,
+                  onPressed: () =>
+                      guardRecordAsync(_handleDiscard(), 'RecordStopDiscard'),
+                ),
+              ],
+            ],
           ),
         ),
-        const SizedBox(height: 3),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Flexible(
-              child: Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: KineticTypography.metricSmall.copyWith(
-                  color: colors.textPrimary,
-                  letterSpacing: -0.3,
-                ),
-              ),
-            ),
-            if (unit.isNotEmpty) ...[
-              const SizedBox(width: 2),
-              Text(
-                unit,
-                style: KineticTypography.unitLabel.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: colors.primary,
-                ),
-              ),
-            ],
-          ],
-        ),
-      ],
+      ),
     );
   }
 }

@@ -191,7 +191,16 @@ class _PolicyRun {
             () => (steps: delta, offeredMeters: offeredMeters),
           );
         }
-        if (result.decision == MotionDecision.rejected) {
+        // Keep the zero-step origin anchor, never an uncertain distance packet.
+        // Refined experiments may defer uncertain spans until later evidence.
+        final originAnchor =
+            start == null &&
+            delta == 0 &&
+            update.nativeDistanceDeltaMeters == null;
+        if (result.decision == MotionDecision.rejected ||
+            (name != 'refined' &&
+                result.decision != MotionDecision.accepted &&
+                !originAnchor)) {
           if (name == 'refined') {
             gate.finishPending();
             drain();

@@ -122,14 +122,15 @@ void main() {
   );
 
   test(
-    'B uncertain motion still credits estimates; C/D reject non-periodic cases',
+    'B holds uncertain motion without credit; C/D reject non-periodic cases',
     () {
       final trace = traces.first;
       final b = replay(trace, Ablation.accelerometer);
       final d = replay(trace, Ablation.allSensors);
       expect(b['false_confirmed_steps'], 0);
-      expect(b['false_retained_steps'], 12);
-      expect(b['false_credited_m'], closeTo(8.4, 1e-10));
+      expect(b['uncertain_steps'], 12);
+      expect(b['false_retained_steps'], 0);
+      expect(b['false_credited_m'], 0);
       expect(d['false_confirmed_steps'], 0);
       expect(d['false_retained_steps'], 0);
       expect(d['false_credited_m'], 0);
@@ -174,19 +175,25 @@ void main() {
     },
   );
 
-  test(
-    'one-second native delivery reveals confirmation warmup, without losing estimates',
-    () {
-      for (final trace in traces.where(
-        (t) => t.name.startsWith('streaming_'),
-      )) {
-        final result = replay(trace, Ablation.allSensors);
-        expect(result['first_accept_receipt_s'], 4);
-        expect(result['confirmed_retention'] as double, lessThan(1));
-        expect(result['retained_retention'], 1);
-      }
-    },
-  );
+  test('one-second native delivery holds the unconfirmed warmup packet', () {
+    const expected = {
+      'streaming_slow_walking': (input: 4, accepted: 3, meters: 1.4),
+      'streaming_normal_walking': (input: 12, accepted: 7, meters: 3.5),
+      'streaming_running': (input: 21, accepted: 12, meters: 6.3),
+    };
+    for (final trace in traces.where((t) => t.name.startsWith('streaming_'))) {
+      final result = replay(trace, Ablation.allSensors);
+      final counts = expected[trace.name]!;
+      expect(result['first_accept_receipt_s'], 4);
+      expect(result['genuine_input_steps'], counts.input);
+      expect(result['genuine_confirmed_steps'], counts.accepted);
+      expect(result['genuine_retained_steps'], counts.accepted);
+      expect(result['uncertain_steps'], counts.input - counts.accepted);
+      expect(result['retained_retention'], counts.accepted / counts.input);
+      // First accepted packet anchors authority; held startup metres stay out.
+      expect(result['genuine_credited_m'], closeTo(counts.meters, 1e-12));
+    }
+  });
 
   test(
     'magnetometer affects the separate IOD scene policy, not the gate feature branch',
@@ -224,7 +231,8 @@ void main() {
       final result = replay(trace, Ablation.allSensors);
       expect(result['uncertain_steps'], 12);
       expect(result['accepted_steps'], 0);
-      expect(result['genuine_retained_steps'], 12);
+      expect(result['genuine_retained_steps'], 0);
+      expect(result['genuine_credited_m'], 0);
     }
   });
 }

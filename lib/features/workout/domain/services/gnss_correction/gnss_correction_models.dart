@@ -44,6 +44,10 @@ class GnssCorrectionResult {
   /// Dynamic heading process noise multiplier for turn lag elimination.
   final double headingProcessNoiseMultiplier;
 
+  /// Whether repeated consecutive outliers sustained a true displacement and
+  /// require re-anchoring the filter at this measurement.
+  final bool shouldReanchor;
+
   const GnssCorrectionResult({
     required this.position,
     required this.effectiveAccuracyMeters,
@@ -53,6 +57,6 @@ class GnssCorrectionResult {
     required this.quality,
     required this.isAccepted,
     this.headingProcessNoiseMultiplier = 1.0,
+    this.shouldReanchor = false,
   });
 }
-

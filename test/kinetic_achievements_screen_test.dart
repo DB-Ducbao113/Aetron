@@ -24,7 +24,7 @@ void main() {
       await tester.pumpWidget(buildTestApp(const AchievementsScreen()));
       await tester.pumpAndSettle();
 
-      expect(find.text('Thành tích Aetron'), findsOneWidget);
+      expect(find.text('Thành tích Aetron'), findsNothing);
       expect(find.text('Kho Huy Hiệu'), findsOneWidget);
       expect(find.text('Tiến trình danh hiệu'), findsOneWidget);
       expect(find.text('Tất cả huy hiệu'), findsOneWidget);

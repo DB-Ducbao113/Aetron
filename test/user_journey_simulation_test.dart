@@ -151,7 +151,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Find registration fields: username/email, password, confirm password
-      final textFields = find.byType(TextFormField);
+      final textFields = find.byType(KineticFormField);
       expect(textFields, findsNWidgets(3));
 
       // Enter username user1
@@ -356,7 +356,8 @@ void main() {
 
       // Header displays activity
       expect(find.text('Chạy bộ'), findsOneWidget);
-      expect(find.text('5.25 km'), findsOneWidget);
+      expect(find.text('5.25'), findsOneWidget);
+      expect(find.text('KM'), findsOneWidget);
 
       // Telemetry list shows Moving time, Pace (speed omitted for running)
       expect(find.text('Thời gian di chuyển'), findsOneWidget);
@@ -364,7 +365,7 @@ void main() {
       expect(find.text('Nhịp độ TB'), findsOneWidget);
 
       // Delete action button present in top bar
-      expect(find.byTooltip('Xóa buổi tập'), findsOneWidget);
+      expect(find.bySemanticsLabel('Xóa buổi tập'), findsOneWidget);
     });
 
     testWidgets('Journey 8: Settings and NotificationSettings screens', (tester) async {

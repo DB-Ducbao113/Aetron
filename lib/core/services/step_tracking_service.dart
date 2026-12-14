@@ -68,6 +68,7 @@ class StepTrackingService {
   double? _lastRawDistanceMeters;
   DateTime? _lastRawDistanceAt;
   DateTime? _resumeCaptureBoundary;
+  DateTime? _sessionCaptureBoundary;
 
   /// Total steps taken while paused (offset deducted from session total).
   int _pausedStepsOffset = 0;
@@ -210,6 +211,11 @@ class StepTrackingService {
     _lastReceivedTime = null;
     _lastEmit = null;
     _activeTrackingStartTime = _now();
+    // Native capture timestamps are represented in whole milliseconds.
+    _sessionCaptureBoundary = DateTime.fromMillisecondsSinceEpoch(
+      _activeTrackingStartTime!.millisecondsSinceEpoch,
+      isUtc: true,
+    );
     _lastResumeTime = _activeTrackingStartTime;
     _accumulatedActiveDurationMs = 0;
 
@@ -362,6 +368,7 @@ class StepTrackingService {
     _lastReceivedTime = null;
     _lastEmit = null;
     _activeTrackingStartTime = null;
+    _sessionCaptureBoundary = null;
     _lastResumeTime = null;
     _accumulatedActiveDurationMs = 0;
     _cadenceCalculator.reset();
@@ -401,6 +408,18 @@ class StepTrackingService {
 
   void _onSensorSample(StepSensorSample sample) {
     if (!_isTracking) return;
+    final capture = sample.capturedAt;
+    final start = _sessionCaptureBoundary;
+    final isNative =
+        sample.source == StepSensorSource.androidStepCounter ||
+        sample.source == StepSensorSource.iosCoreMotion;
+    if (isNative &&
+        capture != null &&
+        start != null &&
+        capture.isBefore(start)) {
+      return;
+    }
+
     if (sample.observedXuSteps > 0) {
       if (!_isPaused) {
         _emitUpdate(

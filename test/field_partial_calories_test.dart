@@ -1,3 +1,8 @@
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_cell.dart';
+import 'package:flutter/material.dart';
+import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/workout/data/models/workout_session_model.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_telemetry_list_card.dart';
 import 'dart:convert';
 
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
@@ -65,9 +70,9 @@ void main() {
     expect(snap.partition().supportedMovingMs, 30000);
   });
 
-  test(
+  testWidgets(
     'finalizer stores partial MET calories with traceable subset provenance',
-    () {
+    (tester) async {
       final snap = sampledGps(
         missingLaterTicks: true,
       ).buildSnapshot(elapsedActiveUs: 45000000, manualPausedUs: 0);
@@ -92,36 +97,38 @@ void main() {
         gpsDistanceMeters: 40,
         stepCount: 50,
       );
-      final saved = const WorkoutSessionFinalizer().finalize(
-        state: state,
-        userId: 'local_user',
-        finishedAt: start.add(const Duration(seconds: 45)),
-        caloriesBurned: 0,
-        fallbackStrideLengthMeters: 0.7,
-        trackingEngine: const WorkoutTrackingEngine(),
-        rawGpsPositions: [
-          Position(
-            longitude: 106.7,
-            latitude: 10.7,
-            timestamp: start,
-            accuracy: 5,
-            altitude: 0,
-            altitudeAccuracy: 5,
-            heading: 0,
-            headingAccuracy: 5,
-            speed: 1,
-            speedAccuracy: 0.5,
-          ),
-        ],
-        filteredRouteSegments: const [],
-        userProfile: profile,
-        motionCoverage: snap,
-        motionValidation: const {
-          'accepted_steps': 50,
-          'rejected_steps': 10,
-          'uncertain_steps': 0,
-        },
-      );
+      WorkoutSessionFinalization finalize(UserProfile? inputProfile) =>
+          const WorkoutSessionFinalizer().finalize(
+            state: state,
+            userId: 'local_user',
+            finishedAt: start.add(const Duration(seconds: 45)),
+            caloriesBurned: 0,
+            fallbackStrideLengthMeters: 0.7,
+            trackingEngine: const WorkoutTrackingEngine(),
+            rawGpsPositions: [
+              Position(
+                longitude: 106.7,
+                latitude: 10.7,
+                timestamp: start,
+                accuracy: 5,
+                altitude: 0,
+                altitudeAccuracy: 5,
+                heading: 0,
+                headingAccuracy: 5,
+                speed: 1,
+                speedAccuracy: 0.5,
+              ),
+            ],
+            filteredRouteSegments: const [],
+            userProfile: inputProfile,
+            motionCoverage: snap,
+            motionValidation: const {
+              'accepted_steps': 50,
+              'rejected_steps': 10,
+              'uncertain_steps': 0,
+            },
+          );
+      final saved = finalize(profile);
       final audit =
           jsonDecode(saved.session.routeMatchMetricsJson)
               as Map<String, dynamic>;
@@ -140,6 +147,70 @@ void main() {
       expect(audit['calorie_scope'], 'supported_gps_edges_only');
       expect(audit['calorie_supported_gps_distance_m'], 30);
       expect(audit['calorie_supported_gps_moving_ms'], 30000);
+      // The same persisted model feeds History and Details.
+      final restored = WorkoutSessionModel.fromJson(
+        WorkoutSessionModel.fromEntity(saved.session).toJson(),
+      ).toEntity();
+      expect(restored.displayCaloriesKcal, saved.session.caloriesKcal);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: KineticDetailsTelemetryListCard(
+                workout: restored,
+                useMetricUnits: true,
+                currentLang: AppLanguage.vi,
+              ),
+            ),
+          ),
+        ),
+      );
+      final label = restored.caloriesKcal.round() == 0
+          ? '<1'
+          : '~${restored.caloriesKcal.round()}';
+      final calories = find.byWidgetPredicate(
+        (widget) =>
+            widget is KineticTelemetryMetricCell && widget.label == 'Calo',
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text(label)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('kcal')),
+        findsOneWidget,
+      );
+      expect(find.text('Chỉ phần GPS đủ dữ liệu'), findsOneWidget);
+      final noWeight = finalize(null).session;
+      expect(noWeight.displayCaloriesKcal, isNull);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: KineticDetailsTelemetryListCard(
+                workout: noWeight,
+                useMetricUnits: true,
+                currentLang: AppLanguage.vi,
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('—')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('kcal')),
+        findsNothing,
+      );
+      final oldUnavailable = noWeight.copyWith(caloriesKcal: 0);
+      final oldRestored = WorkoutSessionModel.fromJson(
+        WorkoutSessionModel.fromEntity(oldUnavailable).toJson(),
+      ).toEntity();
+      expect(oldRestored.displayCaloriesKcal, isNull);
+      expect(oldRestored.caloriesKcal, 0);
+
       expect(
         ScientificResultMetadata.observedSensorSteps(
           saved.session.routeMatchMetricsJson,

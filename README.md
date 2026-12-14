@@ -39,7 +39,7 @@ deno test --allow-env supabase/functions
 
 Nghiên cứu và luận văn tập trung trên `research/final-refinement`; các phiên bản lịch sử được tham chiếu bằng commit/tag trong [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md). Kiểm chứng dataset là bổ trợ; đánh giá khoảng cách chính dùng thiết bị thật và bánh xe đo đường.
 
-[iOS handoff](docs/integration/FINAL_IOS_FIELD_HANDOFF.md) · [Consolidation](docs/integration/REPOSITORY_CONSOLIDATION.md)
+[iOS handoff](docs/integration/FINAL_IOS_FIELD_HANDOFF.md) · [Consolidation](docs/integration/REPOSITORY_CONSOLIDATION.md) · [Research archive index](docs/research/RESEARCH_ARCHIVE_INDEX.md) · [Thesis](docs/thesis/README.md) · [Scientific presentation](docs/scientific_presentation/README.md)
 
 ## Bản quyền
 

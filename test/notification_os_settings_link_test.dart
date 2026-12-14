@@ -1,9 +1,12 @@
 import 'package:fitness_exercise_application/app/notification_navigation.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/settings_screen.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/settings/settings_permission_status.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_section.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +22,7 @@ void main() {
   late String mockAuthStatus;
   late bool mockRequestAuthResult;
   late bool mockPendingOpenSettings;
+  late bool mockStatusError;
 
   setUpAll(() {
     tz_data.initializeTimeZones();
@@ -30,6 +34,7 @@ void main() {
     mockAuthStatus = 'authorized';
     mockRequestAuthResult = true;
     mockPendingOpenSettings = false;
+    mockStatusError = false;
 
     SharedPreferences.setMockInitialValues({
       'settings.language.code': 'vi',
@@ -53,6 +58,9 @@ void main() {
           invokedMethods.add(call.method);
           switch (call.method) {
             case 'getAuthorizationStatus':
+              if (mockStatusError) {
+                throw PlatformException(code: 'synthetic_error');
+              }
               return mockAuthStatus;
             case 'requestAuthorization':
               if (mockRequestAuthResult) {
@@ -80,6 +88,108 @@ void main() {
   });
 
   group('iOS & OS Notification Settings Deep-Link Integration', () {
+    testWidgets(
+      'Settings resume displays retrieved notification status and preference',
+      (tester) async {
+        mockAuthStatus = 'denied';
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('settings.notifications.enabled', false);
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: KineticTheme.darkTheme,
+              home: const SettingsScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<SettingsPermissionStatusBadge>(
+                find.descendant(
+                  of: find.byKey(
+                    const ValueKey('settings-permission-notifications'),
+                  ),
+                  matching: find.byType(SettingsPermissionStatusBadge),
+                ),
+              )
+              .isGranted,
+          isFalse,
+        );
+        mockAuthStatus = 'authorized';
+        await prefs.setBool('settings.notifications.enabled', true);
+        tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        );
+        await tester.pumpAndSettle();
+        expect(
+          invokedMethods.where((m) => m == 'getAuthorizationStatus').length,
+          greaterThanOrEqualTo(2),
+        );
+        expect(
+          tester
+              .widget<SettingsPermissionStatusBadge>(
+                find.descendant(
+                  of: find.byKey(
+                    const ValueKey('settings-permission-notifications'),
+                  ),
+                  matching: find.byType(SettingsPermissionStatusBadge),
+                ),
+              )
+              .isGranted,
+          isTrue,
+        );
+        expect(find.text('Đã cho phép · Chạm để mở Cài đặt'), findsOneWidget);
+        final reminders = find.ancestor(
+          of: find.text('Lịch nhắc tập luyện'),
+          matching: find.byType(KineticSettingsTile),
+        );
+        expect(
+          find.descendant(of: reminders, matching: find.text('Bật')),
+          findsOneWidget,
+        );
+        expect(prefs.getBool('settings.notifications.enabled'), isTrue);
+      },
+    );
+
+    testWidgets(
+      'Settings initial notification error clears checking without a false grant',
+      (tester) async {
+        mockStatusError = true;
+        await tester.pumpWidget(
+          ProviderScope(
+            child: MaterialApp(
+              theme: KineticTheme.darkTheme,
+              home: const SettingsScreen(),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(invokedMethods, contains('getAuthorizationStatus'));
+        final badge = tester.widget<SettingsPermissionStatusBadge>(
+          find.descendant(
+            of: find.byKey(const ValueKey('settings-permission-notifications')),
+            matching: find.byType(SettingsPermissionStatusBadge),
+          ),
+        );
+        expect(badge.isChecking, isFalse);
+        expect(badge.isLimited, isFalse);
+        expect(
+          tester
+              .widget<SettingsPermissionStatusBadge>(
+                find.descendant(
+                  of: find.byKey(
+                    const ValueKey('settings-permission-notifications'),
+                  ),
+                  matching: find.byType(SettingsPermissionStatusBadge),
+                ),
+              )
+              .isGranted,
+          isFalse,
+        );
+        expect(find.text('Chưa cho phép · Bật trong Cài đặt'), findsOneWidget);
+      },
+    );
     testWidgets(
       'NotificationSettingsScreen handles notDetermined by prompting native authorization before jumping to OS Settings',
       (tester) async {
@@ -192,17 +302,27 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(NotificationSettingsScreen), findsOneWidget);
-        await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+        await tester.tap(
+          find.byWidgetPredicate(
+            (w) => w is BladeIcon && w.name == BladeIconName.chevL,
+          ),
+        );
         await tester.pumpAndSettle();
 
-        // First CupertinoSwitch in Privacy & Access is Notifications (reflecting OS authorized = true)
-        final notifSwitchFinder = find.byType(CupertinoSwitch).first;
-        await tester.ensureVisible(notifSwitchFinder);
+        final notifRowFinder = find.byKey(
+          const ValueKey('settings-permission-notifications'),
+        );
+        await tester.ensureVisible(notifRowFinder);
         await tester.pumpAndSettle();
-        expect(tester.widget<CupertinoSwitch>(notifSwitchFinder).value, isTrue);
+        final badge = tester.widget<SettingsPermissionStatusBadge>(
+          find.descendant(
+            of: notifRowFinder,
+            matching: find.byType(SettingsPermissionStatusBadge),
+          ),
+        );
+        expect(badge.isGranted, isTrue);
 
-        // Toggling OFF an OS-granted permission opens iPhone/OS Notification Settings directly
-        await tester.tap(notifSwitchFinder);
+        await tester.tap(notifRowFinder);
         await tester.pumpAndSettle();
 
         expect(invokedMethods, contains('openNotificationSettings'));
@@ -226,6 +346,10 @@ void main() {
             child: MaterialApp(
               navigatorKey: aetronNavigatorKey,
               theme: KineticTheme.darkTheme,
+              routes: {
+                AppRouteNames.notificationSettings: (_) =>
+                    const NotificationSettingsScreen(),
+              },
               home: const Scaffold(body: Text('Home Root')),
             ),
           ),
@@ -240,6 +364,31 @@ void main() {
           contains('consumePendingOpenNotificationSettings'),
         );
         expect(find.byType(NotificationSettingsScreen), findsOneWidget);
+        expect(
+          ModalRoute.of(
+            tester.element(find.byType(NotificationSettingsScreen)),
+          )?.settings.name,
+          AppRouteNames.notificationSettings,
+        );
+
+        aetronNavigatorKey.currentState!.pop();
+        await tester.pumpAndSettle();
+        await NotificationService.instance.initialize();
+        await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+          NotificationService.nativeChannel.name,
+          const StandardMethodCodec().encodeMethodCall(
+            const MethodCall('openInAppNotificationSettings'),
+          ),
+          (_) {},
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(NotificationSettingsScreen), findsOneWidget);
+        expect(
+          ModalRoute.of(
+            tester.element(find.byType(NotificationSettingsScreen)),
+          )?.settings.name,
+          AppRouteNames.notificationSettings,
+        );
       },
     );
   });

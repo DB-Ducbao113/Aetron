@@ -389,7 +389,7 @@ void main() {
 
       // Distance: 25.5 + 5.2 + 3.1 = 33.8
       expect(find.text('33.8'), findsOneWidget);
-      expect(find.text('KM'), findsOneWidget);
+      expect(find.text('km'), findsOneWidget);
       // Calories: 520 + 310 + 140 = 970
       expect(find.text('970'), findsOneWidget);
       // Sessions: 3

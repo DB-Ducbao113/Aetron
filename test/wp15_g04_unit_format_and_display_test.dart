@@ -13,6 +13,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_metrics_hud.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_hero_distance.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_splits_card.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_cell.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_grid.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_share_card.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
@@ -162,7 +163,7 @@ void main() {
 
         expect(find.text('62 kcal'), findsNothing);
         expect(find.text('Calories'), findsOneWidget);
-        expect(find.text('--'), findsWidgets);
+        expect(find.text('—'), findsWidgets);
       },
     );
 
@@ -277,14 +278,25 @@ void main() {
           ),
         );
 
-        expect(find.text('0 kcal'), findsOneWidget);
+        final caloriesTile = find.ancestor(
+          of: find.text('Calories'),
+          matching: find.byType(Column),
+        );
+        expect(
+          find.descendant(of: caloriesTile.first, matching: find.text('0')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: caloriesTile.first, matching: find.text('kcal')),
+          findsOneWidget,
+        );
       },
     );
   });
 
   group('D-M2-2: Remove avgSpeedKmh * 1.35 fabricated Cycling max speed', () {
     testWidgets(
-      'Cycling Summary grid shows "--" for unavailable max speed, never 1.35x or Peak estimate',
+      'Cycling Summary shows unavailable or measured max speed without an estimate',
       (tester) async {
         await tester.pumpWidget(
           wrapWidget(
@@ -301,12 +313,75 @@ void main() {
           ),
         );
 
-        expect(find.text('Max speed'), findsOneWidget);
+        final maxCell = find.ancestor(
+          of: find.text('Max speed'),
+          matching: find.byType(KineticTelemetryMetricCell),
+        );
+        expect(maxCell, findsOneWidget);
+        final unavailable = tester.widget<KineticTelemetryMetricCell>(maxCell);
+        expect(unavailable.label, 'Max speed');
+        expect(unavailable.value, '—');
+        expect(unavailable.unit, isNull);
+        expect(unavailable.subtitle, 'Unavailable');
+        expect(
+          find.descendant(of: maxCell, matching: find.text('—')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: maxCell, matching: find.text('Unavailable')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: maxCell, matching: find.text('km/h')),
+          findsNothing,
+        );
+        final movingCell = find.ancestor(
+          of: find.text('Moving time'),
+          matching: find.byType(KineticTelemetryMetricCell),
+        );
+        expect(movingCell, findsOneWidget);
+        expect(
+          tester.widget<KineticTelemetryMetricCell>(movingCell).value,
+          '1h 0m',
+        );
+        expect(
+          find.descendant(of: movingCell, matching: find.text('1h 0m')),
+          findsOneWidget,
+        );
         expect(find.text('20.0'), findsOneWidget);
         // Must NEVER synthesize 20.0 * 1.35 = 27.0
         expect(find.text('27.0'), findsNothing);
         expect(find.text('Peak estimate'), findsNothing);
-        expect(find.text('--'), findsOneWidget);
+
+        await tester.pumpWidget(
+          wrapWidget(
+            const KineticSummaryTelemetryGrid(
+              activityType: 'cycling',
+              durationSeconds: 3600,
+              movingTimeSeconds: 3600,
+              avgSpeedKmh: 20.0,
+              maxSpeedKmh: 38.5,
+              calories: 500,
+              steps: 0,
+              useMetricUnits: true,
+              currentLang: AppLanguage.en,
+            ),
+          ),
+        );
+        final measured = tester.widget<KineticTelemetryMetricCell>(maxCell);
+        expect(measured.value, '38.5');
+        expect(measured.unit, 'km/h');
+        expect(measured.subtitle, isNull);
+        expect(
+          find.descendant(of: maxCell, matching: find.text('38.5')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: maxCell, matching: find.text('km/h')),
+          findsOneWidget,
+        );
+        expect(find.text('27.0'), findsNothing);
+        expect(find.text('Peak estimate'), findsNothing);
       },
     );
   });
@@ -630,10 +705,48 @@ void main() {
           ),
         );
 
-        expect(find.text('Moving time'), findsOneWidget);
-        expect(find.text('10m'), findsNothing);
-        expect(find.text('Elapsed: 10m'), findsOneWidget);
-        expect(find.text('--'), findsOneWidget);
+        final movingCell = find.ancestor(
+          of: find.text('Moving time'),
+          matching: find.byType(KineticTelemetryMetricCell),
+        );
+        expect(movingCell, findsOneWidget);
+        final moving = tester.widget<KineticTelemetryMetricCell>(movingCell);
+        expect(moving.value, '—');
+        expect(moving.unit, isNull);
+        expect(moving.subtitle, 'Elapsed: 10m');
+        expect(
+          find.descendant(of: movingCell, matching: find.text('—')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: movingCell, matching: find.text('10m')),
+          findsNothing,
+        );
+        expect(
+          find.descendant(of: movingCell, matching: find.text('Elapsed: 10m')),
+          findsOneWidget,
+        );
+        final stepsCell = find.ancestor(
+          of: find.text('Steps'),
+          matching: find.byType(KineticTelemetryMetricCell),
+        );
+        expect(stepsCell, findsOneWidget);
+        final steps = tester.widget<KineticTelemetryMetricCell>(stepsCell);
+        expect(steps.value, '800');
+        expect(steps.unit, 'steps');
+        expect(steps.subtitle, 'Cadence: —');
+        expect(
+          find.descendant(of: stepsCell, matching: find.text('800')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: stepsCell, matching: find.text('steps')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: stepsCell, matching: find.text('Cadence: —')),
+          findsOneWidget,
+        );
         // Must not compute cadence from fallback 600 s (80 spm)
         expect(find.textContaining('80 spm'), findsNothing);
       },
@@ -696,6 +809,8 @@ void main() {
         );
 
         expect(find.text('Rest Time'), findsNothing);
+        await tester.tap(find.text('Recording details'));
+        await tester.pumpAndSettle();
         expect(find.text('Stationary'), findsOneWidget);
         // Only confirmed_stationary_ms = 100s (1m 40s), NOT 600-200=400s (6m 40s)!
         expect(find.text('1m 40s'), findsOneWidget);
@@ -743,6 +858,8 @@ void main() {
             ),
           ),
         );
+        await tester.tap(find.text('Recording details'));
+        await tester.pumpAndSettle();
         expect(find.text('150 spm'), findsOneWidget);
 
         // Extreme cadence clamped to 270 spm (1000 steps in 20 s = 3000 -> 270)
@@ -1098,7 +1215,7 @@ void main() {
         expect(find.text('20.0'), findsNothing);
         expect(find.text('30.0'), findsNothing);
         expect(find.text('200'), findsNothing);
-        expect(find.text('--'), findsNWidgets(4));
+        expect(find.text('—'), findsNWidgets(4));
       },
     );
 

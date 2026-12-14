@@ -1,0 +1,24 @@
+{
+  "baseRevision": "f46b4b108f959c2d564caa05ee1b261fa0780a61",
+  "sharedFeatureEdges": {
+    "reason": "Aetron-specific workout formatting and shell scaffold adapters consume domain metrics/bottom bar by design; these are not generic domain services. No feature screen or datasource may be added.",
+    "edges": [
+      [
+        "lib/shared/formatters/workout_formatters.dart",
+        "lib/features/workout/domain/entities/workout_session.dart"
+      ],
+      [
+        "lib/shared/formatters/workout_formatters.dart",
+        "lib/features/workout/domain/models/measurement_coverage_contract.dart"
+      ],
+      [
+        "lib/shared/formatters/workout_formatters.dart",
+        "lib/features/workout/domain/services/workout_metrics_calculator.dart"
+      ],
+      [
+        "lib/shared/kinetic/kinetic_glassline_scaffold.dart",
+        "lib/features/shell/presentation/widgets/aetron_bottom_bar.dart"
+      ]
+    ]
+  }
+}

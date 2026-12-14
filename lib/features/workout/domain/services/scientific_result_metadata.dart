@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'capture_calorie_evidence.dart';
+
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
@@ -135,6 +137,7 @@ class ScientificResultMetadata {
     int? storedDurationSec,
     int? storedMovingTimeSec,
     String? activityType,
+    double? canonicalDistanceKm,
   }) {
     final data = decode(metadata);
     if (data['client_coverage_status'] == 'malformed') {
@@ -151,28 +154,65 @@ class ScientificResultMetadata {
             ),
       ]);
     }
-    if (data.containsKey(kMeasurementCoverageKey)) {
-      return extractMeasurementCoverage(
-        data,
-        storedDurationSec: storedDurationSec,
-        storedMovingTimeSec: storedMovingTimeSec,
-        activityType: activityType,
-      );
-    }
     final summary = data['client_research_summary'];
-    if (summary is Map && summary.containsKey(kMeasurementCoverageKey)) {
-      return extractMeasurementCoverage(
-        summary,
-        storedDurationSec: storedDurationSec,
-        storedMovingTimeSec: storedMovingTimeSec,
-        activityType: activityType,
-      );
-    }
-    return extractMeasurementCoverage(
-      data.isEmpty ? null : data,
+    final audit = summary is Map && summary['audit'] is Map
+        ? summary['audit'] as Map
+        : data;
+    final source = data.containsKey(kMeasurementCoverageKey)
+        ? data
+        : summary is Map && summary.containsKey(kMeasurementCoverageKey)
+        ? summary
+        : data.isEmpty
+        ? null
+        : data;
+    final result = extractMeasurementCoverage(
+      source,
       storedDurationSec: storedDurationSec,
       storedMovingTimeSec: storedMovingTimeSec,
       activityType: activityType,
+    );
+    final summaryDistance = summary is Map ? summary['distance_km'] : null;
+    final distance =
+        canonicalDistanceKm ??
+        (summaryDistance is num ? summaryDistance.toDouble() : null);
+    if (captureCalorieEvidenceValid(data, result.coverage, distance) &&
+        captureCalorieEvidenceValid(audit, result.coverage, distance)) {
+      return result;
+    }
+    final c = result.coverage;
+    if (c == null) return result;
+    final m = c.metricAvailability;
+    return MeasurementCoverageResolution.valid(
+      MeasurementCoverage(
+        coverageVersion: c.coverageVersion,
+        elapsedActiveMs: c.elapsedActiveMs,
+        manualPausedMs: c.manualPausedMs,
+        supportedMovingMs: c.supportedMovingMs,
+        confirmedStationaryMs: c.confirmedStationaryMs,
+        unknownActiveMs: c.unknownActiveMs,
+        coverageCompleteness: c.coverageCompleteness,
+        movingAvailability: c.movingAvailability,
+        movingSupportSources: c.movingSupportSources,
+        stationaryEvidenceBasis: c.stationaryEvidenceBasis,
+        clockBasis: c.clockBasis,
+        distanceTimeAlignment: c.distanceTimeAlignment,
+        metricAvailability: CoverageMetricAvailability(
+          distance: m.distance,
+          avgSpeed: m.avgSpeed,
+          avgPace: m.avgPace,
+          movingSpeed: m.movingSpeed,
+          movingPace: m.movingPace,
+          cadence: m.cadence,
+          calories: MetricAvailabilityStatus.unavailable,
+          maxSpeed: m.maxSpeed,
+        ),
+        weightKgUsed: c.weightKgUsed,
+        weightProvenance: c.weightProvenance,
+        energyBasis: c.energyBasis,
+        metCodeUsed: c.metCodeUsed,
+        metValueUsed: c.metValueUsed,
+        sourceGeneration: c.sourceGeneration,
+      ),
     );
   }
 
@@ -235,6 +275,7 @@ extension WorkoutDistanceDisplay on WorkoutSession {
         storedDurationSec: durationSec,
         storedMovingTimeSec: movingTimeSec,
         activityType: activityType,
+        canonicalDistanceKm: distanceKm,
       );
 
   int get elapsedActiveMs =>
@@ -244,7 +285,14 @@ extension WorkoutDistanceDisplay on WorkoutSession {
   double? get displayCaloriesKcal {
     final result = measurementCoverage;
     final availability = result.coverage?.metricAvailability.calories;
-    if (result.isMalformed ||
+    final data = ScientificResultMetadata.decode(routeMatchMetricsJson);
+    final summary = data['client_research_summary'];
+    final audit = summary is Map && summary['audit'] is Map
+        ? summary['audit'] as Map
+        : data;
+    if (!captureCalorieEvidenceValid(data, result.coverage, distanceKm) ||
+        !captureCalorieEvidenceValid(audit, result.coverage, distanceKm) ||
+        result.isMalformed ||
         availability == MetricAvailabilityStatus.unavailable ||
         availability == MetricAvailabilityStatus.notApplicable ||
         !caloriesKcal.isFinite ||

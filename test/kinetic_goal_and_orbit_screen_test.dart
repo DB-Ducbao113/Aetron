@@ -135,9 +135,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestable(
-          const AetronGlobeOrbitScreen(
-            customTitle: 'Aetron',
-          ),
+          const AetronGlobeOrbitScreen(customTitle: 'Aetron'),
           theme: KineticTheme.darkTheme,
         ),
       );
@@ -147,7 +145,11 @@ void main() {
         find.byKey(const ValueKey('aetron-globe-brand-lockup')),
         findsOneWidget,
       );
-      expect(find.textContaining('%'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('aetron-globe-progress')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('%'), findsNothing);
     });
 
     testWidgets(
@@ -194,31 +196,34 @@ void main() {
 
         expect(find.text('Aetron Orbit'), findsOneWidget);
         expect(find.text('Mạng lưới định vị vệ tinh GPS'), findsOneWidget);
-        expect(find.text('12 vệ tinh GPS'), findsOneWidget);
-        expect(find.text('Độ cao 20,200 km'), findsOneWidget);
+        expect(find.text('Định vị GPS'), findsOneWidget);
+        expect(find.text('Đồng bộ trực tiếp'), findsOneWidget);
+        expect(find.textContaining('20,200'), findsNothing);
+        expect(find.textContaining('12 '), findsNothing);
         expect(find.byType(CustomPaint), findsWidgets);
       },
     );
 
-    testWidgets('supports horizontal drag gesture on 3D globe without crashing', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const AetronGlobeOrbitScreen(
-            customTitle: 'Telemetry Test',
+    testWidgets(
+      'supports horizontal drag gesture on 3D globe without crashing',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            const AetronGlobeOrbitScreen(customTitle: 'Telemetry Test'),
           ),
-        ),
-      );
+        );
 
-      final customPaintFinder = find.byType(CustomPaint).first;
-      expect(customPaintFinder, findsOneWidget);
+        final customPaintFinder = find.byType(CustomPaint).first;
+        expect(customPaintFinder, findsOneWidget);
 
-      // Drag horizontally to rotate 3D Earth
-      await tester.drag(customPaintFinder, const Offset(-100, 0));
-      await tester.pump();
-      await tester.drag(customPaintFinder, const Offset(60, 0));
-      await tester.pump();
+        // Drag horizontally to rotate 3D Earth
+        await tester.drag(customPaintFinder, const Offset(-100, 0));
+        await tester.pump();
+        await tester.drag(customPaintFinder, const Offset(60, 0));
+        await tester.pump();
 
-      expect(find.text('Telemetry Test'), findsOneWidget);
-    });
+        expect(find.text('Telemetry Test'), findsOneWidget);
+      },
+    );
   });
 }

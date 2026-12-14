@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'helpers/motion_audit/replay.dart';
 import 'motion_gate_refinement_test.dart' show evaluationPolicy;
 
@@ -81,15 +82,36 @@ void main() {
         ]) {
           final correctedRamp =
               i >= 2 && trace.name == 'monotonic_non_gait_ramp';
-          final expected = correctedRamp
-              ? ((metric == 'rejected_steps' && i == 3) ||
-                        (metric == 'uncertain_steps' && i == 2)
-                    ? 12
-                    : 0)
-              : old[i][metric];
+          final stationaryConflict =
+              i == 1 && trace.name == 'rhythmic_shaking_stationary_gps';
+          final heldStartup = i == 1 && trace.name.startsWith('streaming_');
+          final confirmed = old[i]['genuine_confirmed_steps'] as int;
+          var expected = old[i][metric];
+          if (correctedRamp) {
+            expected =
+                (metric == 'rejected_steps' && i == 3) ||
+                    (metric == 'uncertain_steps' && i == 2)
+                ? 12
+                : 0;
+          }
+          if (stationaryConflict) {
+            expected = metric == 'uncertain_steps' ? 12 : 0;
+          } else if (heldStartup && metric == 'genuine_retained_steps') {
+            expected = confirmed;
+          } else if (heldStartup && metric == 'genuine_credited_m') {
+            // First accepted packet re-establishes distance authority.
+            final anchor = trace.batches.firstWhere(
+              (b) =>
+                  b.captureUs >=
+                  StepMotionGate.kActiveBoutTimeout.inMicroseconds,
+            );
+            expected = (confirmed - anchor.steps) * .7;
+          }
           expect(
             results[i][metric],
-            expected,
+            metric.endsWith('_credited_m')
+                ? closeTo((expected as num).toDouble(), 1e-9)
+                : expected,
             reason: '${trace.name}/$i/$metric',
           );
         }
@@ -160,6 +182,17 @@ void main() {
       );
     }
   });
+  test('production holds stationary rhythmic conflict without credit', () {
+    final trace = traces.singleWhere(
+      (trace) => trace.name == 'rhythmic_shaking_stationary_gps',
+    );
+    final result = run(trace, 1);
+    expect(result['accepted_steps'], 0);
+    expect(result['uncertain_steps'], 12);
+    expect(result['false_retained_steps'], 0);
+    expect(result['false_credited_m'], 0.0);
+    expect(result['total_credited_m'], 0.0);
+  });
   test(
     'magnetic controls retain identical acceleration, rotation and native reports',
     () {
@@ -196,7 +229,9 @@ void main() {
         );
       }
       final missing = Trace('missing_sensors', [], traces[8].batches);
-      expect(run(missing, 1)['genuine_credited_m'], greaterThan(0));
+      expect(run(missing, 1)['genuine_credited_m'], 0);
+      expect(run(missing, 1)['genuine_retained_steps'], 0);
+      expect(run(missing, 1)['uncertain_steps'], 12);
       expect(run(missing, 3)['genuine_credited_m'], 0);
       expect(run(missing, 3)['uncertain_steps'], 12);
     },

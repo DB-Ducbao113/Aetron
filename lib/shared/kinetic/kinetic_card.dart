@@ -1,13 +1,11 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
-import 'package:flutter/material.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_surface.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_pressable.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_surface_finish.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:flutter/material.dart';
 
-/// Clean modern surface card:
-/// - Light mode: pure white (#FFFFFF) with subtle whisper elevation (borderless unless specified)
-/// - Dark mode: elevated charcoal (#16161A) separated by tonal contrast
 class KineticCard extends StatefulWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -22,6 +20,7 @@ class KineticCard extends StatefulWidget {
   final String? semanticLabel;
   final Gradient? gradient;
   final bool useLiquidGlass;
+  final bool allowChromeGlass;
 
   const KineticCard({
     super.key,
@@ -38,6 +37,7 @@ class KineticCard extends StatefulWidget {
     this.semanticLabel,
     this.gradient,
     this.useLiquidGlass = false,
+    this.allowChromeGlass = false,
   });
 
   @override
@@ -46,187 +46,193 @@ class KineticCard extends StatefulWidget {
 
 class _KineticCardState extends State<KineticCard> {
   bool _pressed = false;
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final backgroundColor = widget.backgroundColor;
-    final borderRadius = widget.borderRadius;
-    final padding = widget.padding;
-    final margin = widget.margin;
-    final gradient = widget.gradient;
-    final borderColor = widget.borderColor;
-    final hasGlow = widget.hasGlow;
-    final glowColor = widget.glowColor;
-    final topAccentColor = widget.topAccentColor;
-    final onTap = widget.onTap;
-    final semanticLabel = widget.semanticLabel;
-    final child = widget.child;
-    final isLight = Theme.of(context).brightness == Brightness.light;
-    final bg = backgroundColor ?? colors.surface1;
-    final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final highContrast = MediaQuery.highContrastOf(context);
-    final radius = BorderRadius.circular(borderRadius);
 
-    Widget content;
-    if (widget.useLiquidGlass && ios && !highContrast) {
-      final glassGradient =
-          gradient ??
-          (isLight
-              ? const LinearGradient(
-                  begin: Alignment(-0.7, -1.0),
-                  end: Alignment(0.8, 1.0),
-                  colors: [
-                    Color(0xB8F6FBFF),
-                    Color(0x8CF0F7FF),
-                    Color(0x6EC6E0FA),
-                  ],
-                )
-              : const LinearGradient(
-                  begin: Alignment(-0.7, -1.0),
-                  end: Alignment(0.8, 1.0),
-                  colors: [
-                    Color(0xAD2E4A6B),
-                    Color(0x961D314A),
-                    Color(0xA6192C44),
-                  ],
-                ));
-      final glassBorder =
-          borderColor ??
-          (isLight
-              ? Colors.white.withValues(alpha: 0.90)
-              : const Color(0x54ACD8FF));
-      final sigma = isLight ? 12.0 : 14.0;
+  BorderSide _resolveBorderSide(
+    KineticColors colors,
+    bool isLight,
+    bool highContrast,
+  ) {
+    if (highContrast) {
+      return BorderSide(
+        color: widget.borderColor ?? colors.borderControl,
+        width: 1.5,
+      );
+    }
+    return BorderSide(
+      color: widget.borderColor ?? colors.borderSubtle,
+      width: 0.5,
+    );
+  }
 
-      content = DecoratedBox(
-        decoration: BoxDecoration(
+  List<BoxShadow> _resolveShadows(
+    KineticColors colors,
+    bool isLight,
+    bool isIOS,
+  ) {
+    if (!isIOS && widget.hasGlow) {
+      return [
+        BoxShadow(
+          color: (widget.glowColor ?? colors.primary).withValues(alpha: 0.14),
+          blurRadius: 18,
+          spreadRadius: -2,
+        ),
+      ];
+    }
+    return isLight
+        ? KineticTokens.shadowCardLight()
+        : KineticTokens.shadowCardDark();
+  }
+
+  LinearGradient _defaultLegacyGradient(bool isLight) {
+    if (isLight) {
+      return const LinearGradient(
+        begin: Alignment(-0.7, -1.0),
+        end: Alignment(0.8, 1.0),
+        colors: [Color(0x5CF6FBFF), Color(0x46F0F7FF), Color(0x37C6E0FA)],
+      );
+    }
+    return const LinearGradient(
+      begin: Alignment(-0.7, -1.0),
+      end: Alignment(0.8, 1.0),
+      colors: [Color(0x3D3A4A60), Color(0x2F263447), Color(0x371F2D40)],
+    );
+  }
+
+  Widget _buildSurface(
+    BuildContext context,
+    KineticColors colors,
+    bool isLight,
+    bool isIOS,
+    bool highContrast,
+    List<BoxShadow>? shadows,
+  ) {
+    final allowGlass =
+        widget.useLiquidGlass &&
+        widget.allowChromeGlass &&
+        KineticGlassSurface.canRenderGlass(context);
+    if (allowGlass) {
+      final legacyGradient = widget.gradient ?? _defaultLegacyGradient(isLight);
+      final defaultBorder = Colors.white.withValues(
+        alpha: isLight ? 0.88 : 0.18,
+      );
+      final glassBorder = widget.borderColor ?? defaultBorder;
+      return KineticGlassSurface(
+        borderRadius: widget.borderRadius,
+        sigma: isLight ? 14.0 : 18.0,
+        padding: widget.padding,
+        backgroundColor: widget.backgroundColor,
+        borderColor: glassBorder,
+        gradient: legacyGradient,
+        shadows: shadows,
+        child: widget.child,
+      );
+    }
+
+    final radius = BorderRadius.circular(widget.borderRadius);
+    final insideGlass = GlassSurfaceScope.isInsideGlass(context);
+    final bg = widget.backgroundColor ?? colors.glassInnerSurface(context);
+    final effectiveBorder = insideGlass && widget.borderColor == null
+        ? BorderSide(
+            color: colors.glassInnerBorder(context),
+            width: highContrast ? 1.5 : 0.5,
+          )
+        : _resolveBorderSide(colors, isLight, highContrast);
+    return Container(
+      padding: widget.padding,
+      decoration: ShapeDecoration(
+        color: widget.gradient == null ? bg : null,
+        gradient: widget.gradient,
+        shape: RoundedSuperellipseBorder(
           borderRadius: radius,
-          boxShadow: [
-            BoxShadow(
-              color: isLight
-                  ? const Color(0x21235189)
-                  : const Color(0x5900091C),
-              blurRadius: isLight ? 16 : 20,
-              offset: Offset(0, isLight ? 6 : 8),
+          side: effectiveBorder,
+        ),
+        shadows: insideGlass ? null : shadows,
+      ),
+      child: widget.child,
+    );
+  }
+
+  Widget _wrapTopAccent(Widget content, List<BoxShadow> shadows) {
+    final accent = widget.topAccentColor;
+    if (accent == null) {
+      return content;
+    }
+    final radius = BorderRadius.circular(widget.borderRadius);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: RoundedSuperellipseBorder(borderRadius: radius),
+        shadows: shadows,
+      ),
+      child: ClipRSuperellipse(
+        borderRadius: radius,
+        child: Stack(
+          children: [
+            content,
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: 3,
+              child: ColoredBox(color: accent),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: radius,
-          child: Stack(
-            fit: StackFit.passthrough,
-            children: [
-              Positioned.fill(
-                child: RepaintBoundary(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: glassGradient,
-                        borderRadius: radius,
-                        border: Border.all(color: glassBorder, width: 1.0),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: padding ?? EdgeInsets.zero,
-                child: child,
-              ),
-            ],
-          ),
-        ),
-      );
-    } else {
-      content = Container(
-        padding: padding,
-        decoration: BoxDecoration(
-          color: gradient == null ? bg : null,
-          gradient: gradient,
-          borderRadius: radius,
-          border: borderColor != null
-              ? Border.all(color: borderColor, width: 1)
-              : Border.all(
-                  color: isLight
-                      ? colors.borderSubtle
-                      : const Color(0xFF34495F),
-                  width: 1.0,
-                ),
-          boxShadow: ios
-              ? (isLight
-                    ? KineticTokens.shadowCardLight()
-                    : KineticTokens.shadowCardDark())
-              : hasGlow
-              ? [
-                  BoxShadow(
-                    color: (glowColor ?? colors.primary).withValues(
-                      alpha: 0.14,
-                    ),
-                    blurRadius: 18,
-                    spreadRadius: -2,
-                  ),
-                ]
-              : (isLight
-                    ? KineticTokens.shadowCardLight()
-                    : KineticTokens.shadowCardDark()),
-        ),
-        child: child,
-      );
-    }
+      ),
+    );
+  }
 
-    if (topAccentColor != null) {
-      content = Stack(
-        children: [
-          content,
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 3,
-            child: ClipRRect(
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(borderRadius),
-              ),
-              child: Container(color: topAccentColor),
-            ),
-          ),
-        ],
-      );
+  Widget _wrapTap(Widget content, KineticColors colors, bool isIOS) {
+    final onTap = widget.onTap;
+    if (onTap == null) {
+      return content;
     }
-
-    content = KineticSurfaceFinish(
-      radius: borderRadius,
-      pressed: _pressed && onTap != null,
-      contentSurface: true,
-      scaleOnPress: onTap != null,
+    return KineticPressable(
+      onTap: onTap,
+      onHighlightChanged: isIOS
+          ? (value) => setState(() => _pressed = value)
+          : null,
+      pressedOpacity: isIOS ? 0.96 : 0.90,
+      borderRadius: BorderRadius.circular(widget.borderRadius),
       child: content,
     );
-    if (onTap != null) {
-      content = Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          onHighlightChanged: ios
-              ? (value) => setState(() => _pressed = value)
-              : null,
-          borderRadius: radius,
-          splashFactory: ios ? NoSplash.splashFactory : null,
-          splashColor: colors.primary.withValues(alpha: 0.08),
-          highlightColor: colors.primary.withValues(alpha: 0.04),
-          child: content,
-        ),
-      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.kinetic;
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final highContrast = NativeLiquidGlass.increaseContrastOf(context);
+    final isInteractive = widget.onTap != null;
+
+    final shadows = _resolveShadows(colors, isLight, isIOS);
+    final hasAccent = widget.topAccentColor != null;
+    var content = _buildSurface(
+      context,
+      colors,
+      isLight,
+      isIOS,
+      highContrast,
+      hasAccent ? null : shadows,
+    );
+    content = _wrapTopAccent(content, shadows);
+    content = KineticSurfaceFinish(
+      radius: widget.borderRadius,
+      pressed: _pressed && isInteractive,
+      contentSurface: true,
+      scaleOnPress: isInteractive,
+      child: content,
+    );
+    content = _wrapTap(content, colors, isIOS);
+
+    if (widget.margin != null) {
+      content = Padding(padding: widget.margin!, child: content);
     }
 
-    if (margin != null) {
-      content = Padding(padding: margin, child: content);
-    }
-
-    if (semanticLabel != null) {
-      content = Semantics(
-        label: semanticLabel,
-        button: onTap != null,
-        child: content,
+    final label = widget.semanticLabel;
+    if (label != null) {
+      content = MergeSemantics(
+        child: Semantics(label: label, button: isInteractive, child: content),
       );
     }
 

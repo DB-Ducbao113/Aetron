@@ -1,317 +1,216 @@
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/activity_mix_models.dart';
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/activity_mix_sport_tile.dart';
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/activity_mix_stacked_bar.dart';
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/analytics_a11y_utils.dart';
+import 'package:fitness_exercise_application/features/analytics/presentation/widgets/analytics_view_cache.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
-import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-class KineticActivityMixBento extends StatelessWidget {
-  final List<WorkoutSession> workouts;
-  final bool useMetricUnits;
-  final bool isVi;
-
+class KineticActivityMixBento extends StatefulWidget {
   const KineticActivityMixBento({
     super.key,
     required this.workouts,
     required this.useMetricUnits,
     required this.isVi,
+    this.coverageById,
   });
 
+  final List<WorkoutSession> workouts;
+  final bool useMetricUnits;
+  final bool isVi;
+  final Map<String, CachedWorkoutCoverage>? coverageById;
+
   @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final credited = WorkoutEligibility.creditedForMetrics(workouts, [
-      FitnessCreditMetric.distance,
-      FitnessCreditMetric.workout,
-    ]);
+  State<KineticActivityMixBento> createState() =>
+      _KineticActivityMixBentoState();
+}
 
-    // Aggregate by the 3 core disciplines
-    double cyclingKm = 0.0;
-    double runningKm = 0.0;
-    double walkingKm = 0.0;
-    final totalActiveSec = WorkoutEligibility.credited(
-      workouts,
-      metric: FitnessCreditMetric.duration,
-    ).fold<int>(0, (sum, w) => sum + w.durationSec);
+class _KineticActivityMixBentoState extends State<KineticActivityMixBento> {
+  int? _selectedIndex;
+  bool _showTable = false;
 
-    int cyclingSessions = 0;
-    int runningSessions = 0;
-    int walkingSessions = 0;
-
-    for (final w in credited) {
-      switch (w.activityType.toLowerCase()) {
-        case 'cycling':
-          cyclingKm += w.distanceKm;
-          cyclingSessions++;
-          break;
-        case 'running':
-          runningKm += w.distanceKm;
-          runningSessions++;
-          break;
-        case 'walking':
-          walkingKm += w.distanceKm;
-          walkingSessions++;
-          break;
-        default:
-          runningKm += w.distanceKm;
-          runningSessions++;
-          break;
-      }
+  @override
+  void didUpdateWidget(covariant KineticActivityMixBento oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(oldWidget.workouts, widget.workouts)) {
+      _selectedIndex = null;
     }
+  }
 
-    final double totalKm = cyclingKm + runningKm + walkingKm;
-    final double cyclingPct = totalKm > 0 ? (cyclingKm / totalKm) * 100 : 0.0;
-    final double runningPct = totalKm > 0 ? (runningKm / totalKm) * 100 : 0.0;
-    final double walkingPct = totalKm > 0 ? (walkingKm / totalKm) * 100 : 0.0;
+  void _toggleIndex(int index) {
+    setState(() {
+      _selectedIndex = _selectedIndex == index ? null : index;
+    });
+  }
 
-    final unit = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits);
-    final cyclingDist = useMetricUnits
-        ? cyclingKm
-        : WorkoutFormatters.kmToMi(cyclingKm);
-    final runningDist = useMetricUnits
-        ? runningKm
-        : WorkoutFormatters.kmToMi(runningKm);
-    final walkingDist = useMetricUnits
-        ? walkingKm
-        : WorkoutFormatters.kmToMi(walkingKm);
+  String _summaryLabel(List<ActivityMixSegment> segments) {
+    final prefix = widget.isVi ? 'Cơ cấu môn tập: ' : 'Activity mix: ';
+    final details = segments
+        .map(
+          (segment) =>
+              '${segment.label} ${segment.displayPercent}%, ${segment.formattedDistance()}, ${segment.formattedSessions(widget.isVi)}',
+        )
+        .join('. ');
+    return '$prefix$details';
+  }
 
-    final durationFormatted = totalActiveSec > 0
-        ? WorkoutFormatters.formatDurationFromSeconds(totalActiveSec)
-        : '00:00';
-
-    return KineticCard(
-      useLiquidGlass: true,
-      padding: const EdgeInsets.all(17),
-      borderRadius: 21,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  Widget _buildTiles(List<ActivityMixSegment> segments, double textScale) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final perTileWidth = constraints.maxWidth / segments.length;
+        final stackVertically = perTileWidth < 104.0 * textScale;
+        if (stackVertically) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      isVi ? 'Cơ cấu môn tập' : 'Discipline breakdown',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: KineticTypography.cardEyebrowOf(colors),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      isVi
-                          ? 'Phân bổ thể thao sức bền đa môn'
-                          : 'Endurance multi-sport volume share',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: KineticTypography.bodySmall.copyWith(
-                        color: colors.textSecondary,
-                      ),
-                    ),
-                  ],
+              for (var i = 0; i < segments.length; i++) ...[
+                if (i > 0) const SizedBox(height: KineticTokens.spaceXS),
+                ActivityMixSportTile(
+                  segment: segments[i],
+                  isVi: widget.isVi,
+                  isSelected: _selectedIndex == i,
+                  onTap: () => _toggleIndex(i),
                 ),
-              ),
-              const SizedBox(width: KineticTokens.spaceXS),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.surface2,
-                  borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-                  border: Border.all(color: colors.borderSubtle),
-                ),
-                child: Text(
-                  durationFormatted,
-                  style: KineticTypography.bodySmall.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colors.primary,
-                    fontFeatures: KineticTypography.tabularFigures,
+              ],
+            ],
+          );
+        }
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < segments.length; i++) ...[
+                if (i > 0) const SizedBox(width: KineticTokens.spaceXS),
+                Expanded(
+                  child: ActivityMixSportTile(
+                    segment: segments[i],
+                    isVi: widget.isVi,
+                    isSelected: _selectedIndex == i,
+                    compact: true,
+                    onTap: () => _toggleIndex(i),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
-          const SizedBox(height: KineticTokens.spaceMD),
+        );
+      },
+    );
+  }
 
-          // Continuous Segmented Bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(KineticTokens.radiusSM),
-            child: Container(
-              height: 10,
-              width: double.infinity,
-              color: colors.surface3,
-              child: Row(
-                children: [
-                  if (cyclingPct > 0)
-                    Expanded(
-                      flex: cyclingPct.round().clamp(1, 100),
-                      child: Container(color: colors.primary),
-                    ),
-                  if (runningPct > 0)
-                    Expanded(
-                      flex: runningPct.round().clamp(1, 100),
-                      child: Container(color: colors.secondary),
-                    ),
-                  if (walkingPct > 0)
-                    Expanded(
-                      flex: walkingPct.round().clamp(1, 100),
-                      child: Container(color: colors.tertiary),
-                    ),
-                  if (totalKm <= 0)
-                    Expanded(child: Container(color: colors.surface3)),
-                ],
-              ),
+  Widget _buildSelectedBanner(
+    KineticColors colors,
+    TargetPlatform platform,
+    ActivityMixSegment segment,
+  ) {
+    final summary =
+        '${segment.label} · ${segment.displayPercent}% · ${segment.formattedDistance()} · ${segment.formattedSessions(widget.isVi)}';
+    return Semantics(
+      liveRegion: true,
+      label: summary,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: KineticTokens.spaceXS),
+        child: Text(
+          summary,
+          style: KineticTypography.tabular(
+            KineticTypography.caption.copyWith(
+              color: segment.textColor,
+              fontWeight: FontWeight.w700,
             ),
+            platform: platform,
           ),
-          const SizedBox(height: KineticTokens.spaceMD),
-
-          // 3 Sport Cards Grid
-          Row(
-            children: [
-              // Cycling
-              Expanded(
-                child: _SportTile(
-                  name: isVi ? 'Đạp xe' : 'Cycling',
-                  pct: '${cyclingPct.round()}%',
-                  distance: '${cyclingDist.toStringAsFixed(1)} $unit',
-                  dotColor: colors.primary,
-                  icon: Icons.directions_bike_rounded,
-                  sessions: cyclingSessions,
-                  isVi: isVi,
-                ),
-              ),
-              const SizedBox(width: KineticTokens.spaceXS),
-
-              // Running
-              Expanded(
-                child: _SportTile(
-                  name: isVi ? 'Chạy bộ' : 'Running',
-                  pct: '${runningPct.round()}%',
-                  distance: '${runningDist.toStringAsFixed(1)} $unit',
-                  dotColor: colors.secondary,
-                  icon: Icons.directions_run_rounded,
-                  sessions: runningSessions,
-                  isVi: isVi,
-                ),
-              ),
-              const SizedBox(width: KineticTokens.spaceXS),
-
-              // Walking
-              Expanded(
-                child: _SportTile(
-                  name: isVi ? 'Đi bộ' : 'Walking',
-                  pct: '${walkingPct.round()}%',
-                  distance: '${walkingDist.toStringAsFixed(1)} $unit',
-                  dotColor: colors.tertiary,
-                  icon: Icons.directions_walk_rounded,
-                  sessions: walkingSessions,
-                  isVi: isVi,
-                ),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
-}
-
-class _SportTile extends StatelessWidget {
-  final String name;
-  final String pct;
-  final String distance;
-  final Color dotColor;
-  final IconData icon;
-  final int sessions;
-  final bool isVi;
-
-  const _SportTile({
-    required this.name,
-    required this.pct,
-    required this.distance,
-    required this.dotColor,
-    required this.icon,
-    required this.sessions,
-    required this.isVi,
-  });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final platform = Theme.of(context).platform;
+    final isVi = widget.isVi;
+    final segments = buildActivityMixSegments(
+      workouts: widget.workouts,
+      useMetricUnits: widget.useMetricUnits,
+      isVi: isVi,
+      colors: colors,
+      coverageById: widget.coverageById,
+    );
+    final baseFont = KineticTypography.caption.fontSize ?? 11.0;
+    final textScale =
+        MediaQuery.textScalerOf(context).scale(baseFont) / baseFont;
+    final toggleLabel = _showTable
+        ? (isVi ? 'Ẩn bảng' : 'Hide table')
+        : (isVi ? 'Bảng' : 'Table');
+    final switchDuration = analyticsMotionDuration(
+      context,
+      KineticTokens.motionTab,
+    );
 
-    return Container(
-      padding: const EdgeInsets.all(KineticTokens.spaceSM),
-      decoration: BoxDecoration(
-        color: colors.surface2,
-        borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
-        border: Border.all(color: colors.borderSubtle),
-      ),
+    return KineticCard(
+      useLiquidGlass: false,
+      padding: const EdgeInsets.all(17),
+      borderRadius: KineticTokens.radiusCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Expanded(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: dotColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: KineticTokens.spaceXXS),
-                    Flexible(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: KineticTypography.caption.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    isVi ? 'Cơ cấu môn tập' : 'Activity mix',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: KineticTypography.cardEyebrowOf(
+                      colors,
+                      color: colors.textSecondary,
+                    ).copyWith(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ),
-              const SizedBox(width: 4),
-              Icon(icon, size: 14, color: dotColor),
+              const SizedBox(width: KineticTokens.spaceXS),
+              KineticTextAction(
+                label: toggleLabel,
+                leadingIcon: BladeIconName.doc,
+                style: KineticTextActionStyle.tinted,
+                color: colors.mixRun,
+                fontSize: 12,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                onPressed: () => setState(() => _showTable = !_showTable),
+              ),
             ],
           ),
-          const SizedBox(height: KineticTokens.spaceXS),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              pct,
-              maxLines: 1,
-              style: KineticTypography.pageTitleCompact.copyWith(
-                color: dotColor,
-                fontFeatures: KineticTypography.tabularFigures,
-              ),
-            ),
+          ActivityMixStackedBar(
+            segments: segments,
+            selectedIndex: _selectedIndex,
+            onSelectIndex: _toggleIndex,
+            summaryLabel: _summaryLabel(segments),
           ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              distance,
-              maxLines: 1,
-              style: KineticTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: colors.textSecondary,
-                fontFeatures: KineticTypography.tabularFigures,
-              ),
-            ),
+          if (_selectedIndex case final active?)
+            _buildSelectedBanner(colors, platform, segments[active]),
+          const SizedBox(height: KineticTokens.spaceXXS),
+          _buildTiles(segments, textScale),
+          AnimatedSwitcher(
+            duration: switchDuration,
+            child: _showTable
+                ? Padding(
+                    padding: const EdgeInsets.only(top: KineticTokens.spaceSM),
+                    child: ActivityMixDataTable(
+                      segments: segments,
+                      isVi: isVi,
+                      selectedIndex: _selectedIndex,
+                      onSelectIndex: _toggleIndex,
+                    ),
+                  )
+                : const SizedBox.shrink(),
           ),
         ],
       ),

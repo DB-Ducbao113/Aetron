@@ -1,25 +1,17 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_surface_finish.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/widgets/edit_display_name_sheet.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/profile/profile_athlete_stats_strip.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/profile/profile_avatar_orb.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class KineticAthleteCard extends ConsumerWidget {
-  final User? user;
-  final UserProfile? profile;
-  final AvatarState avatarState;
-  final int currentStreak;
-  final VoidCallback onCameraTap;
-  final AppLanguage currentLang;
-
   const KineticAthleteCard({
     super.key,
     required this.user,
@@ -30,6 +22,13 @@ class KineticAthleteCard extends ConsumerWidget {
     required this.currentLang,
   });
 
+  final User? user;
+  final UserProfile? profile;
+  final AvatarState avatarState;
+  final int currentStreak;
+  final VoidCallback onCameraTap;
+  final AppLanguage currentLang;
+
   String _getAthleteDisplayName() {
     final userMetadata = user?.userMetadata;
     final metaName =
@@ -38,8 +37,9 @@ class KineticAthleteCard extends ConsumerWidget {
                 userMetadata?['name'])
             ?.toString()
             .trim();
-    if (metaName != null && metaName.isNotEmpty) return metaName;
-
+    if (metaName != null && metaName.isNotEmpty) {
+      return metaName;
+    }
     final email = user?.email;
     if (email != null && email.contains('@')) {
       return email.split('@').first;
@@ -53,270 +53,136 @@ class KineticAthleteCard extends ConsumerWidget {
     final rawDate =
         profile?.createdAt ??
         (user?.createdAt != null ? DateTime.tryParse(user!.createdAt) : null);
-    if (rawDate == null) return '--';
-
+    if (rawDate == null) {
+      return '--';
+    }
     final local = rawDate.toLocal();
     return currentLang == AppLanguage.vi
         ? '${local.month.toString().padLeft(2, '0')}/${local.year}'
         : DateFormat('MMM yyyy').format(local);
   }
 
+  Future<void> _handleEditName(
+    BuildContext context,
+    WidgetRef ref,
+    String displayName,
+  ) async {
+    final successMessage = AppTranslations.get(
+      'name_updated_success',
+      currentLang,
+    );
+    final updated = await showEditDisplayNameSheet(
+      context,
+      currentName: displayName,
+    );
+    if (updated == true) {
+      if (!context.mounted) {
+        return;
+      }
+      ref.invalidate(currentUserProfileProvider);
+      KineticToast.show(
+        context,
+        successMessage,
+        variant: KineticToastVariant.success,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = context.kinetic;
-    final avatarDisplay = ref.watch(currentAvatarDisplayProvider);
-    final ImageProvider? imageProvider = avatarDisplay.imageProvider;
+    final isVi = currentLang == AppLanguage.vi;
+    final imageProvider = ref.watch(
+      currentAvatarDisplayProvider.select((state) => state.imageProvider),
+    );
     final displayName = _getAthleteDisplayName();
     final memberSince = _formatMemberSince();
+    final editLabel = isVi
+        ? 'Đổi tên hiển thị: $displayName'
+        : 'Edit display name: $displayName';
 
     return KineticCard(
-      useLiquidGlass: true,
-      borderRadius: 21,
-      padding: const EdgeInsets.all(17),
+      useLiquidGlass: false,
+      borderRadius: KineticTokens.radiusHero,
+      padding: const EdgeInsets.all(KineticTokens.spaceMD),
       child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                // Avatar Stack (Left-aligned)
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      width: 76,
-                      height: 76,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: colors.surface2,
-                        border: Border.all(color: colors.primary, width: 2),
-                      ),
-                      child: Center(
-                        child: Container(
-                          width: 66,
-                          height: 66,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: colors.surface1,
-                            image: imageProvider != null
-                                ? DecorationImage(
-                                    image: imageProvider,
-                                    fit: BoxFit.cover,
-                                  )
-                                : null,
-                          ),
-                          child: imageProvider == null
-                              ? Icon(
-                                  Icons.person_rounded,
-                                  size: 36,
-                                  color: colors.textMuted,
-                                )
-                              : null,
-                        ),
-                      ),
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              ProfileAvatarOrb(
+                imageProvider: imageProvider,
+                isUploading: avatarState.isUploading,
+                isVi: isVi,
+                onTap: onCameraTap,
+              ),
+              const SizedBox(width: KineticTokens.spaceSM),
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  label: editLabel,
+                  excludeSemantics: true,
+                  onTap: () => _handleEditName(context, ref, displayName),
+                  child: KineticPressable(
+                    onTap: () => _handleEditName(context, ref, displayName),
+                    haptic: true,
+                    pressedOpacity: 0.64,
+                    minHeight: KineticTokens.minTouchTarget,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: KineticTokens.spaceXXS,
+                      vertical: KineticTokens.spaceXS,
                     ),
-
-                    // Uploading indicator
-                    if (avatarState.isUploading)
-                      Positioned.fill(
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.black.withValues(alpha: 0.5),
-                          ),
-                          child: Center(
-                            child: SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                valueColor: AlwaysStoppedAnimation<Color>(
-                                  colors.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-
-                    // Camera action button
-                    if (!avatarState.isUploading)
-                      Positioned(
-                        right: -2,
-                        bottom: 0,
-                        child: Semantics(
-                          button: true,
-                          label: currentLang == AppLanguage.vi
-                              ? 'Đổi ảnh đại diện'
-                              : 'Change avatar',
-                          child: InkWell(
-                            onTap: onCameraTap,
-                            borderRadius: BorderRadius.circular(14),
-                            child: KineticTouchFinish(
-                              radius: 14,
-                              emphasis: true,
-                              child: Container(
-                                width: 28,
-                                height: 28,
-                                decoration: BoxDecoration(
-                                  color: colors.primary,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: colors.background,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: Icon(
-                                  Icons.camera_alt_rounded,
-                                  color: colors.onPrimary,
-                                  size: 14,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(width: KineticTokens.spaceMD),
-
-                // Athlete Info (Right-aligned details)
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // Display Name & Edit Button
-                      InkWell(
-                        onTap: () async {
-                          final updated = await showEditDisplayNameSheet(
-                            context,
-                            currentName: displayName,
-                          );
-                          if (updated == true) {
-                            ref.invalidate(currentUserProfileProvider);
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusSM,
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  displayName,
-                                  style: KineticTypography.displayName.copyWith(
-                                    color: colors.textPrimary,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                              const SizedBox(width: 6),
-                              Icon(
-                                Icons.edit_outlined,
-                                size: 14,
-                                color: colors.primary,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: KineticTokens.spaceMD),
-
-            // Stat row — symmetric 2-line vertical stacks with hairline divider
-            Divider(height: 1, thickness: 1, color: colors.borderSubtle),
-            const SizedBox(height: KineticTokens.spaceSM),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
+                    borderRadius: BorderRadius.circular(KineticTokens.radiusSM),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.local_fire_department_rounded,
-                            size: 16,
-                            color: colors.tertiary,
-                          ),
-                          const SizedBox(width: 5),
-                          Text(
-                            '$currentStreak',
-                            style: KineticTypography.metricSmall.copyWith(
-                              color: colors.textPrimary,
+                          Flexible(
+                            child: Text(
+                              displayName,
+                              style: KineticTypography.displayName.copyWith(
+                                color: colors.textPrimary,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
+                          ),
+                          const SizedBox(width: 6),
+                          BladeIcon(
+                            BladeIconName.edit,
+                            size: 15,
+                            color: colors.primary,
                           ),
                         ],
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        currentLang == AppLanguage.vi
-                            ? 'ngày liên tiếp'
-                            : 'day streak',
-                        style: KineticTypography.unitLabel.copyWith(
-                          color: colors.textMuted,
-                          fontSize: 10,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
+                    ),
                   ),
                 ),
-                Container(width: 1, height: 32, color: colors.borderSubtle),
-                const SizedBox(width: KineticTokens.spaceMD),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        memberSince,
-                        style: KineticTypography.metricSmall.copyWith(
-                          color: colors.textPrimary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        AppTranslations.get(
-                          'member_since',
-                          currentLang,
-                        ),
-                        style: KineticTypography.unitLabel.copyWith(
-                          color: colors.textMuted,
-                          fontSize: 10,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            if (avatarState.errorMessage != null) ...[
-              const SizedBox(height: KineticTokens.spaceXS),
-              Text(
-                avatarState.errorMessage!,
-                style: KineticTypography.caption.copyWith(color: colors.error),
               ),
             ],
+          ),
+          const SizedBox(height: KineticTokens.spaceSM),
+          ProfileAthleteStatsStrip(
+            currentStreak: currentStreak,
+            memberSince: memberSince,
+            currentLang: currentLang,
+          ),
+          if (avatarState.errorMessage != null) ...[
+            const SizedBox(height: KineticTokens.spaceXS),
+            Text(
+              avatarState.errorMessage!,
+              style: KineticTypography.caption.copyWith(
+                color: colors.dangerText,
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
           ],
-        ),
-      );
+        ],
+      ),
+    );
   }
 }

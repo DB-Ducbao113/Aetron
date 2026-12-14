@@ -79,8 +79,9 @@ class TrajectoryPreprocessingResult {
   });
 
   /// Outlier percentage in the dataset.
-  double get outlierPercentage =>
-      totalRawCount > 0 ? (totalRawCount - acceptedCleanCount) / totalRawCount * 100.0 : 0.0;
+  double get outlierPercentage => totalRawCount > 0
+      ? (totalRawCount - acceptedCleanCount) / totalRawCount * 100.0
+      : 0.0;
 
   /// Average processing latency in microseconds per sample.
   double get latencyPerSampleUs =>
@@ -100,8 +101,8 @@ class BatchTrajectoryPreprocessor {
   final StayPointSegmenter _segmenter;
 
   BatchTrajectoryPreprocessor({required this.limits})
-      : _detector = TrajectoryOutlierDetector(limits: limits),
-        _segmenter = StayPointSegmenter(limits: limits);
+    : _detector = TrajectoryOutlierDetector(limits: limits),
+      _segmenter = StayPointSegmenter(limits: limits);
 
   /// Executes full batch preprocessing on an immutable sequence of raw GPS samples.
   TrajectoryPreprocessingResult process(List<TrajectoryRawSample> samples) {
@@ -144,7 +145,8 @@ class BatchTrajectoryPreprocessor {
     for (final sample in samples) {
       double? rawDtSec;
       if (prevRawTime != null) {
-        rawDtSec = sample.timestamp.difference(prevRawTime).inMilliseconds / 1000.0;
+        rawDtSec =
+            sample.timestamp.difference(prevRawTime).inMilliseconds / 1000.0;
       }
       prevRawTime = sample.timestamp;
 
@@ -157,11 +159,21 @@ class BatchTrajectoryPreprocessor {
 
       pass1Points.add(pt);
 
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.speedSpike)) speedSpikes++;
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.accelerationSpike)) accSpikes++;
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.headingSpike)) headingSpikes++;
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.lowAccuracy)) lowAccCount++;
-      if (pt.qualityFlags.contains(TrajectoryQualityFlag.signalGap)) signalGaps++;
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.speedSpike)) {
+        speedSpikes++;
+      }
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.accelerationSpike)) {
+        accSpikes++;
+      }
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.headingSpike)) {
+        headingSpikes++;
+      }
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.lowAccuracy)) {
+        lowAccCount++;
+      }
+      if (pt.qualityFlags.contains(TrajectoryQualityFlag.signalGap)) {
+        signalGaps++;
+      }
 
       if (pt.isAccepted) {
         twoAgoAccepted = prevAccepted;
@@ -205,12 +217,14 @@ class BatchTrajectoryPreprocessor {
 
     // Calculate raw total distance (sum of all consecutive raw sample displacements)
     var rawDistM = 0.0;
-    const distanceCalc = Distance();
+    const distanceCalc = Distance(roundResult: false);
     for (var i = 1; i < samples.length; i++) {
       rawDistM += distanceCalc.distance(samples[i - 1].point, samples[i].point);
     }
 
-    final acceptedCleanCount = pass2Points.where((p) => p.isAccepted && !p.isOutlier).length;
+    final acceptedCleanCount = pass2Points
+        .where((p) => p.isAccepted && !p.isOutlier)
+        .length;
 
     stopwatch.stop();
 

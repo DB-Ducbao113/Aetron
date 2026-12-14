@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// Tracks actual raw GPS stream continuity independently of route acceptance.
 ///
 /// A stationary device may emit hundreds of valid raw fixes which are rejected
@@ -30,7 +32,7 @@ class GpsRawSignalContinuity {
     if (previous != null) {
       final dtSec = timestamp.difference(previous).inMilliseconds / 1000.0;
       if (dtSec > gapThresholdSec) {
-        _pendingGapDurationSec = dtSec;
+        _pendingGapDurationSec = math.max(_pendingGapDurationSec, dtSec);
       }
     }
 

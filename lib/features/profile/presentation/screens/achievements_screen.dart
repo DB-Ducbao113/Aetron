@@ -1,24 +1,20 @@
-import 'package:fitness_exercise_application/features/analytics/presentation/models/personal_records.dart';
-import 'package:fitness_exercise_application/features/analytics/presentation/widgets/personal_records_trophy_wall.dart';
-import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/achievement_badge.dart';
-import 'package:fitness_exercise_application/features/profile/domain/services/achievement_evaluator.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievement_badge_item.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievement_detail_sheet.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievements/achievement_eval_cache.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievements/achievement_records_sliver.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievements/achievement_sliver_builders.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/widgets/kinetic_achievements_top_bar.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/widgets/kinetic_category_filter_tabs.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/widgets/kinetic_next_milestone_spotlight.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/widgets/kinetic_overall_progress_card.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/profile/profile_route_helper.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class AchievementsScreen extends ConsumerStatefulWidget {
@@ -29,331 +25,201 @@ class AchievementsScreen extends ConsumerStatefulWidget {
 }
 
 class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
+  static const List<WorkoutSession> _emptyWorkouts = <WorkoutSession>[];
+
+  final _scrollController = ScrollController();
+  final _evalCache = AchievementEvaluationCache();
   BadgeCategory _selectedCategory = BadgeCategory.all;
   bool _showRecords = false;
+  bool _scrolled = false;
   String _recordActivity = 'running';
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_handleScroll);
+  }
+
+  @override
+  void dispose() {
+    _scrollController.removeListener(_handleScroll);
+    _scrollController.dispose();
+    _evalCache.clear();
+    super.dispose();
+  }
+
+  void _handleScroll() {
+    if (!mounted || _scrollController.positions.length != 1) {
+      return;
+    }
+    final offset = _scrollController.offset;
+    if (!offset.isFinite) {
+      return;
+    }
+    final next = offset > 4.0;
+    if (next != _scrolled) {
+      setState(() => _scrolled = next);
+    }
+  }
+
+  String? _watchSafeUserId() {
+    try {
+      return ref.watch(currentUserIdProvider);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  List<Widget> _buildSlivers({
+    required BuildContext context,
+    required AppLanguage currentLang,
+    required bool useMetricUnits,
+    required String? userId,
+    required AchievementBadgeSummary summary,
+    required List<WorkoutSession> workouts,
+    required int longestStreak,
+    required double hPad,
+    required double topPadding,
+    required double contentWidth,
+    required KineticLayoutMetrics metrics,
+  }) {
+    final totalCount = summary.badges.length;
+    final progress = totalCount > 0 ? summary.unlockedCount / totalCount : 0.0;
+    final nextMilestone = summary.nextMilestone;
+    final progressCard = KineticOverallProgressCard(
+      currentLang: currentLang,
+      unlockedCount: summary.unlockedCount,
+      totalCount: totalCount,
+      overallProgress: progress,
+      totalWorkouts: summary.workoutCount,
+      longestStreak: longestStreak,
+      totalDistanceKm: summary.totalDistanceKm,
+      useMetricUnits: useMetricUnits,
+    );
+    final spotlight = nextMilestone == null
+        ? null
+        : KineticNextMilestoneSpotlight(
+            badge: nextMilestone,
+            currentLang: currentLang,
+            useMetricUnits: useMetricUnits,
+          );
+    final bottomSpace =
+        MediaQuery.viewPaddingOf(context).bottom + KineticTokens.spaceXL;
+    final overviewSliver = buildAchievementOverviewSliver(
+      currentLang: currentLang,
+      hPad: hPad,
+      topPadding: topPadding,
+      contentWidth: contentWidth,
+      metrics: metrics,
+      progressCard: progressCard,
+      spotlight: spotlight,
+      showRecords: _showRecords,
+      onShowRecordsChanged: (value) => setState(() => _showRecords = value),
+    );
+    if (_showRecords) {
+      return [
+        overviewSliver,
+        SliverPadding(
+          padding: EdgeInsets.fromLTRB(hPad, 0, hPad, bottomSpace),
+          sliver: SliverToBoxAdapter(
+            child: AchievementRecordsSection(
+              currentLang: currentLang,
+              recordActivity: _recordActivity,
+              records: _evalCache.evaluateRecords(
+                workouts,
+                _recordActivity,
+                userId: userId,
+              ),
+              useMetricUnits: useMetricUnits,
+              onActivityChanged: (value) =>
+                  setState(() => _recordActivity = value),
+            ),
+          ),
+        ),
+      ];
+    }
+    return [
+      overviewSliver,
+      ...buildAchievementBadgeSlivers(
+        currentLang: currentLang,
+        useMetricUnits: useMetricUnits,
+        selectedCategory: _selectedCategory,
+        allBadges: summary.badges,
+        spotlight: spotlight,
+        splitOverview: shouldSplitAchievementOverview(
+          metrics: metrics,
+          contentWidth: contentWidth,
+          hasSpotlight: spotlight != null,
+        ),
+        hPad: hPad,
+        bottomSpace: bottomSpace,
+        contentWidth: contentWidth,
+        metrics: metrics,
+        onSelectCategory: (cat) => setState(() => _selectedCategory = cat),
+      ),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
-    final isVi = currentLang == AppLanguage.vi;
-    final workoutsAsync = ref.watch(workoutListProvider);
+    final userId = _watchSafeUserId();
+    final workouts =
+        ref.watch(workoutListProvider).valueOrNull ?? _emptyWorkouts;
     final streak = ref.watch(streakProvider);
     final useMetricUnits =
-        ref.watch(metricUnitsPreferenceProvider).value ?? true;
-
-    final workouts = workoutsAsync.valueOrNull ?? <WorkoutSession>[];
-    final totalDistanceKm = WorkoutEligibility.credited(
-      workouts,
-      metric: FitnessCreditMetric.distance,
-    ).fold<double>(0.0, (sum, w) => sum + w.distanceKm);
-
-    final allBadges = AchievementEvaluator.evaluateAchievements(
-      workouts: workouts,
-      currentStreak: streak.currentStreak,
-      longestStreak: streak.longestStreak,
-      totalDistanceKm: totalDistanceKm,
-    );
-
-    final unlockedCount = allBadges.where((b) => b.isUnlocked).length;
-    final totalCount = allBadges.length;
-    final overallProgress = totalCount > 0 ? unlockedCount / totalCount : 0.0;
-
-    // Filter badges based on selected category
-    final filteredBadges = _selectedCategory == BadgeCategory.all
-        ? allBadges
-        : allBadges.where((b) => b.category == _selectedCategory).toList();
-
-    // Next nearest milestone
-    final nextMilestone = allBadges
-        .where((b) => !b.isUnlocked)
-        .fold<AchievementBadge?>(null, (nearest, b) {
-          if (nearest == null || b.progress > nearest.progress) {
-            return b;
-          }
-          return nearest;
-        });
-
+        ref.watch(metricUnitsPreferenceProvider).valueOrNull ?? true;
+    final summary = _evalCache.evaluateBadges(workouts, streak, userId: userId);
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
+    final headerInset = estimateProfileHeaderInset(context);
+    final metrics = KineticAdaptiveLayout.of(context);
 
     return Scaffold(
       backgroundColor: colors.background,
       body: KineticGlasslineScaffoldBody(
+        topSafeArea: false,
         showBottomScrim: false,
-        child: Column(
+        child: Stack(
           children: [
-            // Top Bar
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                hPad,
-                KineticTokens.spaceSM,
-                hPad,
-                KineticTokens.spaceXS,
-              ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final maxWidth = constraints.maxWidth.isFinite
+                    ? constraints.maxWidth
+                    : 390.0;
+                final contentWidth = (maxWidth - hPad * 2)
+                    .clamp(0.0, maxWidth)
+                    .toDouble();
+                return CustomScrollView(
+                  controller: _scrollController,
+                  slivers: _buildSlivers(
+                    context: context,
+                    currentLang: currentLang,
+                    useMetricUnits: useMetricUnits,
+                    userId: userId,
+                    summary: summary,
+                    workouts: workouts,
+                    longestStreak: streak.longestStreak,
+                    hPad: hPad,
+                    topPadding: headerInset + KineticTokens.spaceXS,
+                    contentWidth: contentWidth,
+                    metrics: metrics,
+                  ),
+                );
+              },
+            ),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
               child: KineticAchievementsTopBar(
                 currentLang: currentLang,
-                unlockedCount: unlockedCount,
-                totalCount: totalCount,
+                unlockedCount: summary.unlockedCount,
+                totalCount: summary.badges.length,
+                scrolled: _scrolled,
+                horizontalPadding: hPad,
               ),
             ),
-
-            // Scrollable Content
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  hPad,
-                  KineticTokens.spaceXS,
-                  hPad,
-                  MediaQuery.viewPaddingOf(context).bottom +
-                      KineticTokens.spaceXL,
-                ),
-                children: [
-                  // 1. Overall Progress & Telemetry Banner
-                  KineticOverallProgressCard(
-                    currentLang: currentLang,
-                    unlockedCount: unlockedCount,
-                    totalCount: totalCount,
-                    overallProgress: overallProgress,
-                    totalWorkouts: WorkoutEligibility.credited(workouts).length,
-                    longestStreak: streak.longestStreak,
-                    totalDistanceKm: totalDistanceKm,
-                  ),
-                  const SizedBox(height: KineticTokens.spaceMD),
-
-                  _AchievementPillSegmented(
-                    key: const ValueKey('achievement-view'),
-                    labels: [
-                      isVi ? 'Huy hiệu' : 'Badges',
-                      isVi ? 'Kỷ lục' : 'Records',
-                    ],
-                    selectedIndex: _showRecords ? 1 : 0,
-                    onChanged: (index) {
-                      setState(() => _showRecords = index == 1);
-                    },
-                  ),
-                  const SizedBox(height: KineticTokens.spaceMD),
-                  if (_showRecords) ...[
-                    _AchievementPillSegmented(
-                      key: const ValueKey('achievement-record-activity'),
-                      labels: [
-                        isVi ? 'Chạy bộ' : 'Running',
-                        isVi ? 'Đi bộ' : 'Walking',
-                        isVi ? 'Đạp xe' : 'Cycling',
-                      ],
-                      selectedIndex: switch (_recordActivity) {
-                        'walking' => 1,
-                        'cycling' => 2,
-                        _ => 0,
-                      },
-                      onChanged: (index) {
-                        setState(() {
-                          _recordActivity = switch (index) {
-                            1 => 'walking',
-                            2 => 'cycling',
-                            _ => 'running',
-                          };
-                        });
-                      },
-                    ),
-                    const SizedBox(height: KineticTokens.spaceMD),
-                    PersonalRecordsTrophyWall(
-                      records: DetailedPersonalRecords.fromWorkouts(
-                        workouts
-                            .where(
-                              (w) =>
-                                  w.activityType.toLowerCase() ==
-                                  _recordActivity,
-                            )
-                            .toList(),
-                      ),
-                      activityType: _recordActivity,
-                      useMetricUnits: useMetricUnits,
-                      currentLang: currentLang,
-                    ),
-                  ] else ...[
-                    // 2. Next Milestone Spotlight (if available)
-                    if (nextMilestone != null) ...[
-                      KineticNextMilestoneSpotlight(
-                        badge: nextMilestone,
-                        currentLang: currentLang,
-                      ),
-                      const SizedBox(height: KineticTokens.spaceMD),
-                    ],
-
-                    // 3. Category Filter Tabs
-                    KineticCategoryFilterTabs(
-                      selectedCategory: _selectedCategory,
-                      currentLang: currentLang,
-                      onSelectCategory: (cat) {
-                        setState(() => _selectedCategory = cat);
-                      },
-                    ),
-                    const SizedBox(height: KineticTokens.spaceMD),
-
-                    // 4. Section Title & Filter Counter
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _selectedCategory == BadgeCategory.all
-                                ? (currentLang == AppLanguage.vi
-                                      ? 'Tất cả huy hiệu'
-                                      : 'All badges')
-                                : _selectedCategory.label(currentLang),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: KineticTypography.pageEyebrow.copyWith(
-                              color: colors.primary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: KineticTokens.spaceXS),
-                        Text(
-                          '${filteredBadges.where((b) => b.isUnlocked).length} / ${filteredBadges.length}',
-                          style: KineticTypography.caption.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: colors.textSecondary,
-                            fontFeatures: KineticTypography.tabularFigures,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: KineticTokens.spaceSM),
-
-                    // 5. Badges Grid
-                    GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: filteredBadges.length,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        crossAxisSpacing: KineticTokens.spaceSM,
-                        mainAxisSpacing: KineticTokens.spaceSM,
-                        mainAxisExtent:
-                            164 +
-                            (MediaQuery.textScalerOf(context).scale(14) - 14)
-                                    .clamp(0, 36) *
-                                3,
-                      ),
-                      itemBuilder: (context, index) {
-                        final badge = filteredBadges[index];
-                        return AchievementBadgeItem(
-                          badge: badge,
-                          currentLang: currentLang,
-                          onTap: () => AchievementDetailSheet.show(
-                            context,
-                            badge: badge,
-                            currentLang: currentLang,
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AchievementPillSegmented extends StatelessWidget {
-  final List<String> labels;
-  final int selectedIndex;
-  final ValueChanged<int> onChanged;
-
-  const _AchievementPillSegmented({
-    super.key,
-    required this.labels,
-    required this.selectedIndex,
-    required this.onChanged,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    if (NativeLiquidGlass.enabledOf(context)) {
-      return SizedBox(
-        height: KineticTokens.segmentedControlHeight,
-        child: NativeGlassSegmentedControl(
-          labels: labels,
-          symbols: const [],
-          selectedIndex: selectedIndex,
-          onChanged: (index) {
-            if (index < 0 || index >= labels.length) return;
-            HapticFeedback.selectionClick();
-            onChanged(index);
-          },
-        ),
-      );
-    }
-
-    final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: colors.isDark
-            ? const Color(0x28314B6B)
-            : Colors.white.withValues(alpha: 0.65),
-        borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-        border: Border.all(
-          color: colors.isDark
-              ? const Color(0x38B6DCFF)
-              : Colors.white.withValues(alpha: 0.85),
-        ),
-      ),
-      child: KineticSlidingSelection(
-        index: selectedIndex,
-        count: labels.length,
-        gap: KineticTokens.spaceXXS,
-        child: Row(
-          children: [
-            for (int i = 0; i < labels.length; i++) ...[
-              if (i > 0) const SizedBox(width: KineticTokens.spaceXXS),
-              Expanded(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      onChanged(i);
-                    },
-                    borderRadius: BorderRadius.circular(
-                      KineticTokens.radiusPill,
-                    ),
-                    child: Container(
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: i == selectedIndex && !ios
-                            ? colors.primary
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusPill,
-                        ),
-                      ),
-                      child: Text(
-                        labels[i],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: KineticTypography.segmentedLabel.copyWith(
-                          color: i == selectedIndex
-                              ? (ios ? colors.primary : Colors.white)
-                              : colors.textSecondary,
-                          fontWeight: i == selectedIndex
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ),

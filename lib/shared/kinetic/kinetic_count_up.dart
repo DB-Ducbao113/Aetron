@@ -1,13 +1,10 @@
-import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_runtime_env.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
 import 'package:flutter/material.dart';
 
-/// KineticCountUp — Smooth number counter animation (450ms easeOutCubic)
-/// for endurance metrics, telemetry stats, and summary cards.
-///
-/// Respects OS Reduce Motion and Flutter test environments for immediate value
-/// rendering while delivering silky smooth 60/120fps counting on live devices.
 class KineticCountUp extends StatefulWidget {
   final num value;
   final int decimalPlaces;
@@ -32,8 +29,8 @@ class KineticCountUp extends StatefulWidget {
     this.duration = KineticTokens.motionCounter,
     this.curve = KineticTokens.motionCounterCurve,
     this.formatter,
-  })  : decimalPlaces = decimalPlaces ?? decimals ?? 0,
-        suffix = suffix ?? unit;
+  }) : decimalPlaces = decimalPlaces ?? decimals ?? 0,
+       suffix = suffix ?? unit;
 
   @override
   State<KineticCountUp> createState() => _KineticCountUpState();
@@ -42,14 +39,13 @@ class KineticCountUp extends StatefulWidget {
 class _KineticCountUpState extends State<KineticCountUp>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late Animation<double> _animation;
+  late CurvedAnimation _animation;
   num _fromValue = 0;
   num _toValue = 0;
   bool _motionStarted = false;
+  bool _reduceMotion = false;
 
-  bool get _isTestOrReduced =>
-      Platform.environment.containsKey('FLUTTER_TEST') ||
-      KineticTokens.reduceMotionOf(context);
+  bool get _isTestOrReduced => isFlutterTest || _reduceMotion;
 
   @override
   void initState() {
@@ -63,25 +59,41 @@ class _KineticCountUpState extends State<KineticCountUp>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_motionStarted) return;
-    _motionStarted = true;
-    if (_isTestOrReduced) {
+    _reduceMotion = KineticTokens.reduceMotionOf(context);
+    if (!_motionStarted) {
+      _motionStarted = true;
+      if (_isTestOrReduced) {
+        _controller.value = 1.0;
+      } else {
+        _controller.forward();
+      }
+      return;
+    }
+    if (_isTestOrReduced && _controller.value < 1.0) {
+      _fromValue = _toValue;
+      _controller.stop();
       _controller.value = 1.0;
-    } else {
-      _controller.forward();
     }
   }
 
   @override
   void didUpdateWidget(covariant KineticCountUp oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final previousValue = _currentValue;
+    if (oldWidget.duration != widget.duration) {
+      _controller.duration = widget.duration;
+    }
+    if (oldWidget.curve != widget.curve) {
+      _animation.dispose();
+      _animation = CurvedAnimation(parent: _controller, curve: widget.curve);
+    }
     if (oldWidget.value != widget.value) {
       if (_isTestOrReduced) {
         _fromValue = widget.value;
         _toValue = widget.value;
         _controller.value = 1.0;
       } else {
-        _fromValue = _currentValue;
+        _fromValue = previousValue;
         _toValue = widget.value;
         _controller.forward(from: 0.0);
       }
@@ -90,12 +102,15 @@ class _KineticCountUpState extends State<KineticCountUp>
 
   @override
   void dispose() {
+    _animation.dispose();
     _controller.dispose();
     super.dispose();
   }
 
   num get _currentValue {
-    if (_isTestOrReduced) return _toValue;
+    if (_isTestOrReduced) {
+      return _toValue;
+    }
     return _fromValue + (_toValue - _fromValue) * _animation.value;
   }
 
@@ -109,46 +124,57 @@ class _KineticCountUpState extends State<KineticCountUp>
     return val.round().toString();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final effectiveStyle = (widget.style ?? const TextStyle()).copyWith(
-      fontFeatures: [
-        ...?widget.style?.fontFeatures,
-        ...KineticTypography.tabularFigures,
+  Widget _buildValueRow(
+    String fullText,
+    String suffix,
+    TextStyle effectiveStyle,
+  ) {
+    final fallbackSuffixStyle = effectiveStyle.copyWith(
+      fontSize: math.max(11.0, (effectiveStyle.fontSize ?? 14) * 0.45),
+      fontWeight: FontWeight.w700,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Text(fullText, style: effectiveStyle),
+        if (suffix.isNotEmpty) ...[
+          const SizedBox(width: 3),
+          Text(suffix, style: widget.suffixStyle ?? fallbackSuffixStyle),
+        ],
       ],
     );
+  }
 
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        final val = _currentValue;
-        final formatted = _formatNumber(val);
-        final fullText = '${widget.prefix ?? ''}$formatted';
+  @override
+  Widget build(BuildContext context) {
+    final platform = Theme.of(context).platform;
+    final effectiveStyle = KineticTypography.tabular(
+      widget.style ?? const TextStyle(),
+      platform: platform,
+    );
+    final suffix = widget.suffix;
+    final semanticSuffix = suffix != null && suffix.isNotEmpty
+        ? ' $suffix'
+        : '';
+    final semanticValue =
+        '${widget.prefix ?? ''}${_formatNumber(widget.value)}$semanticSuffix';
 
-        if (widget.suffix != null) {
-          return Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(fullText, style: effectiveStyle),
-              if (widget.suffix!.isNotEmpty) ...[
-                const SizedBox(width: 3),
-                Text(
-                  widget.suffix!,
-                  style: widget.suffixStyle ??
-                      effectiveStyle.copyWith(
-                        fontSize: (effectiveStyle.fontSize ?? 14) * 0.45,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-              ],
-            ],
-          );
-        }
-
-        return Text(fullText, style: effectiveStyle);
-      },
+    return Semantics(
+      label: semanticValue,
+      excludeSemantics: true,
+      child: AnimatedBuilder(
+        animation: _animation,
+        builder: (context, child) {
+          final fullText =
+              '${widget.prefix ?? ''}${_formatNumber(_currentValue)}';
+          if (suffix != null) {
+            return _buildValueRow(fullText, suffix, effectiveStyle);
+          }
+          return Text(fullText, style: effectiveStyle);
+        },
+      ),
     );
   }
 }

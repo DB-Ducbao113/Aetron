@@ -1,7 +1,11 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/history/presentation/widgets/helpers/history_card_formatter.dart';
+import 'package:fitness_exercise_application/features/history/presentation/widgets/history_telemetry_metric_cell.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show Theme;
+import 'package:flutter/widgets.dart';
 
 class HistorySummaryData {
   final int workouts;
@@ -10,6 +14,8 @@ class HistorySummaryData {
   final int? calories;
   final int? elapsedActiveMs;
   final bool hasPace;
+  final bool hasSpeed;
+  final bool? hasDistance;
   final int steps;
 
   const HistorySummaryData({
@@ -19,6 +25,8 @@ class HistorySummaryData {
     required this.calories,
     this.elapsedActiveMs,
     this.hasPace = true,
+    this.hasSpeed = true,
+    this.hasDistance,
     required this.steps,
   });
 }
@@ -27,286 +35,249 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
   final HistorySummaryData summary;
   final bool useMetricUnits;
   final AppLanguage currentLang;
+  final bool showCountPill;
+  final String activityFilter;
+  final String? rangeCaption;
 
   const KineticHistoryTelemetryBento({
     super.key,
     required this.summary,
     required this.useMetricUnits,
     required this.currentLang,
+    this.showCountPill = true,
+    this.activityFilter = 'all',
+    this.rangeCaption,
   });
+
+  (String, String) _resolveCyclingRate(bool isVi) {
+    final label = isVi ? 'Tốc độ TB' : 'Avg speed';
+    if (!summary.hasSpeed) {
+      return (label, '—');
+    }
+    final speedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
+      distanceKm: summary.distanceKm,
+      elapsedActiveSec: summary.durationSec,
+      elapsedActiveMs: summary.elapsedActiveMs,
+    );
+    if (speedKmh == null) {
+      return (label, '—');
+    }
+    return (
+      label,
+      formatHistorySpeed(speedKmh, useMetricUnits: useMetricUnits),
+    );
+  }
+
+  (String, String) _resolveRateSummary(bool isVi) {
+    if (activityFilter.toLowerCase() == 'cycling') {
+      return _resolveCyclingRate(isVi);
+    }
+    final label = isVi ? 'Nhịp độ TB' : 'Avg pace';
+    if (!summary.hasPace) {
+      return (label, '—');
+    }
+    final raw = WorkoutFormatters.formatPaceFromDistanceAndDuration(
+      distanceKm: summary.distanceKm,
+      durationSec: summary.durationSec,
+      elapsedActiveMs: summary.elapsedActiveMs,
+      useMetric: useMetricUnits,
+    );
+    return (label, raw == '--' ? '—' : raw);
+  }
+
+  String _formatCountPillText(bool isVi) {
+    final unit = isVi
+        ? 'hoạt động'
+        : formatHistoryEnglishWorkoutWord(summary.workouts);
+    return '${summary.workouts} $unit';
+  }
+
+  String _formatCaloriesSemantics(bool isVi, String unavailable) {
+    final title = isVi ? 'Năng lượng' : 'Calories';
+    final calories = summary.calories;
+    if (calories == null) {
+      return '$title: $unavailable';
+    }
+    return '$title: ${WorkoutFormatters.formatCalories(calories)}';
+  }
+
+  String _formatDistanceSemantics({
+    required String label,
+    required bool hasDistance,
+    required double displayDistance,
+    required String unitLower,
+    required String unavailable,
+  }) {
+    if (!hasDistance) {
+      return '$label: $unavailable';
+    }
+    return '$label: ${displayDistance.toStringAsFixed(1)} $unitLower';
+  }
+
+  Widget _buildHeader(
+    BuildContext context,
+    KineticColors colors,
+    bool isVi,
+    TargetPlatform platform,
+  ) {
+    final caption = rangeCaption;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                isVi ? 'Tổng quan giai đoạn' : 'Period summary',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: KineticTypography.cardEyebrowOf(
+                  colors,
+                  color: colors.textSecondary,
+                ).copyWith(fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (showCountPill) ...[
+              const SizedBox(width: KineticTokens.spaceXS),
+              Flexible(
+                flex: 0,
+                child: HistoryBentoCountPill(
+                  text: _formatCountPillText(isVi),
+                  platform: platform,
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (caption != null && caption.isNotEmpty) ...[
+          const SizedBox(height: 3),
+          Text(
+            caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: KineticTypography.tabular(
+              KineticTypography.caption.copyWith(color: colors.textSecondary),
+              platform: platform,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildRightMetricsColumn(
+    KineticColors colors,
+    bool isVi,
+    String unavailable,
+    TextStyle valueStyle,
+  ) {
+    final durationLabel = isVi ? 'Thời lượng' : 'Duration';
+    final durationStr = formatHistoryDuration(summary.durationSec);
+    final caloriesValue = summary.calories;
+    return Column(
+      children: [
+        HistoryCompactMetricCell(
+          icon: BladeIconName.clock,
+          iconColor: colors.secondary,
+          label: durationLabel,
+          semanticLabel: '$durationLabel: $durationStr',
+          valueChild: Text(durationStr, maxLines: 1, style: valueStyle),
+        ),
+        const SizedBox(height: KineticTokens.spaceXS),
+        HistoryCompactMetricCell(
+          icon: BladeIconName.flame,
+          iconColor: colors.tertiary,
+          label: isVi ? 'Calo' : 'Calories',
+          semanticLabel: _formatCaloriesSemantics(isVi, unavailable),
+          valueChild: KineticCountUp(
+            value: caloriesValue ?? 0,
+            formatter: (val) => caloriesValue == null
+                ? '—'
+                : WorkoutFormatters.formatCalories(val.round()),
+            style: valueStyle,
+          ),
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
     final isVi = currentLang == AppLanguage.vi;
-
-    final durationStr = WorkoutFormatters.formatDurationFromSeconds(
-      summary.durationSec,
-    );
-    final unit = WorkoutFormatters.distanceUnitLabel(
+    final platform = Theme.of(context).platform;
+    final unavailable = formatHistoryUnavailableText(currentLang);
+    final unitLower = WorkoutFormatters.distanceUnitLabel(
       useMetric: useMetricUnits,
-    ).toUpperCase();
-    final avgPaceStr = summary.hasPace
-        ? WorkoutFormatters.formatPaceFromDistanceAndDuration(
-            distanceKm: summary.distanceKm,
-            durationSec: summary.durationSec,
-            elapsedActiveMs: summary.elapsedActiveMs,
-            useMetric: useMetricUnits,
-          )
-        : '—';
-
-    final innerFill = colors.isDark
-        ? const Color(0x28314B6B)
-        : const Color(0x66FFFFFF);
-    final innerBorder = colors.isDark
-        ? const Color(0x38B6DCFF)
-        : Colors.white.withValues(alpha: 0.85);
+    );
+    final hasDistance =
+        summary.distanceKm.isFinite &&
+        (summary.hasDistance ?? summary.distanceKm > 0);
+    final displayDistance = useMetricUnits
+        ? summary.distanceKm
+        : WorkoutFormatters.kmToMi(summary.distanceKm);
+    final (rateLabel, rateValue) = _resolveRateSummary(isVi);
+    final distanceLabel = isVi ? 'Quãng đường' : 'Distance';
+    final valueStyle = KineticTypography.tabular(
+      KineticTypography.label.copyWith(
+        color: colors.textPrimary,
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+      ),
+      platform: platform,
+    );
+    final rateSemantic = rateValue == '—'
+        ? '$rateLabel: $unavailable'
+        : '$rateLabel: $rateValue';
 
     return KineticCard(
-      useLiquidGlass: true,
-      padding: const EdgeInsets.all(17),
-      borderRadius: 21,
+      useLiquidGlass: false,
+      padding: const EdgeInsets.all(KineticTokens.spaceMD),
+      borderRadius: KineticTokens.radiusCardLarge,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  isVi ? 'Tổng quan giai đoạn' : 'Period telemetry matrix',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: KineticTypography.cardEyebrowOf(colors),
-                ),
-              ),
-              const SizedBox(width: KineticTokens.spaceXS),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: innerFill,
-                  borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-                  border: Border.all(color: innerBorder),
-                ),
-                child: Text(
-                  '${summary.workouts} ${isVi ? 'hoạt động' : 'workouts'}',
-                  style: KineticTypography.unitLabel.copyWith(
-                    color: colors.textSecondary,
-                    fontSize: 10.5,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: KineticTokens.spaceMD),
-
-          // Hero Distance & Secondary Metrics Grid
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Hero Distance
-              Expanded(
-                flex: 5,
-                child: Container(
-                  padding: const EdgeInsets.all(KineticTokens.spaceSM),
-                  decoration: BoxDecoration(
-                    color: innerFill,
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-                    border: Border.all(color: innerBorder),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.route_rounded,
-                            size: 14,
-                            color: colors.primary,
-                          ),
-                          const SizedBox(width: 5),
-                          Expanded(
-                            child: Text(
-                              isVi ? 'Quãng đường' : 'Distance',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: KineticTypography.unitLabel.copyWith(
-                                color: colors.textMuted,
-                                fontSize: 10.5,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: KineticTokens.spaceXS),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Flexible(
-                            child: KineticCountUp(
-                              value: useMetricUnits
-                                  ? summary.distanceKm
-                                  : WorkoutFormatters.kmToMi(
-                                      summary.distanceKm,
-                                    ),
-                              decimals: 1,
-                              style: KineticTypography.metricMedium.copyWith(
-                                color: colors.textPrimary,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            unit,
-                            style: KineticTypography.label.copyWith(
-                              color: colors.primary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: KineticTokens.spaceXS),
-
-              // Duration & Energy Right Column
-              Expanded(
-                flex: 5,
-                child: Column(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: KineticTokens.spaceSM,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: innerFill,
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusMD,
-                        ),
-                        border: Border.all(color: innerBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.timer_rounded,
-                            size: 14,
-                            color: colors.secondary,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              durationStr,
-                              style: KineticTypography.label.copyWith(
-                                color: colors.textPrimary,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: KineticTokens.spaceSM,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: innerFill,
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusMD,
-                        ),
-                        border: Border.all(color: innerBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.local_fire_department_rounded,
-                            size: 14,
-                            color: colors.tertiary,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: KineticCountUp(
-                              value: summary.calories ?? 0,
-                              formatter: (val) => summary.calories == null
-                                  ? '—'
-                                  : '${val.round()} kcal',
-                              style: KineticTypography.label.copyWith(
-                                color: colors.textPrimary,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: KineticTokens.spaceXS),
-
-          // Bottom Bar: Average Pace
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: KineticTokens.spaceSM,
-              vertical: 9,
-            ),
-            decoration: BoxDecoration(
-              color: innerFill,
-              borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-              border: Border.all(color: innerBorder),
-            ),
+          _buildHeader(context, colors, isVi, platform),
+          const SizedBox(height: KineticTokens.spaceSM),
+          IntrinsicHeight(
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.speed_rounded,
-                        size: 13,
-                        color: colors.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          isVi ? 'Nhịp độ trung bình:' : 'Average pace:',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: KineticTypography.bodySmall.copyWith(
-                            color: colors.textSecondary,
-                            fontSize: 11,
-                          ),
-                        ),
-                      ),
-                    ],
+                  flex: 5,
+                  child: HistoryHeroDistanceCell(
+                    label: distanceLabel,
+                    displayDistance: displayDistance,
+                    unit: unitLower.toUpperCase(),
+                    hasDistance: hasDistance,
+                    semanticLabel: _formatDistanceSemantics(
+                      label: distanceLabel,
+                      hasDistance: hasDistance,
+                      displayDistance: displayDistance,
+                      unitLower: unitLower,
+                      unavailable: unavailable,
+                    ),
                   ),
                 ),
                 const SizedBox(width: KineticTokens.spaceXS),
-                Text(
-                  avgPaceStr,
-                  style: KineticTypography.label.copyWith(
-                    color: colors.primary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                Expanded(
+                  flex: 5,
+                  child: _buildRightMetricsColumn(
+                    colors,
+                    isVi,
+                    unavailable,
+                    valueStyle,
                   ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: KineticTokens.spaceXS),
+          HistoryPaceSummaryStrip(
+            label: rateLabel,
+            value: rateValue,
+            semanticLabel: rateSemantic,
           ),
         ],
       ),

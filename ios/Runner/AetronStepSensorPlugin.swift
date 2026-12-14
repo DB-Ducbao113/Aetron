@@ -5,8 +5,8 @@ import UIKit
 public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
     private let pedometer: AetronPedometerDriver
     private var isTracking = false
-    private var trackingGeneration = 0
     private var eventSink: FlutterEventSink?
+    private var generation: UInt64 = 0
 
     init(pedometer: AetronPedometerDriver = CoreMotionPedometerDriver()) {
         self.pedometer = pedometer
@@ -129,6 +129,8 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
     }
 
     public func onListen(withArguments arguments: Any?, eventSink events: @escaping FlutterEventSink) -> FlutterError? {
+        // A replacement sink must not inherit callbacks from an older update stream.
+        stopPedometer()
         self.eventSink = events
         startPedometer()
         return nil
@@ -152,14 +154,14 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
         let dateOfLastReboot = Date(timeIntervalSince1970: timeNow - systemUptime)
 
         isTracking = true
-        trackingGeneration += 1
-        let generation = trackingGeneration
+        generation &+= 1
+        let updateGeneration = generation
         pedometer.startUpdates(from: dateOfLastReboot) { [weak self] data, error in
             guard let self = self, let data = data, error == nil else {
                 if let error = error {
                     DispatchQueue.main.async {
                         guard let self = self, self.isTracking,
-                              self.trackingGeneration == generation else { return }
+                              self.generation == updateGeneration else { return }
                         self.eventSink?(FlutterError(code: "ERROR", message: error.localizedDescription, details: nil))
                     }
                 }
@@ -185,14 +187,14 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
             ]
 
             DispatchQueue.main.async {
-                guard self.isTracking, self.trackingGeneration == generation else { return }
+                guard self.isTracking, self.generation == updateGeneration else { return }
                 self.eventSink?(payload)
             }
         }
     }
 
     private func stopPedometer() {
-        trackingGeneration += 1
+        generation &+= 1
         if isTracking {
             pedometer.stopUpdates()
             isTracking = false

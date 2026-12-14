@@ -2,9 +2,11 @@ import 'package:fitness_exercise_application/core/localization/app_translations.
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_section.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_top_bar.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_toggle.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,7 +40,9 @@ void main() {
       });
     });
 
-    testWidgets('renders streamlined 3 consolidated groups in dark mode', (tester) async {
+    testWidgets('renders streamlined 3 consolidated groups in dark mode', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(() {
@@ -58,7 +62,12 @@ void main() {
 
       // Header uses KineticSettingsTopBar without version pill
       expect(find.byType(KineticSettingsTopBar), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is BladeIcon && w.name == BladeIconName.chevL,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Thông báo'), findsOneWidget);
       expect(find.text('Nhắc nhở luyện tập'), findsOneWidget);
       expect(find.text('THÔNG BÁO'), findsNothing);
@@ -75,7 +84,7 @@ void main() {
               matching: find.byType(KineticCard),
             ),
           )
-          .where((c) => c.useLiquidGlass)
+          .where((c) => !c.useLiquidGlass)
           .toList();
       expect(sectionCards.length, greaterThanOrEqualTo(2));
 
@@ -109,11 +118,13 @@ void main() {
 
       // iOS-style CupertinoSwitch verification (Dark mode)
       expect(find.byType(Switch), findsNothing);
-      final switches = tester.widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch)).toList();
+      expect(find.byType(CupertinoSwitch), findsNothing);
+      final switches = tester
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
+          .toList();
       expect(switches.length, equals(4));
       for (final s in switches) {
-        expect(s.activeTrackColor, equals(const Color(0xFF34C759)));
-        expect(s.inactiveTrackColor, equals(KineticColors.dark.surface3));
+        expect(s.activeColor, isNull);
       }
     });
 
@@ -155,20 +166,24 @@ void main() {
               matching: find.byType(KineticCard),
             ),
           )
-          .where((c) => c.useLiquidGlass)
+          .where((c) => !c.useLiquidGlass)
           .toList();
       expect(sectionCards.length, greaterThanOrEqualTo(2));
 
       expect(find.byType(Switch), findsNothing);
-      final switches = tester.widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch)).toList();
+      expect(find.byType(CupertinoSwitch), findsNothing);
+      final switches = tester
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
+          .toList();
       expect(switches.length, equals(4));
       for (final s in switches) {
-        expect(s.activeTrackColor, equals(const Color(0xFF34C759)));
-        expect(s.inactiveTrackColor, equals(KineticColors.light.surface3));
+        expect(s.activeColor, isNull);
       }
     });
 
-    testWidgets('master toggle disables all notification options', (tester) async {
+    testWidgets('master toggle disables all notification options', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 2.0;
       addTearDown(() {
@@ -186,7 +201,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      final initialSwitches = tester.widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch)).toList();
+      final initialSwitches = tester
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
+          .toList();
       expect(initialSwitches.length, equals(4));
       for (final s in initialSwitches) {
         expect(s.value, isTrue);
@@ -195,7 +212,7 @@ void main() {
       expect(find.text('Giờ nhắc tập mỗi ngày'), findsOneWidget);
       expect(find.text('Thời gian nghỉ ngơi'), findsOneWidget);
 
-      final masterSwitch = find.byType(CupertinoSwitch).first;
+      final masterSwitch = find.byType(KineticToggle).first;
       await tester.tap(masterSwitch);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -205,7 +222,9 @@ void main() {
       expect(prefs.getBool('settings.notifications.enabled'), false);
 
       // Master switch turns OFF (still interactive); all 3 sub-switches become OFF and disabled
-      final disabledSwitches = tester.widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch)).toList();
+      final disabledSwitches = tester
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
+          .toList();
       expect(disabledSwitches.length, equals(4));
       expect(disabledSwitches[0].value, isFalse);
       expect(disabledSwitches[0].onChanged, isNotNull);
@@ -218,7 +237,10 @@ void main() {
       expect(find.text('Thời gian nghỉ ngơi'), findsNothing);
 
       // Tapping a disabled sub-tile does not mutate its preference
-      await tester.tap(find.text('Luyện tập & Chuỗi ngày'), warnIfMissed: false);
+      await tester.tap(
+        find.text('Luyện tập & Chuỗi ngày'),
+        warnIfMissed: false,
+      );
       await tester.pump();
       expect(prefs.getBool('settings.notifications.workout_reminders'), isTrue);
 
@@ -228,7 +250,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(prefs.getBool('settings.notifications.enabled'), true);
-      final reenabledSwitches = tester.widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch)).toList();
+      final reenabledSwitches = tester
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
+          .toList();
       for (final s in reenabledSwitches) {
         expect(s.value, isTrue);
         expect(s.onChanged, isNotNull);
@@ -270,7 +294,11 @@ void main() {
 
       expect(find.byType(NotificationSettingsScreen), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is BladeIcon && w.name == BladeIconName.chevL,
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(NotificationSettingsScreen), findsNothing);
@@ -278,63 +306,80 @@ void main() {
   });
 
   group('KineticSettingsTopBar Compatibility & Layout Tests', () {
-    testWidgets('KineticSettingsTopBar shows the supplied version in both themes', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.lightTheme,
-          home: const Scaffold(
-            body: KineticSettingsTopBar(currentLang: AppLanguage.vi, appVersion: '1.2.3 (4)'),
+    testWidgets(
+      'KineticSettingsTopBar shows the supplied version in both themes',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.lightTheme,
+            home: const Scaffold(
+              body: KineticSettingsTopBar(
+                currentLang: AppLanguage.vi,
+                appVersion: '1.2.3 (4)',
+              ),
+            ),
           ),
-        ),
-      );
-      expect(find.text('Cài đặt'), findsOneWidget);
-      expect(find.text('v1.2.3 (4)'), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
-
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: const Scaffold(
-            body: KineticSettingsTopBar(currentLang: AppLanguage.en, appVersion: '1.2.3 (4)'),
+        );
+        expect(find.text('Cài đặt'), findsOneWidget);
+        expect(find.text('v1.2.3 (4)'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is BladeIcon && w.name == BladeIconName.chevL,
           ),
-        ),
-      );
-      expect(find.text('Settings'), findsOneWidget);
-      expect(find.text('v1.2.3 (4)'), findsOneWidget);
-    });
+          findsOneWidget,
+        );
 
-    testWidgets('custom title, subtitle, and showVersionPill: false fit cleanly at 360px', (tester) async {
-      tester.view.physicalSize = const Size(720, 1280);
-      tester.view.devicePixelRatio = 2.0;
-      addTearDown(() {
-        tester.view.resetPhysicalSize();
-        tester.view.resetDevicePixelRatio();
-      });
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: const Scaffold(
+              body: KineticSettingsTopBar(
+                currentLang: AppLanguage.en,
+                appVersion: '1.2.3 (4)',
+              ),
+            ),
+          ),
+        );
+        expect(find.text('Settings'), findsOneWidget);
+        expect(find.text('v1.2.3 (4)'), findsOneWidget);
+      },
+    );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.lightTheme,
-          home: const Scaffold(
-            body: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: KineticSettingsTopBar(
-                  currentLang: AppLanguage.en,
-                  title: 'Notifications',
-                  subtitle: 'Smart Reminders',
-                  showVersionPill: false,
+    testWidgets(
+      'custom title, subtitle, and showVersionPill: false fit cleanly at 360px',
+      (tester) async {
+        tester.view.physicalSize = const Size(720, 1280);
+        tester.view.devicePixelRatio = 2.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.lightTheme,
+            home: const Scaffold(
+              body: SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  child: KineticSettingsTopBar(
+                    currentLang: AppLanguage.en,
+                    title: 'Notifications',
+                    subtitle: 'Smart Reminders',
+                    showVersionPill: false,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Notifications'), findsOneWidget);
-      expect(find.text('Smart Reminders'), findsOneWidget);
-      expect(find.text('v1.0.0'), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        expect(find.text('Notifications'), findsOneWidget);
+        expect(find.text('Smart Reminders'), findsOneWidget);
+        expect(find.text('v1.0.0'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('NotificationSettingsScreen Viewport, Time Picker & OS Banner Tests', () {
@@ -373,9 +418,9 @@ void main() {
           child: MaterialApp(
             theme: theme,
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                textScaler: TextScaler.linear(textScale),
-              ),
+              data: MediaQuery.of(
+                context,
+              ).copyWith(textScaler: TextScaler.linear(textScale)),
               child: child!,
             ),
             home: NotificationSettingsScreen(
@@ -387,151 +432,196 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('renders without overflow at 360x640 and 390x844 across Light/Dark and vi/en (including 1.3x textScaler)', (tester) async {
-      final matrix = [
-        (size: const Size(360, 640), theme: KineticTheme.lightTheme, lang: 'vi', scale: 1.0),
-        (size: const Size(360, 640), theme: KineticTheme.darkTheme, lang: 'en', scale: 1.0),
-        (size: const Size(360, 640), theme: KineticTheme.lightTheme, lang: 'vi', scale: 1.3),
-        (size: const Size(360, 640), theme: KineticTheme.darkTheme, lang: 'en', scale: 1.3),
-        (size: const Size(390, 844), theme: KineticTheme.lightTheme, lang: 'en', scale: 1.0),
-        (size: const Size(390, 844), theme: KineticTheme.darkTheme, lang: 'vi', scale: 1.0),
-      ];
+    testWidgets(
+      'renders without overflow at 360x640 and 390x844 across Light/Dark and vi/en (including 1.3x textScaler)',
+      (tester) async {
+        final matrix = [
+          (
+            size: const Size(360, 640),
+            theme: KineticTheme.lightTheme,
+            lang: 'vi',
+            scale: 1.0,
+          ),
+          (
+            size: const Size(360, 640),
+            theme: KineticTheme.darkTheme,
+            lang: 'en',
+            scale: 1.0,
+          ),
+          (
+            size: const Size(360, 640),
+            theme: KineticTheme.lightTheme,
+            lang: 'vi',
+            scale: 1.3,
+          ),
+          (
+            size: const Size(360, 640),
+            theme: KineticTheme.darkTheme,
+            lang: 'en',
+            scale: 1.3,
+          ),
+          (
+            size: const Size(390, 844),
+            theme: KineticTheme.lightTheme,
+            lang: 'en',
+            scale: 1.0,
+          ),
+          (
+            size: const Size(390, 844),
+            theme: KineticTheme.darkTheme,
+            lang: 'vi',
+            scale: 1.0,
+          ),
+        ];
 
-      for (final item in matrix) {
+        for (final item in matrix) {
+          await pumpViewport(
+            tester,
+            logicalSize: item.size,
+            theme: item.theme,
+            lang: item.lang,
+            textScale: item.scale,
+          );
+          expect(tester.takeException(), isNull);
+
+          if (item.lang == 'en') {
+            expect(find.text('Notifications'), findsOneWidget);
+            expect(find.text('Smart Reminders'), findsNWidgets(2));
+            expect(find.text('Push Notifications'), findsOneWidget);
+            expect(find.text('Workouts & Streak'), findsOneWidget);
+            expect(find.text('Daily Reminder Time'), findsOneWidget);
+            expect(find.text('Goals & Achievements'), findsOneWidget);
+            expect(find.text('Quiet hours'), findsOneWidget);
+            expect(find.text('Quiet Mode'), findsOneWidget);
+            expect(find.text('Quiet Window'), findsOneWidget);
+          } else {
+            expect(find.text('Thông báo'), findsOneWidget);
+            expect(find.text('Nhắc nhở luyện tập'), findsOneWidget);
+            expect(find.text('Nhận thông báo'), findsOneWidget);
+            expect(find.text('Tùy chọn nhắc nhở'), findsOneWidget);
+            expect(find.text('Khung giờ yên tĩnh'), findsOneWidget);
+            expect(find.text('Chế độ yên tĩnh'), findsOneWidget);
+          }
+        }
+      },
+    );
+
+    testWidgets(
+      'updates morning reminder and quiet window times via KineticTimeInputSheet and hides rows when sub-switches turn OFF',
+      (tester) async {
         await pumpViewport(
           tester,
-          logicalSize: item.size,
-          theme: item.theme,
-          lang: item.lang,
-          textScale: item.scale,
+          logicalSize: const Size(390, 844),
+          theme: KineticTheme.lightTheme,
+          lang: 'vi',
         );
+
+        // Update morning time: 08:00 -> 18:00
+        await tester.tap(find.text('08:00'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('18:00'));
+        await tester.tap(find.text('18:00'));
+        await tester.pump();
+        await tester.tap(find.text('Xác nhận'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('18:00'), findsOneWidget);
+        var prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('settings.notifications.morning_time'), '18:00');
+
+        // Update quiet start: 22:00 -> 20:00
+        await tester.ensureVisible(find.text('22:00'));
+        await tester.tap(find.text('22:00'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('20:00'));
+        await tester.tap(find.text('20:00'));
+        await tester.pump();
+        await tester.tap(find.text('Xác nhận'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('20:00'), findsOneWidget);
+        prefs = await SharedPreferences.getInstance();
+        expect(
+          prefs.getString('settings.notifications.quiet_hours_start'),
+          '20:00',
+        );
+
+        // Update quiet end: 07:00 -> 06:00
+        await tester.ensureVisible(find.text('07:00'));
+        await tester.tap(find.text('07:00'));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('06:00'));
+        await tester.tap(find.text('06:00'));
+        await tester.pump();
+        await tester.tap(find.text('Xác nhận'));
+        await tester.pumpAndSettle();
+
+        expect(find.text('06:00'), findsOneWidget);
+        prefs = await SharedPreferences.getInstance();
+        expect(
+          prefs.getString('settings.notifications.quiet_hours_end'),
+          '06:00',
+        );
+
+        // Sub-switches hide/show their corresponding time rows
+        final switches = find.byType(KineticToggle);
+        // Switch 1 is Workouts & Streak
+        await tester.tap(switches.at(1));
+        await tester.pumpAndSettle();
+        expect(find.text('Giờ nhắc tập mỗi ngày'), findsNothing);
+
+        // Switch 3 (still index 3 since Quiet Mode has its own switch) is Quiet Mode
+        await tester.ensureVisible(switches.at(3));
+        await tester.tap(switches.at(3));
+        await tester.pumpAndSettle();
+        expect(find.text('Thời gian nghỉ ngơi'), findsNothing);
+
+        // Re-enable Workouts & Streak -> Morning row returns
+        await tester.tap(switches.at(1));
+        await tester.pumpAndSettle();
+        expect(find.text('Giờ nhắc tập mỗi ngày'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'displays OS permission banner only when osPermissionOverride is false without 360px overflow',
+      (tester) async {
+        // Hidden by default (null -> FLUTTER_TEST returns true)
+        await pumpViewport(
+          tester,
+          logicalSize: const Size(360, 640),
+          theme: KineticTheme.lightTheme,
+          lang: 'vi',
+          osPermissionOverride: null,
+        );
+        expect(find.text('Thông báo bị tắt trong hệ thống'), findsNothing);
+
+        // Shown in Vietnamese at 360x640 with 1.3x textScaler
+        await pumpViewport(
+          tester,
+          logicalSize: const Size(360, 640),
+          theme: KineticTheme.lightTheme,
+          lang: 'vi',
+          textScale: 1.3,
+          osPermissionOverride: false,
+        );
+        expect(find.text('Thông báo bị tắt trong hệ thống'), findsOneWidget);
+        expect(find.text('Mở'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
-        if (item.lang == 'en') {
-          expect(find.text('Notifications'), findsOneWidget);
-          expect(find.text('Smart Reminders'), findsNWidgets(2));
-          expect(find.text('Push Notifications'), findsOneWidget);
-          expect(find.text('Workouts & Streak'), findsOneWidget);
-          expect(find.text('Daily Reminder Time'), findsOneWidget);
-          expect(find.text('Goals & Achievements'), findsOneWidget);
-          expect(find.text('Quiet hours'), findsOneWidget);
-          expect(find.text('Quiet Mode'), findsOneWidget);
-          expect(find.text('Quiet Window'), findsOneWidget);
-        } else {
-          expect(find.text('Thông báo'), findsOneWidget);
-          expect(find.text('Nhắc nhở luyện tập'), findsOneWidget);
-          expect(find.text('Nhận thông báo'), findsOneWidget);
-          expect(find.text('Tùy chọn nhắc nhở'), findsOneWidget);
-          expect(find.text('Khung giờ yên tĩnh'), findsOneWidget);
-          expect(find.text('Chế độ yên tĩnh'), findsOneWidget);
-        }
-      }
-    });
-
-    testWidgets('updates morning reminder and quiet window times via KineticTimeInputSheet and hides rows when sub-switches turn OFF', (tester) async {
-      await pumpViewport(
-        tester,
-        logicalSize: const Size(390, 844),
-        theme: KineticTheme.lightTheme,
-        lang: 'vi',
-      );
-
-      // Update morning time: 08:00 -> 18:00
-      await tester.tap(find.text('08:00'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('18:00'));
-      await tester.tap(find.text('18:00'));
-      await tester.pump();
-      await tester.tap(find.text('Xác nhận'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('18:00'), findsOneWidget);
-      var prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('settings.notifications.morning_time'), '18:00');
-
-      // Update quiet start: 22:00 -> 20:00
-      await tester.ensureVisible(find.text('22:00'));
-      await tester.tap(find.text('22:00'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('20:00'));
-      await tester.tap(find.text('20:00'));
-      await tester.pump();
-      await tester.tap(find.text('Xác nhận'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('20:00'), findsOneWidget);
-      prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('settings.notifications.quiet_hours_start'), '20:00');
-
-      // Update quiet end: 07:00 -> 06:00
-      await tester.ensureVisible(find.text('07:00'));
-      await tester.tap(find.text('07:00'));
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('06:00'));
-      await tester.tap(find.text('06:00'));
-      await tester.pump();
-      await tester.tap(find.text('Xác nhận'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('06:00'), findsOneWidget);
-      prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('settings.notifications.quiet_hours_end'), '06:00');
-
-      // Sub-switches hide/show their corresponding time rows
-      final switches = find.byType(CupertinoSwitch);
-      // Switch 1 is Workouts & Streak
-      await tester.tap(switches.at(1));
-      await tester.pumpAndSettle();
-      expect(find.text('Giờ nhắc tập mỗi ngày'), findsNothing);
-
-      // Switch 3 (still index 3 since Quiet Mode has its own switch) is Quiet Mode
-      await tester.ensureVisible(switches.at(3));
-      await tester.tap(switches.at(3));
-      await tester.pumpAndSettle();
-      expect(find.text('Thời gian nghỉ ngơi'), findsNothing);
-
-      // Re-enable Workouts & Streak -> Morning row returns
-      await tester.tap(switches.at(1));
-      await tester.pumpAndSettle();
-      expect(find.text('Giờ nhắc tập mỗi ngày'), findsOneWidget);
-    });
-
-    testWidgets('displays OS permission banner only when osPermissionOverride is false without 360px overflow', (tester) async {
-      // Hidden by default (null -> FLUTTER_TEST returns true)
-      await pumpViewport(
-        tester,
-        logicalSize: const Size(360, 640),
-        theme: KineticTheme.lightTheme,
-        lang: 'vi',
-        osPermissionOverride: null,
-      );
-      expect(find.text('Thông báo bị tắt trong hệ thống'), findsNothing);
-
-      // Shown in Vietnamese at 360x640 with 1.3x textScaler
-      await pumpViewport(
-        tester,
-        logicalSize: const Size(360, 640),
-        theme: KineticTheme.lightTheme,
-        lang: 'vi',
-        textScale: 1.3,
-        osPermissionOverride: false,
-      );
-      expect(find.text('Thông báo bị tắt trong hệ thống'), findsOneWidget);
-      expect(find.text('Mở'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-
-      // Shown in English at 360x640 Dark mode
-      await pumpViewport(
-        tester,
-        logicalSize: const Size(360, 640),
-        theme: KineticTheme.darkTheme,
-        lang: 'en',
-        textScale: 1.3,
-        osPermissionOverride: false,
-      );
-      expect(find.text('Notifications disabled in OS Settings'), findsOneWidget);
-      expect(find.text('Open'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    });
+        // Shown in English at 360x640 Dark mode
+        await pumpViewport(
+          tester,
+          logicalSize: const Size(360, 640),
+          theme: KineticTheme.darkTheme,
+          lang: 'en',
+          textScale: 1.3,
+          osPermissionOverride: false,
+        );
+        expect(find.text('Notifications are off in Settings'), findsOneWidget);
+        expect(find.text('Open'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

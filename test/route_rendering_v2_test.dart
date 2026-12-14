@@ -1,9 +1,43 @@
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_route_cache.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/tracking_map_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
+  test(
+    'live route cache keeps singleton boundaries and detects in-place appends',
+    () {
+      const first = LatLng(10, 106);
+      const second = LatLng(10.0001, 106);
+      final segments = <List<LatLng>>[
+        [first],
+        [second],
+      ];
+      final cache = MapRouteCache();
+      bool refresh(int zoom) => cache.refreshIfChanged(
+        showRoute: true,
+        rawPoints: const [first, second],
+        rawSegments: segments,
+        activityType: 'walking',
+        zoomBucket: zoom,
+      );
+      expect(refresh(18), isTrue);
+      expect(cache.displaySegments, segments);
+      final inferred = cache.resolvePolylines(
+        mapType: AppMapType.streets,
+        isDark: true,
+        useLitePolyline: false,
+      );
+      expect(inferred, hasLength(2));
+      expect(refresh(18), isFalse);
+      segments.last.add(const LatLng(10.0002, 106));
+      expect(refresh(18), isTrue);
+      expect(cache.displaySegments.first, [first]);
+      expect(cache.displaySegments.last, segments.last);
+      expect(refresh(22), isTrue);
+    },
+  );
   test('viewport culling retains crossings, margins and wrapped geometry', () {
     final viewport = LatLngBounds(const LatLng(10, 106), const LatLng(11, 107));
     LatLngBounds bounds(LatLng a, LatLng b) => LatLngBounds(a, b);

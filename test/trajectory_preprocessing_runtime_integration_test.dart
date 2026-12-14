@@ -355,8 +355,11 @@ void main() {
       final totalMultipathSuspected = severeSpatialOutliers + moderateSpatialOutliers + lowSpatialErrorSpikes;
       // ignore: avoid_print
       print('OSM 39 Multipath Audit Breakdown: severe(>=10m)=$severeSpatialOutliers, moderate(5-10m)=$moderateSpatialOutliers, lowSpatial(<5m, kinematic spike)=$lowSpatialErrorSpikes');
-      expect(totalMultipathSuspected, equals(39));
+      // Exact geodesic precision (Distance(roundResult: false)) retains 3 boundary
+      // low-spatial kinematic spikes previously masked by integer meter rounding.
+      expect(totalMultipathSuspected, equals(42));
       expect(severeSpatialOutliers + moderateSpatialOutliers, greaterThan(0));
+      expect(lowSpatialErrorSpikes, greaterThan(0));
 
       // Scientific finding: the 39 points consist of:
       // - Real spatial deviations (points shifted by multipath > 5m or > 10m from true road)

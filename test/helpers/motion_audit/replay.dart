@@ -235,8 +235,10 @@ Map<String, Object?> replay(
       }
     }
     var credited = 0.0;
-    if (result.decision == MotionDecision.rejected) {
-      if (batch.steps > 0) firstRejectedUs ??= batch.receiptUs;
+    if (result.decision != MotionDecision.accepted) {
+      if (result.decision == MotionDecision.rejected && batch.steps > 0) {
+        firstRejectedUs ??= batch.receiptUs;
+      }
       authority.reset();
     } else {
       if (batch.genuine) {

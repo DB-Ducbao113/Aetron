@@ -1,3 +1,6 @@
+import 'package:geolocator/geolocator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/screen/record_map_layer.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/activity/presentation/screens/activity_screen.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_route_full_map_screen.dart';
@@ -24,6 +27,76 @@ void main() {
     SharedPreferences.setMockInitialValues({kAppLanguagePrefKey: 'vi'});
   });
 
+  test(
+    'heading guards reject inactive stationary stale inaccurate and invalid fixes',
+    () {
+      final now = DateTime(2026, 12, 14);
+      Position position({
+        double heading = 450,
+        double speed = 1,
+        double accuracy = 5,
+        DateTime? timestamp,
+      }) => Position(
+        latitude: 10,
+        longitude: 106,
+        timestamp: timestamp ?? now,
+        accuracy: 5,
+        altitude: 0,
+        altitudeAccuracy: 5,
+        heading: heading,
+        headingAccuracy: accuracy,
+        speed: speed,
+        speedAccuracy: .5,
+      );
+      double? resolve(
+        Position? fix, {
+        RecordingState status = RecordingState.active,
+        String source = 'gps',
+        bool weak = false,
+        bool stationary = false,
+      }) => resolveRecordMapHeading(
+        position: fix,
+        status: status,
+        recordingSource: source,
+        isGpsSignalWeak: weak,
+        isStationary: stationary,
+        now: now,
+      );
+      expect(resolve(position()), 90);
+      expect(resolve(position(heading: 0)), 0);
+      expect(resolve(null), isNull);
+      for (final state in RecordingState.values.where(
+        (state) => state != RecordingState.active,
+      )) {
+        expect(resolve(position(), status: state), isNull);
+      }
+      expect(resolve(position(), source: 'steps'), isNull);
+      expect(resolve(position(), weak: true), isNull);
+      expect(resolve(position(), stationary: true), isNull);
+      for (final fix in [
+        position(heading: double.nan),
+        position(heading: -1),
+        position(speed: 0),
+        position(speed: double.infinity),
+        position(accuracy: 46),
+        position(accuracy: -1),
+        position(accuracy: double.nan),
+        position(timestamp: now.subtract(const Duration(seconds: 7))),
+        position(timestamp: now.add(const Duration(seconds: 7))),
+      ]) {
+        expect(resolve(fix), isNull);
+      }
+      expect(
+        resolve(
+          position(
+            accuracy: 45,
+            timestamp: now.subtract(const Duration(seconds: 6)),
+          ),
+        ),
+        90,
+      );
+    },
+  );
   group('Satellite Map & Layer Switcher Tests', () {
     test(
       'buildAetronMapTileLayers returns satellite imagery + boundaries and streets',

@@ -104,14 +104,14 @@ void main() {
         await tester.pumpWidget(
           hero(distanceAvailability: status, distanceKm: 0),
         );
-        expect(find.text('--'), findsOneWidget);
+        expect(find.text('—'), findsOneWidget);
         expect(find.text('0.00'), findsNothing);
         expect(find.text('KM'), findsNothing);
         expect(find.text('Session saved'), findsOneWidget);
         await tester.pumpWidget(
           hero(distanceAvailability: status, distanceKm: 5),
         );
-        expect(find.text('--'), findsOneWidget);
+        expect(find.text('—'), findsOneWidget);
         expect(find.text('5.00'), findsNothing);
       }
     },
@@ -121,7 +121,7 @@ void main() {
     'malformed coverage fails closed; partial and legacy distance remain visible',
     (tester) async {
       await tester.pumpWidget(hero(isCoverageMalformed: true));
-      expect(find.text('--'), findsOneWidget);
+      expect(find.text('—'), findsOneWidget);
       expect(find.text('KM'), findsNothing);
 
       await tester.pumpWidget(
@@ -230,7 +230,7 @@ void main() {
         ),
       );
       expect(find.text('5.00 km'), findsNothing);
-      expect(find.text('--'), findsWidgets);
+      expect(find.text('—'), findsWidgets);
     },
   );
 }

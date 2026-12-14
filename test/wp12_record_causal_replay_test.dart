@@ -606,13 +606,21 @@ void main() {
         tester,
         {
           'id': 'W05-final-android-walking',
+          'synthetic_motion': true,
           'mode': 'Walking',
           'height_cm': 180.0,
           'gender': 'male',
           'events': [
             {'kind': 'start_gps', 'receipt_ms': 0},
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 1,
+              'capture_ms': 1,
+              'delta_steps': 0,
+              'source': 'android',
+            },
             {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; i < 5; i++)
               {
                 'kind': 'step_delivery',
                 'receipt_ms': 13000 + i * 1000,
@@ -620,7 +628,7 @@ void main() {
                 'delta_steps': i == 0 ? 8 : 2,
                 'source': 'android',
               },
-            {'kind': 'stop', 'receipt_ms': 17000},
+            {'kind': 'stop', 'receipt_ms': 18000},
           ],
         },
         origin,
@@ -663,15 +671,26 @@ void main() {
         tester,
         {
           'id': 'W05-adaptive-native-ledger',
+          'synthetic_motion': true,
           'mode': 'Running',
           'events': [
             {'kind': 'start_gps', 'receipt_ms': 0},
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 1,
+              'capture_ms': 1,
+              'delta_steps': 0,
+              'source': 'native',
+            },
             {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
             for (final (receipt, capture, start) in [
               (13000, 12900, 12000),
               (14000, 13900, 12900),
               (15000, 14900, 13900),
-              (15100, 14900, 13900),
+              (17000, 16900, 15900),
+              (18000, 17900, 16900),
+              (19000, 18900, 17900),
+              (19100, 18900, 17900),
             ])
               {
                 'kind': 'step_delivery',
@@ -682,7 +701,7 @@ void main() {
                 'native_distance_m': 2.0,
                 'native_start_ms': start,
               },
-            {'kind': 'stop', 'receipt_ms': 16000},
+            {'kind': 'stop', 'receipt_ms': 20000},
           ],
         },
         origin,
@@ -693,8 +712,8 @@ void main() {
       final saved = (observations['persisted'] as List).last as _Row;
       expect(saved['distance_km'], .002);
       final rows = (observations['observations'] as List).cast<_Row>();
-      expect(rows[4]['distance_m'], 2);
-      expect(rows[5]['distance_m'], 2);
+      expect(rows[8]['distance_m'], 2);
+      expect(rows[9]['distance_m'], 2);
       final worker = observations['worker_input'] as _Row;
       final claim =
           (worker['workout'] as _Row)['client_research_result_json'] as _Row;
@@ -718,6 +737,7 @@ void main() {
       tester,
       {
         'id': 'W05-independent-missing-running-speed',
+        'synthetic_motion': true,
         'mode': 'Running',
         'height_cm': 175.0,
         'gender': 'male',
@@ -759,6 +779,13 @@ void main() {
     );
     final rows = (result['observations'] as List).cast<_Row>();
     final steps = rows.where((r) => r['kind'] == 'step_delivery').toList();
+    final held = steps.singleWhere((row) => row['receipt_ms'] == 5010);
+    final before = steps.singleWhere((row) => row['receipt_ms'] == 4010);
+    expect(held['current_cadence_spm'], 0);
+    expect(held['steps'], before['steps']);
+    expect(held['distance_m'], before['distance_m']);
+    expect(held['source'], 'step_fallback');
+    expect(steps.last['steps'], greaterThan(held['steps'] as int));
     _writeCanonicalRecordFixture(result['worker_input'] as _Row);
     expect(
       steps.last['source'],
@@ -871,6 +898,7 @@ void main() {
           tester,
           {
             'id': 'W05-adaptive-default-$activity',
+            'synthetic_motion': true,
             'mode': activity,
             'height_cm': 175.0,
             'gender': 'male',
@@ -955,7 +983,7 @@ void main() {
   }
 
   testWidgets(
-    'Running keeps native count/cadence but does not invent metres during GPS loss',
+    'Running holds uncorroborated native count, cadence and metres during GPS loss',
     (tester) async {
       final wallStart = tester.binding.clock.now();
       Duration elapsed() => tester.binding.clock.now().difference(wallStart);
@@ -1007,15 +1035,15 @@ void main() {
       final secondXu = rows[4];
       expect(firstXu['steps'], 0);
       expect(firstXu['source'], 'gps');
-      expect(native['steps'], 8);
-      expect(native['current_cadence_spm'], 168);
-      expect(native['source'], 'step_fallback');
+      expect(native['steps'], 0);
+      expect(native['current_cadence_spm'], 0);
+      expect(native['source'], 'unavailable');
       // The fixture has step counts but no platform-native metre measurement.
       // The former stride-based distance guess is no longer canonical.
       expect(native['step_distance_m'], 0);
       expect(secondXu['xu_steps'], 8);
-      expect(secondXu['steps'], 8);
-      expect(secondXu['current_cadence_spm'], 168);
+      expect(secondXu['steps'], 0);
+      expect(secondXu['current_cadence_spm'], 0);
       expect(secondXu['step_distance_m'], native['step_distance_m']);
       expect(secondXu['raw_steps'], 16);
       final saved = (observations['persisted'] as List).last as _Row;
@@ -1104,21 +1132,21 @@ void main() {
       expect(at(6200)['current_cadence_spm'], 0);
       expect(
         at(6250)['steps'],
-        2,
-        reason: 'unbracketed onset remains eligible',
+        0,
+        reason: 'unbracketed onset awaits aligned support',
       );
       expect(
         at(9200)['steps'],
-        5,
-        reason: 'mixed slow walking stays indivisible',
+        0,
+        reason: 'mixed slow walking stays indivisible and uncertain',
       );
       expect(
         at(11200)['steps'],
-        9,
-        reason: 'genuine recovery adds only new steps',
+        0,
+        reason: 'partial GPS recovery does not cover the whole capture span',
       );
       expect(at(11200)['gps_distance_m'], greaterThan(0));
-      expect(at(11200)['current_cadence_spm'], 66);
+      expect(at(11200)['current_cadence_spm'], 0);
       final saved = (observations['persisted'] as List).last as _Row;
       final claim =
           ((observations['worker_input'] as _Row)['workout']
@@ -1368,12 +1396,12 @@ void main() {
             _Row at(int ms) =>
                 observations.singleWhere((row) => row['receipt_ms'] == ms);
             final expected = mode == 'Cycling' || denied ? 0 : 16;
-            expect(at(2600)['steps'], expected == 0 ? 0 : 7);
+            expect(at(2600)['steps'], 0);
             expect(at(2900)['steps'], at(2700)['steps']);
             expect(at(2900)['distance_m'], at(2700)['distance_m']);
-            expect(at(3400)['steps'], expected == 0 ? 0 : 8);
+            expect(at(3400)['steps'], 0);
             expect(at(3400)['distance_m'], at(2700)['distance_m']);
-            expect(at(5900)['steps'], expected);
+            expect(at(5900)['steps'], 0);
             for (final row in observations.where(
               (row) => row['kind'] == 'sensor_count',
             )) {
@@ -1382,23 +1410,8 @@ void main() {
                 lessThanOrEqualTo(row['record_receipt_us']),
               );
             }
-            if (expected > 0) {
-              expect(at(2600)['distance_m'], greaterThan(0));
-              expect(
-                at(5900)['distance_m'],
-                greaterThan(at(2600)['distance_m'] as num),
-              );
-              if (source == 'native') {
-                // The original half-second packets alternate between 1 and
-                // 2 steps (1.5 and 3 m/s). Walking's 2.5 m/s² acceleration
-                // bound rejects four alternating edges; Running's 4.5 m/s²
-                // bound admits them. The paused span is excluded in both.
-                expect(
-                  at(5900)['distance_m'],
-                  closeTo(mode == 'Walking' ? 6.75 : 11.25, 1e-9),
-                );
-              }
-            }
+            expect(at(2600)['distance_m'], 0);
+            expect(at(5900)['distance_m'], 0);
             final saved = (result['persisted'] as List).last as _Row;
             // The native custody control injects counter packets, not
             // independent motion observations. Finalization must abstain.
@@ -1423,7 +1436,7 @@ void main() {
             expect(motion['uncertain_steps'], expected);
             expect(adaptive['steps'], 0);
             if (source == 'native' && expected > 0) {
-              expect(adaptive['rejected_intervals'], mode == 'Walking' ? 4 : 0);
+              expect(adaptive['rejected_intervals'], 0);
               expect(adaptive['supported_ms'], 0);
             }
             final pausedUs = (adaptive['epochs'] as List)
@@ -1732,7 +1745,7 @@ Future<_Row> _replay(
   final repository = _Sessions();
   final rawGps = <LocalGPSPoint>[];
   final rawSteps = <LocalStepInterval>[];
-  final iod = IodSensorAcquisitionService(
+  final iod = _ReplayMotionSensors(
     now: now,
     nativeChannel: NativeSensorPlatformChannel(isAndroidOverride: false),
   );
@@ -1830,6 +1843,9 @@ Future<_Row> _replay(
         }
       }
       await tester.pump(Duration(milliseconds: receipt) - elapsed());
+      if (entry['synthetic_motion'] == true) {
+        iod.feedThrough(origin, receipt);
+      }
       final kind = event['kind'] as String;
       final capture = event['capture_ms'] as int?;
       DateTime? nativePacketCapture;
@@ -2083,7 +2099,7 @@ Future<_Row> _replay(
           final audit =
               jsonDecode(repository.saved.last.routeMatchMetricsJson) as _Row;
           final motion = audit['motion_validation'] as _Row;
-          expect(stateBefore.stepCount, 30);
+          expect(stateBefore.stepCount, 0);
           expect(
             rawSteps.fold<int>(0, (sum, row) => sum + row.stepsCount),
             32,
@@ -2347,6 +2363,34 @@ Future<_Row> _replay(
     for (final channel in channels) {
       messenger.setMockMethodCallHandler(channel, null);
     }
+  }
+}
+
+// Explicit 20 Hz synthetic corroboration for positive distance/source controls.
+// Historical counter-only fixtures keep their original lack of motion evidence.
+class _ReplayMotionSensors extends IodSensorAcquisitionService {
+  _ReplayMotionSensors({required super.now, required super.nativeChannel});
+  final _motion = StreamController<MotionSensorObservation>.broadcast(
+    sync: true,
+  );
+  int _nextMs = 0;
+  @override
+  Stream<MotionSensorObservation> get motionStream => _motion.stream;
+
+  void feedThrough(DateTime origin, int throughMs) {
+    for (; _nextMs <= throughMs; _nextMs += 50) {
+      _motion.add((
+        kind: MotionSensorKind.acceleration,
+        timestamp: origin.add(Duration(milliseconds: _nextMs)),
+        magnitude: 1.5 + math.sin(4 * math.pi * _nextMs / 1000),
+      ));
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_motion.close());
+    super.dispose();
   }
 }
 

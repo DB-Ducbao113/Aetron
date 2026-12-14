@@ -1,0 +1,46 @@
+\chapter{Runtime Identity and Reproducibility}
+\label{app:I-reproducibility}
+The runtime, frozen configuration, benchmark execution and publication are distinct objects. These identities bind the primary results to evaluated software rather than the authoring branch~\cite{aetron2026currentfreeze,aetron2026qualityfinal,aetron2026qualitycomparison}.
+
+\begin{description}[style=nextline,leftmargin=1.5em]
+\item[Evaluated runtime commit]
+\nolinkurl{3cbc33331e02c2c84625c2c75f2353250857e62f}.
+\item[Runtime source fingerprint (363 hashed files)]
+\nolinkurl{13d420957df637a8f51167e560721b11d42b9a81174d942309f5a1023b98241b}.
+\item[Immutable evidence publication commit]
+\nolinkurl{6995939ec06e9c94e421622305ccdca07237733c}.
+\item[Final run / benchmark version]
+\nolinkurl{run-20261206T042735Z-3dfdd67f55f2; version 1.2.0}.
+\item[Final run.json SHA-256]
+\nolinkurl{0600c85730acf71aef20dacb0664c36d291b6587cab59d660b5ddb71c7d1e261}.
+\item[Final archive SHA-256]
+\nolinkurl{48cd3d695fae01699753b07814673199537c58c6edb3965cfebe3f4b5c1eb006}.
+\item[Execution/scoring source SHA-256]
+\nolinkurl{263aea9fb5081589f0ffb986c773c0f4f63588080a8bb6b40377f64358aac046}.
+\item[Final runtime configuration hash]
+\nolinkurl{693ad946c0f4f75737deeac3e875a8053b4926daea31f254e02e3f954f4a6a79}.
+\item[Input/reference dataset manifest hash]
+\nolinkurl{d5493c8122b70cd45cd8667885cee51a1548c2c158a8550ece9caaba8ee3d3b8}.
+\item[Methodology hash]
+\nolinkurl{82ca242119defba87da15f2aac807379771c64fd5b0045274dd70dc7c453818b}.
+\item[Fixed input-quality registry SHA-256]
+\nolinkurl{58af4b7374d05907d43eaa3343eee7b3f1b6aedfe9fb24b49dd9e461a2e555ad}.
+\item[Development Baseline runtime]
+\nolinkurl{9c7800d2e77475b801787752f089a97a8a2af6f7}.
+\item[Development Baseline run]
+\nolinkurl{run-20261205T170834Z-2e356730a37e}.
+\item[Earlier preceding-Full-Thesis source]
+\nolinkurl{74b190edf61bbd0d5612387dfbf68cede61d1efa}.
+\item[Earlier preceding-Full-Thesis run]
+\nolinkurl{run-20261205T172300Z-aebdc2220382}.
+\item[Historical Pre-Thesis proxy]
+\nolinkurl{52b774a877fb0898836e82a51ec6a774a5af9246}.
+\end{description}
+
+The freeze separately hashes \code{SYSTEM_DATASET_PREPARATION.json}, \code{FINAL_DATASET_SELECTION.json} and \code{adaptive_temporal_default_development_20261205.json}. The structured configuration registry identifies D1/H1 as selected and H2 as rejected, with source/engineering/development parameter categories. The quality snapshot records the original report, registry, software/build receipts and sealed archive digests. Manifest identity is checked independently of result identity.
+
+Later source at \code{8a22c0f7} uses different GPS defaults, and the \code{1a310ffc} sensor subscription-order fix also postdates the freeze. Neither has a final benchmark represented by these tables. These changes are outside this thesis's evaluated configuration~\cite{aetron2026postfreeze,aetron2026poststartup}. The Pre-Thesis proxy is not authenticated as the exact submitted release; its older scorer does not provide a direct final-runtime comparison.
+
+The report branch intentionally contains documents rather than the full application/evidence tree. The build materializes the pinned evidence publication from Git into a temporary directory and checks original artifact hashes, every runtime-source hash, the scorer, complete nonempty artifact seals and recomputed tables. It fails if required Git objects or artifacts are absent and never substitutes a newer application checkout. No raw dataset, private trace or credential is redistributed in the thesis package.
+
+Run \code{./docs/thesis/build.sh} for evidence validation and typesetting. Full measurement replay separately requires the original admitted data, frozen runtime, manifests and scorer. Rebuilding the thesis does not repeat native acquisition, application test suites or physical trials. Local XeLaTeX compatibility and unperformed Overleaf checks are recorded separately in the validation report.

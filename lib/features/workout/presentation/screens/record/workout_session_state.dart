@@ -1,5 +1,5 @@
-import 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:latlong2/latlong.dart';
 

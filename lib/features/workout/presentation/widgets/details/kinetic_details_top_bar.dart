@@ -1,73 +1,115 @@
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
-import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
 
 class KineticDetailsTopBar extends StatelessWidget {
-  final AppLanguage currentLang;
-  final VoidCallback onBack;
-  final VoidCallback onDelete;
-
   const KineticDetailsTopBar({
     super.key,
     required this.currentLang,
     required this.onBack,
     required this.onDelete,
+    this.onShare,
+    this.isDeleting = false,
+    this.scrolled = false,
   });
+
+  final AppLanguage currentLang;
+  final VoidCallback onBack;
+  final VoidCallback? onDelete;
+  final VoidCallback? onShare;
+  final bool isDeleting;
+  final bool scrolled;
+
+  Widget _buildDeleteIcon(KineticColors colors) {
+    if (isDeleting) {
+      return KineticActivitySpinner(color: colors.dangerText, size: 17);
+    }
+    return BladeIcon(
+      BladeIconName.trash,
+      size: 18,
+      color: colors.dangerText,
+      strokeWidth: 1.7,
+    );
+  }
+
+  Widget _buildGuardedGlassAction({
+    required String label,
+    required VoidCallback? onPressed,
+    required Widget icon,
+    required double disabledOpacity,
+  }) {
+    final disabled = isDeleting || onPressed == null;
+    return Opacity(
+      opacity: disabled ? disabledOpacity : 1.0,
+      child: KineticGlassIconButton(
+        size: KineticTokens.minTouchTarget,
+        visualSize: KineticTokens.iconControlVisualSize,
+        blurBackdrop: !scrolled,
+        label: label,
+        onPressed: disabled ? null : onPressed,
+        icon: icon,
+      ),
+    );
+  }
+
+  Widget _buildTrailing(KineticColors colors, bool isVi) {
+    final deleteLabel = isVi ? 'Xóa buổi tập' : 'Delete workout';
+    final deleteButton = _buildGuardedGlassAction(
+      label: deleteLabel,
+      onPressed: onDelete,
+      icon: _buildDeleteIcon(colors),
+      disabledOpacity: 0.55,
+    );
+    final shareCallback = onShare;
+    if (shareCallback == null) {
+      return deleteButton;
+    }
+    final shareLabel = isVi ? 'Chia sẻ buổi tập' : 'Share workout';
+    final shareButton = _buildGuardedGlassAction(
+      label: shareLabel,
+      onPressed: shareCallback,
+      icon: BladeIcon(
+        BladeIconName.share,
+        size: 18,
+        color: colors.textPrimary,
+        strokeWidth: 1.7,
+      ),
+      disabledOpacity: 0.45,
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [shareButton, const SizedBox(width: 8), deleteButton],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final isVi = currentLang == AppLanguage.vi;
+    final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
+    final trailing = _buildTrailing(colors, isVi);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          KineticGlassIconButton(
-            size: 37,
-            visualSize: 37,
-            label: currentLang == AppLanguage.vi ? 'Quay lại' : 'Back',
-            onPressed: onBack,
-            icon: BladeIcon(
-              BladeIconName.chevL,
-              size: 18,
-              color: colors.textSecondary,
-              strokeWidth: 1.7,
-            ),
-          ),
-          const SizedBox(width: 12),
-
-          // Title
-          Expanded(
-            child: Text(
-              AppTranslations.get('workout_details', currentLang),
-              style: KineticTypography.pageTitleCompact.copyWith(
-                color: colors.textPrimary,
-                fontWeight: FontWeight.w800,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-
-          KineticGlassIconButton(
-            size: 37,
-            visualSize: 37,
-            label: currentLang == AppLanguage.vi
-                ? 'Xóa buổi tập'
-                : 'Delete workout',
-            onPressed: onDelete,
-            icon: BladeIcon(
-              BladeIconName.trash,
-              size: 18,
-              color: colors.error,
-              strokeWidth: 1.7,
-            ),
-          ),
-        ],
+    return KineticScrollEdgeHeader(
+      title: AppTranslations.get('workout_details', currentLang),
+      scrolled: scrolled,
+      padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 8),
+      leading: KineticGlassIconButton(
+        size: KineticTokens.minTouchTarget,
+        visualSize: KineticTokens.iconControlVisualSize,
+        blurBackdrop: !scrolled,
+        label: isVi ? 'Quay lại' : 'Back',
+        onPressed: onBack,
+        icon: BladeIcon(
+          BladeIconName.chevL,
+          size: 18,
+          color: colors.textPrimary,
+          strokeWidth: 1.8,
+        ),
       ),
+      trailing: trailing,
     );
   }
 }

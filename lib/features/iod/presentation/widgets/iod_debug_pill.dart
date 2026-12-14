@@ -1,169 +1,230 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/providers/iod_controller.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod/iod_debug_pill_content.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod/iod_ui_palette.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'package:flutter/material.dart' show Theme;
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/iod_controller.dart';
-import 'iod_ground_truth_sheet.dart';
+const double _kCompactViewportHeight = 700.0;
 
-/// Compact debug display pill showing live detected environment and sensor status.
-///
-/// Designed in accordance with Aetron's dark Kinetic theme.
-/// Tapping the pill triggers the ground-truth marking modal during real-world tests.
-class IodDebugPill extends ConsumerWidget {
+class IodDebugPill extends ConsumerStatefulWidget {
+  const IodDebugPill({
+    super.key,
+    this.isVi = true,
+    @visibleForTesting this.bypassBenchmarkGuard = false,
+  });
+
   final bool isVi;
-
-  const IodDebugPill({super.key, this.isVi = true});
+  final bool bypassBenchmarkGuard;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final iodState = ref.watch(iodControllerProvider);
-    final prediction = iodState.currentPrediction;
-    final snapshot = iodState.latestSnapshot;
-    final state = prediction.state;
+  ConsumerState<IodDebugPill> createState() => _IodDebugPillState();
+}
 
-    final themeColor = state.color;
-    final stateLabel = state.localizedLabel(isVi);
-    final confidencePct = (prediction.confidence * 100).toStringAsFixed(0);
+class _IodDebugPillState extends ConsumerState<IodDebugPill> {
+  bool? _expandedOverride;
 
-    return InkWell(
-      onTap: () {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (ctx) => IodGroundTruthSheet(isVi: isVi),
-        );
-      },
-      borderRadius: BorderRadius.circular(24),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: const Color(0xFF1E212A).withValues(alpha: 0.92),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: themeColor.withValues(alpha: 0.45),
-            width: 1.2,
+  String _toggleLabel(bool expanded) {
+    if (widget.isVi) {
+      return expanded ? 'Thu gọn chẩn đoán' : 'Mở rộng chẩn đoán';
+    }
+    return expanded ? 'Collapse diagnostics' : 'Expand diagnostics';
+  }
+
+  Widget _buildSurface({
+    required BuildContext context,
+    required KineticColors colors,
+    required IodToneSpec tone,
+    required bool highContrast,
+    required Widget child,
+  }) {
+    final reduceTransparency = NativeLiquidGlass.reduceTransparencyOf(context);
+    final opaque = highContrast || reduceTransparency;
+    final borderColor = highContrast ? colors.borderControl : tone.border;
+    const contentPadding = EdgeInsets.symmetric(horizontal: 10, vertical: 6);
+    if (opaque) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: colors.surface1,
+          shape: RoundedSuperellipseBorder(
+            borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+            side: BorderSide(
+              color: borderColor,
+              width: highContrast ? 1.5 : 1.0,
+            ),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // State Icon with pulsing colored dot
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: themeColor.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(state.icon, color: themeColor, size: 14),
-            ),
-            const SizedBox(width: 6),
+        child: Padding(padding: contentPadding, child: child),
+      );
+    }
+    final defaultBg = colors.isDark
+        ? const Color(0x6E1C1C1E)
+        : const Color(0x79F7FAFE);
+    final shadowColor = colors.isDark
+        ? const Color(0x4D000000)
+        : const Color(0x1F0F172A);
+    return KineticGlassSurface(
+      borderRadius: KineticTokens.radiusPill,
+      sigma: KineticTokens.blurDroplet,
+      backgroundColor: defaultBg,
+      borderColor: borderColor,
+      padding: contentPadding,
+      shadows: <BoxShadow>[
+        BoxShadow(
+          color: shadowColor,
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        ),
+      ],
+      child: child,
+    );
+  }
 
-            // State Name + Confidence
-            Text(
-              '$stateLabel $confidencePct%',
-              style: TextStyle(
-                color: themeColor,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.3,
-              ),
+  Widget _buildToggleChip({
+    required BuildContext context,
+    required KineticColors colors,
+    required IodToneSpec tone,
+    required bool highContrast,
+    required bool expanded,
+  }) {
+    void toggle() => setState(() => _expandedOverride = !expanded);
+    return KineticPressable(
+      onTap: toggle,
+      haptic: true,
+      pressedOpacity: 0.72,
+      minWidth: KineticTokens.minTouchTarget,
+      minHeight: KineticTokens.minTouchTarget,
+      borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+      child: Semantics(
+        button: true,
+        expanded: expanded,
+        label: _toggleLabel(expanded),
+        excludeSemantics: true,
+        onTap: toggle,
+        child: Center(
+          child: _buildSurface(
+            context: context,
+            colors: colors,
+            tone: tone,
+            highContrast: highContrast,
+            child: BladeIcon(
+              expanded ? BladeIconName.chevL : BladeIconName.chevR,
+              size: 13,
+              color: colors.textPrimary,
             ),
-            const SizedBox(width: 8),
-
-            // Vertical divider
-            Container(
-              height: 12,
-              width: 1,
-              color: Colors.white.withValues(alpha: 0.15),
-            ),
-            const SizedBox(width: 8),
-
-            // Mini sensor indicator dots
-            _buildSensorPill(
-              label: 'GNSS',
-              isActive:
-                  snapshot?.hasGnssStatus == true ||
-                  snapshot?.hasGpsFix == true,
-              value: snapshot?.top4Cn0DbHz != null
-                  ? '${snapshot!.top4Cn0DbHz!.toStringAsFixed(0)}dB'
-                  : (snapshot?.horizontalAccuracy != null
-                        ? '${snapshot!.horizontalAccuracy!.toStringAsFixed(0)}m'
-                        : null),
-              activeColor: (snapshot?.top4Cn0DbHz ?? 0) >= 28.0
-                  ? const Color(0xFF10B981)
-                  : const Color(0xFFF59E0B),
-            ),
-            const SizedBox(width: 6),
-
-            _buildSensorPill(
-              label: 'LUX',
-              isActive: snapshot?.hasLightSensor == true,
-              value: snapshot?.ambientLux != null
-                  ? '${snapshot!.ambientLux!.toStringAsFixed(0)}lx'
-                  : null,
-              activeColor: (snapshot?.ambientLux ?? 0) >= 1000.0
-                  ? const Color(0xFF10B981)
-                  : const Color(0xFF60A5FA),
-            ),
-
-            if (iodState.activeGroundTruth != null) ...[
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                decoration: BoxDecoration(
-                  color: Colors.purpleAccent.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  'GT: ${iodState.activeGroundTruth!.code}',
-                  style: const TextStyle(
-                    color: Colors.purpleAccent,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildSensorPill({
-    required String label,
-    required bool isActive,
-    String? value,
-    required Color activeColor,
-  }) {
+  @override
+  Widget build(BuildContext context) {
+    if (!kFieldBenchmarkMode &&
+        (kReleaseMode || !widget.bypassBenchmarkGuard)) {
+      return const SizedBox.shrink();
+    }
+    final data = ref.watch(
+      iodControllerProvider.select((state) {
+        final snap = state.latestSnapshot;
+        return (
+          state.currentPrediction.state,
+          state.currentPrediction.confidence,
+          snap?.hasGnssStatus == true || snap?.hasGpsFix == true,
+          snap?.top4Cn0DbHz,
+          snap?.horizontalAccuracy,
+          snap?.hasLightSensor == true,
+          snap?.ambientLux,
+          state.activeGroundTruth,
+        );
+      }),
+    );
+    final colors = context.kinetic;
+    final platform = Theme.of(context).platform;
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
+    final viewportHeight = MediaQuery.sizeOf(context).height;
+    final isCompactHeight =
+        viewportHeight.isFinite && viewportHeight <= _kCompactViewportHeight;
+    final isExpanded = _expandedOverride ?? !isCompactHeight;
+    final tone = iodStateTone(data.$1, colors, highContrast: highContrast);
+    final stateLabel = resolveIodBadgeDisplayLabel(data.$1, isVi: widget.isVi);
+    final confidenceText = formatFiniteConfidencePct(data.$2);
+    final gnssText = formatIodGnssText(data.$4, data.$5);
+    final luxText = formatIodLuxText(data.$7);
+    final semanticLabel = widget.isVi
+        ? 'Chẩn đoán môi trường: $stateLabel $confidenceText, $gnssText, $luxText'
+        : 'Environment diagnostics: $stateLabel $confidenceText, $gnssText, $luxText';
+
+    void openSheet() {
+      unawaited(openIodGroundTruthSheet(context, isVi: widget.isVi));
+    }
+
+    final pillBody = isExpanded
+        ? IodDebugPillExpandedBody(
+            tone: tone,
+            stateLabel: stateLabel,
+            confidenceText: confidenceText,
+            gnssText: gnssText,
+            luxText: luxText,
+            gnssStrength: resolveIodGnssStrength(data.$3, data.$4),
+            luxStrength: resolveIodLuxStrength(data.$6, data.$7),
+            groundTruth: data.$8,
+            highContrast: highContrast,
+            platform: platform,
+          )
+        : IodDebugPillCompactBody(
+            tone: tone,
+            confidenceText: confidenceText,
+            platform: platform,
+          );
+
+    final mainPill = KineticPressable(
+      onTap: openSheet,
+      haptic: true,
+      pressedOpacity: 0.78,
+      minHeight: KineticTokens.minTouchTarget,
+      padding: const EdgeInsets.symmetric(horizontal: 3.0),
+      borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+      child: Semantics(
+        button: true,
+        label: semanticLabel,
+        excludeSemantics: true,
+        onTap: openSheet,
+        child: Center(
+          widthFactor: 1.0,
+          child: _buildSurface(
+            context: context,
+            colors: colors,
+            tone: tone,
+            highContrast: highContrast,
+            child: pillBody,
+          ),
+        ),
+      ),
+    );
+
+    if (!isCompactHeight) {
+      return mainPill;
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 5,
-          height: 5,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: isActive ? activeColor : Colors.white.withValues(alpha: 0.2),
-          ),
-        ),
-        const SizedBox(width: 3),
-        Text(
-          value ?? label,
-          style: TextStyle(
-            color: isActive
-                ? Colors.white.withValues(alpha: 0.85)
-                : Colors.white.withValues(alpha: 0.35),
-            fontSize: 10,
-            fontWeight: FontWeight.w500,
-          ),
+        Flexible(child: mainPill),
+        const SizedBox(width: 4),
+        _buildToggleChip(
+          context: context,
+          colors: colors,
+          tone: tone,
+          highContrast: highContrast,
+          expanded: isExpanded,
         ),
       ],
     );

@@ -57,7 +57,7 @@ void main() {
           findsOneWidget,
         );
         final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-        expect(scaffold.backgroundColor, Colors.white);
+        expect(scaffold.backgroundColor, KineticColors.light.background);
         expect(completed, isFalse);
 
         await tester.pump(const Duration(milliseconds: 300));

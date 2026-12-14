@@ -95,10 +95,11 @@ void main() {
     'native batches keep steps and distance without deriving gait from packet spacing',
     () async {
       final adapter = MockStepSensorAdapter();
-      final service = StepTrackingService(adapter: adapter);
+      final t0 = DateTime.now().subtract(const Duration(minutes: 2));
+      final service = StepTrackingService(adapter: adapter, now: () => t0);
       final updates = <WorkoutStepUpdate>[];
       final sub = service.updateStream.listen(updates.add);
-      final t0 = DateTime.now().subtract(const Duration(minutes: 2));
+
       void send(int second, int steps, double? distance) => adapter.emitSample(
         rawSteps: steps,
         timestamp: t0.add(Duration(seconds: second)),
@@ -158,8 +159,9 @@ void main() {
     'counter restart cannot collide with the uninitialized sentinel',
     () async {
       final adapter = MockStepSensorAdapter();
-      final service = StepTrackingService(adapter: adapter);
       final t0 = DateTime.now().subtract(const Duration(minutes: 1));
+      final service = StepTrackingService(adapter: adapter, now: () => t0);
+
       try {
         await service.startTracking(activityType: 'Walking');
         for (final (second, steps) in [
@@ -222,10 +224,11 @@ void main() {
     'delayed captures from paused interval cannot reanchor resumed distance',
     () async {
       final adapter = MockStepSensorAdapter();
-      final service = StepTrackingService(adapter: adapter);
+      final t0 = DateTime.now().subtract(const Duration(minutes: 2));
+      final service = StepTrackingService(adapter: adapter, now: () => t0);
       final updates = <WorkoutStepUpdate>[];
       final sub = service.updateStream.listen(updates.add);
-      final t0 = DateTime.now().subtract(const Duration(minutes: 2));
+
       void send(int second, int steps, double distance) => adapter.emitSample(
         rawSteps: steps,
         timestamp: t0.add(Duration(seconds: second)),

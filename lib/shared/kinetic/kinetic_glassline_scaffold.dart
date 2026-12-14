@@ -1,35 +1,38 @@
-import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
 
-/// Shared Glassline V3 scaffold body wrapper used across all primary scrolling tabs.
-///
-/// Renders the atmospheric radial backdrop, a top-safe scrolling surface that
-/// extends behind the floating bottom dock, and a responsive bottom diffusion scrim.
 class KineticGlasslineScaffoldBody extends StatelessWidget {
   final Widget child;
   final bool showBottomScrim;
+  final bool topSafeArea;
 
   const KineticGlasslineScaffoldBody({
     super.key,
     required this.child,
     this.showBottomScrim = true,
+    this.topSafeArea = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-
     return Stack(
       children: [
         Positioned.fill(
           child: IgnorePointer(
-            child: KineticGlasslineBackdrop(isDark: colors.isDark),
+            child: RepaintBoundary(
+              child: KineticGlasslineBackdrop(isDark: colors.isDark),
+            ),
           ),
         ),
         SafeArea(
-          top: true,
+          top: topSafeArea,
           bottom: false,
+          left: true,
+          right: true,
+          maintainBottomViewPadding: false,
           child: child,
         ),
         if (showBottomScrim)
@@ -44,7 +47,6 @@ class KineticGlasslineScaffoldBody extends StatelessWidget {
   }
 }
 
-/// Atmospheric Glassline V3 radial glow backdrop shared across Light & Dark themes.
 class KineticGlasslineBackdrop extends StatelessWidget {
   final bool isDark;
 
@@ -52,21 +54,44 @@ class KineticGlasslineBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.kinetic;
+    final flatBackdrop =
+        NativeLiquidGlass.increaseContrastOf(context) ||
+        NativeLiquidGlass.reduceTransparencyOf(context);
+    if (flatBackdrop) {
+      return ColoredBox(
+        color: colors.background,
+        child: const SizedBox.expand(),
+      );
+    }
     return CustomPaint(
-      painter: _GlasslineBackdropPainter(isDark: isDark),
+      painter: _GlasslineBackdropPainter(
+        isDark: isDark,
+        backgroundColor: colors.background,
+        accentGlowColor: colors.primary,
+        secondaryGlowColor: colors.secondary,
+      ),
       child: const SizedBox.expand(),
     );
   }
 }
 
-/// Bottom diffusion scrim fading scrolled content smoothly behind the lowered dock.
 class KineticBottomDiffusionScrim extends StatelessWidget {
   const KineticBottomDiffusionScrim({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    if (screenWidth >= KineticTokens.sidebarBreakpoint) {
+      return const SizedBox.shrink();
+    }
     final colors = context.kinetic;
-    final height = AetronBottomBar.bottomFootprintOf(context) + 14.0;
+    final opaqueMode =
+        NativeLiquidGlass.increaseContrastOf(context) ||
+        NativeLiquidGlass.reduceTransparencyOf(context);
+    final maxAlpha = opaqueMode ? 0.92 : (colors.isDark ? 0.22 : 0.14);
+    final midAlpha = opaqueMode ? 0.62 : maxAlpha * 0.45;
+    final height = KineticTokens.bottomFootprintOf(context) + 14.0;
     return IgnorePointer(
       child: SizedBox(
         height: height,
@@ -77,8 +102,8 @@ class KineticBottomDiffusionScrim extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: [
                 Colors.transparent,
-                colors.background.withValues(alpha: 0.72),
-                colors.background,
+                colors.background.withValues(alpha: midAlpha),
+                colors.background.withValues(alpha: maxAlpha),
               ],
               stops: const [0.0, 0.55, 1.0],
             ),
@@ -91,72 +116,88 @@ class KineticBottomDiffusionScrim extends StatelessWidget {
 
 class _GlasslineBackdropPainter extends CustomPainter {
   final bool isDark;
+  final Color backgroundColor;
+  final Color accentGlowColor;
+  final Color secondaryGlowColor;
 
-  const _GlasslineBackdropPainter({required this.isDark});
+  const _GlasslineBackdropPainter({
+    required this.isDark,
+    required this.backgroundColor,
+    required this.accentGlowColor,
+    required this.secondaryGlowColor,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     if (isDark) {
-      canvas.drawRect(
-        rect,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment(-0.2, -1.0),
-            end: Alignment(0.2, 1.0),
-            colors: [
-              Color(0xFF111D2C),
-              Color(0xFF0C1522),
-              Color(0xFF0B1420),
-            ],
-            stops: [0.0, 0.63, 1.0],
-          ).createShader(rect),
-      );
-      _drawEllipticalGlow(
-        canvas,
-        center: Offset(size.width * 1.05, size.height * 0.03),
-        rx: size.width * 0.91,
-        ry: size.height * 0.29,
-        color: const Color(0x303983DB),
-      );
-      _drawEllipticalGlow(
-        canvas,
-        center: Offset(size.width * -0.22, size.height * 0.62),
-        rx: size.width * 0.78,
-        ry: size.height * 0.34,
-        color: const Color(0x24276FC7),
-      );
-      _drawEllipticalGlow(
-        canvas,
-        center: Offset(size.width * 1.10, size.height * 1.06),
-        rx: size.width * 0.82,
-        ry: size.height * 0.36,
-        color: const Color(0x1A396FC1),
-      );
-    } else {
-      canvas.drawRect(rect, Paint()..color = const Color(0xFFEEF2F8));
-      _drawEllipticalGlow(
-        canvas,
-        center: Offset(size.width * 1.05, size.height * 0.05),
-        rx: size.width * 0.95,
-        ry: size.height * 0.27,
-        color: const Color(0x245BA9F8),
-      );
-      _drawEllipticalGlow(
-        canvas,
-        center: Offset(size.width * -0.18, size.height * 0.65),
-        rx: size.width * 0.94,
-        ry: size.height * 0.34,
-        color: const Color(0x2166B7FF),
-      );
-      _drawEllipticalGlow(
-        canvas,
-        center: Offset(size.width * 1.12, size.height * 1.06),
-        rx: size.width * 0.86,
-        ry: size.height * 0.40,
-        color: const Color(0x17AEA0F7),
-      );
+      _paintDark(canvas, size, rect);
+      return;
     }
+    _paintLight(canvas, size, rect);
+  }
+
+  void _paintDark(Canvas canvas, Size size, Rect rect) {
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = LinearGradient(
+          begin: const Alignment(-0.2, -1.0),
+          end: const Alignment(0.2, 1.0),
+          colors: [
+            Color.lerp(backgroundColor, secondaryGlowColor, 0.08)!,
+            backgroundColor,
+            Color.lerp(backgroundColor, Colors.black, 0.12)!,
+          ],
+          stops: const [0.0, 0.63, 1.0],
+        ).createShader(rect),
+    );
+    _drawEllipticalGlow(
+      canvas,
+      center: Offset(size.width * 1.05, size.height * 0.03),
+      rx: size.width * 0.91,
+      ry: size.height * 0.29,
+      color: secondaryGlowColor.withValues(alpha: 0.18),
+    );
+    _drawEllipticalGlow(
+      canvas,
+      center: Offset(size.width * -0.22, size.height * 0.62),
+      rx: size.width * 0.78,
+      ry: size.height * 0.34,
+      color: secondaryGlowColor.withValues(alpha: 0.13),
+    );
+    _drawEllipticalGlow(
+      canvas,
+      center: Offset(size.width * 1.10, size.height * 1.06),
+      rx: size.width * 0.82,
+      ry: size.height * 0.36,
+      color: accentGlowColor.withValues(alpha: 0.08),
+    );
+  }
+
+  void _paintLight(Canvas canvas, Size size, Rect rect) {
+    canvas.drawRect(rect, Paint()..color = backgroundColor);
+    _drawEllipticalGlow(
+      canvas,
+      center: Offset(size.width * 1.02, size.height * 0.04),
+      rx: size.width * 0.92,
+      ry: size.height * 0.28,
+      color: const Color(0xFF007AFF).withValues(alpha: 0.095),
+    );
+    _drawEllipticalGlow(
+      canvas,
+      center: Offset(size.width * -0.18, size.height * 0.62),
+      rx: size.width * 0.88,
+      ry: size.height * 0.34,
+      color: const Color(0xFF5AC8FA).withValues(alpha: 0.090),
+    );
+    _drawEllipticalGlow(
+      canvas,
+      center: Offset(size.width * 1.08, size.height * 1.02),
+      rx: size.width * 0.86,
+      ry: size.height * 0.34,
+      color: const Color(0xFF5856D6).withValues(alpha: 0.065),
+    );
   }
 
   void _drawEllipticalGlow(
@@ -166,7 +207,9 @@ class _GlasslineBackdropPainter extends CustomPainter {
     required double ry,
     required Color color,
   }) {
-    if (rx <= 0 || ry <= 0) return;
+    if (rx <= 0 || ry <= 0) {
+      return;
+    }
     canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.scale(1.0, ry / rx);
@@ -185,5 +228,8 @@ class _GlasslineBackdropPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GlasslineBackdropPainter oldDelegate) =>
-      oldDelegate.isDark != isDark;
+      oldDelegate.isDark != isDark ||
+      oldDelegate.backgroundColor != backgroundColor ||
+      oldDelegate.accentGlowColor != accentGlowColor ||
+      oldDelegate.secondaryGlowColor != secondaryGlowColor;
 }

@@ -1,0 +1,65 @@
+{
+  "scope": "Local XeLaTeX compatibility, not Overleaf cloud execution",
+  "commands": [
+    {
+      "command": [
+        "/private/tmp/aetron-thesis-texlive-20261207/TinyTeX/bin/universal-darwin/xelatex",
+        "--version"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/private/tmp/aetron-thesis-texlive-20261207/TinyTeX/bin/universal-darwin/xelatex",
+        "-no-shell-escape",
+        "-halt-on-error",
+        "-interaction=nonstopmode",
+        "-output-directory=build-xelatex",
+        "main.tex"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/private/tmp/aetron-thesis-texlive-20261207/TinyTeX/bin/universal-darwin/bibtex",
+        "build-xelatex/main"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/private/tmp/aetron-thesis-texlive-20261207/TinyTeX/bin/universal-darwin/xelatex",
+        "-no-shell-escape",
+        "-halt-on-error",
+        "-interaction=nonstopmode",
+        "-output-directory=build-xelatex",
+        "main.tex"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/private/tmp/aetron-thesis-texlive-20261207/TinyTeX/bin/universal-darwin/xelatex",
+        "-no-shell-escape",
+        "-halt-on-error",
+        "-interaction=nonstopmode",
+        "-output-directory=build-xelatex",
+        "main.tex"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "/private/tmp/aetron-thesis-texlive-20261207/TinyTeX/bin/universal-darwin/xelatex",
+        "-no-shell-escape",
+        "-halt-on-error",
+        "-interaction=nonstopmode",
+        "-output-directory=build-xelatex",
+        "main.tex"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "passed": true,
+  "pdf_sha256": "71dbab5b1085c6f6277942d99c97f37e4300d8b44101fea2e90fbecf6e19df21"
+}

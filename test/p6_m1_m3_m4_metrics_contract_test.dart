@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
@@ -130,13 +131,38 @@ class _MemoryIodStorage extends IodExperimentStorage {
   Future<void> appendRecord(IodRecordEntry entry) async {}
 }
 
+// Independent IMU evidence; Oak positive intervals alone cannot validate counts.
+class _MotionSensors extends IodSensorAcquisitionService {
+  _MotionSensors({required super.now, required super.nativeChannel});
+  final _motion = StreamController<MotionSensorObservation>.broadcast(
+    sync: true,
+  );
+  @override
+  Stream<MotionSensorObservation> get motionStream => _motion.stream;
+  void feed(DateTime origin, int throughMs) {
+    for (var ms = 0; ms <= throughMs; ms += 50) {
+      _motion.add((
+        kind: MotionSensorKind.acceleration,
+        timestamp: origin.add(Duration(milliseconds: ms)),
+        magnitude: 1.5 + math.sin(4 * math.pi * ms / 1000),
+      ));
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_motion.close());
+    super.dispose();
+  }
+}
+
 class _RecordHarness {
   _RecordHarness(this.tester, {DateTime? origin, bool failGpsStartup = false})
     : origin = origin ?? DateTime.utc(2026, 12, 1, 8, 0, 0),
       wallStart = tester.binding.clock.now() {
     locations.failStartup = failGpsStartup;
     final remote = _NoRemote();
-    final iod = IodSensorAcquisitionService(
+    iod = _MotionSensors(
       now: now,
       nativeChannel: NativeSensorPlatformChannel(isAndroidOverride: false),
     );
@@ -195,6 +221,7 @@ class _RecordHarness {
   final rawSteps = <LocalStepInterval>[];
   late final WorkoutRecordingCoordinator coordinator;
   late final ProviderContainer container;
+  late final _MotionSensors iod;
   int wallOffsetMs = 0;
 
   Duration elapsed() => tester.binding.clock.now().difference(wallStart);
@@ -210,6 +237,22 @@ class _RecordHarness {
   Future<void> start(String activityType) async {
     notifier.startWorkout(activityType);
     await tester.pump(Duration.zero);
+  }
+
+  void seedOakCapture() {
+    steps.emit(
+      WorkoutStepUpdate(
+        totalSessionSteps: 0,
+        activeSessionSteps: 0,
+        deltaSteps: 0,
+        currentCadenceSpm: 0,
+        avgCadenceSpm: 0,
+        timestamp: origin,
+        capturedAt: origin,
+        isPaused: false,
+        source: StepSensorSource.forestOak,
+      ),
+    );
   }
 
   Future<void> completeLifecycle(Future<void> operation) async {
@@ -258,6 +301,7 @@ class _RecordHarness {
 
   Future<void> dispose() async {
     container.dispose();
+    iod.dispose();
     await locations.fixes.close();
     await steps.events.close();
   }
@@ -822,7 +866,9 @@ void main() {
         final hComplete = _RecordHarness(tester, failGpsStartup: true);
         try {
           await hComplete.start('Walking');
-          await hComplete.pumpMs(2000);
+          hComplete.seedOakCapture();
+          await hComplete.pumpMs(4000);
+          hComplete.iod.feed(hComplete.origin, 4000);
           final tc0 = hComplete.origin;
           hComplete.steps.emit(
             WorkoutStepUpdate(
@@ -832,12 +878,12 @@ void main() {
               currentCadenceSpm: 110,
               avgCadenceSpm: 110,
               timestamp: hComplete.now(),
-              capturedAt: tc0.add(const Duration(seconds: 2)),
+              capturedAt: tc0.add(const Duration(seconds: 4)),
               isPaused: false,
               source: StepSensorSource.forestOak,
               isCadenceAvailable: true,
               motionIntervals: [
-                (start: tc0, end: tc0.add(const Duration(seconds: 2))),
+                (start: tc0, end: tc0.add(const Duration(seconds: 4))),
               ],
             ),
           );
@@ -847,8 +893,8 @@ void main() {
                   as Map<String, dynamic>;
           final compRes = extractMeasurementCoverage(compAudit);
           expect(compRes.isValid, isTrue, reason: '${compRes.errors}');
-          expect(compRes.coverage!.elapsedActiveMs, equals(2000));
-          expect(compRes.coverage!.supportedMovingMs, equals(2000));
+          expect(compRes.coverage!.elapsedActiveMs, equals(4000));
+          expect(compRes.coverage!.supportedMovingMs, equals(4000));
           expect(compRes.coverage!.unknownActiveMs, equals(0));
           expect(
             compRes.coverage!.coverageCompleteness,
@@ -866,7 +912,9 @@ void main() {
         final hRev = _RecordHarness(tester, failGpsStartup: true);
         try {
           await hRev.start('Walking');
-          await hRev.pumpMs(2000);
+          hRev.seedOakCapture();
+          await hRev.pumpMs(4000);
+          hRev.iod.feed(hRev.origin, 4000);
           final t0 = hRev.origin;
           hRev.steps.emit(
             WorkoutStepUpdate(
@@ -876,12 +924,15 @@ void main() {
               currentCadenceSpm: 0,
               avgCadenceSpm: 0,
               timestamp: hRev.now(),
-              capturedAt: t0.add(const Duration(milliseconds: 1900)),
+              capturedAt: t0.add(const Duration(milliseconds: 4000)),
               isPaused: false,
               source: StepSensorSource.forestOak,
               isCadenceAvailable: false,
               motionIntervals: [
-                (start: t0, end: t0.add(const Duration(milliseconds: 1900))),
+                (
+                  start: t0.add(const Duration(milliseconds: 2100)),
+                  end: t0.add(const Duration(milliseconds: 4000)),
+                ),
               ],
             ),
           );
@@ -896,14 +947,14 @@ void main() {
               currentCadenceSpm: 0,
               avgCadenceSpm: 0,
               timestamp: hRev.now(),
-              capturedAt: t0.add(const Duration(milliseconds: 2900)),
+              capturedAt: t0.add(const Duration(milliseconds: 4900)),
               isPaused: false,
               source: StepSensorSource.forestOak,
               isCadenceAvailable: false,
               motionIntervals: [
                 (
-                  start: t0.add(const Duration(milliseconds: 1900)),
-                  end: t0.add(const Duration(milliseconds: 2900)),
+                  start: t0.add(const Duration(milliseconds: 4000)),
+                  end: t0.add(const Duration(milliseconds: 4900)),
                 ),
               ],
             ),
@@ -920,11 +971,11 @@ void main() {
           final revRes = extractMeasurementCoverage(revAudit);
           expect(revRes.isValid, isTrue, reason: '${revRes.errors}');
           final revCov = revRes.coverage!;
-          expect(revCov.elapsedActiveMs, equals(5000));
+          expect(revCov.elapsedActiveMs, equals(7000));
           expect(revCov.supportedMovingMs, equals(1900));
           expect(revCov.supportedMovingExactSec, closeTo(1.9, 1e-9));
           expect(revCov.confirmedStationaryMs, equals(0));
-          expect(revCov.unknownActiveMs, equals(3100));
+          expect(revCov.unknownActiveMs, equals(5100));
           expect(revCov.clockBasis.wallClockReversalObserved, isTrue);
           expect(
             revCov.clockBasis.captureClockMapping,

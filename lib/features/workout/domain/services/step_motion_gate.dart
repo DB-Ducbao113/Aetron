@@ -423,7 +423,20 @@ class StepMotionGate {
       <MotionSensorKind, Queue<({DateTime at, double value})>>{};
   int acceptedSteps = 0, rejectedSteps = 0, uncertainSteps = 0;
   int _cadenceSteps = 0, _cadenceUs = 0;
-  final _uncertainIntervals = <({DateTime start, DateTime end, int steps})>[];
+  final _uncertainIntervals =
+      <({DateTime start, DateTime end, int steps, String reason})>[];
+  final _reasonTotals = <MotionDecision, Map<String, int>>{};
+
+  void _countReason(MotionDecision decision, String reason, int steps) {
+    if (steps == 0) return;
+    final totals = _reasonTotals.putIfAbsent(decision, () => {});
+    final total = (totals[reason] ?? 0) + steps;
+    if (total == 0) {
+      totals.remove(reason);
+    } else {
+      totals[reason] = total;
+    }
+  }
 
   /// Late GPS support may resolve uncertain observations. Rejected counts are
   /// never queued, so shaking cannot be revived by later genuine walking.
@@ -441,6 +454,8 @@ class StepMotionGate {
       if (!supports(interval.start, interval.end)) return false;
       uncertainSteps -= interval.steps;
       acceptedSteps += interval.steps;
+      _countReason(MotionDecision.uncertain, interval.reason, -interval.steps);
+      _countReason(MotionDecision.accepted, 'gps_displacement', interval.steps);
       _cadenceSteps += interval.steps;
       _cadenceUs += interval.end.difference(interval.start).inMicroseconds;
       return true;
@@ -471,6 +486,7 @@ class StepMotionGate {
 
   void clearObservationWindow() {
     _observations.clear();
+    _uncertainIntervals.clear();
     if (experimentalPolicy != null) {
       expiredUncertainSteps += pendingSteps;
       _experimentalIntervals.clear();
@@ -493,6 +509,13 @@ class StepMotionGate {
       'linear_acceleration_mean_ms2': latestFeatures?.accelerationMeanMs2,
       'gyro_magnitude_variance_rad2s2': latestFeatures?.gyroVarianceRad2S2,
     },
+    if (experimentalPolicy == null)
+      'step_reason_totals': {
+        for (final decision in MotionDecision.values)
+          decision.name: Map<String, int>.unmodifiable(
+            _reasonTotals[decision] ?? const {},
+          ),
+      },
     'accepted_steps': acceptedSteps,
     'rejected_steps': rejectedSteps,
     'uncertain_steps': uncertainSteps,
@@ -550,11 +573,6 @@ class StepMotionGate {
         MotionDecision.uncertain,
         'missing_capture_support',
       );
-    } else if (stationaryGps) {
-      result = const MotionValidationResult(
-        MotionDecision.rejected,
-        'outdoor_stationary_gps',
-      );
     } else if (gpsMovement) {
       result = const MotionValidationResult(
         MotionDecision.accepted,
@@ -601,12 +619,27 @@ class StepMotionGate {
         }
         windowEnd = windowStart;
       } while (windowEnd.isAfter(start));
+      final observedNonGait = decision == MotionDecision.rejected;
+      // A point stationary fix conflicts with rhythmic motion, but cannot
+      // distinguish gait from identically rhythmic shaking.
+      if (stationaryGps && decision == MotionDecision.accepted) {
+        decision = MotionDecision.uncertain;
+      } else if (stationaryGps && decision == MotionDecision.uncertain) {
+        decision = MotionDecision.rejected;
+      }
       result = MotionValidationResult(decision, switch (decision) {
         MotionDecision.accepted => 'acceleration_rhythm',
-        MotionDecision.rejected => 'non_gait_acceleration_and_rotation',
-        MotionDecision.uncertain => 'insufficient_aligned_motion',
+        MotionDecision.rejected =>
+          observedNonGait
+              ? 'non_gait_acceleration_and_rotation'
+              : 'stationary_without_aligned_motion',
+        MotionDecision.uncertain =>
+          stationaryGps
+              ? 'stationary_gait_conflict'
+              : 'insufficient_aligned_motion',
       });
     }
+    _countReason(result.decision, result.reason, steps);
     switch (result.decision) {
       case MotionDecision.accepted:
         acceptedSteps += steps;
@@ -623,7 +656,12 @@ class StepMotionGate {
             start != null &&
             end.isAfter(start) &&
             !end.isAfter(receivedAt)) {
-          _uncertainIntervals.add((start: start, end: end, steps: steps));
+          _uncertainIntervals.add((
+            start: start,
+            end: end,
+            steps: steps,
+            reason: result.reason,
+          ));
         }
     }
     return result;
@@ -768,6 +806,7 @@ class StepMotionGate {
     acceptedSteps = rejectedSteps = uncertainSteps = 0;
     _cadenceSteps = _cadenceUs = 0;
     _uncertainIntervals.clear();
+    _reasonTotals.clear();
     _lastMagneticVariation = null;
     expiredUncertainSteps = 0;
     _pendingBoutSteps = 0;
