@@ -20,34 +20,27 @@ final appConnectionProvider = StreamProvider<bool>((ref) {
 
   final checker = InternetConnectionChecker.createInstance();
   final controller = StreamController<bool>();
+  bool? lastEmitted;
+
+  void emit(bool connected) {
+    if (controller.isClosed || lastEmitted == connected) {
+      return;
+    }
+    lastEmitted = connected;
+    controller.add(connected);
+  }
 
   checker.hasConnection
-      .then((connected) {
-        if (!controller.isClosed) {
-          controller.add(connected);
-        }
-      })
-      .catchError((err, stack) {
-        if (!controller.isClosed) {
-          controller.add(false);
-        }
-      });
+      .then(emit)
+      .catchError((err, stack) => emit(false));
 
-  final subscription = checker.onStatusChange
-      .map((status) => status == InternetConnectionStatus.connected)
-      .distinct()
-      .listen(
-        (connected) {
-          if (!controller.isClosed) {
-            controller.add(connected);
-          }
-        },
-        onError: (err, stack) {
-          if (!controller.isClosed) {
-            controller.add(false);
-          }
-        },
-      );
+  // Subscribe directly to onStatusChange (without .map/.distinct wrappers) so
+  // subscription.cancel() triggers onCancel synchronously on provider dispose
+  // and cancels InternetConnectionChecker's periodic timer immediately.
+  final subscription = checker.onStatusChange.listen(
+    (status) => emit(status == InternetConnectionStatus.connected),
+    onError: (err, stack) => emit(false),
+  );
 
   ref.onDispose(() {
     subscription.cancel();

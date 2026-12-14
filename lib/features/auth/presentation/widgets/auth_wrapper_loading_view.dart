@@ -62,11 +62,18 @@ class AuthWrapperStartupView extends StatelessWidget {
     required this.showLogo,
     required this.onLogoComplete,
     required this.onGlobeComplete,
+    this.isVi = true,
+    this.waitingForUserData = false,
   });
 
   final bool showLogo;
   final VoidCallback onLogoComplete;
   final VoidCallback onGlobeComplete;
+  final bool isVi;
+  final bool waitingForUserData;
+
+  static String loadingDataSubtitle({required bool isVi}) =>
+      isVi ? 'Đang tải dữ liệu của bạn...' : 'Loading your data...';
 
   @override
   Widget build(BuildContext context) {
@@ -92,10 +99,15 @@ class AuthWrapperStartupView extends StatelessWidget {
               )
             : AetronGlobeOrbitScreen(
                 key: const ValueKey('startup-globe-orbit'),
-                duration: const Duration(milliseconds: 1400),
+                duration: waitingForUserData
+                    ? const Duration(milliseconds: 3600)
+                    : const Duration(milliseconds: 1400),
                 customTitle: 'Aetron',
+                customSubtitle: waitingForUserData
+                    ? loadingDataSubtitle(isVi: isVi)
+                    : null,
                 forceDarkPalette: colors.isDark,
-                onComplete: onGlobeComplete,
+                onComplete: waitingForUserData ? null : onGlobeComplete,
               ),
       ),
     );

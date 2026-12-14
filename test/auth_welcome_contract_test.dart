@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:async';
 import 'package:fitness_exercise_application/app/bootstrap.dart';
+import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:fitness_exercise_application/features/onboarding/data/welcome_preferences.dart';
 import 'package:fitness_exercise_application/features/onboarding/presentation/screens/welcome_screen.dart';
@@ -72,6 +73,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            appConnectionProvider.overrideWith((_) => Stream.value(true)),
             hasUserProfileProvider(
               'welcome-test-user',
             ).overrideWith((ref) async => false),
@@ -113,6 +115,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            appConnectionProvider.overrideWith((_) => Stream.value(true)),
             hasUserProfileProvider(
               'welcome-test-user',
             ).overrideWith((ref) async => false),
@@ -136,6 +139,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            appConnectionProvider.overrideWith((_) => Stream.value(true)),
             hasUserProfileProvider(
               'welcome-test-user',
             ).overrideWith((ref) async => false),

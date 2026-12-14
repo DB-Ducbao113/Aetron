@@ -46,9 +46,11 @@ class AuthAdaptiveShell extends StatelessWidget {
           ),
           child: child,
         );
-        final aligned = shouldCenter
-            ? Center(child: constrainedCard)
-            : Align(alignment: Alignment.topCenter, child: constrainedCard);
+        final aligned = Align(
+          key: const ValueKey<String>('auth-adaptive-form-slot'),
+          alignment: shouldCenter ? Alignment.center : Alignment.topCenter,
+          child: constrainedCard,
+        );
         return SingleChildScrollView(
           controller: scrollController,
           primary: false,
@@ -63,10 +65,12 @@ class AuthAdaptiveShell extends StatelessWidget {
                   : MainAxisAlignment.start,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (inlineHeader != null) ...[
-                  inlineHeader,
-                  const SizedBox(height: 16.0),
-                ],
+                if (inlineHeader != null)
+                  Padding(
+                    key: const ValueKey<String>('auth-adaptive-inline-header'),
+                    padding: const EdgeInsets.only(bottom: 16.0),
+                    child: inlineHeader,
+                  ),
                 aligned,
               ],
             ),

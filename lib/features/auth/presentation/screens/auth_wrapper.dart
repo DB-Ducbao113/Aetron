@@ -13,6 +13,8 @@ import 'package:fitness_exercise_application/features/auth/presentation/widgets/
 import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_wrapper_loading_view.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/screens/main_shell.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_globe_orbit_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -37,6 +39,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
   bool _isRetrying = false;
   bool _isSigningOut = false;
   bool _passwordRecoveryCompleted = false;
+  bool _requiresAccountReset = false;
   String? _activeUserId;
   bool _showingWelcomeGlobe = false;
   bool? _welcomeSeen;
@@ -75,6 +78,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
       ref.read(pendingNotificationDestinationProvider.notifier).state = null;
       _isPasswordRecovery = false;
       _passwordRecoveryCompleted = false;
+      _requiresAccountReset = true;
       _explicitSignedOut = true;
       _latestSession = null;
     } else {
@@ -107,12 +111,16 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
       return;
     }
     final previousUserId = _activeUserId;
+    final shouldReset = previousUserId != null || _requiresAccountReset;
     _activeUserId = userId;
+    _requiresAccountReset = false;
     _prefsFuture = _loadPrefs();
     _showingWelcomeGlobe = false;
     _isCompletingWelcome = false;
     _welcomeSeen = null;
-    _resetAccountScopedState(previousUserId: previousUserId);
+    if (shouldReset) {
+      _resetAccountScopedState(previousUserId: previousUserId);
+    }
     unawaited(hydrateAuthUser(ref, userId));
   }
 
@@ -186,6 +194,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
     _isPasswordRecovery = false;
     _passwordRecoveryCompleted = false;
     if (signedOut) {
+      _requiresAccountReset = true;
       _explicitSignedOut = true;
       _latestSession = null;
     }
@@ -238,6 +247,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
 
   Widget _buildSignedOut(bool isVi) {
     if (_activeUserId != null) {
+      _requiresAccountReset = true;
       _resetAccountScopedState(previousUserId: _activeUserId);
     }
     _clearAccountFlags(signedOut: false);
@@ -247,64 +257,102 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
     );
   }
 
-  Widget _buildSignedIn(Session session, bool isVi) {
+  Widget _buildSignedIn(
+    Session session,
+    bool isVi, {
+    AsyncValue<bool>? preloadedHasProfile,
+  }) {
     if (!isAuthPasswordUpgraded(session)) {
       return const ForcePasswordUpgradeScreen();
     }
     final userId = session.user.id;
     _syncActiveUser(userId);
-    return ref
-        .watch(hasUserProfileProvider(userId))
-        .when(
-          data: (hasProfile) {
-            if (!hasProfile) return _buildOnboardingOrSetup(userId, isVi);
-            if (ref.read(pendingNotificationDestinationProvider) != null) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted ||
-                    _resolveCurrentSession()?.user.id != userId ||
-                    _isPasswordRecovery) {
-                  return;
-                }
-                consumePendingNotificationDestination(
-                  ProviderScope.containerOf(context, listen: false),
-                );
-              });
+    final AsyncValue<bool> profileAsync =
+        preloadedHasProfile ?? ref.watch(hasUserProfileProvider(userId));
+    return profileAsync.when(
+      data: (hasProfile) {
+        if (!hasProfile) return _buildOnboardingOrSetup(userId, isVi);
+        if (ref.read(pendingNotificationDestinationProvider) != null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted ||
+                _resolveCurrentSession()?.user.id != userId ||
+                _isPasswordRecovery) {
+              return;
             }
-            return const MainShell();
-          },
-          loading: () => const AetronGlobeOrbitScreen(customTitle: 'Aetron'),
-          error: (error, _) {
-            logAuthWrapperError('hasProfile error', error);
-            return AuthWrapperErrorView(
-              isVi: isVi,
-              isRetrying: _isRetrying,
-              isSigningOut: _isSigningOut,
-              onRetry: () => _retryProfileLoad(userId),
-              onSignOut: _handleSignOut,
+            consumePendingNotificationDestination(
+              ProviderScope.containerOf(context, listen: false),
             );
-          },
+          });
+        }
+        return const MainShell();
+      },
+      loading: () => AetronGlobeOrbitScreen(
+        key: const ValueKey('startup-globe-orbit'),
+        customTitle: 'Aetron',
+        customSubtitle: AuthWrapperStartupView.loadingDataSubtitle(isVi: isVi),
+      ),
+      error: (error, _) {
+        logAuthWrapperError('hasProfile error', error);
+        return AuthWrapperErrorView(
+          isVi: isVi,
+          isRetrying: _isRetrying,
+          isSigningOut: _isSigningOut,
+          onRetry: () => _retryProfileLoad(userId),
+          onSignOut: _handleSignOut,
         );
+      },
+    );
   }
 
   Widget _buildAuthState(bool isVi) {
     if (kDebugBypassAuth) {
       return const MainShell();
     }
-    if (_startupLogoGate.shouldShow || _startupGlobeGate.shouldShow) {
+    final session = _resolveCurrentSession();
+    final canPreloadSession =
+        session != null &&
+        !_isPasswordRecovery &&
+        isAuthPasswordUpgraded(session);
+    AsyncValue<bool>? hasProfileAsync;
+    if (canPreloadSession) {
+      final userId = session.user.id;
+      // Pre-hydrate profile status, user bootstrap data, and workouts in
+      // parallel with startup splash so Home is ready without a second globe.
+      _syncActiveUser(userId);
+      ref.listen<AsyncValue<List<WorkoutSession>>>(
+        workoutListProvider,
+        (_, _) {},
+      );
+      hasProfileAsync = ref.watch(hasUserProfileProvider(userId));
+    }
+    final startupAnimating =
+        _startupLogoGate.shouldShow || _startupGlobeGate.shouldShow;
+    final waitingForUserData =
+        !startupAnimating &&
+        !_isRetrying &&
+        hasProfileAsync != null &&
+        hasProfileAsync.isLoading &&
+        !hasProfileAsync.hasError;
+    if (startupAnimating || waitingForUserData) {
       return AuthWrapperStartupView(
         showLogo: _startupLogoGate.shouldShow,
+        isVi: isVi,
+        waitingForUserData: waitingForUserData,
         onLogoComplete: () => _completeGate(_startupLogoGate),
         onGlobeComplete: () => _completeGate(_startupGlobeGate),
       );
     }
-    final session = _resolveCurrentSession();
     if (session == null) {
       return _buildSignedOut(isVi);
     }
     if (_isPasswordRecovery) {
       return ResetPasswordScreen(onPasswordUpdated: _handlePasswordUpdated);
     }
-    return _buildSignedIn(session, isVi);
+    return _buildSignedIn(
+      session,
+      isVi,
+      preloadedHasProfile: hasProfileAsync,
+    );
   }
 
   @override

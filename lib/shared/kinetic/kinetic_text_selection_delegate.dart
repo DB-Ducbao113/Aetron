@@ -6,7 +6,7 @@ import 'package:flutter/cupertino.dart'
     show
         cupertinoDesktopTextSelectionHandleControls,
         cupertinoTextSelectionHandleControls;
-import 'package:flutter/gestures.dart' show TapDragUpDetails;
+import 'package:flutter/gestures.dart' show TapDragEndDetails, TapDragUpDetails;
 import 'package:flutter/material.dart'
     show
         AdaptiveTextSelectionToolbar,
@@ -34,6 +34,12 @@ class KineticTextSelectionGestureBuilder
     super.onSingleTapUp(details);
     onRequestKeyboard();
     getOnTap()?.call();
+  }
+
+  @override
+  void onDragSelectionEnd(TapDragEndDetails details) {
+    onRequestKeyboard();
+    super.onDragSelectionEnd(details);
   }
 }
 

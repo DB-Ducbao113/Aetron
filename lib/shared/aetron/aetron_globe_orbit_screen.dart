@@ -127,7 +127,13 @@ class _AetronGlobeOrbitScreenState extends ConsumerState<AetronGlobeOrbitScreen>
     if (modeChanged) {
       _completionTimer?.cancel();
       _completed = false;
-      _controller.reset();
+      if (widget.onComplete != null) {
+        _controller.reset();
+      } else if (_controller.value >= 1.0) {
+        // Phase 1.0 and 0.0 are 2*pi-equivalent, so continuing into repeat()
+        // preserves the current globe rotation without jumping.
+        _controller.value = 0.0;
+      }
     }
     _configureAnimation();
   }

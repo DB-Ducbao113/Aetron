@@ -194,8 +194,11 @@ class _KineticTextFieldState extends State<KineticTextField>
       return;
     }
     if (!widget.readOnly) {
-      _editableKey.currentState?.requestKeyboard();
-      return;
+      final editableState = _editableKey.currentState;
+      if (editableState != null) {
+        editableState.requestKeyboard();
+        return;
+      }
     }
     if (!_focusNode.hasFocus) {
       _focusNode.requestFocus();
@@ -212,9 +215,13 @@ class _KineticTextFieldState extends State<KineticTextField>
     if (!widget.enabled) {
       return surface;
     }
-    return _selectionGestureBuilder.buildGestureDetector(
-      behavior: HitTestBehavior.opaque,
-      child: surface,
+    // Keep the decorated frame, prefix, clear, and suffix inside EditableText's
+    // TapRegion group so tapping anywhere on the field never triggers onTapOutside.
+    return TextFieldTapRegion(
+      child: _selectionGestureBuilder.buildGestureDetector(
+        behavior: HitTestBehavior.opaque,
+        child: surface,
+      ),
     );
   }
 
