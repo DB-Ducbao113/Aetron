@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:fitness_exercise_application/features/workout/domain/services/capture_calorie_evidence.dart';
+
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
@@ -232,6 +234,14 @@ class WorkoutSessionFinalizer {
         null;
 
     MeasurementCoverage? coverage;
+    ({double distanceMeters, int movingMs})? selectedPartial;
+    ({
+      double distanceMeters,
+      int movingMs,
+      int captureDurationUs,
+      int selectedEdgeCount,
+    })?
+    selectedCaptureEvidence;
     var resolvedCalories = caloriesBurned;
     if (motionCoverage != null && partition != null) {
       final movingSupportSources = partition.supportedMovingMs == 0
@@ -280,7 +290,19 @@ class WorkoutSessionFinalizer {
           );
           resolvedCalories = calorieCalc.kcal;
         } else {
-          final supported = motionCoverage.partialGpsEnergySupport;
+          final capture =
+              distanceLedger == null ||
+                  resolvedWeightProvenance != WeightProvenance.userProfile
+              ? null
+              : motionCoverage.captureGpsEnergySupport;
+          final supported =
+              motionCoverage.partialGpsEnergySupport ??
+              (capture == null
+                  ? null
+                  : (
+                      distanceMeters: capture.distanceMeters,
+                      movingMs: capture.movingMs,
+                    ));
           // A partially supported workout may report only its independently
           // covered GPS edges. Never pair the whole route with partial time.
           if (userProfile != null &&
@@ -294,7 +316,29 @@ class WorkoutSessionFinalizer {
               (distanceSelectionPolicy == kRecordedGpsDistancePolicy ||
                   distanceSelectionPolicy ==
                       'adaptive_exclusive_intervals_v1') &&
-              supported.movingMs <= partition.supportedMovingMs) {
+              supported.movingMs <= partition.supportedMovingMs &&
+              (motionCoverage.partialGpsEnergySupport != null ||
+                  (capture != null &&
+                      !motionCoverage.wallClockReversalObserved &&
+                      capture.captureDurationUs >= 1000 &&
+                      capture.captureDurationUs <= kMeasurementMaxSafeInteger &&
+                      capture.selectedEdgeCount > 0 &&
+                      capture.selectedEdgeCount <= kMeasurementMaxSafeInteger &&
+                      capture.movingMs > 0 &&
+                      capture.captureDurationUs ~/ 1000 == capture.movingMs &&
+                      capture.captureDurationUs <=
+                          partition.supportedMovingMs * 1000 &&
+                      capture.distanceMeters.isFinite &&
+                      capture.distanceMeters > 0 &&
+                      distanceKm.isFinite &&
+                      distanceKm > 0 &&
+                      capture.distanceMeters <=
+                          distanceKm * 1000 +
+                              5e-14 *
+                                  math.max(
+                                    capture.distanceMeters,
+                                    distanceKm * 1000,
+                                  )))) {
             final estimate =
                 WorkoutMetricsCalculator.computeCaloriesWithProvenance(
                   profile: userProfile,
@@ -308,6 +352,10 @@ class WorkoutSessionFinalizer {
               calorieCalc = estimate;
               resolvedCalories = estimate.kcal;
               partialGpsCalories = true;
+              selectedPartial = supported;
+              if (motionCoverage.partialGpsEnergySupport == null) {
+                selectedCaptureEvidence = capture;
+              }
             }
           }
         }
@@ -482,12 +530,22 @@ class WorkoutSessionFinalizer {
       'motion_validation': ?motionValidation,
       if (coverage?.metricAvailability.calories ==
               MetricAvailabilityStatus.partialEstimate &&
-          motionCoverage?.partialGpsEnergySupport != null) ...{
-        'calorie_supported_gps_distance_m':
-            motionCoverage!.partialGpsEnergySupport!.distanceMeters,
-        'calorie_supported_gps_moving_ms':
-            motionCoverage.partialGpsEnergySupport!.movingMs,
-        'calorie_scope': 'supported_gps_edges_only',
+          selectedPartial != null) ...{
+        'calorie_supported_gps_distance_m': selectedPartial.distanceMeters,
+        'calorie_supported_gps_moving_ms': selectedPartial.movingMs,
+        'calorie_scope': selectedCaptureEvidence == null
+            ? 'supported_gps_edges_only'
+            : captureCalorieScope,
+        if (selectedCaptureEvidence != null)
+          'calorie_evidence': {
+            'version': 1,
+            'basis':
+                'accepted_capture_edges_corroborated_by_positive_timer_events',
+            'selection':
+                'chronological_whole_edge_under_supported_moving_budget',
+            'capture_duration_us': selectedCaptureEvidence.captureDurationUs,
+            'selected_edge_count': selectedCaptureEvidence.selectedEdgeCount,
+          },
       },
       'dbscan_enabled': false,
       'filter_branch': kGitBranch,

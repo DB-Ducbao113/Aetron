@@ -1,5 +1,8 @@
 # Aetron — active development instructions
 
+## Field metric repair — owner correction, 2026-12-14
+When the owner requests GPS/step/calorie fixes, do not conclude after database synchronization or a successful build while leaving demonstrated measurement defects unchanged. Trace the current runtime, independently reproduce defects, repair their evidence-backed causes and verify History/Details consumers. Preserve original field archives; never force counts/distances to a reference or silently rewrite historical measurements. Verification requires original RED and fixed GREEN evidence, independent review, explicit UI results and a rebuilt simulator; physical accuracy requires a separate real-device trial.
+
 The owner's current direction supersedes all previous plans, Phase 01 audit documents, scientific work-package mandates and historical QA ledgers. **The canonical product source and locked architecture are the starting point, not a mandatory historical algorithm roster.** Read this file as the single active development directive.
 
 ## Goal

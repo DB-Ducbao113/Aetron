@@ -56,7 +56,8 @@ void main() {
       'gait',
       1.8,
       true,
-      MotionDecision.rejected,
+      MotionDecision
+          .uncertain, // Rhythmic shake and gait are indistinguishable.
     ),
     ('phone rotation', 'rotation', 1.8, false, MotionDecision.rejected),
     ('screen tapping', 'tap', 1.8, false, MotionDecision.rejected),
@@ -140,7 +141,7 @@ void main() {
               stationaryGps: true,
             )
             .decision,
-        MotionDecision.rejected,
+        MotionDecision.uncertain,
       );
       expect(
         gate
@@ -154,7 +155,8 @@ void main() {
         MotionDecision.accepted,
       );
       expect(gate.acceptedSteps, 12);
-      expect(gate.rejectedSteps, 12);
+      expect(gate.rejectedSteps, 0);
+      expect(gate.uncertainSteps, 20);
       expect(gate.supportedCadenceSpm, closeTo(12 * 60 / 7, 1e-9));
       gate.clearObservationWindow(); // pause/resume or source switch
       expect(

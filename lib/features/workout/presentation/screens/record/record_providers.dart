@@ -177,11 +177,22 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             false);
   }
 
-  Map<String, Object?> get _motionValidationSnapshot {
-    if (_stepMotionGate.experimentalPolicy == null) {
-      _stepMotionGate.reconcileGpsSupport(_hasGpsMotionSupport);
+  Map<String, Object?> get _motionValidationSnapshot =>
+      _stepMotionGate.validationSnapshot;
+
+  void _refreshDefaultMotion() {
+    if (_stepMotionGate.experimentalPolicy != null ||
+        state.status != RecordingState.active) {
+      return;
     }
-    return _stepMotionGate.validationSnapshot;
+    final previousAccepted = _stepMotionGate.acceptedSteps;
+    _stepMotionGate.reconcileGpsSupport(_hasGpsMotionSupport);
+    final resolved = _stepMotionGate.acceptedSteps - previousAccepted;
+    if (resolved <= 0) return;
+    state = state.copyWith(stepCount: state.stepCount + resolved);
+    _lastStepTime = _clock.now();
+    _environmentController.addStepDelta(resolved, now: _clock.now());
+    _ref.read(iodControllerProvider.notifier).onStepDelta(resolved);
   }
 
   void _refreshExperimentalMotion({bool finish = false}) {
@@ -222,6 +233,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   // Timers
   Timer? _uiTicker;
+  int _gpsTimerGeneration = 0;
   Timer? _indoorDistanceTimer;
   Timer? _calorieTimer;
   Timer? _pauseAutoStopTimer;
@@ -414,6 +426,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         );
       }
       if (lane != _motionAccounting.lane) {
+        if (_stepMotionGate.experimentalPolicy == null) {
+          _stepMotionGate.clearObservationWindow();
+          _lastMotionCapture = null;
+        }
         final now = _clock.now();
         _motionAccounting.changeLane(
           lane,
@@ -607,6 +623,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         startupGpsLock.timestamp,
         _clock.now(),
         elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+        energyClockRunning:
+            state.status == RecordingState.active && _stopwatch.isRunning,
       );
       _observeGpsMeasurement(startupGpsLock, valid: true);
     }
@@ -985,6 +1003,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         return;
       }
     }
+    _refreshDefaultMotion();
     _refreshExperimentalMotion(finish: true);
     _allowOfflineReconstruction = false;
     _flushRouteBufferToState(force: true);
@@ -1101,7 +1120,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             .flushPendingWalkingSteps();
         if (pendingSteps != null) await pendingSteps;
       }
-      if (_frozenStopState == null) _refreshExperimentalMotion(finish: true);
+      if (_frozenStopState == null) {
+        _refreshDefaultMotion();
+        _refreshExperimentalMotion(finish: true);
+      }
       _persistence.seal();
       if (_frozenStopState == null) {
         _stopwatch.stop();
@@ -1502,7 +1524,19 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             partition.supportedMovingMs > 0
         ? partition.supportedMovingMs
         : null;
-    final partialSupport = coverage.partialGpsEnergySupport;
+    final capture =
+        _distanceLedger == null ||
+            _weightProvenance != WeightProvenance.userProfile
+        ? null
+        : coverage.captureGpsEnergySupport;
+    final partialSupport =
+        coverage.partialGpsEnergySupport ??
+        (capture == null
+            ? null
+            : (
+                distanceMeters: capture.distanceMeters,
+                movingMs: capture.movingMs,
+              ));
     final partialGpsCalories =
         ownedMovingMs == null &&
         partialSupport != null &&
@@ -1987,6 +2021,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         position.timestamp,
         _clock.now(),
         elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+        energyClockRunning:
+            state.status == RecordingState.active && _stopwatch.isRunning,
       );
       _motionAccounting.observeStationaryGps(
         position.timestamp,
@@ -2027,6 +2063,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         position.timestamp,
         _clock.now(),
         elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+        energyClockRunning:
+            state.status == RecordingState.active && _stopwatch.isRunning,
       );
       if (_gpsPipeline.routePoints.isNotEmpty) {
         _gpsPipeline.appendAcceptedSegment(
@@ -2183,40 +2221,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       return;
     }
 
-    var movingTime = state.movingTimeSeconds;
     final stationaryLock =
         _requiresGpsTracking(state.activityType) &&
         _hasFreshStationaryDistanceEvidence(capturedAt ?? update.timestamp);
-    if (update.source == StepSensorSource.forestOak &&
-        !stationaryLock &&
-        update.motionIntervals.isNotEmpty) {
-      final elapsedUs = _stopwatch.elapsedMicroseconds;
-      var rejectedAnyInterval = false;
-      for (final interval in update.motionIntervals) {
-        if (!interval.end.isAfter(capturedAt ?? update.timestamp) &&
-            !interval.end.isAfter(receipt)) {
-          _motionAccounting.addOakInterval(
-            interval,
-            receipt,
-            elapsedActiveUs: elapsedUs,
-          );
-        } else {
-          rejectedAnyInterval = true;
-        }
-      }
-      if (rawDelta > 0 && rejectedAnyInterval) {
-        _motionAccounting.markUnsupportedAggregateSteps();
-      }
-      movingTime = math.min(
-        _motionAccounting.movingSeconds,
-        _stopwatch.elapsed.inSeconds,
-      );
-    } else if (update.source == StepSensorSource.forestOak &&
-        !stationaryLock &&
-        rawDelta > 0 &&
-        update.motionIntervals.isEmpty) {
-      _motionAccounting.markUnsupportedAggregateSteps();
-    }
     if (rawDelta > 0) {
       _recordingCoordinator.bufferRawStepInterval(
         rawDelta,
@@ -2227,7 +2234,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       );
     }
     final motionStart = _lastMotionCapture;
-    if (capturedAt != null && !capturedAt.isAfter(receipt)) {
+    if (capturedAt != null &&
+        !capturedAt.isAfter(receipt) &&
+        (motionStart == null || capturedAt.isAfter(motionStart))) {
       _lastMotionCapture = capturedAt;
     }
     final limits = KinematicLimits.forActivity(state.activityType);
@@ -2258,6 +2267,41 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           capturedAt != null &&
           _hasGpsMotionSupport(motionStart, capturedAt),
     );
+    var movingTime = state.movingTimeSeconds;
+    if ((_stepMotionGate.experimentalPolicy != null ||
+            motionResult.decision == MotionDecision.accepted) &&
+        update.source == StepSensorSource.forestOak &&
+        !stationaryLock &&
+        update.motionIntervals.isNotEmpty) {
+      final elapsedUs = _stopwatch.elapsedMicroseconds;
+      var rejectedAnyInterval = false;
+      for (final interval in update.motionIntervals) {
+        if (!interval.end.isAfter(capturedAt ?? update.timestamp) &&
+            !interval.end.isAfter(receipt)) {
+          _motionAccounting.addOakInterval(
+            interval,
+            receipt,
+            elapsedActiveUs: elapsedUs,
+          );
+        } else {
+          rejectedAnyInterval = true;
+        }
+      }
+      if (rawDelta > 0 && rejectedAnyInterval) {
+        _motionAccounting.markUnsupportedAggregateSteps();
+      }
+      movingTime = math.min(
+        _motionAccounting.movingSeconds,
+        _stopwatch.elapsed.inSeconds,
+      );
+    } else if ((_stepMotionGate.experimentalPolicy != null ||
+            motionResult.decision == MotionDecision.accepted) &&
+        update.source == StepSensorSource.forestOak &&
+        !stationaryLock &&
+        rawDelta > 0 &&
+        update.motionIntervals.isEmpty) {
+      _motionAccounting.markUnsupportedAggregateSteps();
+    }
     if (_stepMotionGate.experimentalPolicy != null) {
       _onExperimentalNativeUpdate(update, motionResult);
       return;
@@ -2270,6 +2314,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           offered: DistanceSource.motion,
         );
       }
+      state = state.copyWith(currentCadenceSpm: 0, avgCadenceSpm: 0);
+      return;
+    }
+    if (motionResult.decision == MotionDecision.uncertain) {
+      _nativeDistanceAuthority.reset();
       state = state.copyWith(currentCadenceSpm: 0, avgCadenceSpm: 0);
       return;
     }
@@ -2749,6 +2798,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final captureReceipt = _clock.now();
     final ledger = _distanceLedger;
     final origin = state.startedAt;
+    DateTime? admittedEnergyStart;
+    int? admittedEnergyGeneration;
+    var admittedEnergySupported = false;
+    var admittedEnergyContinuous = false;
     if (ledger != null && origin != null) {
       final previousCapture = _lastAcceptedPositionTime;
       // A recovery fix only anchors the next GPS-owned interval.
@@ -2759,6 +2812,13 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           motionAvailable: false,
         );
       }
+      final energySupported =
+          distanceDelta == 0 ||
+          precedingStationaryFix == null ||
+          !precedingStationaryFix.isAfter(
+            previousCapture ?? position.timestamp,
+          );
+      final energyContinuous = _rawSignalContinuity.pendingGapDurationSec == 0;
       final credited =
           !shouldBreakRouteForDisplay &&
           gpsGapDurationSec == 0 &&
@@ -2772,14 +2832,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             endUs: position.timestamp.difference(origin).inMicroseconds,
             meters: distanceDelta,
             accuracyMeters: position.accuracy,
-            continuousCapture: _rawSignalContinuity.pendingGapDurationSec == 0,
+            continuousCapture: energyContinuous,
             // A frozen accepted anchor may predate intervening zero-speed
             // fixes. Preserve the measured displacement, but never use that
             // entire interval as continuous positive locomotion evidence.
-            supported:
-                distanceDelta == 0 ||
-                precedingStationaryFix == null ||
-                !precedingStationaryFix.isAfter(previousCapture),
+            supported: energySupported,
             measuredSpeedMs:
                 position.speedAccuracy.isFinite &&
                     position.speedAccuracy > 0 &&
@@ -2793,6 +2850,13 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
                 : null,
             receivedAtUs: captureReceipt.difference(origin).inMicroseconds,
           );
+      if (credited) {
+        admittedEnergyStart = previousCapture;
+        admittedEnergyGeneration = ledger.generation;
+        admittedEnergySupported = energySupported;
+        admittedEnergyContinuous = energyContinuous;
+        _refreshDefaultMotion();
+      }
       if (!credited) {
         distanceDelta = 0;
         // A rejected capture span must also break the stored display geometry.
@@ -2819,12 +2883,27 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       position.timestamp,
       captureReceipt,
       elapsedActiveUs: activeUs,
+      energyClockRunning:
+          state.status == RecordingState.active && _stopwatch.isRunning,
       distanceMeters: distanceDelta,
       canSupportMotion:
           !shouldBreakRouteForDisplay &&
           gpsGapDurationSec == 0 &&
           _isMoving(candidateSpeedKmh, state.activityType),
     );
+    if (admittedEnergyStart != null && admittedEnergyGeneration != null) {
+      _motionAccounting.recordAdmittedGpsEnergyEdge(
+        start: admittedEnergyStart,
+        end: position.timestamp,
+        receivedAt: captureReceipt,
+        elapsedActiveUs: activeUs,
+        meters: distanceDelta,
+        ledgerGeneration: admittedEnergyGeneration,
+        supported: admittedEnergySupported,
+        continuousCapture: admittedEnergyContinuous,
+        active: state.status == RecordingState.active && _stopwatch.isRunning,
+      );
+    }
     final newDistanceM =
         ledger?.distanceMeters ?? (state.distanceMeters + distanceDelta);
     final newCalories = _computeCalories(
@@ -2864,6 +2943,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         position.timestamp,
         _clock.now(),
         elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+        energyClockRunning:
+            state.status == RecordingState.active && _stopwatch.isRunning,
       );
     }
 
@@ -2990,8 +3071,19 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   void _startTicker() {
     _uiTicker?.cancel();
-    _uiTicker = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
+    final timerGeneration = ++_gpsTimerGeneration;
+    if (state.status == RecordingState.active && _stopwatch.isRunning) {
+      _motionAccounting.observeGpsTimerEvent(
+        _clock.now(),
+        elapsedActiveUs: _stopwatch.elapsedMicroseconds,
+        generation: timerGeneration,
+        ordinal: 0,
+        positive: false,
+        running: true,
+      );
+    }
+    _uiTicker = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || timerGeneration != _gpsTimerGeneration) return;
       _refreshExperimentalMotion();
       final elapsedSec = _stopwatch.elapsed.inSeconds;
       var liveSpeedKmh = state.speedKmh;
@@ -3042,6 +3134,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
       final elapsedUs = _stopwatch.elapsedMicroseconds;
       _motionAccounting.observeWallClock(tickNow, elapsedActiveUs: elapsedUs);
+      _motionAccounting.observeGpsTimerEvent(
+        tickNow,
+        elapsedActiveUs: elapsedUs,
+        generation: timerGeneration,
+        ordinal: timer.tick,
+        positive: _isMoving(liveSpeedKmh, state.activityType),
+        running: state.status == RecordingState.active && _stopwatch.isRunning,
+      );
       if (_isMoving(liveSpeedKmh, state.activityType)) {
         if (state.recordingSource == 'gps') {
           _motionAccounting.addGpsMovementTick(

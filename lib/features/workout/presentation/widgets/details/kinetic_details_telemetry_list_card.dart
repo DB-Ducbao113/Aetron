@@ -193,6 +193,7 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
         );
     final String caloriesFormatted;
     if (isMalformed ||
+        workout.displayCaloriesKcal == null ||
         !workout.caloriesKcal.isFinite ||
         workout.caloriesKcal < 0) {
       caloriesFormatted = '--';

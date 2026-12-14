@@ -150,6 +150,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
       storedDurationSec: durationSeconds,
       storedMovingTimeSec: movingTimeSeconds,
       activityType: activityType,
+      canonicalDistanceKm: distanceKm,
     );
 
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);

@@ -14,14 +14,30 @@ class _ActiveLaneEpoch {
   final int activeStartUs;
   final positiveGpsTicks = <MicrosecondInterval>[];
   final gpsEdges = <MicrosecondInterval>[];
+  final energyEdges =
+      <({MicrosecondInterval interval, double meters, int ledgerGeneration})>[];
+  final timerEvents =
+      <({int activeUs, int generation, int ordinal, bool positive})>[];
   final gpsDistanceEdges =
-      <({MicrosecondInterval interval, double distanceMeters})>[];
+      <
+        ({
+          MicrosecondInterval interval,
+          double distanceMeters,
+          bool activeClock,
+        })
+      >[];
+  bool energyEventsInvalid = false;
   StepSensorSource stepSource = StepSensorSource.unknown;
   DateTime? wallEnd;
   int? activeEndUs;
 }
 
-typedef _GpsAnchor = ({DateTime capture, int activeUs, _ActiveLaneEpoch epoch});
+typedef _GpsAnchor = ({
+  DateTime capture,
+  int activeUs,
+  _ActiveLaneEpoch epoch,
+  bool activeClock,
+});
 
 /// Immutable support and accepted-distance evidence on one active timeline.
 class MotionCoverageSnapshot {
@@ -36,6 +52,7 @@ class MotionCoverageSnapshot {
     required this.hasUnsupportedAggregateSteps,
     this.ownedGpsDistanceMeters,
     this.partialGpsEnergySupport,
+    this.captureGpsEnergySupport,
   }) : movingIntervalsUs = List.unmodifiable(movingIntervalsUs),
        stationaryIntervalsUs = List.unmodifiable(stationaryIntervalsUs),
        movingIntervalsBySource = UnmodifiableMapView({
@@ -59,6 +76,14 @@ class MotionCoverageSnapshot {
   /// Positive, exclusively owned GPS edges whose entire duration is backed by
   /// recorded moving ticks. No distance is apportioned across unsupported time.
   final ({double distanceMeters, int movingMs})? partialGpsEnergySupport;
+
+  final ({
+    double distanceMeters,
+    int movingMs,
+    int captureDurationUs,
+    int selectedEdgeCount,
+  })?
+  captureGpsEnergySupport;
 
   QuantizedCoveragePartition partition() =>
       MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
@@ -378,8 +403,9 @@ class WorkoutMotionAccounting {
   _GpsAnchor? _mapGpsLikeCapture(
     DateTime capture,
     DateTime receivedAt,
-    int elapsedActiveUs,
-  ) {
+    int elapsedActiveUs, {
+    bool activeClock = false,
+  }) {
     final epoch = _epoch;
     if (epoch == null ||
         capture.isBefore(epoch.wallStart) ||
@@ -399,7 +425,12 @@ class WorkoutMotionAccounting {
             ))) {
       return null;
     }
-    return (capture: capture, activeUs: activeUs, epoch: epoch);
+    return (
+      capture: capture,
+      activeUs: activeUs,
+      epoch: epoch,
+      activeClock: activeClock,
+    );
   }
 
   void recordGpsAnchor(
@@ -408,11 +439,17 @@ class WorkoutMotionAccounting {
     required int elapsedActiveUs,
     double distanceMeters = 0,
     bool canSupportMotion = false,
+    bool energyClockRunning = false,
   }) {
     observeWallClock(receivedAt, elapsedActiveUs: elapsedActiveUs);
     final previous = _gpsAnchor;
     final next = lane == 'gps'
-        ? _mapGpsLikeCapture(capture, receivedAt, elapsedActiveUs)
+        ? _mapGpsLikeCapture(
+            capture,
+            receivedAt,
+            elapsedActiveUs,
+            activeClock: energyClockRunning,
+          )
         : null;
     _gpsAnchor = next;
     if (distanceMeters <= 0) return;
@@ -435,9 +472,100 @@ class WorkoutMotionAccounting {
     next.epoch.gpsDistanceEdges.add((
       interval: interval,
       distanceMeters: distanceMeters,
+      activeClock: previous.activeClock && next.activeClock,
     ));
     _gpsEdgeDurationUs += interval.lengthUs;
     _addIntersections(interval, next.epoch.positiveGpsTicks, _gpsMoving);
+  }
+
+  /// Records actual timer callbacks without extending the tick-derived partition.
+  void observeGpsTimerEvent(
+    DateTime now, {
+    required int elapsedActiveUs,
+    required int generation,
+    required int ordinal,
+    required bool positive,
+    required bool running,
+  }) {
+    observeWallClock(now, elapsedActiveUs: elapsedActiveUs);
+    final epoch = _epoch;
+    if (epoch == null || epoch.lane != 'gps') return;
+    if (!running || elapsedActiveUs < epoch.activeStartUs) {
+      epoch.energyEventsInvalid = true;
+      return;
+    }
+    final events = epoch.timerEvents;
+    if (events.isNotEmpty &&
+        (elapsedActiveUs <= events.last.activeUs ||
+            (generation == events.last.generation &&
+                ordinal <= events.last.ordinal))) {
+      // Invalid event ordering makes this epoch ambiguous for energy.
+      epoch.energyEventsInvalid = true;
+      return;
+    }
+    events.add((
+      activeUs: elapsedActiveUs,
+      generation: generation,
+      ordinal: ordinal,
+      positive: positive,
+    ));
+  }
+
+  /// Record exactly the already accepted ledger offer, never a new credit.
+  void recordAdmittedGpsEnergyEdge({
+    required DateTime start,
+    required DateTime end,
+    required DateTime receivedAt,
+    required int elapsedActiveUs,
+    required double meters,
+    required int ledgerGeneration,
+    required bool supported,
+    required bool continuousCapture,
+    required bool active,
+  }) {
+    final epoch = _epoch;
+    if (!active ||
+        !supported ||
+        !continuousCapture ||
+        !meters.isFinite ||
+        meters <= 0 ||
+        epoch == null ||
+        epoch.lane != 'gps' ||
+        !end.isAfter(start) ||
+        end.isAfter(receivedAt)) {
+      return;
+    }
+    final a = _mapGpsLikeCapture(start, receivedAt, elapsedActiveUs);
+    final b = _mapGpsLikeCapture(end, receivedAt, elapsedActiveUs);
+    if (a == null ||
+        b == null ||
+        a.epoch != epoch ||
+        b.epoch != epoch ||
+        b.activeUs <= a.activeUs ||
+        epoch.gpsDistanceEdges.isEmpty) {
+      return;
+    }
+    final existing = epoch.gpsDistanceEdges.last;
+    if (existing.interval.startUs != a.activeUs ||
+        existing.interval.endUs != b.activeUs ||
+        existing.distanceMeters != meters ||
+        !existing.activeClock) {
+      return;
+    }
+    if (epoch.energyEdges.isNotEmpty &&
+        a.activeUs < epoch.energyEdges.last.interval.endUs) {
+      return;
+    }
+    if (epoch.energyEdges.isNotEmpty &&
+        epoch.energyEdges.last.ledgerGeneration != ledgerGeneration) {
+      epoch.energyEventsInvalid = true;
+      return;
+    }
+    epoch.energyEdges.add((
+      interval: existing.interval,
+      meters: meters,
+      ledgerGeneration: ledgerGeneration,
+    ));
   }
 
   void addGpsMovementTick(DateTime now, {required int elapsedActiveUs}) {
@@ -593,6 +721,80 @@ class WorkoutMotionAccounting {
         supportedDistance > 0 && supportedTimeUs >= 1000
         ? (distanceMeters: supportedDistance, movingMs: supportedTimeUs ~/ 1000)
         : null;
+    final budgetMs = MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
+      elapsedActiveUs: math.max(0, elapsedActiveUs),
+      manualPausedUs: math.max(0, manualPausedUs),
+      movingIntervalsUs: moving,
+      stationaryIntervalsUs: _stationary,
+    ).supportedMovingMs;
+    var selectedUs = 0;
+    var selectedMeters = 0.0;
+    var selectedCount = 0;
+    if (!_wallClockReversalObserved && oak.isEmpty) {
+      for (final epoch in _epochs) {
+        if (epoch.energyEventsInvalid) continue;
+        final events = epoch.timerEvents;
+        var before = -1;
+        var stationaryIndex = 0;
+        for (final edge in epoch.energyEdges) {
+          final span = edge.interval;
+          while (stationaryIndex < _stationary.length &&
+              _stationary[stationaryIndex].endUs <= span.startUs) {
+            stationaryIndex++;
+          }
+          if (stationaryIndex < _stationary.length &&
+              _stationary[stationaryIndex].startUs < span.endUs) {
+            continue;
+          }
+          while (before + 1 < events.length &&
+              events[before + 1].activeUs < span.startUs) {
+            before++;
+          }
+          if (before < 0) continue;
+          var after = before + 1;
+          var hasPositive = false;
+          var valid = true;
+          while (after < events.length &&
+              events[after].activeUs <= span.endUs) {
+            final event = events[after];
+            if (event.activeUs == span.startUs ||
+                event.activeUs == span.endUs ||
+                !event.positive ||
+                event.generation != events[after - 1].generation ||
+                event.ordinal != events[after - 1].ordinal + 1) {
+              valid = false;
+            }
+            if (event.positive &&
+                event.activeUs > span.startUs &&
+                event.activeUs < span.endUs) {
+              hasPositive = true;
+            }
+            after++;
+          }
+          if (after >= events.length ||
+              events[after].generation != events[after - 1].generation ||
+              events[after].ordinal != events[after - 1].ordinal + 1) {
+            valid = false;
+          }
+          if (!valid ||
+              !hasPositive ||
+              selectedUs + span.lengthUs > budgetMs * 1000) {
+            continue;
+          }
+          selectedUs += span.lengthUs;
+          selectedMeters += edge.meters;
+          selectedCount++;
+        }
+      }
+    }
+    final captureEnergy = selectedUs >= 1000 && selectedMeters > 0
+        ? (
+            distanceMeters: selectedMeters,
+            movingMs: selectedUs ~/ 1000,
+            captureDurationUs: selectedUs,
+            selectedEdgeCount: selectedCount,
+          )
+        : null;
     return MotionCoverageSnapshot(
       elapsedActiveUs: math.max(0, elapsedActiveUs),
       manualPausedUs: math.max(0, manualPausedUs),
@@ -603,6 +805,7 @@ class WorkoutMotionAccounting {
       hasUnsupportedAggregateSteps: _hasUnsupportedAggregateSteps,
       ownedGpsDistanceMeters: ownedGpsDistance,
       partialGpsEnergySupport: partialEnergySupport,
+      captureGpsEnergySupport: captureEnergy,
     );
   }
 

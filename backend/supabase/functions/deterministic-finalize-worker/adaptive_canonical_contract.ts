@@ -276,6 +276,44 @@ export function validateAdaptiveCanonical(
     equal(claim[key], value);
     equal(workout[key], value);
   }
+  // Capture-edge estimates disclose an aggregate budget, not proof of motion.
+  // Legacy archives with neither discriminator nor evidence retain their rules.
+  if (
+    audit.calorie_scope === "accepted_capture_edges_under_tick_budget_v1" ||
+    Object.hasOwn(audit, "calorie_evidence")
+  ) {
+    const evidence = row(audit.calorie_evidence);
+    const coverage = row(audit.coverage);
+    const metricAvailability = row(coverage.metric_availability);
+    const clock = row(coverage.clock_basis);
+    const durationUs = integer(evidence.capture_duration_us);
+    const count = integer(evidence.selected_edge_count);
+    const movingMs = integer(audit.calorie_supported_gps_moving_ms);
+    const supportedMs = integer(coverage.supported_moving_ms, activeMs);
+    const distance = amount(audit.calorie_supported_gps_distance_m);
+    const weight = amount(coverage.weight_kg_used, 500);
+    if (
+      audit.calorie_scope !== "accepted_capture_edges_under_tick_budget_v1" ||
+      evidence.version !== 1 ||
+      evidence.basis !==
+        "accepted_capture_edges_corroborated_by_positive_timer_events" ||
+      evidence.selection !==
+        "chronological_whole_edge_under_supported_moving_budget" ||
+      count === 0 || durationUs < 1000 || movingMs === 0 ||
+      Math.floor(durationUs / 1000) !== movingMs ||
+      durationUs > supportedMs * 1000 || distance === 0 ||
+      distance - meters > 5e-14 * Math.max(distance, meters) ||
+      metricAvailability.calories !== "partial_estimate" ||
+      s.calories_available !== true ||
+      coverage.energy_basis !== "gross_compendium_2024_1kcal_per_kg_h" ||
+      coverage.weight_provenance !== "user_profile" || weight === 0 ||
+      clock.capture_clock_mapping !== "compatible_utc_wall" ||
+      clock.wall_clock_reversal_observed !== false || nativeMeters !== 0 ||
+      !Array.isArray(coverage.moving_support_sources) ||
+      coverage.moving_support_sources.length !== 1 ||
+      coverage.moving_support_sources[0] !== "gps_accepted_edge_ticks"
+    ) invalid();
+  }
   return {
     snapshot: s,
     measurementVerification,
