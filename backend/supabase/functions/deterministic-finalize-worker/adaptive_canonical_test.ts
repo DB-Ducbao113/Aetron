@@ -283,3 +283,62 @@ Deno.test("measurement claims reject impossible maxima and contradictory support
   });
   assertThrows(() => run(fixture), Error, "ADAPTIVE_CANONICAL_INVALID");
 });
+
+Deno.test("guided walking sources are exclusive to Running and conserve mixed metres", () => {
+  const runSource = "android_rbds_height_cadence_running_development_estimate";
+  const find = (source: string) =>
+    fixtures.find((f: typeof fixtures[number]) =>
+      f.workout.client_research_result_json.audit.step_distance_source === source
+    );
+  for (const platform of ["android", "ios"]) {
+    const key = `${platform}_guided_walk_pratama_population_estimate`;
+    const sample = structuredClone(find(runSource));
+    const audit = sample.workout.client_research_result_json.audit;
+    const total = audit.step_distance_m;
+    audit.step_distance_source = "android_pratama_population_estimate";
+    audit.step_distance_sources_m = { android_pratama_population_estimate: total };
+    assertThrows(() => run(sample), Error, "ADAPTIVE_CANONICAL_INVALID");
+    audit.step_distance_source = key;
+    audit.step_distance_sources_m = { [key]: total };
+    assertEquals(run(sample).distanceKm, sample.expected_snapshot.distance_km);
+    audit.step_distance_source = "mixed_motion_estimates";
+    audit.step_distance_sources_m = {
+      [key]: total / 2,
+      [runSource]: total / 2,
+    };
+    assertEquals(run(sample).distanceKm, sample.expected_snapshot.distance_km);
+    audit.step_distance_sources_m[key] += 1;
+    assertThrows(() => run(sample), Error, "ADAPTIVE_CANONICAL_INVALID");
+
+    const wrongSport = structuredClone(
+      find("android_pratama_population_estimate"),
+    );
+    const invalid = wrongSport.workout.client_research_result_json.audit;
+    invalid.step_distance_sources_m = { [key]: invalid.step_distance_m };
+    invalid.step_distance_source = key;
+    assertThrows(() => run(wrongSport), Error, "ADAPTIVE_CANONICAL_INVALID");
+  }
+});
+
+Deno.test("zero step metres cannot carry a guided claim or malformed source map", () => {
+  for (const sport of ["walking", "running", "cycling"]) {
+    const fixture = fixtures.find((f: typeof fixtures[number]) =>
+      f.workout.activity_type.toLowerCase() === sport &&
+      f.workout.client_research_result_json.audit.step_distance_m === 0
+    );
+    const sample = structuredClone(fixture);
+    assertEquals(run(sample).distanceKm, sample.expected_snapshot.distance_km);
+    const audit = sample.workout.client_research_result_json.audit;
+    const guided = "ios_guided_walk_pratama_population_estimate";
+    audit.distance_authority_version = 2;
+    audit.step_distance_source = guided;
+    assertThrows(() => run(sample), Error, "ADAPTIVE_CANONICAL_INVALID");
+    for (const bad of [0, 10, -1, NaN, Infinity]) {
+      audit.step_distance_sources_m = { [guided]: bad };
+      assertThrows(() => run(sample), Error, "ADAPTIVE_CANONICAL_INVALID");
+    }
+    delete audit.step_distance_source;
+    audit.step_distance_sources_m = { unknown: -1 };
+    assertThrows(() => run(sample), Error, "ADAPTIVE_CANONICAL_INVALID");
+  }
+});

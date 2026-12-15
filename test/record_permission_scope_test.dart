@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/features/workout/presentation/screens/running_programs_screen.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
@@ -49,9 +52,14 @@ class _Locations extends LocationTrackingService {
 class _StartupProbe extends WorkoutSessionNotifier {
   _StartupProbe(super.ref);
   final starts = <String>[];
+  final programs = <StructuredRunningProgram?>[];
   @override
-  void startWorkout(String activityType, {Position? startupGpsLock}) {
+  void startWorkout(String activityType, {
+    Position? startupGpsLock,
+    StructuredRunningProgram? guidedProgram,
+  }) {
     starts.add(activityType);
+    programs.add(guidedProgram);
   }
 
   void reportOptionalMotionFailure(String error) {
@@ -335,5 +343,66 @@ void main() {
         },
       );
     }
+  }
+  for (final mode in ['gps', 'steps', 'gps-failure']) {
+    testWidgets('guided program reaches actual $mode Start caller', (
+      tester,
+    ) async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(permissions, (call) async => 1);
+      final program = RunningProgramsScreen.programs.first;
+      final location = _Locations(
+        permissionGate: () async {
+          if (mode == 'gps-failure') throw Exception('gps_startup_lock_failed');
+        },
+      );
+      late _StartupProbe probe;
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      try {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentUserIdProvider.overrideWith((_) => null),
+              appLanguageProvider.overrideWith((_) => _English()),
+              locationTrackingServiceProvider.overrideWithValue(location),
+              workoutRecordingCoordinatorProvider.overrideWithValue(
+                _Coordinator(),
+              ),
+              workoutSessionProvider.overrideWith(
+                (ref) => probe = _StartupProbe(ref),
+              ),
+            ],
+            child: MaterialApp(
+              theme: KineticTheme.darkTheme.copyWith(
+                platform: TargetPlatform.android,
+              ),
+              home: RecordScreen(
+                activityType: 'Running',
+                requireGps: mode != 'steps',
+                guidedProgram: program,
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+        if (mode == 'gps-failure') {
+          await tester.pump(const Duration(milliseconds: 400));
+          await tester.tap(find.text('Start with Steps'));
+          await tester.pump();
+        } else {
+          await tester.pump(const Duration(seconds: 4));
+        }
+        expect(probe.starts, ['Running']);
+        expect(probe.programs.single, same(program));
+      } finally {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pump();
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        messenger.setMockMethodCallHandler(permissions, null);
+      }
+    });
   }
 }

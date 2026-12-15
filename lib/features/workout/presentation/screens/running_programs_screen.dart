@@ -64,6 +64,7 @@ class RunningProgramsScreen extends ConsumerStatefulWidget {
           titleVi: 'Khởi động đi bộ',
           durationSeconds: 300,
           phaseType: ProgramPhaseType.warmup,
+          isWalking: true,
           targetPaceMinSecKm: 600, // 10:00/km
           targetPaceMaxSecKm: 720, // 12:00/km
           targetPaceDisplay: '10:00 - 12:00 min/km',
@@ -107,6 +108,7 @@ class RunningProgramsScreen extends ConsumerStatefulWidget {
           titleVi: 'Thả lỏng & giãn cơ',
           durationSeconds: 300,
           phaseType: ProgramPhaseType.cooldown,
+          isWalking: true,
           targetPaceMinSecKm: 600,
           targetPaceMaxSecKm: 780,
           targetPaceDisplay: '10:00 - 13:00 min/km',
@@ -174,6 +176,7 @@ class RunningProgramsScreen extends ConsumerStatefulWidget {
           titleVi: 'Đi bộ thả lỏng',
           durationSeconds: 180,
           phaseType: ProgramPhaseType.cooldown,
+          isWalking: true,
           targetPaceMinSecKm: 600,
           targetPaceMaxSecKm: 720,
           targetPaceDisplay: '10:00 - 12:00 min/km',

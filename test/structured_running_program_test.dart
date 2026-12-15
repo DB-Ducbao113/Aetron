@@ -6,7 +6,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('all 38 plan blocks carry walk intent including three extra walks', () {
+    final steps = RunningProgramsScreen.programs.expand((p) => p.steps).toList();
+    expect(steps, hasLength(38));
+    expect(steps.where((s) => s.isWalking), hasLength(17));
+    for (final step in steps) {
+      expect(step.isWalking, step.phaseType == ProgramPhaseType.walk ||
+          {'c25k_warmup', 'c25k_cooldown', 'easy_cooldown'}.contains(step.id),
+          reason: step.id);
+    }
+  });
   group('StructuredRunningProgram Tests', () {
+    for (final lang in [AppLanguage.en, AppLanguage.vi]) {
+      testWidgets('walking feedback fits a phone and Skip works in $lang', (tester) async {
+        var skips = 0;
+        final vi = lang == AppLanguage.vi;
+        for (final pace in [0.0, 660.0]) {
+          await tester.pumpWidget(MaterialApp(
+            home: Scaffold(
+              body: SizedBox(
+                width: 358,
+                child: GuidedProgramHud(
+                  program: RunningProgramsScreen.programs.first,
+                  currentStepIndex: 2,
+                  stepRemainingSeconds: 80,
+                  stepElapsedSeconds: 10,
+                  currentPaceMinSecKm: pace,
+                  currentLang: lang,
+                  onSkipStep: () => skips++,
+                ),
+              ),
+            ),
+          ));
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.text(vi ? 'Bỏ qua' : 'Skip'));
+        }
+        expect(skips, 2);
+      });
+    }
+
     test('All programs have valid structured intervals and total duration > 0', () {
       final programs = RunningProgramsScreen.programs;
       expect(programs.length, 4);

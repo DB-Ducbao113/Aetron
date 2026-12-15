@@ -87,7 +87,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
   int _guidedStepIndex = 0;
   int _stepElapsedSeconds = 0;
-  int _lastHandledDuration = 0;
   bool _isGuidedProgramCompleted = false;
 
   WorkoutLapSplit? _activeToastSplit;
@@ -263,7 +262,11 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         attempt != _startupAttemptId) {
       return;
     }
-    notifier.startWorkout(widget.activityType, startupGpsLock: startupGpsLock);
+    notifier.startWorkout(
+      widget.activityType,
+      startupGpsLock: startupGpsLock,
+      guidedProgram: widget.guidedProgram,
+    );
   }
 
   void _skipCountdown() {
@@ -417,7 +420,11 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
             _hasStartedWorkout = true;
             ref
                 .read(workoutSessionProvider.notifier)
-                .startWorkout(widget.activityType, startupGpsLock: null);
+                .startWorkout(
+                  widget.activityType,
+                  startupGpsLock: null,
+                  guidedProgram: widget.guidedProgram,
+                );
           },
           child: Text(
             isVi ? 'Tập bằng bước chân' : 'Start with Steps',
@@ -562,8 +569,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   ) {
     final colors = context.kinetic;
     final isVi = currentLang == AppLanguage.vi;
-    final programTitle = widget.guidedProgram != null
-        ? AppTranslations.get(widget.guidedProgram!.titleKey, currentLang)
+    final program = ref.read(workoutSessionProvider.notifier)
+        .guidedRunSnapshot?.program;
+    final programTitle = program != null
+        ? AppTranslations.get(program.titleKey, currentLang)
         : "";
 
     showModalBottomSheet<void>(
@@ -755,8 +764,29 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ? user!.email!.substring(0, 1).toUpperCase()
         : 'A';
 
+    final guidance = ref.read(workoutSessionProvider.notifier).guidedRunSnapshot;
+    if (guidance != null) {
+      final wasCompleted = _isGuidedProgramCompleted;
+      final previousIndex = _guidedStepIndex;
+      _isGuidedProgramCompleted = guidance.completed;
+      _guidedStepIndex = guidance.completed
+          ? (guidance.program.steps.isEmpty ? 0 : guidance.program.steps.length - 1)
+          : guidance.index;
+      _stepElapsedSeconds = guidance.elapsedSeconds;
+      if (!wasCompleted && guidance.completed) {
+        HapticFeedback.vibrate();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _showProgramCompletedModal(context, currentLang);
+        });
+      } else if (previousIndex != _guidedStepIndex) {
+        HapticFeedback.heavyImpact();
+      }
+    }
+
+    final guidedProgram = guidance?.program ??
+        (!_hasStartedWorkout ? widget.guidedProgram : null);
     final hasGuidedProgram =
-        widget.guidedProgram != null && !_isGuidedProgramCompleted;
+        guidedProgram != null && !_isGuidedProgramCompleted;
     final hasTargetHud =
         widget.workoutTarget != null &&
         widget.workoutTarget!.type != WorkoutTargetType.none;
@@ -766,40 +796,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         : hasTargetHud
         ? (MediaQuery.of(context).padding.top + 130.0)
         : (MediaQuery.of(context).padding.top + 72.0);
-
-    // Guided Running Program Step Progression
-    final program = widget.guidedProgram;
-    if (program != null &&
-        !_isGuidedProgramCompleted &&
-        state.status == RecordingState.active &&
-        !_isPreparingWorkout) {
-      if (state.durationSeconds > _lastHandledDuration) {
-        final diff = state.durationSeconds - _lastHandledDuration;
-        _lastHandledDuration = state.durationSeconds;
-        _stepElapsedSeconds += diff;
-
-        while (_guidedStepIndex < program.steps.length &&
-            _stepElapsedSeconds >=
-                program.steps[_guidedStepIndex].durationSeconds) {
-          final stepDur = program.steps[_guidedStepIndex].durationSeconds;
-          if (_guidedStepIndex < program.steps.length - 1) {
-            _stepElapsedSeconds -= stepDur;
-            _guidedStepIndex++;
-            HapticFeedback.heavyImpact();
-          } else {
-            _stepElapsedSeconds = stepDur;
-            _isGuidedProgramCompleted = true;
-            HapticFeedback.vibrate();
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _showProgramCompletedModal(context, currentLang);
-            });
-            break;
-          }
-        }
-      }
-    } else if (state.durationSeconds > _lastHandledDuration) {
-      _lastHandledDuration = state.durationSeconds;
-    }
 
     final shouldShowGpsRoute =
         state.routePoints.length >= 2 || state.trackingMode != kIndoorMode;
@@ -952,14 +948,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                               activityType: widget.activityType,
                               useMetricUnits: useMetricUnits,
                               isLargeMetricsMode: _isLargeMetricsMode,
-                              guidedProgram: widget.guidedProgram,
+                              guidedProgram: guidedProgram,
                               guidedStepIndex: _guidedStepIndex,
                               stepRemainingSeconds:
-                                  (widget.guidedProgram != null &&
+                                  (guidedProgram != null &&
                                       _guidedStepIndex <
-                                          widget.guidedProgram!.steps.length)
-                                  ? (widget
-                                                .guidedProgram!
+                                          guidedProgram.steps.length)
+                                  ? (guidedProgram
                                                 .steps[_guidedStepIndex]
                                                 .durationSeconds -
                                             _stepElapsedSeconds)
@@ -1029,16 +1024,15 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                       }
 
                       // 2. Guided Program Coach HUD
-                      if (widget.guidedProgram != null &&
+                      if (guidedProgram != null &&
                           !_isGuidedProgramCompleted) {
                         return GuidedProgramHud(
-                          program: widget.guidedProgram!,
+                          program: guidedProgram,
                           currentStepIndex: _guidedStepIndex,
                           stepRemainingSeconds:
                               (_guidedStepIndex <
-                                  widget.guidedProgram!.steps.length)
-                              ? (widget
-                                            .guidedProgram!
+                                  guidedProgram.steps.length)
+                              ? (guidedProgram
                                             .steps[_guidedStepIndex]
                                             .durationSeconds -
                                         _stepElapsedSeconds)
@@ -1051,19 +1045,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                           currentLang: currentLang,
                           onSkipStep: () {
                             HapticFeedback.lightImpact();
-                            setState(() {
-                              if (_guidedStepIndex <
-                                  widget.guidedProgram!.steps.length - 1) {
-                                _guidedStepIndex++;
-                                _stepElapsedSeconds = 0;
-                              } else {
-                                _isGuidedProgramCompleted = true;
-                                _showProgramCompletedModal(
-                                  context,
-                                  currentLang,
-                                );
-                              }
-                            });
+                            ref.read(workoutSessionProvider.notifier)
+                                .skipGuidedRunStep();
                           },
                         );
                       }

@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/guided_run_progress.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/field_trial_journal.dart';
@@ -227,6 +229,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _applyIndoorNativeDistance(
         credit.meters,
         usedNativeDistance: credit.nativeDistance,
+        sourceKey: credit.sourceKey,
       );
     }
   }
@@ -305,6 +308,74 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     activityType: 'running',
   );
   bool _hasNativeDistanceSupport = false;
+  GuidedRunProgress? _guidedRun;
+
+  GuidedRunSnapshot? get guidedRunSnapshot {
+    _guidedRun?.advance(_stopwatch.elapsedMicroseconds);
+    return _guidedRun?.snapshot;
+  }
+
+  void skipGuidedRunStep() {
+    if (state.status != RecordingState.active &&
+        state.status != RecordingState.paused) {
+      return;
+    }
+    _guidedRun?.skip(_stopwatch.elapsedMicroseconds);
+    state = state.copyWith(elapsedActiveMs: _stopwatch.elapsedMilliseconds);
+  }
+
+  double? get _walkingStepMeters {
+    final height = _heightCm;
+    return height == null
+        ? null
+        : ResearchWalkingStepLength.pratamaMeters(
+            heightMeters: height / 100,
+            gender: _gender,
+          );
+  }
+
+  String get _stepEstimateSourceKey {
+    final platform = _stepSource == StepSensorSource.iosCoreMotion
+        ? 'ios'
+        : 'android';
+    return state.activityType.toLowerCase() == 'walking'
+        ? '${platform}_pratama_population_estimate'
+        : _personalRunningStepMeters != null
+        ? '${platform}_personally_calibrated_running_estimate'
+        : '${platform}_rbds_height_cadence_running_development_estimate';
+  }
+
+  StepDistanceEstimate? _estimateGuidedStepDistance(
+    DateTime start,
+    DateTime end,
+    int steps,
+  ) {
+    final progress = _guidedRun;
+    if (progress == null || steps < 0) return null;
+    final elapsed = _stopwatch.elapsedMicroseconds;
+    progress.advance(elapsed);
+    final interval = _motionAccounting.activeCaptureInterval(
+      start,
+      end,
+      _clock.now(),
+      elapsedActiveUs: elapsed,
+    );
+    if (interval == null) return null;
+    final walking = progress.walkingDuring(interval.startUs, interval.endUs);
+    if (walking == null) return null;
+    final stride = walking ? _walkingStepMeters : _pedestrianStepMeters;
+    if (stride == null || !stride.isFinite || stride <= 0) return null;
+    final platform = _stepSource == StepSensorSource.iosCoreMotion
+        ? 'ios'
+        : 'android';
+    return (
+      meters: steps * stride,
+      sourceKey: walking
+          ? '${platform}_guided_walk_pratama_population_estimate'
+          : _stepEstimateSourceKey,
+    );
+  }
+
   double? get _pedestrianStepMeters {
     if (state.activityType.toLowerCase() == 'walking') {
       final height = _heightCm;
@@ -342,7 +413,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   bool get _hasMotionDistance =>
       (_stepSource == StepSensorSource.iosCoreMotion ||
           _stepSource == StepSensorSource.androidStepCounter) &&
-      (_hasNativeDistanceSupport || _pedestrianStepMeters != null);
+      (_hasNativeDistanceSupport || _pedestrianStepMeters != null ||
+          (_guidedRun != null && _walkingStepMeters != null));
   MotionCoverageSnapshot? _frozenCoverageSnapshot;
   ({double kg, WeightProvenance provenance})? _frozenWeight;
   int _lastSessionSteps = 0;
@@ -492,7 +564,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       state.status != RecordingState.finished &&
       state.status != RecordingState.idle;
 
-  void startWorkout(String activityType, {Position? startupGpsLock}) {
+  void startWorkout(String activityType, {
+    Position? startupGpsLock,
+    StructuredRunningProgram? guidedProgram,
+  }) {
     if (state.status == RecordingState.active ||
         state.status == RecordingState.paused ||
         state.status == RecordingState.stopping ||
@@ -517,6 +592,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       recordingSource: _defaultRecordingSource(activityType),
     );
     _resetRuntimeTrackingState();
+    if (activityType.toLowerCase() == 'running' && guidedProgram != null) {
+      _guidedRun = GuidedRunProgress(guidedProgram);
+    }
     _sourceArbiter = AdaptiveSourceArbiter(
       activityType: startPlan.activityType,
     );
@@ -1023,6 +1101,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     _allowOfflineReconstruction = false;
     _flushRouteBufferToState(force: true);
     _stopwatch.stop();
+    _guidedRun?.advance(_stopwatch.elapsedMicroseconds);
     _pauseStopwatch.start();
     _nativeDistanceAuthority.changeLane(null, _clock.now());
     _stepMotionGate.clearObservationWindow();
@@ -1142,6 +1221,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       _persistence.seal();
       if (_frozenStopState == null) {
         _stopwatch.stop();
+        _guidedRun?.advance(_stopwatch.elapsedMicroseconds);
         _pauseStopwatch.stop();
         _motionAccounting.clearStationaryAnchor();
         _checkpointTimer?.cancel();
@@ -1457,6 +1537,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   }
 
   void _resetRuntimeTrackingState() {
+    _guidedRun = null;
     _fieldTrial = null;
     _persistence = RecordingPersistence<WorkoutSessionFinalization>();
     _stopRequestedAt = null;
@@ -2427,6 +2508,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         active: true,
         receivedAt: distanceReceipt,
         metersPerStep: _pedestrianStepMeters,
+        stepSourceKey: _stepEstimateSourceKey,
+        estimateStepDistance:
+            _guidedRun == null ? null : _estimateGuidedStepDistance,
       );
       if (nativeDistanceMeters != null) {
         final ledger = _distanceLedger;
@@ -2486,6 +2570,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       active: true,
       receivedAt: _clock.now(),
       metersPerStep: _pedestrianStepMeters,
+      stepSourceKey: _stepEstimateSourceKey,
+      estimateStepDistance:
+          _guidedRun == null ? null : _estimateGuidedStepDistance,
     );
     final start = _nativeDistanceAuthority.acceptedStart;
     final ledger = _distanceLedger;
@@ -2601,20 +2688,13 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   void _applyIndoorNativeDistance(
     double nativeDistanceMeters, {
     bool? usedNativeDistance,
+    String? sourceKey,
   }) {
     _allowOfflineReconstruction = false;
     if (nativeDistanceMeters > 0) {
-      final platform = _stepSource == StepSensorSource.iosCoreMotion
-          ? 'ios'
-          : 'android';
-      final source =
-          (usedNativeDistance ?? _nativeDistanceAuthority.usedNativeDistance)
-          ? 'ios_core_motion_device_estimate'
-          : state.activityType.toLowerCase() == 'walking'
-          ? '${platform}_pratama_population_estimate'
-          : _personalRunningStepMeters != null
-          ? '${platform}_personally_calibrated_running_estimate'
-          : '${platform}_rbds_height_cadence_running_development_estimate';
+      final source = sourceKey ?? _nativeDistanceAuthority.distanceSourceKey ??
+          ((usedNativeDistance ?? _nativeDistanceAuthority.usedNativeDistance)
+              ? 'ios_core_motion_device_estimate' : _stepEstimateSourceKey);
       _motionDistanceSources.update(
         source,
         (m) => m + nativeDistanceMeters,

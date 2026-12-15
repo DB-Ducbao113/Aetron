@@ -111,6 +111,11 @@ class MotionCoverageSnapshot {
   }
 }
 
+typedef StepDistanceEstimate = ({double meters, String sourceKey});
+typedef StepDistanceEstimator = StepDistanceEstimate? Function(
+  DateTime start, DateTime end, int steps,
+);
+
 /// Accepts only whole native pedometer distance intervals owned by the
 /// walking/running step lane. A delta is cumulative between sensor captures,
 /// so the first capture after a source switch or pause is an anchor, not
@@ -124,6 +129,7 @@ class NativeStepDistanceAuthority {
   int? _previousSteps;
   StepSensorSource? _previousSource;
   bool usedNativeDistance = false;
+  String? distanceSourceKey;
   final _pendingDistances =
       Queue<
         ({
@@ -133,6 +139,7 @@ class NativeStepDistanceAuthority {
           double meters,
           int generation,
           bool nativeDistance,
+          String? sourceKey,
         })
       >();
   int get pendingDistanceCount => _pendingDistances.length;
@@ -163,13 +170,14 @@ class NativeStepDistanceAuthority {
       meters: meters,
       generation: generation,
       nativeDistance: usedNativeDistance,
+      sourceKey: distanceSourceKey,
     ));
     while (_pendingDistances.length > StepMotionGate.maxPendingIntervals) {
       _pendingDistances.removeFirst();
     }
   }
 
-  List<({DateTime capture, double meters, bool nativeDistance})>
+  List<({DateTime capture, double meters, bool nativeDistance, String? sourceKey})>
   drainValidated({
     required StepMotionGate gate,
     required AdaptiveDistanceLedger ledger,
@@ -177,7 +185,7 @@ class NativeStepDistanceAuthority {
     required DateTime receivedAt,
   }) {
     final credited =
-        <({DateTime capture, double meters, bool nativeDistance})>[];
+        <({DateTime capture, double meters, bool nativeDistance, String? sourceKey})>[];
     while (_pendingDistances.isNotEmpty) {
       final first = _pendingDistances.first;
       final status = gate.decisionAt(first.capture);
@@ -202,6 +210,7 @@ class NativeStepDistanceAuthority {
           capture: first.capture,
           meters: first.meters,
           nativeDistance: first.nativeDistance,
+          sourceKey: first.sourceKey,
         ));
       }
     }
@@ -239,9 +248,12 @@ class NativeStepDistanceAuthority {
     required bool active,
     required DateTime receivedAt,
     double? metersPerStep,
+    StepDistanceEstimator? estimateStepDistance,
+    String? stepSourceKey,
   }) {
     acceptedStart = null;
     usedNativeDistance = false;
+    distanceSourceKey = null;
     if (lane != _lane) changeLane(lane, receivedAt);
     final capture = update.capturedAt;
     final validActivity =
@@ -291,13 +303,26 @@ class NativeStepDistanceAuthority {
         delta >= 0) {
       acceptedStart = start;
       usedNativeDistance = true;
+      distanceSourceKey = 'ios_core_motion_device_estimate';
       return delta;
+    }
+    if (estimateStepDistance != null) {
+      final estimate = estimateStepDistance(
+        previous, capture, update.activeSessionSteps - previousSteps,
+      );
+      if (estimate == null || !estimate.meters.isFinite || estimate.meters < 0) {
+        return null;
+      }
+      acceptedStart = previous;
+      distanceSourceKey = estimate.sourceKey;
+      return estimate.meters;
     }
     if (metersPerStep != null &&
         metersPerStep.isFinite &&
         metersPerStep > 0 &&
         update.activeSessionSteps >= previousSteps) {
       acceptedStart = previous;
+      distanceSourceKey = stepSourceKey;
       return (update.activeSessionSteps - previousSteps) * metersPerStep;
     }
     return null;
@@ -431,6 +456,35 @@ class WorkoutMotionAccounting {
       epoch: epoch,
       activeClock: activeClock,
     );
+  }
+
+  /// Query only: custody and credit remain with the authority and ledger.
+  MicrosecondInterval? activeCaptureInterval(
+    DateTime start,
+    DateTime end,
+    DateTime receivedAt, {
+    required int elapsedActiveUs,
+  }) {
+    if (!end.isAfter(start) ||
+        _epochs.any(
+          (epoch) =>
+              epoch != _epoch &&
+              epoch.wallEnd != null &&
+              epoch.wallStart.isBefore(end) &&
+              epoch.wallEnd!.isAfter(start),
+        )) {
+      return null;
+    }
+    final a = _mapGpsLikeCapture(start, receivedAt, elapsedActiveUs);
+    final b = _mapGpsLikeCapture(end, receivedAt, elapsedActiveUs);
+    if (a == null ||
+        b == null ||
+        a.epoch != b.epoch ||
+        b.activeUs <= a.activeUs ||
+        b.activeUs - a.activeUs != end.difference(start).inMicroseconds) {
+      return null;
+    }
+    return MicrosecondInterval(startUs: a.activeUs, endUs: b.activeUs);
   }
 
   void recordGpsAnchor(

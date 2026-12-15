@@ -5,6 +5,7 @@ import { AdaptiveCanonicalInvalid } from "./adaptive_canonical_invalid.ts";
 type Row = Record<string, unknown>;
 export type AdaptiveCanonical = {
   snapshot: Row;
+  hasGuidedWalkEstimate: boolean;
   durationSec: number;
   movingTimeSec: number;
   distanceKm: number;
@@ -132,6 +133,12 @@ export function validateAdaptiveCanonical(
   equal(s.distance_km, meters / 1000);
   equal(audit.gps_live_distance_m, gpsMeters);
   equal(audit.step_distance_m, nativeMeters);
+  // Neither client declares an owner for metres it did not credit.
+  if (
+    nativeMeters === 0 &&
+    (Object.hasOwn(audit, "step_distance_source") ||
+      Object.hasOwn(audit, "step_distance_sources_m"))
+  ) invalid();
   if (nativeMeters > 0) {
     if (
       audit.distance_authority_version !== 1 &&
@@ -142,6 +149,7 @@ export function validateAdaptiveCanonical(
       audit.step_distance_source !== "ios_core_motion_device_estimate"
     ) invalid();
   }
+  let hasGuidedWalkEstimate = false;
   if (
     nativeMeters > 0 && (audit.distance_authority_version === 2 ||
       Object.hasOwn(audit, "step_distance_sources_m"))
@@ -151,6 +159,8 @@ export function validateAdaptiveCanonical(
     if (!names.length) invalid();
     let declaredMeters = 0;
     for (const name of names) {
+      const guidedWalk = name === "android_guided_walk_pratama_population_estimate" ||
+        name === "ios_guided_walk_pratama_population_estimate";
       if (
         name !== "ios_core_motion_device_estimate" &&
         !([
@@ -163,10 +173,13 @@ export function validateAdaptiveCanonical(
           "ios_rbds_height_cadence_running_development_estimate",
         ].includes(name) &&
           activity === "running") &&
+        !(guidedWalk && activity === "running") &&
         !(name === "android_personally_calibrated_running_estimate" &&
           activity === "running")
       ) invalid();
-      declaredMeters += amount(sources[name], 2000000);
+      const metres = amount(sources[name], 2000000);
+      if (guidedWalk && metres > 0) hasGuidedWalkEstimate = true;
+      declaredMeters += metres;
     }
     equal(declaredMeters, nativeMeters);
     if (
@@ -316,6 +329,7 @@ export function validateAdaptiveCanonical(
   }
   return {
     snapshot: s,
+    hasGuidedWalkEstimate,
     measurementVerification,
     durationSec,
     movingTimeSec,

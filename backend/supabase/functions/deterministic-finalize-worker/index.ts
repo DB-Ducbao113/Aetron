@@ -552,6 +552,7 @@ export function computeCanonicalMetrics(input: {
       claim,
       input.workout.duration_sec,
       input.workout.moving_time_sec,
+      adaptive.hasGuidedWalkEstimate,
     );
     if (coverage.status === "malformed") {
       throw new AdaptiveCanonicalInvalid();
@@ -1274,10 +1275,13 @@ function resolveClientCoverageMetadata(
   claim: unknown,
   durationSec?: number | null,
   movingTimeSec?: number | null,
+  allowNativePedometerGait = false,
 ): MeasurementCoverageResolution {
-  const top = extractMeasurementCoverage(claim);
+  // Only validated guided Running estimates opt into the newer motion tag.
+  const options = { allowNativePedometerGait };
+  const top = extractMeasurementCoverage(claim, options);
   const audit = objectRecord(objectRecord(claim)?.audit);
-  const nested = audit == null ? null : extractMeasurementCoverage(audit);
+  const nested = audit == null ? null : extractMeasurementCoverage(audit, options);
   const resolution = top.status === "legacy_absent" ? nested ?? top : top;
   if (resolution.status !== "valid") return resolution;
   if (
