@@ -454,26 +454,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                     ),
                   MarkerLayer(
                     markers: [
-                      if (widget.showRoute)
-                        for (final segment in displaySegments)
-                          if (segment.length == 1)
-                            Marker(
-                              point: segment.single,
-                              width: 12,
-                              height: 12,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: colors.accentFill.withValues(
-                                    alpha: 0.8,
-                                  ),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 2,
-                                  ),
-                                ),
-                              ),
-                            ),
                       if (widget.showRoute && displayRoute.isNotEmpty)
                         Marker(
                           point: displayRoute.first,
@@ -564,11 +544,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
     );
   }
 }
-
-const Distance _routeBridgeDistance = Distance(
-  roundResult: false,
-  calculator: Haversine(),
-);
 
 /// Shared live and saved route layer; map camera controls tessellation.
 class AetronRoutePolylineLayer extends StatefulWidget {
@@ -665,25 +640,16 @@ bool routePolylineMayBeVisible(LatLngBounds line, LatLngBounds viewport) {
       line.west <= viewport.east + lngMargin;
 }
 
-/// Builds Aetron's unified Glassline luminous route ribbon polylines for both
-/// live tracking and saved workout route previews.
-///
-/// Segment boundaries are kept regardless of gap length. A dashed stroke can
-/// indicate an inferred connection, but never becomes a measured route edge.
-///
-/// Solid Ribbon Layers:
-/// 1. Soft ambient sky-blue halo (stays anchored at every zoom up to 22)
-/// 2. Crisp frosted casing for legibility over satellite and street tiles
-/// 3. Directional Aetron brand gradient (`#1166DB` Cobalt -> `#2A85FF` -> `#93BFFF` Sky)
-/// 4. Subtle frost specular filament along the center ridge
+/// Solid display strokes are shared by live and saved maps.
 List<Polyline> buildAetronRoutePolylines({
   required List<List<LatLng>> segments,
   required AppMapType mapType,
   required bool isDark,
   double coreWidth = 5.0,
   bool lite = false,
-  double maxDashedBridgeMeters = 2000.0,
+  double maxBridgeMeters = 2000.0,
 }) {
+  if (!coreWidth.isFinite || coreWidth <= 0) coreWidth = 5.0;
   final useLightCasing = !isDark || mapType == AppMapType.satellite;
   final haloColor = isDark
       ? AetronLogoPaths.darkAccentColor.withValues(alpha: 0.24)
@@ -698,52 +664,12 @@ List<Polyline> buildAetronRoutePolylines({
   ];
   const stops = <double>[0.0, 0.55, 1.0];
 
-  // Segment boundaries encode missing evidence. Geographic proximity alone
-  // cannot make an unmeasured edge part of the observed route.
-  final visualSegments = segments.where((s) => s.isNotEmpty).toList();
-
   final polylines = <Polyline>[];
-
-  // Draw sleek Glassline dashed bridges across longer GPS blackout / tunnel gaps
-  // BEFORE solid segments so solid endpoints sit cleanly on top.
-  for (var i = 0; i < visualSegments.length - 1; i++) {
-    final prevEnd = visualSegments[i].last;
-    final nextStart = visualSegments[i + 1].first;
-    final gapM = _routeBridgeDistance.distance(prevEnd, nextStart);
-    if (gapM > 0.5 && gapM <= maxDashedBridgeMeters) {
-      final bridgePoints = <LatLng>[prevEnd, nextStart];
-      final dashedPattern = StrokePattern.dashed(
-        segments: const <double>[7, 7],
-      );
-      polylines.add(
-        Polyline(
-          points: bridgePoints,
-          strokeWidth: (coreWidth * 0.72) + 2.4,
-          color: casingColor.withValues(alpha: 0.75),
-          pattern: dashedPattern,
-          strokeCap: StrokeCap.round,
-          strokeJoin: StrokeJoin.round,
-        ),
-      );
-      polylines.add(
-        Polyline(
-          points: bridgePoints,
-          strokeWidth: coreWidth * 0.72,
-          color:
-              (isDark
-                      ? AetronLogoPaths.darkAccentColor
-                      : AetronLogoPaths.lightAccentColor)
-                  .withValues(alpha: 0.78),
-          pattern: dashedPattern,
-          strokeCap: StrokeCap.round,
-          strokeJoin: StrokeJoin.round,
-        ),
-      );
-    }
-  }
-
+  final visualSegments = continuousRouteLines(
+    segments,
+    maxBridgeMeters: maxBridgeMeters,
+  );
   for (final segment in visualSegments) {
-    if (segment.length < 2) continue;
     // Geometry is prepared by the caller exactly once. A second subdivision
     // here would progressively cut corners in live and historical views.
     final renderPoints = segment;

@@ -79,9 +79,8 @@ void main() {
     );
 
     test(
-      'buildAetronRoutePolylines distinguishes every inferred gap from measured edges',
+      'buildAetronRoutePolylines joins display gaps without changing measurement segments',
       () {
-        // Short gaps and singleton evidence remain separate; only dashed inferences.
         const segA = <LatLng>[
           LatLng(10.77690, 106.70090),
           LatLng(10.77696, 106.70095),
@@ -97,16 +96,12 @@ void main() {
           mapType: AppMapType.satellite,
           isDark: true,
         );
-        expect(seamless, hasLength(12));
-        expect(seamless.where((p) => p.pattern.segments != null), hasLength(4));
-        expect(
-          seamless
-              .where((p) => p.pattern.segments == null)
-              .every((p) => p.points.length == 2),
-          isTrue,
-        );
+        expect(seamless, hasLength(4));
+        for (final line in seamless) {
+          expect(line.pattern.segments, isNull);
+          expect(line.points, [...segA, ...orphan, ...segB]);
+        }
 
-        // 2. Long GPS blackout (~280m apart) -> 2 dashed bridge layers + 2x4 solid layers = 10 layers
         const farSeg = <LatLng>[
           LatLng(10.77950, 106.70115),
           LatLng(10.78010, 106.70140),
@@ -116,11 +111,11 @@ void main() {
           mapType: AppMapType.streets,
           isDark: false,
         );
-        expect(withBridge, hasLength(10));
-        expect(
-          withBridge.where((p) => p.pattern.segments != null),
-          hasLength(2),
-        );
+        expect(withBridge, hasLength(4));
+        for (final line in withBridge) {
+          expect(line.pattern.segments, isNull);
+          expect(line.points, [...segA, ...farSeg]);
+        }
       },
     );
 

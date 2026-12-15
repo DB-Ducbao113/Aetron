@@ -204,28 +204,16 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
                 ),
                 MarkerLayer(
                   markers: [
-                    for (final segment in displaySegments)
-                      if (segment.length == 1)
-                        Marker(
-                          point: segment.single,
-                          width: 12,
-                          height: 12,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: colors.accentFill.withValues(alpha: 0.8),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                          ),
-                        ),
-                    if (displayRoute.length > 1)
-                      Marker(
-                        point: displayRoute.first,
-                        width: 24,
-                        height: 24,
-                        alignment: Alignment.center,
-                        child: const _RouteAnchorOrb(isFinish: false),
+                    Marker(
+                      point: displayRoute.first,
+                      width: 24,
+                      height: 24,
+                      alignment: Alignment.center,
+                      child: const _RouteAnchorOrb(
+                        key: ValueKey('route-start'),
+                        isFinish: false,
                       ),
+                    ),
                     if (displayRoute.length > 1)
                       Marker(
                         point: displayRoute.last,
@@ -288,7 +276,7 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
 
 /// Minimalist Glassline start/finish route anchor aligned with Aetron's blue palette.
 class _RouteAnchorOrb extends StatelessWidget {
-  const _RouteAnchorOrb({required this.isFinish});
+  const _RouteAnchorOrb({super.key, required this.isFinish});
 
   final bool isFinish;
 

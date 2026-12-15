@@ -13,6 +13,7 @@ class KineticSummaryRouteRecap extends StatelessWidget {
   final List<List<LatLng>> routeSegments;
   final String activityType;
   final AppLanguage currentLang;
+  final bool showMapTiles;
 
   const KineticSummaryRouteRecap({
     super.key,
@@ -20,6 +21,7 @@ class KineticSummaryRouteRecap extends StatelessWidget {
     this.routeSegments = const [],
     required this.activityType,
     required this.currentLang,
+    this.showMapTiles = true,
   });
 
   @override
@@ -69,6 +71,7 @@ class KineticSummaryRouteRecap extends StatelessWidget {
               height: 220,
               width: double.infinity,
               child: WorkoutRoutePreviewMap(
+                showMapTiles: showMapTiles,
                 routePoints: routePoints,
                 routeSegments: effectiveRouteSegments,
                 activityType: activityType,
