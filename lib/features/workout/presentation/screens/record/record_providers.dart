@@ -736,21 +736,20 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     debugPrint('[Workout] GPS startup begin at ${_clock.now()}');
     final locationService = _ref.read(locationTrackingServiceProvider);
 
-    final lastKnown = await _sensorController.getLastKnownPosition(
-      locationService,
-    );
-    if (lastKnown != null &&
-        mounted &&
-        state.initialPosition == null &&
-        state.routePoints.isEmpty) {
-      state = _sensorBootstrapper.applyLastKnownPosition(
-        current: state,
-        latitude: lastKnown.latitude,
-        longitude: lastKnown.longitude,
-      );
-    }
-
     try {
+      final lastKnown = await _sensorController.getLastKnownPosition(
+        locationService,
+      );
+      if (lastKnown != null &&
+          mounted &&
+          state.initialPosition == null &&
+          state.routePoints.isEmpty) {
+        state = _sensorBootstrapper.applyLastKnownPosition(
+          current: state,
+          latitude: lastKnown.latitude,
+          longitude: lastKnown.longitude,
+        );
+      }
       await _locationSub?.cancel();
       _locationSub = await _sensorController.startGpsTracking(
         locationService: locationService,
@@ -793,6 +792,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
           state,
           e.toString().replaceAll('Exception: ', ''),
         );
+        if (!LocationTrackingService.isAccessFailure(e)) {
+          _lastGpsEventTime = _clock.now();
+          _startGpsHealthWatchdog(activityType);
+        }
         _reconcileDistanceSource();
         _refreshIndoorWatchdog();
         _startCalorieTimer();
@@ -875,12 +878,22 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
       // Do NOT pass stale cached fallback (e.g. getLastKnownPosition).
       // Only accept fresh direct sensor readings with verified timestamp.
-      final rescuePosition = await locationService
-          .getCurrentPositionWithTimeout(timeout: const Duration(seconds: 4));
-      if (rescuePosition != null && mounted) {
+      Position? rescuePosition;
+      try {
+        rescuePosition = await locationService.getCurrentPositionWithTimeout(
+          timeout: const Duration(seconds: 4),
+        );
+      } on TimeoutException {
+        // The one-shot read is optional. Continue with stream replacement.
+      }
+      if (!mounted || state.status != RecordingState.active || _isStopping) {
+        return;
+      }
+      if (rescuePosition != null) {
         final fixTime = rescuePosition.timestamp;
-        final age = _clock.now().difference(fixTime).abs();
-        final isRecent = age <= const Duration(seconds: 5);
+        final age = _clock.now().difference(fixTime);
+        final isRecent =
+            !age.isNegative && age <= AdaptiveSourceArbiter.gpsFreshness;
         final isAfterWorkoutStart =
             state.startedAt == null || !fixTime.isBefore(state.startedAt!);
         final isChronological =
@@ -888,7 +901,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
             fixTime.isAfter(_rawSignalContinuity.lastRawFixTimestamp!);
 
         if (isRecent && isAfterWorkoutStart && isChronological) {
-          _lastGpsEventTime = _clock.now();
           _onPosition(rescuePosition);
         } else {
           debugPrint(
@@ -938,6 +950,9 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         '[Workout] GPS stream restarted, awaiting fresh fix evidence...',
       );
     } catch (e) {
+      if (LocationTrackingService.isAccessFailure(e)) {
+        _gpsHealthTimer?.cancel();
+      }
       debugPrint('[Workout] GPS recovery failed: $e');
       _logGpsHealthEvent(
         eventType: kGpsRecoveryFailedEvent,
@@ -1754,10 +1769,22 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   // GPS updates
 
+  void _confirmGpsRecovery() {
+    if (_isAwaitingRecoveryEvidence) {
+      _isAwaitingRecoveryEvidence = false;
+      debugPrint('[Workout] GPS recovery succeeded with verified fix');
+      _logGpsHealthEvent(
+        eventType: kGpsRecoverySucceededEvent,
+        message: kGpsRecoverySucceededMessage,
+        reason: _pendingRecoveryReason ?? 'stream_restored',
+      );
+      _pendingRecoveryReason = null;
+    }
+  }
+
   void _onPosition(Position position) {
     final isGpsPrimary = _requiresGpsTracking(state.activityType);
     final receivedAt = _clock.now();
-    _lastGpsEventTime = receivedAt;
     if (!position.latitude.isFinite ||
         !position.longitude.isFinite ||
         position.latitude.abs() > 90.0 ||
@@ -1784,16 +1811,6 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
     final livePoint = LatLng(position.latitude, position.longitude);
     final isFutureCapture = position.timestamp.isAfter(receivedAt);
-    if (_isAwaitingRecoveryEvidence && !isFutureCapture) {
-      _isAwaitingRecoveryEvidence = false;
-      debugPrint('[Workout] GPS recovery succeeded with verified fix');
-      _logGpsHealthEvent(
-        eventType: kGpsRecoverySucceededEvent,
-        message: kGpsRecoverySucceededMessage,
-        reason: _pendingRecoveryReason ?? 'stream_restored',
-      );
-      _pendingRecoveryReason = null;
-    }
     final captureSource = state.isGpsSignalWeak || _shouldResetGpsAnchorOnResume
         ? 'geolocator_position_stream_recovery'
         : 'geolocator_position_stream';
@@ -1844,8 +1861,14 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       receivedAt: receivedAt,
     );
     _rawGpsPositions.add(position);
-    if (isFutureCapture) return;
-    _environmentController.addPosition(position);
+    // Archive every observation, but only fresh captures can keep GPS alive.
+    final startedAt = state.startedAt;
+    if (isFutureCapture ||
+        (startedAt != null && position.timestamp.isBefore(startedAt)) ||
+        receivedAt.difference(position.timestamp) >
+            AdaptiveSourceArbiter.gpsFreshness) {
+      return;
+    }
 
     // Compare consecutive raw timestamps; rejected stationary fixes still
     // prove the GPS stream is healthy. Ignore stale samples for route updates.
@@ -1855,6 +1878,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       }
       return;
     }
+    _lastGpsEventTime = receivedAt;
+    _environmentController.addPosition(position);
     if (!isGpsPrimary && state.trackingMode == kIndoorMode) {
       state = state.copyWith(
         currentLatLng: livePoint,
@@ -1895,7 +1920,8 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final legacyDecision = _trackingEngine.evaluateGpsUpdate(
       position: position,
       activityType: state.activityType,
-      routePoints: state.routePoints,
+      // A gap has no measured bearing. Only compare edges in this segment.
+      routePoints: _gpsPipeline.routeSegments.lastOrNull ?? const [],
       currentLatLng: state.currentLatLng,
       distanceAnchorPoint: _distanceAnchorPoint,
       lastAcceptedPositionTime: _lastAcceptedPositionTime,
@@ -1957,6 +1983,11 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       return;
     }
 
+    if (decision.type == TrackingGpsDecisionType.seedRoute ||
+        decision.type == TrackingGpsDecisionType.resetAnchor ||
+        decision.reason == GpsRejectReason.tinySegment) {
+      _confirmGpsRecovery();
+    }
     if (decision.type == TrackingGpsDecisionType.skip) {
       if (decision.reason != GpsRejectReason.tinySegment) {
         final origin = state.startedAt;
@@ -2013,6 +2044,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         gpsFallbackActive: false,
         isIndoorSyntheticRoute: false,
         gpsConfidence: GpsConfidence.high,
+        isGpsSignalWeak: false,
         isStationaryByGps: false,
         isAutoPaused: false,
         speedKmh: 0,
@@ -2080,6 +2112,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         currentLatLng: decision.livePoint,
         smoothedCurrentLatLng: decision.livePoint,
         speedKmh: 0,
+        isGpsSignalWeak: false,
         isAutoPaused: false,
       );
       if (kDebugMode) {
@@ -2754,6 +2787,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       return;
     }
     if (state.recordingSource != 'gps') return;
+    _confirmGpsRecovery();
     candidateSpeedKmh = smoothingUpdate.filteredSpeedMs == null
         ? candidateSpeedKmh
         : smoothingUpdate.filteredSpeedMs! * 3.6;

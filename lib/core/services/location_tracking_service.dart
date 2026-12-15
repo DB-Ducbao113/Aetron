@@ -197,6 +197,15 @@ class LocationTrackingService {
         position.accuracy <= accuracyLimit;
   }
 
+  static bool isAccessFailure(Object error) =>
+      error is PermissionDeniedException ||
+      error is LocationServiceDisabledException ||
+      const {
+        'permission_denied',
+        'permission_denied_forever',
+        'location_disabled',
+      }.contains(error.toString().replaceFirst('Exception: ', ''));
+
   Future<void> startTracking(String activityType) async {
     await ensurePermissionsOrThrow();
 
@@ -222,6 +231,10 @@ class LocationTrackingService {
           onError: (e) {
             debugPrint('[GPS] stream error: $e');
             _positionController.addError(e);
+          },
+          onDone: () {
+            // The shared broadcast controller must survive a native restart.
+            _positionController.addError(StateError('gps_stream_ended'));
           },
         );
 
