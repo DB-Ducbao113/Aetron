@@ -116,12 +116,13 @@ typedef StepDistanceEstimator = StepDistanceEstimate? Function(
   DateTime start, DateTime end, int steps,
 );
 
-/// Accepts only whole native pedometer distance intervals owned by the
-/// walking/running step lane. A delta is cumulative between sensor captures,
-/// so the first capture after a source switch or pause is an anchor, not
-/// distance. The service has already checked cumulative counter continuity;
-/// this second gate enforces Record's independent lane ownership.
+/// Resolves whole native/model capture intervals for exclusive ledger checks.
+/// Active source advice preserves sensor continuity; pause, producer reset and
+/// a new session still require an anchor. Resolution alone grants no distance.
 class NativeStepDistanceAuthority {
+  NativeStepDistanceAuthority({this.retainActiveCaptureForLedger = false});
+
+  final bool retainActiveCaptureForLedger;
   String? _lane;
   DateTime? _laneStartedAt;
   DateTime? _previousCapture;
@@ -227,8 +228,12 @@ class NativeStepDistanceAuthority {
 
   void changeLane(String? lane, DateTime at) {
     if (lane == _lane) return;
+    final continuous = retainActiveCaptureForLedger &&
+        const {'gps', 'step_fallback', 'unavailable'}.contains(_lane) &&
+        const {'gps', 'step_fallback', 'unavailable'}.contains(lane);
     _lane = lane;
     _pendingDistances.clear();
+    if (continuous) return;
     _laneStartedAt = at;
     _previousCapture = null;
     _previousSteps = null;
@@ -261,7 +266,8 @@ class NativeStepDistanceAuthority {
         activityType.toLowerCase() == 'running';
     if (!active ||
         update.isPaused ||
-        lane != 'step_fallback' ||
+        (lane != 'step_fallback' &&
+            !(retainActiveCaptureForLedger && lane == 'gps')) ||
         !validActivity ||
         (update.source != StepSensorSource.iosCoreMotion &&
             update.source != StepSensorSource.androidStepCounter) ||
@@ -287,6 +293,7 @@ class NativeStepDistanceAuthority {
     final previousSteps = _previousSteps;
     _previousCapture = capture;
     _previousSteps = update.activeSessionSteps;
+    if (lane != 'step_fallback') return null;
     if (previous == null ||
         previousSteps == null ||
         update.activeSessionSteps < previousSteps) {

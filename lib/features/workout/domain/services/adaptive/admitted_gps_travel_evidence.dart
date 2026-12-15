@@ -67,7 +67,6 @@ final class AdmittedGpsTravelEvidence {
         accuracyMeters > _limits.maxAccuracyMeters ||
         speedMs == null ||
         !speedMs.isFinite ||
-        speedMs <= _stationarySpeedMs ||
         speedMs > _limits.maxSpeedMs ||
         speedAccuracyMs == null ||
         !speedAccuracyMs.isFinite ||
@@ -77,7 +76,7 @@ final class AdmittedGpsTravelEvidence {
     }
     // Only compare reliable fixes. An ambiguous speed cannot refresh
     // evidence or destroy progress across a brief interruption.
-    if (speedMs <= speedAccuracyMs) return;
+    if (speedMs <= _stationarySpeedMs || speedMs <= speedAccuracyMs) return;
     final previousCapture = _lastCapture;
     final previousPoint = _lastPoint;
     if (previousCapture != null && previousPoint != null) {
@@ -90,11 +89,12 @@ final class AdmittedGpsTravelEvidence {
           geometricSpeed <= _stationarySpeedMs ||
           geometricSpeed > _limits.maxSpeedMs) {
         reset();
+        return;
       }
     }
     _lastCapture = capturedAt;
     _lastPoint = point;
-    currentMovingFix = true;
+    currentMovingFix = previousCapture != null && previousPoint != null;
     _since ??= capturedAt;
     _origin ??= point;
     final progress = _distance.as(LengthUnit.Meter, _origin!, point);

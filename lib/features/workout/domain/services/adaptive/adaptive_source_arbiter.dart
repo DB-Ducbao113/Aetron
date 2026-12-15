@@ -27,6 +27,14 @@ class AdaptiveSourceArbiter {
       _source == DistanceSource.gps &&
       _travel.confirmedAt(now, gpsFreshness);
 
+  bool canRenderGps(DateTime now) =>
+      !_cycling &&
+      _valid &&
+      _travel.currentMovingFix &&
+      _lastValid != null &&
+      !now.isBefore(_lastValid!) &&
+      now.difference(_lastValid!) <= gpsFreshness;
+
   void reset() {
     _travel.reset();
     _lastObservation = _lastValid = null;
@@ -95,7 +103,10 @@ class AdaptiveSourceArbiter {
     // gate (supplied as strong). A strong valid fix remains usable indoors.
     final quality =
         _valid &&
-        (environment != MeasurementEnvironment.indoor || _strong || _cycling);
+        (environment != MeasurementEnvironment.indoor ||
+            _strong ||
+            _cycling ||
+            _travel.confirmedAt(now, gpsFreshness));
     // Losing usable support invalidates the recovery generation. A later
     // label change cannot recycle old captures to reopen GPS ownership.
     if (!fresh || !quality) _recoveryFixes = 0;

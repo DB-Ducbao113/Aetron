@@ -75,9 +75,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   bool _isPreparingWorkout = true;
   bool _isLockingStartupGps = false;
   bool _hasStartedWorkout = false;
-  bool _hasSkippedGpsLock = false;
-  Completer<Position?>? _skipGpsLockCompleter;
-  Future<Position?>? _startupGpsLockFuture;
+  LocationTrackingService? _startupLocationService;
+  Object? _startupGpsToken;
   // An overlay tap or a stale permission callback must never turn an
   // unverified Start attempt into an active, locally persisted recording.
   bool _startupPreflightVerified = false;
@@ -103,12 +102,22 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     _startupAttemptId++;
     _startupPreflightVerified = false;
     _startupCountdownTimer?.cancel();
+    _cancelStartupGps();
     super.dispose();
+  }
+
+  void _cancelStartupGps() {
+    final token = _startupGpsToken;
+    if (token != null) {
+      _startupLocationService?.cancelStartupLock(acquisitionToken: token);
+    }
+    _startupGpsToken = null;
   }
 
   Future<void> _startWorkout() async {
     final existing = ref.read(workoutSessionProvider);
-    if (existing.status == RecordingState.active ||
+    if (existing.status == RecordingState.initializing ||
+        existing.status == RecordingState.active ||
         existing.status == RecordingState.paused ||
         existing.status == RecordingState.stopping ||
         existing.status == RecordingState.error) {
@@ -124,9 +133,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     final attempt = ++_startupAttemptId;
     _startupPreflightVerified = false;
     _startupCountdownTimer?.cancel();
-    _startupGpsLockFuture = null;
-    _hasSkippedGpsLock = false;
-    _skipGpsLockCompleter = Completer<Position?>();
+    _cancelStartupGps();
+    _startupLocationService = null;
     if (mounted) {
       setState(() {
         _isPreparingWorkout = true;
@@ -151,19 +159,32 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       notifier.prepareFieldTrial(setup);
       _fieldSetupCompleted = true;
     }
+    LocationTrackingService? attemptService;
+    Object? attemptToken;
     try {
       if (widget.requireGps) {
         final locationService = ref.read(locationTrackingServiceProvider);
         await locationService.ensurePermissionsOrThrow();
         if (!mounted || attempt != _startupAttemptId) return;
-        _startupGpsLockFuture = locationService.acquireStartupLock(
-          activityType: widget.activityType,
-          maxWait: const Duration(seconds: 6),
+        _startupLocationService = locationService;
+        unawaited(
+          locationService
+              .acquireStartupLock(
+                activityType: widget.activityType,
+                maxWait: const Duration(seconds: 6),
+              )
+              .catchError((Object error) => null),
         );
+        attemptService = locationService;
+        attemptToken = startupGpsToken(locationService);
+        _startupGpsToken = attemptToken;
       }
       // Pedestrian workouts may fall back to native steps; Cycling is GPS-only.
       await _ensureMotionPermissionOrThrow();
     } catch (e) {
+      if (attemptToken != null) {
+        attemptService?.cancelStartupLock(acquisitionToken: attemptToken);
+      }
       if (mounted && attempt == _startupAttemptId) {
         _showStartError(e.toString().replaceAll('Exception: ', ''));
       }
@@ -231,6 +252,17 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         attempt != _startupAttemptId) {
       return;
     }
+    final service = _startupLocationService;
+    final currentToken = service == null ? null : startupGpsToken(service);
+    if (_startupGpsToken != null &&
+        currentToken != null &&
+        !identical(_startupGpsToken, currentToken)) {
+      _startupAttemptId++;
+      _startupPreflightVerified = false;
+      _startupCountdownTimer?.cancel();
+      _cancelStartupGps();
+      return;
+    }
     setState(() {
       _startupCountdown = 0;
       _isPreparingWorkout = false;
@@ -238,24 +270,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       _hasStartedWorkout = true;
     });
 
-    Position? startupGpsLock;
-    if (widget.requireGps) {
-      if (_hasSkippedGpsLock) {
-        try {
-          startupGpsLock = await Geolocator.getLastKnownPosition();
-        } catch (_) {}
-      } else {
-        final gpsFuture = _startupGpsLockFuture;
-        if (gpsFuture != null) {
-          try {
-            startupGpsLock = await gpsFuture.timeout(
-              const Duration(milliseconds: 600),
-              onTimeout: () => null,
-            );
-          } catch (_) {}
-        }
-      }
-    }
+    final startupGpsLock = widget.requireGps
+        ? _startupLocationService?.takeStartupLock(
+            activityType: widget.activityType,
+            acquisitionToken: _startupGpsToken,
+          )
+        : null;
 
     if (!mounted ||
         !_startupPreflightVerified ||
@@ -271,11 +291,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
   void _skipCountdown() {
     if (!_startupPreflightVerified || !mounted || _hasStartedWorkout) return;
-    _hasSkippedGpsLock = true;
     _startupCountdownTimer?.cancel();
-    if (_skipGpsLockCompleter != null && !_skipGpsLockCompleter!.isCompleted) {
-      _skipGpsLockCompleter!.complete(null);
-    }
     final notifier = ref.read(workoutSessionProvider.notifier);
     unawaited(_startAfterCountdown(notifier, attempt: _startupAttemptId));
   }
@@ -569,8 +585,10 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   ) {
     final colors = context.kinetic;
     final isVi = currentLang == AppLanguage.vi;
-    final program = ref.read(workoutSessionProvider.notifier)
-        .guidedRunSnapshot?.program;
+    final program = ref
+        .read(workoutSessionProvider.notifier)
+        .guidedRunSnapshot
+        ?.program;
     final programTitle = program != null
         ? AppTranslations.get(program.titleKey, currentLang)
         : "";
@@ -764,13 +782,17 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ? user!.email!.substring(0, 1).toUpperCase()
         : 'A';
 
-    final guidance = ref.read(workoutSessionProvider.notifier).guidedRunSnapshot;
+    final guidance = ref
+        .read(workoutSessionProvider.notifier)
+        .guidedRunSnapshot;
     if (guidance != null) {
       final wasCompleted = _isGuidedProgramCompleted;
       final previousIndex = _guidedStepIndex;
       _isGuidedProgramCompleted = guidance.completed;
       _guidedStepIndex = guidance.completed
-          ? (guidance.program.steps.isEmpty ? 0 : guidance.program.steps.length - 1)
+          ? (guidance.program.steps.isEmpty
+                ? 0
+                : guidance.program.steps.length - 1)
           : guidance.index;
       _stepElapsedSeconds = guidance.elapsedSeconds;
       if (!wasCompleted && guidance.completed) {
@@ -783,7 +805,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       }
     }
 
-    final guidedProgram = guidance?.program ??
+    final guidedProgram =
+        guidance?.program ??
         (!_hasStartedWorkout ? widget.guidedProgram : null);
     final hasGuidedProgram =
         guidedProgram != null && !_isGuidedProgramCompleted;
@@ -1024,14 +1047,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                       }
 
                       // 2. Guided Program Coach HUD
-                      if (guidedProgram != null &&
-                          !_isGuidedProgramCompleted) {
+                      if (guidedProgram != null && !_isGuidedProgramCompleted) {
                         return GuidedProgramHud(
                           program: guidedProgram,
                           currentStepIndex: _guidedStepIndex,
                           stepRemainingSeconds:
-                              (_guidedStepIndex <
-                                  guidedProgram.steps.length)
+                              (_guidedStepIndex < guidedProgram.steps.length)
                               ? (guidedProgram
                                             .steps[_guidedStepIndex]
                                             .durationSeconds -
@@ -1045,7 +1066,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                           currentLang: currentLang,
                           onSkipStep: () {
                             HapticFeedback.lightImpact();
-                            ref.read(workoutSessionProvider.notifier)
+                            ref
+                                .read(workoutSessionProvider.notifier)
                                 .skipGuidedRunStep();
                           },
                         );
