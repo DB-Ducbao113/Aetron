@@ -21,7 +21,13 @@ class WorkoutSessionState {
   final String activityType;
 
   final String trackingMode;
-  final String environmentHint;
+  // Preserve the classifier input so travel never corroborates itself.
+  final String sensorEnvironmentHint;
+  final bool gpsTravelConfirmed;
+  String get environmentHint => gpsTravelConfirmed && recordingSource == 'gps'
+      ? 'outdoor'
+      : sensorEnvironmentHint;
+
   final String recordingSource;
   final bool gpsFallbackActive;
   final bool modeDecisionLocked;
@@ -82,7 +88,8 @@ class WorkoutSessionState {
     this.sessionId,
     required this.activityType,
     required this.trackingMode,
-    this.environmentHint = 'detecting',
+    String environmentHint = 'detecting',
+    this.gpsTravelConfirmed = false,
     this.recordingSource = 'gps',
     this.gpsFallbackActive = false,
     this.modeDecisionLocked = false,
@@ -130,7 +137,7 @@ class WorkoutSessionState {
     this.recenterRequestId = 0,
     this.errorMessage,
     this.startedAt,
-  });
+  }) : sensorEnvironmentHint = environmentHint;
 
   WorkoutSessionState copyWith({
     RecordingState? status,
@@ -138,6 +145,7 @@ class WorkoutSessionState {
     String? activityType,
     String? trackingMode,
     String? environmentHint,
+    bool? gpsTravelConfirmed,
     String? recordingSource,
     bool? gpsFallbackActive,
     bool? modeDecisionLocked,
@@ -191,7 +199,10 @@ class WorkoutSessionState {
       sessionId: sessionId ?? this.sessionId,
       activityType: activityType ?? this.activityType,
       trackingMode: trackingMode ?? this.trackingMode,
-      environmentHint: environmentHint ?? this.environmentHint,
+      environmentHint: environmentHint ?? sensorEnvironmentHint,
+      gpsTravelConfirmed:
+          (status ?? this.status) == RecordingState.active &&
+          (gpsTravelConfirmed ?? this.gpsTravelConfirmed),
       recordingSource: recordingSource ?? this.recordingSource,
       gpsFallbackActive: gpsFallbackActive ?? this.gpsFallbackActive,
       modeDecisionLocked: modeDecisionLocked ?? this.modeDecisionLocked,

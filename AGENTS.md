@@ -25,3 +25,9 @@ When GPS appears lost outdoors, inspect all latest matching journals, raw captur
 
 ## Guided Running walks — owner correction, 2026-12-15
 Keep one Running session for a guided run with walks. Only prescribed walking intervals, including walking warmups and cooldowns, use the existing Walking estimate for accepted steps when GPS and valid native distance are unavailable. Use explicit plan intent and capture time, preserve active-time skip and pause boundaries, and never label a jog or a free run as walking. Keep device and GPS distance exclusive, retain actual source totals through save and canonical validation, and preserve standalone Walking, Cycling and historical measurements. Verify both mobile step sources, mixed transitions, late batches, completion and live/saved parity with focused regressions.
+
+## Outdoor GPS and conflicting scene hints — owner correction, 2026-12-15
+For Walking and Running, compare complete owner-confirmed routes with truncated sessions using original capture order, admission, source epochs and route coverage. A noisy speed between credible moving fixes must not continually restart recovery. Require fresh, bounded travel and net progress before overriding a conflicting Indoor hint. Expire corroboration independently of repeated hints. Protect stationary, treadmill, pause and Cycling behavior. Verify actual status text and saved metrics. Wheel references are for evaluation only. Never fit distances or fill missing coordinates.
+
+## Delegated incident execution — owner correction, 2026-12-15
+For the continuing outdoor GPS incident, the prime only assigns and supervises actual Orca workers. Delegate all further source/document edits, test runs and simulator builds; do not perform implementation or validation commands in the prime. Retain matching dispatch, execution and completion receipts, and independently assess worker evidence before recording any gate verdict.

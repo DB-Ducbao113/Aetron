@@ -1,14 +1,19 @@
+import 'package:latlong2/latlong.dart';
+
+import 'admitted_gps_travel_evidence.dart';
 import 'adaptive_distance_ledger.dart';
 
 /// Shared Walking/Running source policy. Labels are evidence, never credits.
 /// Capture ownership and metre accumulation remain exclusively in the ledger.
 class AdaptiveSourceArbiter {
   AdaptiveSourceArbiter({required String activityType})
-    : _cycling = activityType.toLowerCase() == 'cycling';
+    : _cycling = activityType.toLowerCase() == 'cycling',
+      _travel = AdmittedGpsTravelEvidence(activityType: activityType);
 
   // Existing acquisition/raw-continuity contract, not a paper threshold.
   static const gpsFreshness = Duration(seconds: 5);
   final bool _cycling;
+  final AdmittedGpsTravelEvidence _travel;
   DateTime? _lastObservation;
   DateTime? _lastValid;
   bool _valid = false;
@@ -17,7 +22,13 @@ class AdaptiveSourceArbiter {
   bool _hasUsedGps = false;
   DistanceSource _source = DistanceSource.unavailable;
 
+  bool confirmsOutdoorTravel(DateTime now) =>
+      !_cycling &&
+      _source == DistanceSource.gps &&
+      _travel.confirmedAt(now, gpsFreshness);
+
   void reset() {
+    _travel.reset();
     _lastObservation = _lastValid = null;
     _valid = _strong = false;
     _recoveryFixes = 0;
@@ -30,6 +41,10 @@ class AdaptiveSourceArbiter {
     required DateTime receivedAt,
     required bool valid,
     required bool strong,
+    LatLng? point,
+    double? accuracyMeters,
+    double? speedMs,
+    double? speedAccuracyMs,
   }) {
     if (capturedAt.isAfter(receivedAt) ||
         receivedAt.difference(capturedAt) > gpsFreshness ||
@@ -42,6 +57,17 @@ class AdaptiveSourceArbiter {
     _lastObservation = capturedAt;
     _valid = valid;
     _strong = strong && valid;
+    if (!_cycling) {
+      _travel.observe(
+        capturedAt: capturedAt,
+        dwell: gpsFreshness,
+        valid: valid,
+        point: point,
+        accuracyMeters: accuracyMeters,
+        speedMs: speedMs,
+        speedAccuracyMs: speedAccuracyMs,
+      );
+    }
     if (!valid) {
       _recoveryFixes = 0;
     } else {

@@ -1813,7 +1813,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
     final source = _sourceArbiter.resolve(
       now: _clock.now(),
-      environment: switch (state.environmentHint) {
+      environment: switch (state.sensorEnvironmentHint) {
         'indoor' => MeasurementEnvironment.indoor,
         'outdoor' => MeasurementEnvironment.outdoor,
         _ => MeasurementEnvironment.uncertain,
@@ -1826,13 +1826,20 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       DistanceSource.motion => 'step_fallback',
       DistanceSource.unavailable => 'unavailable',
     };
-    if (lane == state.recordingSource) return;
+    final confirmed = _sourceArbiter.confirmsOutdoorTravel(_clock.now());
+    if (lane == state.recordingSource) {
+      if (confirmed != state.gpsTravelConfirmed) {
+        state = state.copyWith(gpsTravelConfirmed: confirmed);
+      }
+      return;
+    }
     // New source epochs cannot inherit a coordinate chord or native batch.
     _shouldResetGpsAnchorOnResume = true;
     _gpsSmoothingService.reset();
     _speedSamples.clear();
     state = state.copyWith(
       recordingSource: lane,
+      gpsTravelConfirmed: confirmed,
       gpsFallbackActive: source == DistanceSource.motion,
       trackingMode: source == DistanceSource.motion
           ? kIndoorMode
@@ -2375,7 +2382,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       receivedAt: receipt,
       // The scene is distinct from source ownership. Indoor/treadmill motion
       // cannot be vetoed by a stationary location fix.
-      stationaryGps: state.environmentHint == 'outdoor' && stationaryLock,
+      stationaryGps: state.sensorEnvironmentHint == 'outdoor' && stationaryLock,
       gpsMovement:
           motionStart != null &&
           capturedAt != null &&
@@ -2488,7 +2495,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     }
 
     if (requiresGps &&
-        state.environmentHint == 'outdoor' &&
+        state.sensorEnvironmentHint == 'outdoor' &&
         _hasFreshStationaryDistanceEvidence(update.timestamp)) {
       _nativeDistanceAuthority.reset();
       return;
@@ -2761,7 +2768,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
   void _observeGpsMeasurement(Position position, {required bool valid}) {
     final acceptedMotionAt = _stepMotionGate.lastAcceptedStepTime;
     final indoorStationaryGait =
-        state.environmentHint == 'indoor' &&
+        state.sensorEnvironmentHint == 'indoor' &&
         acceptedMotionAt != null &&
         !position.timestamp.isBefore(acceptedMotionAt) &&
         position.timestamp.difference(acceptedMotionAt) <=
@@ -2778,6 +2785,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
       capturedAt: position.timestamp,
       receivedAt: _clock.now(),
       valid: usable,
+      point: LatLng(position.latitude, position.longitude),
+      accuracyMeters: position.accuracy,
+      speedMs: position.speed,
+      speedAccuracyMs: position.speedAccuracy,
       strong:
           usable &&
           position.accuracy <=
