@@ -24,9 +24,8 @@ String formatShareCaptionFromMetrics(
   required AppLanguage currentLang,
 }) {
   final isVi = currentLang == AppLanguage.vi;
-  final scope = metrics.hasPartialCalories
-      ? (isVi ? ' (Chỉ phần GPS đủ dữ liệu)' : ' (Supported GPS portion only)')
-      : '';
+  final subtitle = metrics.partialCaloriesSubtitle;
+  final scope = subtitle != null ? ' ($subtitle)' : '';
   final energy = metrics.hasCalories
       ? ' 🔥 ${metrics.caloriesDisplay}$scope'
       : '';

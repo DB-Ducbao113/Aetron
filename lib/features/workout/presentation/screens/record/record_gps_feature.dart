@@ -1,3 +1,6 @@
+import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_measurement_geometry.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart';
+import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
@@ -49,6 +52,7 @@ final class RecordGpsFeature {
     required ({int value, bool available}) Function({
       double? distanceMeters,
       int? durationSec,
+      WorkoutSessionState? snapshot,
     })
     computeCalories,
     required List<WorkoutLapSplit> Function(double) captureLapSplits,
@@ -117,6 +121,7 @@ final class RecordGpsFeature {
   final ({int value, bool available}) Function({
     double? distanceMeters,
     int? durationSec,
+    WorkoutSessionState? snapshot,
   })
   _computeCalories;
   final List<WorkoutLapSplit> Function(double) _captureLapSplits;
@@ -137,13 +142,36 @@ final class RecordGpsFeature {
   final WorkoutRecordingCoordinator _recordingCoordinator;
   final RecordDistanceStateReducer _distanceStateReducer;
 
+  final _measurementGeometry = RecordGpsMeasurementGeometry();
+  List<LatLng> _measurementPoints() => _measurementGeometry.forSession(
+    session: _processingState.sessionId,
+    existingPoints: _gpsPipeline.routeSegments.lastOrNull ?? const [],
+    displayed: _processingState.smoothedCurrentLatLng,
+    lastSmoothed: _gpsPipeline.smoothedRoutePoints.lastOrNull,
+    capturedAt: _gpsTimeline.lastAcceptedCapture,
+  );
+
   WorkoutSessionState get _processingState => _readState();
   set _processingState(WorkoutSessionState next) => _publish(next);
   static bool _requiresGpsTracking(String activityType) =>
       requiresGpsTracking(activityType);
 
+  void _confirmGpsRecovery() {
+    final recoveryReason = _gpsTimeline.acknowledgeRecoveryEvidence(
+      isFutureCapture: false,
+    );
+    if (recoveryReason != null) {
+      debugPrint('[Workout] GPS recovery succeeded with verified fix');
+      _gpsDiagnostics.logHealthEvent(
+        eventType: kGpsRecoverySucceededEvent,
+        message: kGpsRecoverySucceededMessage,
+        reason: recoveryReason,
+      );
+    }
+  }
+
   void onPosition(Position position) {
-    final receivedAt = _now();
+    final receivedAt = startupGpsReceipt(position) ?? _now();
     final rawSource = _prepareGpsPosition(position, receivedAt);
     if (rawSource == null) return;
     final livePoint = LatLng(position.latitude, position.longitude);
@@ -153,7 +181,6 @@ final class RecordGpsFeature {
 
   String? _prepareGpsPosition(Position position, DateTime receivedAt) {
     final isGpsPrimary = _requiresGpsTracking(_processingState.activityType);
-    _gpsTimeline.receivedAt(receivedAt);
     if (!_gpsObservationPolicy.hasUsableCoordinates(position)) {
       if (_processingState.status == RecordingState.active) {
         _recordingCoordinator.bufferRawGpsPoint(
@@ -180,17 +207,6 @@ final class RecordGpsFeature {
       position,
       receivedAt,
     );
-    final recoveryReason = _gpsTimeline.acknowledgeRecoveryEvidence(
-      isFutureCapture: isFutureCapture,
-    );
-    if (recoveryReason != null) {
-      debugPrint('[Workout] GPS recovery succeeded with verified fix');
-      _gpsDiagnostics.logHealthEvent(
-        eventType: kGpsRecoverySucceededEvent,
-        message: kGpsRecoverySucceededMessage,
-        reason: recoveryReason,
-      );
-    }
     final rawGpsDeviceSource = _gpsObservationPolicy.archiveSource(
       isSignalWeak: _processingState.isGpsSignalWeak,
       requiresAnchorReset: _gpsTimeline.needsAnchorReset,
@@ -218,7 +234,6 @@ final class RecordGpsFeature {
       _processingState = _processingState.copyWith(
         currentLatLng: livePoint,
         speedKmh: 0,
-        isAutoPaused: false,
       );
       if (kDebugMode) {
         debugPrint('[GPS] paused live update only');
@@ -242,8 +257,14 @@ final class RecordGpsFeature {
       receivedAt: receivedAt,
     );
     _gpsEvidence.append(position);
-    if (isFutureCapture) return null;
-    _environmentController.addPosition(position);
+    // Archive every observation, but only fresh captures can keep GPS alive.
+    final startedAt = _processingState.startedAt;
+    if (isFutureCapture ||
+        (startedAt != null && position.timestamp.isBefore(startedAt)) ||
+        receivedAt.difference(position.timestamp) >
+            AdaptiveSourceArbiter.gpsFreshness) {
+      return null;
+    }
 
     // Compare consecutive raw timestamps; rejected stationary fixes still
     // prove the GPS stream is healthy. Ignore stale samples for route updates.
@@ -253,6 +274,8 @@ final class RecordGpsFeature {
       }
       return null;
     }
+    _gpsTimeline.receivedAt(receivedAt);
+    _environmentController.addPosition(position);
     if (!isGpsPrimary && _processingState.trackingMode == kIndoorMode) {
       _processingState = _processingState.copyWith(
         currentLatLng: livePoint,
@@ -294,7 +317,8 @@ final class RecordGpsFeature {
         livePoint: livePoint,
         rawDeviceSource: rawGpsDeviceSource,
         activityType: _processingState.activityType,
-        routePoints: _gpsPipeline.routePoints,
+        // A gap has no measured bearing. Only compare edges in this segment.
+        routePoints: _measurementPoints(),
         currentPoint: _processingState.currentLatLng,
         distanceAnchor: _gpsTimeline.distanceAnchor,
         lastAcceptedCapture: _gpsTimeline.lastAcceptedCapture,
@@ -326,7 +350,7 @@ final class RecordGpsFeature {
   }
 
   void _handleGpsDecision(Position position, TrackingGpsDecision decision) {
-    // Moving fixes must also pass P02 before authorizing GPS ownership.
+    // Moving fixes must also pass adaptive GNSS correction before authorizing GPS ownership.
     if (decision.type != TrackingGpsDecisionType.acceptRoute) {
       observeGpsMeasurement(
         position,
@@ -335,11 +359,26 @@ final class RecordGpsFeature {
             decision.reason == GpsRejectReason.tinySegment,
       );
     }
-    if (decision.type != TrackingGpsDecisionType.skip &&
+    if (decision.type != TrackingGpsDecisionType.acceptRoute &&
         _processingState.recordingSource != 'gps') {
+      if (decision.type != TrackingGpsDecisionType.skip &&
+          _sourceArbiter().canRenderGps(_now())) {
+        _appendSupplementaryGpsRoute(
+          position,
+          decision.livePoint,
+          decision.livePoint,
+          breakRoute: true,
+          appendSmoothed: true,
+        );
+      }
       return;
     }
 
+    if (decision.type == TrackingGpsDecisionType.seedRoute ||
+        decision.type == TrackingGpsDecisionType.resetAnchor ||
+        decision.reason == GpsRejectReason.tinySegment) {
+      _confirmGpsRecovery();
+    }
     if (decision.type == TrackingGpsDecisionType.skip) {
       _handleSkippedGpsDecision(position, decision);
       return;
@@ -363,15 +402,7 @@ final class RecordGpsFeature {
     TrackingGpsDecision decision,
   ) {
     if (decision.reason != GpsRejectReason.tinySegment) {
-      final origin = _processingState.startedAt;
-      if (origin != null) {
-        _ledger()?.rejectThrough(
-          position.timestamp.difference(origin).inMicroseconds,
-          offered: DistanceSource.gps,
-        );
-      }
-      _gpsTimeline.requestAnchorReset();
-      _gpsFilter().reset();
+      _rejectGpsEdge(position);
     }
     if (decision.reason == GpsRejectReason.lowAccuracy) {
       _motionAccounting.clearStationaryAnchor();
@@ -401,6 +432,19 @@ final class RecordGpsFeature {
     return;
   }
 
+  void _rejectGpsEdge(Position position) {
+    final origin = _processingState.startedAt;
+    if (origin != null) {
+      _ledger()?.rejectThrough(
+        position.timestamp.difference(origin).inMicroseconds,
+        offered: DistanceSource.gps,
+      );
+    }
+    // Preserve causal filter state during a transient quality failure. The
+    // next admitted fix is a route anchor, never a chord across this interval.
+    _gpsTimeline.rejectEdge();
+  }
+
   void _handleSeedGpsDecision(Position position, TrackingGpsDecision decision) {
     _gpsTimeline.acknowledgeAnchorReset();
     _gpsTimeline.stationary(null);
@@ -412,7 +456,24 @@ final class RecordGpsFeature {
       speedMs: position.speed,
     );
     _gpsTimeline.setDistanceAnchor(decision.livePoint);
-    _gpsPipeline.seedRoute(decision.livePoint);
+    _measurementGeometry.accept(
+      point: decision.livePoint,
+      displayed: decision.livePoint,
+      breakRoute: true,
+      appendSmoothed: true,
+      capturedAt: position.timestamp,
+    );
+    if (_gpsPipeline.routePoints.isEmpty) {
+      _gpsPipeline.seedRoute(decision.livePoint);
+    } else {
+      _gpsPipeline.appendAcceptedSegment(
+        routeCandidate: decision.livePoint,
+        displayRoutePoint: decision.livePoint,
+        shouldBreakRouteForDisplay: true,
+        gpsGapDurationSec: 0,
+        shouldAppendSmoothedPoint: true,
+      );
+    }
     _flushRouteBufferToState(force: true);
     _processingState = _processingState.copyWith(
       initialPosition: _processingState.initialPosition ?? decision.livePoint,
@@ -423,8 +484,8 @@ final class RecordGpsFeature {
       gpsFallbackActive: false,
       isIndoorSyntheticRoute: false,
       gpsConfidence: GpsConfidence.high,
+      isGpsSignalWeak: false,
       isStationaryByGps: false,
-      isAutoPaused: false,
       speedKmh: 0,
     );
     _motionAccounting.recordGpsAnchor(
@@ -460,12 +521,20 @@ final class RecordGpsFeature {
   }
 
   void _handleResetGpsAnchor(Position position, TrackingGpsDecision decision) {
+    _speedWindow.clear();
     _gpsTimeline.stationary(null);
     _motionAccounting.clearStationaryAnchor();
     _rawSignalContinuity.acknowledgeRouteAnchor();
     _gpsTimeline.acknowledgeAnchorReset();
     _gpsTimeline.setDistanceAnchor(decision.livePoint);
     _gpsTimeline.accepted(position.timestamp);
+    _measurementGeometry.accept(
+      point: decision.livePoint,
+      displayed: decision.livePoint,
+      breakRoute: true,
+      appendSmoothed: true,
+      capturedAt: position.timestamp,
+    );
     _gpsFilter().seedAnchor(
       point: decision.livePoint,
       accuracyMeters: position.accuracy,
@@ -491,7 +560,7 @@ final class RecordGpsFeature {
       currentLatLng: decision.livePoint,
       smoothedCurrentLatLng: decision.livePoint,
       speedKmh: 0,
-      isAutoPaused: false,
+      isGpsSignalWeak: false,
     );
     if (kDebugMode) {
       debugPrint('[GPS] resume anchor reset');
@@ -539,12 +608,15 @@ final class RecordGpsFeature {
   void observeGpsMeasurement(Position position, {required bool valid}) {
     final acceptedMotionAt = _stepMotionGate.lastAcceptedStepTime;
     final indoorStationaryGait =
-        _processingState.environmentHint == 'indoor' &&
+        _processingState.sensorEnvironmentHint != 'outdoor' &&
+        _trackingEngine.hasStationaryDistanceEvidence(
+          position: position,
+          isStationaryByGps: true,
+        ) &&
         acceptedMotionAt != null &&
         !position.timestamp.isBefore(acceptedMotionAt) &&
         position.timestamp.difference(acceptedMotionAt) <=
-            StepMotionGate.kActiveBoutTimeout &&
-        hasFreshStationaryDistanceEvidence(position.timestamp);
+            AdaptiveSourceArbiter.gpsFreshness;
     // A stationary geographic fix cannot measure indoor treadmill distance.
     // Feed availability into the existing arbiter, preserving its exclusive
     // handover and recovery rules.
@@ -557,12 +629,33 @@ final class RecordGpsFeature {
       capturedAt: position.timestamp,
       receivedAt: _now(),
       valid: usable,
+      point: LatLng(position.latitude, position.longitude),
+      accuracyMeters: position.accuracy,
+      speedMs: position.speed,
+      speedAccuracyMs: position.speedAccuracy,
       strong:
           usable &&
           position.accuracy <=
               _trackingEngine.getInitialFixAccuracy(
                 _processingState.activityType,
               ),
+      stationaryImprecise:
+          indoorStationaryGait ||
+          (position.accuracy >= 10 &&
+              position.speed >= 0 &&
+              position.speed <= 0.3 &&
+              (position.speed == 0 ||
+                  (position.speedAccuracy.isFinite &&
+                      position.speedAccuracy > 0 &&
+                      position.speed > position.speedAccuracy)) &&
+              (_gpsTimeline.distanceAnchor == null ||
+                  Geolocator.distanceBetween(
+                        _gpsTimeline.distanceAnchor!.latitude,
+                        _gpsTimeline.distanceAnchor!.longitude,
+                        position.latitude,
+                        position.longitude,
+                      ) <=
+                      2 * position.accuracy)),
     );
     _reconcileDistanceSource();
   }
@@ -585,16 +678,13 @@ final class RecordGpsFeature {
     // The first recovered GPS edge spans a different owner even when native
     // distance was unavailable; never bridge that unmeasured fallback gap.
     final recoveringFromSteps = _processingState.gpsFallbackActive;
+    final supplementaryBreak = shouldBreakRouteForDisplay;
     if (recoveringFromSteps) {
       shouldAddDistance = false;
       shouldBreakRouteForDisplay = true;
     }
-    final lastRoutePoint = _gpsPipeline.filteredRoutePoints.isNotEmpty
-        ? _gpsPipeline.filteredRoutePoints.last
-        : null;
-    final lastSmoothedRoutePoint = _gpsPipeline.smoothedRoutePoints.isNotEmpty
-        ? _gpsPipeline.smoothedRoutePoints.last
-        : null;
+    final lastRoutePoint = _measurementPoints().lastOrNull;
+    final lastSmoothedRoutePoint = _measurementGeometry.lastSmoothedPoint;
     final timeDeltaSec = gpsGapDurationSec > 0
         ? gpsGapDurationSec
         : (_gpsTimeline.lastAcceptedCapture == null
@@ -608,18 +698,17 @@ final class RecordGpsFeature {
         : position.accuracy;
     final resumedAfterStationarySkip =
         !shouldBreakRouteForDisplay &&
-        _gpsFilter().algorithm == GpsFilterAlgorithm.ekf4State &&
+        _gpsFilter().algorithm == GpsSmoothingMode.ekf4State &&
         gpsGapDurationSec == 0 &&
         timeDeltaSec > GpsSmoothingService.kGpsGapThresholdSec;
     final smoothingUpdate = _gpsFilter().smoothAcceptedPoint(
       activityType: _processingState.activityType,
       acceptedPoint: routeCandidate,
       previousAcceptedPoint: lastRoutePoint,
-      previousSmoothedPoint: _processingState.smoothedCurrentLatLng,
+      previousSmoothedPoint: _measurementGeometry.displayedPoint,
       lastSmoothedRoutePoint: lastSmoothedRoutePoint,
       accuracyMeters:
-          _gpsFilter().usesSelectedDistance &&
-              !_gpsFilter().usesP02BearingLedger
+          _gpsFilter().usesSelectedDistance && !_gpsFilter().usesBearingLedger
           ? position.accuracy
           : effectiveAccuracy,
       speedMs: position.speed,
@@ -639,10 +728,7 @@ final class RecordGpsFeature {
       valid: smoothingUpdate.isMeasurementApplied,
     );
     if (!smoothingUpdate.isMeasurementApplied) {
-      // Keep the rejected observation only in raw storage. The source change
-      // resets the filter; the next suitable capture must establish an anchor.
-      _gpsTimeline.requestAnchorReset();
-      _gpsFilter().reset();
+      _rejectGpsEdge(position);
       _motionAccounting.clearStationaryAnchor();
       _gpsTimeline.stationary(null);
       _speedWindow.clear();
@@ -653,7 +739,31 @@ final class RecordGpsFeature {
       );
       return;
     }
-    if (_processingState.recordingSource != 'gps') return;
+    if (_processingState.recordingSource != 'gps') {
+      if (_sourceArbiter().canRenderGps(_now()) &&
+          !smoothingUpdate.isStationary &&
+          !_trackingEngine.shouldSuppressUnresolvedGpsEdge(
+            position: position,
+            rawSegmentMeters: rawSegmentMeters,
+            captureDeltaSec: timeDeltaSec,
+            isStationaryByGps: false,
+          )) {
+        _appendSupplementaryGpsRoute(
+          position,
+          routeCandidate,
+          smoothingUpdate.smoothedPoint,
+          breakRoute: supplementaryBreak || _gpsTimeline.hasRejectedEdge,
+          appendSmoothed: smoothingUpdate.shouldAppendRoutePoint,
+        );
+      }
+      return;
+    }
+    _confirmGpsRecovery();
+    final reanchoringAfterRejection = _gpsTimeline.hasRejectedEdge;
+    if (reanchoringAfterRejection) {
+      shouldAddDistance = false;
+      shouldBreakRouteForDisplay = true;
+    }
     candidateSpeedKmh = smoothingUpdate.filteredSpeedMs == null
         ? candidateSpeedKmh
         : smoothingUpdate.filteredSpeedMs! * 3.6;
@@ -665,18 +775,19 @@ final class RecordGpsFeature {
     shouldAddDistance =
         shouldAddDistance &&
         !freezeMetrics &&
-        !(_gpsFilter().usesP02BearingLedger && smoothingUpdate.isStationary) &&
+        !(_gpsFilter().usesBearingLedger && smoothingUpdate.isStationary) &&
         !_trackingEngine.shouldSuppressUnresolvedGpsEdge(
           position: position,
           rawSegmentMeters: rawSegmentMeters,
           captureDeltaSec: timeDeltaSec,
           isStationaryByGps: smoothingUpdate.isStationary,
         );
-    final displayRoutePoint = shouldBreakRouteForDisplay
+    final displayRoutePoint = reanchoringAfterRejection
+        ? smoothingUpdate.smoothedPoint
+        : shouldBreakRouteForDisplay
         ? routeCandidate
         : _gpsFilter().usesSelectedDistance && !shouldAddDistance
-        ? _processingState.smoothedCurrentLatLng ??
-              smoothingUpdate.smoothedPoint
+        ? _measurementGeometry.displayedPoint ?? smoothingUpdate.smoothedPoint
         : smoothingUpdate.smoothedPoint;
 
     // The selected causal filter supplies one geometry for both Haversine
@@ -685,38 +796,86 @@ final class RecordGpsFeature {
       shouldAddDistance: shouldAddDistance,
       usesSelectedDistance: _gpsFilter().usesSelectedDistance,
       algorithm: _gpsFilter().algorithm,
-      previousFilteredPoint: _processingState.smoothedCurrentLatLng,
+      previousFilteredPoint: _measurementGeometry.displayedPoint,
       displayRoutePoint: displayRoutePoint,
       legacySegmentMeters: segmentMeters,
       speedDistanceMeters: smoothingUpdate.speedDistanceMeters,
     );
-    final credit = _gpsCredit.credit(
-      request: RecordGpsCreditRequest(
-        position: position,
-        proposedMeters: distanceDelta,
-        breakRoute: shouldBreakRouteForDisplay,
-        gpsGapDurationSec: gpsGapDurationSec,
-        speedDistanceMeters: smoothingUpdate.speedDistanceMeters,
-        recoveringFromSteps: recoveringFromSteps,
-        precedingStationaryFix: precedingStationaryFix,
-        lastAcceptedCapture: _gpsTimeline.lastAcceptedCapture,
-        rawGapDurationSec: _rawSignalContinuity.pendingGapDurationSec,
-        activityType: _processingState.activityType,
-        algorithm: _gpsFilter().algorithm,
-        usesSelectedDistance: _gpsFilter().usesSelectedDistance,
-        startedAt: _processingState.startedAt,
-        receivedAt: _now(),
-      ),
-      ledger: _ledger(),
-    );
+    final limits = KinematicLimits.forActivity(_processingState.activityType);
+    // A held filtered coordinate still belongs to its earlier capture. Do not
+    // close a zero-metre edge and turn the next two-second movement into a spike.
+    final unresolvedHeldEndpoint =
+        _gpsFilter().algorithm == GpsSmoothingMode.ekf4State &&
+        _gpsFilter().usesSelectedDistance &&
+        distanceDelta == 0 &&
+        displayRoutePoint == _measurementGeometry.displayedPoint &&
+        _processingState.activityType.toLowerCase() != 'cycling' &&
+        !shouldBreakRouteForDisplay &&
+        !_gpsTimeline.hasRejectedEdge &&
+        smoothingUpdate.isStationary &&
+        position.speed > 0 &&
+        position.speedAccuracy.isFinite &&
+        position.speedAccuracy > 0 &&
+        position.speed <= position.speedAccuracy;
+    final holdDistanceCapture =
+        unresolvedHeldEndpoint &&
+        _sourceArbiter().confirmsOutdoorTravel(_now()) &&
+        rawSegmentMeters >= limits.minSegmentMeters &&
+        timeDeltaSec > 0 &&
+        rawSegmentMeters / timeDeltaSec > .3 &&
+        rawSegmentMeters / timeDeltaSec <= limits.maxSpeedMs;
+    final previousDistanceCapture =
+        _measurementGeometry.distanceCapture ??
+        _gpsTimeline.lastAcceptedCapture;
+    final credit = unresolvedHeldEndpoint
+        ? (
+            admittedEnergy: null,
+            receivedAt: _now(),
+            distanceMeters: 0.0,
+            breakRoute: false,
+          )
+        : _gpsCredit.credit(
+            request: RecordGpsCreditRequest(
+              position: position,
+              proposedMeters: distanceDelta,
+              breakRoute: shouldBreakRouteForDisplay,
+              gpsGapDurationSec: gpsGapDurationSec,
+              speedDistanceMeters: smoothingUpdate.speedDistanceMeters,
+              recoveringFromSteps: recoveringFromSteps,
+              precedingStationaryFix: precedingStationaryFix,
+              lastAcceptedCapture: previousDistanceCapture,
+              rawGapDurationSec: _rawSignalContinuity.pendingGapDurationSec,
+              activityType: _processingState.activityType,
+              algorithm: _gpsFilter().algorithm,
+              usesSelectedDistance: _gpsFilter().usesSelectedDistance,
+              startedAt: _processingState.startedAt,
+              receivedAt: _now(),
+            ),
+            ledger: _ledger(),
+          );
     if (credit.admittedEnergy != null) _refreshDefaultMotion();
     distanceDelta = credit.distanceMeters;
     shouldBreakRouteForDisplay = credit.breakRoute;
     final captureReceipt = credit.receivedAt;
     final ledger = _ledger();
-    if (shouldAddDistance && distanceDelta > 0 && timeDeltaSec > 0) {
-      _speedWindow.add(distanceDelta / timeDeltaSec * 3.6);
+    if (shouldBreakRouteForDisplay) _speedWindow.clear();
+    final creditedSeconds = previousDistanceCapture == null
+        ? 0.0
+        : position.timestamp
+                  .difference(previousDistanceCapture)
+                  .inMicroseconds /
+              1000000;
+    if (shouldAddDistance && distanceDelta > 0 && creditedSeconds > 0) {
+      _speedWindow.add(distanceDelta / creditedSeconds * 3.6);
     }
+    _measurementGeometry.accept(
+      point: routeCandidate,
+      displayed: displayRoutePoint,
+      breakRoute: shouldBreakRouteForDisplay,
+      appendSmoothed: smoothingUpdate.shouldAppendRoutePoint,
+      capturedAt: position.timestamp,
+      holdDistanceCapture: holdDistanceCapture,
+    );
     // Append to mutable GpsPipeline buffer O(1)
     _gpsPipeline.appendAcceptedSegment(
       routeCandidate: routeCandidate,
@@ -758,16 +917,12 @@ final class RecordGpsFeature {
     final newDistanceM =
         ledger?.distanceMeters ??
         (_processingState.distanceMeters + distanceDelta);
-    final newCalories = _computeCalories(
-      distanceMeters: newDistanceM,
-      durationSec: _processingState.durationSeconds,
-    );
     _gpsTimeline.accepted(position.timestamp);
     _rawSignalContinuity.acknowledgeRouteAnchor();
     _gpsTimeline.setDistanceAnchor(livePoint);
 
     // Update lightweight metrics _processingState (1Hz)
-    _processingState = _distanceStateReducer.acceptGps(
+    final next = _distanceStateReducer.acceptGps(
       current: _processingState,
       canonicalDistanceMeters: newDistanceM,
       creditedGpsMeters: distanceDelta,
@@ -777,11 +932,22 @@ final class RecordGpsFeature {
       breakDisplayRoute: shouldBreakRouteForDisplay,
       gpsConfidence: smoothingUpdate.confidence,
       stationary: smoothingUpdate.isStationary,
-      speedKmh: shouldAddDistance ? _speedWindow.speedKmh : 0,
+      speedKmh: distanceDelta > 0 ? _speedWindow.speedKmh : 0,
       lapSplits: _captureLapSplits(newDistanceM),
-      caloriesKcal: newCalories.value,
-      caloriesAvailable: newCalories.available,
+      caloriesKcal: _processingState.caloriesBurned,
+      caloriesAvailable: _processingState.liveCaloriesAvailable ?? false,
       gpsGapDurationSec: gpsGapDurationSec,
+    );
+    final candidate = next.copyWith(
+      movingTimeSeconds: math.min(
+        activeUs ~/ Duration.microsecondsPerSecond,
+        _motionAccounting.movingSeconds,
+      ),
+    );
+    final newCalories = _computeCalories(snapshot: candidate);
+    _processingState = candidate.copyWith(
+      caloriesBurned: newCalories.value,
+      liveCaloriesAvailable: newCalories.available,
     );
 
     if (!wasGpsLane && _motionAccounting.lane == 'gps') {
@@ -818,6 +984,39 @@ final class RecordGpsFeature {
       workoutId: _processingState.sessionId,
       routeSegments: _gpsPipeline.routeSegments,
       lastGpsGapDurationSec: gpsGapDurationSec,
+      isGpsSignalWeak: _processingState.isGpsSignalWeak,
+    );
+  }
+
+  // Geometry is admitted independently; this path never owns metres or energy.
+  void _appendSupplementaryGpsRoute(
+    Position position,
+    LatLng point,
+    LatLng displayed, {
+    required bool breakRoute,
+    required bool appendSmoothed,
+  }) {
+    if (_gpsPipeline.routePoints.isEmpty) {
+      _gpsPipeline.seedRoute(displayed);
+    } else {
+      _gpsPipeline.appendAcceptedSegment(
+        routeCandidate: point,
+        displayRoutePoint: displayed,
+        shouldBreakRouteForDisplay: breakRoute,
+        gpsGapDurationSec: _rawSignalContinuity.pendingGapDurationSec,
+        shouldAppendSmoothedPoint: appendSmoothed,
+      );
+    }
+    _processingState = _processingState.copyWith(
+      initialPosition: _processingState.initialPosition ?? displayed,
+      currentLatLng: point,
+      smoothedCurrentLatLng: displayed,
+    );
+    _flushRouteBufferToState(force: true);
+    _recordingCoordinator.queueLiveRouteSnapshot(
+      workoutId: _processingState.sessionId,
+      routeSegments: _gpsPipeline.routeSegments,
+      lastGpsGapDurationSec: _processingState.lastGpsGapDurationSec,
       isGpsSignalWeak: _processingState.isGpsSignalWeak,
     );
   }

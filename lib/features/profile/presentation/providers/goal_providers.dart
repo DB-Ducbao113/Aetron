@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -6,7 +7,6 @@ import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/constants/db_tables.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
@@ -120,12 +120,14 @@ class GoalProgress {
   final double target;
   final String unit;
   final bool available;
+  final bool estimated;
 
   const GoalProgress({
     required this.current,
     required this.target,
     required this.unit,
     this.available = true,
+    this.estimated = false,
   });
 
   double get ratio => target > 0 ? (current / target).clamp(0.0, 1.0) : 0;
@@ -175,6 +177,7 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
 
   double current;
   var available = true;
+  var estimated = false;
   switch (goal.goalType) {
     case GoalType.distance:
       current = relevant.fold(0.0, (s, w) => s + w.distanceKm);
@@ -183,17 +186,20 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
       current = relevant.length.toDouble();
       break;
     case GoalType.calories:
-      final total = relevant.fold<double?>(0.0, (sum, workout) {
-        final calories = workout.displayCaloriesKcal;
-        return sum != null && calories != null ? sum + calories : null;
-      });
-      available = total != null;
-      current = total ?? 0;
+      final energy = PersonalCalories.summarize(
+        workouts,
+        start: periodStart,
+        end: today,
+      );
+      available = energy.kcal != null;
+      current = energy.kcal ?? 0;
+      estimated = energy.includesPartialEstimates;
       break;
   }
 
   return GoalProgress(
     available: available,
+    estimated: estimated,
     current: goal.goalType == GoalType.distance && !useMetricUnits
         ? WorkoutFormatters.kmToMi(current)
         : current,

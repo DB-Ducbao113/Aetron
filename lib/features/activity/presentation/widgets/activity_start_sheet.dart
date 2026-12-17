@@ -63,15 +63,17 @@ class ActivityStartSheet extends StatelessWidget {
             isVi: isVi,
             onGpsTap: onGpsTap,
           ),
-          SizedBox(height: gap - 2),
-          const KineticHairline(),
-          _GuidedProgramsRow(
-            isVi: isVi,
-            showRunningNote: selectedOption.type != 'running',
-            borderRadius: innerRadius,
-            onTap: onOpenPrograms,
-          ),
-          SizedBox(height: gap - 2),
+          if (selectedOption.type == 'running') ...[
+            SizedBox(height: gap - 2),
+            const KineticHairline(),
+            _GuidedProgramsRow(
+              isVi: isVi,
+              borderRadius: innerRadius,
+              onTap: onOpenPrograms,
+            ),
+            SizedBox(height: gap - 2),
+          ] else
+            SizedBox(height: gap),
           KineticButton(
             label: activityStartLabel(selectedOption.type, isVi: isVi),
             icon: BladeIcon.iconDataFor(BladeIconName.play),
@@ -99,6 +101,7 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
     required KineticColors colors,
     required ActivitySportOption option,
     required bool isSelected,
+    bool expanded = true,
   }) {
     final label = option.label(isVi: isVi);
     void handleTap() {
@@ -109,37 +112,36 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
       onSelectSport(option.type);
     }
 
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: isSelected,
-        label: label,
-        excludeSemantics: true,
+    final segment = Semantics(
+      button: true,
+      selected: isSelected,
+      label: label,
+      excludeSemantics: true,
+      onTap: handleTap,
+      child: KineticPressable(
+        key: Key('sport-pill-${option.type}'),
         onTap: handleTap,
-        child: KineticPressable(
-          key: Key('sport-pill-${option.type}'),
-          onTap: handleTap,
-          pressedOpacity: 0.72,
-          minHeight: KineticTokens.minTouchTarget,
-          borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: KineticTypography.segmentedLabel.copyWith(
-                  fontSize: 13,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  color: isSelected ? colors.textPrimary : colors.textSecondary,
-                ),
+        pressedOpacity: 0.72,
+        minHeight: KineticTokens.minTouchTarget,
+        borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: KineticTypography.segmentedLabel.copyWith(
+                fontSize: 13,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                color: isSelected ? colors.textPrimary : colors.textSecondary,
               ),
             ),
           ),
         ),
       ),
     );
+    return expanded ? Expanded(child: segment) : segment;
   }
 
   @override
@@ -155,46 +157,92 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
         ? colors.borderControl
         : colors.glassInnerBorder(context);
 
-    return Semantics(
-      container: true,
-      label: isVi ? 'Chọn môn tập' : 'Choose activity',
-      child: Container(
-        constraints: const BoxConstraints(
-          minHeight: KineticTokens.minTouchTarget,
-        ),
-        decoration: BoxDecoration(
-          color: trackColor,
-          borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-          border: Border.all(
-            color: borderColor,
-            width: highContrast ? 1.5 : 0.5,
-          ),
-        ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: KineticSlidingSelection(
-                  index: selectedIndex,
-                  count: kActivitySportOptions.length,
-                  child: const SizedBox.expand(),
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textScaler = MediaQuery.textScalerOf(context);
+        final fitsRow = kActivitySportOptions.every((option) {
+          final painter = TextPainter(
+            text: TextSpan(
+              text: option.label(isVi: isVi),
+              style: KineticTypography.segmentedLabel.copyWith(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            Row(
-              children: [
-                for (final option in kActivitySportOptions)
-                  _buildSegment(
-                    colors: colors,
-                    option: option,
-                    isSelected: option.type == selectedType,
-                  ),
-              ],
+            textDirection: Directionality.of(context),
+            textScaler: textScaler,
+          )..layout();
+          final fits =
+              painter.width + 16 <=
+              constraints.maxWidth / kActivitySportOptions.length;
+          painter.dispose();
+          return fits;
+        });
+        return Semantics(
+          container: true,
+          label: isVi ? 'Chọn môn tập' : 'Choose activity',
+          child: Container(
+            constraints: const BoxConstraints(
+              minHeight: KineticTokens.minTouchTarget,
             ),
-          ],
-        ),
-      ),
+            decoration: BoxDecoration(
+              color: trackColor,
+              borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+              border: Border.all(
+                color: borderColor,
+                width: highContrast ? 1.5 : 0.5,
+              ),
+            ),
+            child: !fitsRow
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final option in kActivitySportOptions)
+                        DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: option.type == selectedType
+                                ? colors.surface2
+                                : null,
+                            borderRadius: BorderRadius.circular(
+                              KineticTokens.radiusPill,
+                            ),
+                          ),
+                          child: _buildSegment(
+                            colors: colors,
+                            option: option,
+                            isSelected: option.type == selectedType,
+                            expanded: false,
+                          ),
+                        ),
+                    ],
+                  )
+                : Stack(
+                    children: [
+                      Positioned.fill(
+                        child: Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: KineticSlidingSelection(
+                            index: selectedIndex,
+                            count: kActivitySportOptions.length,
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          for (final option in kActivitySportOptions)
+                            _buildSegment(
+                              colors: colors,
+                              option: option,
+                              isSelected: option.type == selectedType,
+                            ),
+                        ],
+                      ),
+                    ],
+                  ),
+          ),
+        );
+      },
     );
   }
 }
@@ -202,13 +250,11 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
 class _GuidedProgramsRow extends StatelessWidget {
   const _GuidedProgramsRow({
     required this.isVi,
-    required this.showRunningNote,
     required this.borderRadius,
     required this.onTap,
   });
 
   final bool isVi;
-  final bool showRunningNote;
   final double borderRadius;
   final VoidCallback onTap;
 
@@ -218,12 +264,10 @@ class _GuidedProgramsRow extends StatelessWidget {
     final title = isVi
         ? 'Giáo án chạy có hướng dẫn'
         : 'Guided running programs';
-    final note = isVi ? 'Chạy bộ' : 'Running';
-    final semanticLabel = showRunningNote ? '$title · $note' : title;
 
     return Semantics(
       button: true,
-      label: semanticLabel,
+      label: title,
       excludeSemantics: true,
       onTap: onTap,
       child: KineticPressable(
@@ -238,9 +282,8 @@ class _GuidedProgramsRow extends StatelessWidget {
             BladeIcon(BladeIconName.route, size: 16, color: colors.primary),
             const SizedBox(width: 8),
             Expanded(
-              flex: 2,
               child: Text(
-                title,
+                isVi ? 'Giáo án chạy' : 'Running programs',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: KineticTypography.label.copyWith(
@@ -250,22 +293,6 @@ class _GuidedProgramsRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (showRunningNote) ...[
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  note,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.end,
-                  style: KineticTypography.caption.copyWith(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: colors.textSecondary,
-                  ),
-                ),
-              ),
-            ],
             const SizedBox(width: 4),
             BladeIcon(
               BladeIconName.chevR,

@@ -1,4 +1,4 @@
-import 'package:fitness_exercise_application/features/workout/domain/services/gps_filter_algorithm.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_mode.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -10,14 +10,14 @@ final class RecordGpsDistanceProposal {
   double metres({
     required bool shouldAddDistance,
     required bool usesSelectedDistance,
-    required GpsFilterAlgorithm algorithm,
+    required GpsSmoothingMode algorithm,
     required LatLng? previousFilteredPoint,
     required LatLng displayRoutePoint,
     required double legacySegmentMeters,
     required double? speedDistanceMeters,
   }) {
     if (!shouldAddDistance) return 0;
-    if (algorithm == GpsFilterAlgorithm.adaptiveIirSpeed) {
+    if (algorithm == GpsSmoothingMode.adaptiveIirSpeed) {
       return speedDistanceMeters ?? 0;
     }
     if (usesSelectedDistance && previousFilteredPoint != null) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:fitness_exercise_application/core/services/session_revocation_guard.dart';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
@@ -84,15 +85,24 @@ Future<void> confirmProfileDeleteAccount(
   final container = ProviderScope.containerOf(context, listen: false);
   final repo = ref.read(userProfileRepositoryProvider);
   final navigator = Navigator.of(context);
+  void invalidateDeletedData() {
+    container.invalidate(workoutListProvider);
+    container.invalidate(userProfileProvider(user.id));
+    container.invalidate(currentAvatarDisplayProvider);
+    container.invalidate(userGoalProvider);
+  }
+
   await runAccountDeleteFlow(
     context: context,
     language: lang,
     onDelete: () async {
-      await repo.deleteAccount(user.id);
-      container.invalidate(workoutListProvider);
-      container.invalidate(userProfileProvider(user.id));
-      container.invalidate(currentAvatarDisplayProvider);
-      container.invalidate(userGoalProvider);
+      try {
+        await repo.deleteAccount(user.id);
+      } on AccountCleanupException {
+        invalidateDeletedData();
+        rethrow;
+      }
+      invalidateDeletedData();
     },
     onDeleted: () {
       if (navigator.mounted) {

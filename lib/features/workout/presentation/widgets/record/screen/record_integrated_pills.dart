@@ -160,6 +160,7 @@ class RecordIntegratedTargetPill extends ConsumerWidget {
           s.durationSeconds,
           s.liveCaloriesAvailable == false ? null : s.caloriesBurned,
           s.recordingSource,
+          s.liveCaloriesLessThanOne,
         ),
       ),
     );
@@ -169,6 +170,7 @@ class RecordIntegratedTargetPill extends ConsumerWidget {
       distanceMeters: slice.$1,
       durationSeconds: slice.$2,
       calories: slice.$3,
+      caloriesLessThanOne: slice.$5,
       useMetricUnits: useMetricUnits,
       isVi: isVi,
       distanceSource: slice.$4,

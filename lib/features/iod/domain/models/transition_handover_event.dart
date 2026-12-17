@@ -18,12 +18,12 @@ class BuildingTransitionPoint {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'latitude': latitude,
-        'longitude': longitude,
-        'radius_meters': radiusMeters,
-      };
+    'id': id,
+    'name': name,
+    'latitude': latitude,
+    'longitude': longitude,
+    'radius_meters': radiusMeters,
+  };
 
   factory BuildingTransitionPoint.fromJson(Map<String, dynamic> json) =>
       BuildingTransitionPoint(
@@ -59,14 +59,14 @@ class TransitionHandoverEvent {
   });
 
   Map<String, dynamic> toJson() => {
-        'from_state': fromState.code,
-        'to_state': toState.code,
-        'timestamp': timestamp.toIso8601String(),
-        'confidence': confidence,
-        'latitude': latitude,
-        'longitude': longitude,
-        'trigger_reason': triggerReason,
-      };
+    'from_state': fromState.code,
+    'to_state': toState.code,
+    'timestamp': timestamp.toIso8601String(),
+    'confidence': confidence,
+    'latitude': latitude,
+    'longitude': longitude,
+    'trigger_reason': triggerReason,
+  };
 
   factory TransitionHandoverEvent.fromJson(Map<String, dynamic> json) =>
       TransitionHandoverEvent(
@@ -79,4 +79,3 @@ class TransitionHandoverEvent {
         triggerReason: json['trigger_reason'] as String? ?? '',
       );
 }
-

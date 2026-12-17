@@ -1,4 +1,8 @@
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/share/workout_share_card_sheet.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_route_full_map_screen.dart';
 import 'dart:async';
+
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
@@ -52,6 +56,20 @@ class WorkoutDetailsScreen extends ConsumerStatefulWidget {
 
 class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen>
     with WorkoutSplitScrollEdgeMixin<WorkoutDetailsScreen> {
+  late final String? _openingOwner;
+  bool _ownerInvalidated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _openingOwner = ref.read(currentUserIdProvider);
+  }
+
+  bool get _ownerIsCurrent =>
+      !_ownerInvalidated &&
+      _openingOwner != null &&
+      ref.read(currentUserIdProvider) == _openingOwner;
+
   bool _deleteFlowActive = false;
   bool _isDeleting = false;
   bool _shareSheetActive = false;
@@ -144,15 +162,24 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen>
     AppLanguage currentLang,
   ) {
     final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
-    if (!mounted || _isDeleting || _deleteFlowActive || !isCurrent) {
+    if (!mounted ||
+        !_ownerIsCurrent ||
+        _isDeleting ||
+        _deleteFlowActive ||
+        !isCurrent) {
       return;
     }
-    openWorkoutSummaryFullMap(
-      context,
-      routePoints: routePoints,
-      routeSegments: routeSegments,
-      activityType: activityType,
-      currentLang: currentLang,
+    Navigator.of(context).push(
+      buildKineticAdaptiveRoute<void>(
+        context,
+        (_) => WorkoutRouteFullMapScreen(
+          ownerUserId: _openingOwner,
+          routePoints: routePoints,
+          routeSegments: routeSegments,
+          activityType: activityType,
+          currentLang: currentLang,
+        ),
+      ),
     );
   }
 
@@ -163,6 +190,8 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen>
   ) async {
     final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
     if (!mounted ||
+        !_ownerIsCurrent ||
+        workout.userId != ref.read(currentUserIdProvider) ||
         _shareSheetActive ||
         _deleteFlowActive ||
         _isDeleting ||
@@ -178,18 +207,22 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen>
         ? workout.distanceKm
         : double.nan;
     try {
-      await presentWorkoutShareSheet(
-        context,
-        activityType: workout.activityType,
-        distanceKm: safeDistance,
-        durationSeconds: workout.durationSec,
-        avgSpeedKmh: workout.avgSpeedKmh,
-        calories: safeCalories,
-        measurement: resolution,
-        steps: workout.steps,
-        useMetricUnits: useMetricUnits,
-        currentLang: currentLang,
-        startedAt: workout.startedAt,
+      await showKineticGlassSheet<void>(
+        context: context,
+        builder: (_) => WorkoutShareCardSheet(
+          ownerUserId: workout.userId,
+          activityType: workout.activityType,
+          distanceKm: safeDistance,
+          durationSeconds: workout.durationSec,
+          avgSpeedKmh: workout.avgSpeedKmh,
+          calories: safeCalories,
+          coverage: resolution.coverage,
+          isCoverageMalformed: resolution.isMalformed,
+          steps: workout.steps,
+          useMetricUnits: useMetricUnits,
+          currentLang: currentLang,
+          startedAt: workout.startedAt,
+        ),
       );
     } finally {
       _shareSheetActive = false;
@@ -203,6 +236,13 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<String?>(currentUserIdProvider, (_, next) {
+      if (next != _openingOwner) _ownerInvalidated = true;
+    });
+    final owner = ref.watch(currentUserIdProvider);
+    if (_ownerInvalidated || owner != _openingOwner) {
+      return const SizedBox.shrink();
+    }
     final colors = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
     final workoutAsync = ref.watch(workoutProvider(widget.workoutId));
@@ -214,14 +254,19 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen>
         (value) => value.valueOrNull ?? true,
       ),
     );
-    final resolved = workoutAsync.hasValue
+    final candidate = workoutAsync.hasValue
         ? workoutAsync.valueOrNull
-        : widget.initialWorkout;
-    final routePresentation =
-        routeAsync.valueOrNull ??
-        (resolved != null
-            ? WorkoutRoutePresentation.fromWorkout(resolved)
-            : null);
+        : (workoutAsync.isLoading ? widget.initialWorkout : null);
+    final resolved =
+        owner != null &&
+            candidate?.userId == owner &&
+            candidate?.id == widget.workoutId
+        ? candidate
+        : null;
+    final routePresentation = resolved == null
+        ? null
+        : routeAsync.valueOrNull ??
+              WorkoutRoutePresentation.fromWorkout(resolved);
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
     final topInset = MediaQuery.paddingOf(context).top + 68.0;
 
@@ -240,7 +285,9 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen>
             child: WorkoutDetailsBody(
               scrollController: primaryScrollController,
               onSecondaryScroll: handleSecondaryScroll,
-              workoutAsync: workoutAsync,
+              workoutAsync: workoutAsync.hasValue && resolved == null
+                  ? const AsyncData<WorkoutSession?>(null)
+                  : workoutAsync,
               resolvedWorkout: resolved,
               routePresentation: routePresentation,
               currentLang: currentLang,

@@ -42,27 +42,33 @@ void main() {
               distance: source == StepSensorSource.iosCoreMotion ? 0 : null,
             );
             await pumpEventQueue();
+            expect(service.currentActiveSteps, 0);
+            expect(updates, isEmpty);
           }
+          final sessionSteps = source == StepSensorSource.iosCoreMotion;
           now = origin.add(const Duration(seconds: 11));
           emit(
-            110,
+            sessionSteps ? 10 : 110,
             11,
             distance: source == StepSensorSource.iosCoreMotion ? 5 : null,
           );
           await pumpEventQueue();
-          expect(service.currentActiveSteps, 0);
-          expect(updates.last.activeSessionSteps, 0);
-          expect(updates.last.nativeDistanceDeltaMeters, isNull);
+          expect(service.currentActiveSteps, sessionSteps ? 10 : 0);
+          expect(updates.last.activeSessionSteps, sessionSteps ? 10 : 0);
+          expect(
+            updates.last.nativeDistanceDeltaMeters,
+            sessionSteps ? 5 : null,
+          );
           now = origin.add(const Duration(seconds: 20));
           emit(
-            116,
+            sessionSteps ? 16 : 116,
             16,
             distance: source == StepSensorSource.iosCoreMotion ? 8 : null,
           );
           await pumpEventQueue();
           expect(
             service.currentActiveSteps,
-            6,
+            sessionSteps ? 16 : 6,
             reason: 'a delayed post-start capture remains valid',
           );
           if (source == StepSensorSource.iosCoreMotion) {

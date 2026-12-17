@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/core/services/sensor/mock_step_sensor_adapter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -283,6 +284,7 @@ class _Fixture {
   }
 }
 
+// Owner 2026-12-15: valid native batches credit immediately, without IMU rhythm.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test(
@@ -481,7 +483,7 @@ void main() {
   }
   for (final seconds in [600, 1200]) {
     test(
-      'A1-18 unchanged GPS revision checked once per pending capture $seconds',
+      'A1-18 accepted native counts require no pending GPS checks $seconds',
       () {
         final gate = StepMotionGate();
         var checks = 0;
@@ -508,7 +510,7 @@ void main() {
             gpsRevision: 0,
           );
         }
-        expect(checks, seconds);
+        expect(checks, 0);
         conserved(gate, 2 * seconds);
         gate.reconcileGpsSupport(
           (_, _) {
@@ -518,8 +520,8 @@ void main() {
           now: time(seconds * 1000),
           gpsRevision: 1,
         );
-        expect(gate.acceptedSteps, 62);
-        expect(checks, seconds + 31);
+        expect(gate.acceptedSteps, seconds * 2);
+        expect(checks, 0);
         conserved(gate, 2 * seconds);
       },
     );
@@ -727,7 +729,7 @@ void main() {
     },
   );
   test(
-    'A1-17 pending indoor native metres recover once with exact batch',
+    'A1-17 indoor native metres credit immediately once with exact batch',
     () async {
       final f = _Fixture();
       await f.start();
@@ -743,8 +745,8 @@ void main() {
       await f.motion(10000, 12000);
       f.steps.events.add(batch(12000, 12, nativeStart: 10000, meters: 2.8));
       await pumpEventQueue();
-      expect(f.state.stepCount, 8);
-      final before = f.state.distanceMeters;
+      expect(f.state.stepCount, 12);
+      final before = f.state.distanceMeters - 2.8;
       await f.motion(12050, 13500);
       expect(f.state.stepCount, 12);
       expect(f.state.distanceMeters - before, closeTo(2.8, 1e-9));
@@ -885,7 +887,7 @@ void main() {
       });
     }
     test(
-      'Record short startup batch reconciles from IMU alone resumed=$resumed',
+      'Record short startup batch accepts immediately before later IMU resumed=$resumed',
       () async {
         final f = _Fixture();
         await f.start();
@@ -906,7 +908,7 @@ void main() {
         }
         await f.motion(segment, segment + 2000);
         await f.emit(segment + 2000, resumed ? 25 : 4);
-        expect(f.state.stepCount, 0);
+        expect(f.state.stepCount, 4);
         await f.motion(segment + 2050, segment + 3500);
         expect(f.state.stepCount, 4);
         final live = f.state;
@@ -949,21 +951,24 @@ void main() {
   for (final shape in ['random', 'gait', 'short']) {
     for (final stationary in [false, true]) {
       if (shape == 'gait' && !stationary) continue;
-      test('pending anti-shake shape=$shape stationary=$stationary', () {
-        final gate = StepMotionGate();
-        feed(gate, 0, 2000, shape: shape);
-        gate.validateInterval(
-          steps: 4,
-          start: time(0),
-          end: time(2000),
-          receivedAt: time(2000),
-          stationaryGps: stationary,
-        );
-        feed(gate, 2050, 7000, shape: shape);
-        gate.reconcileGpsSupport((_, _) => false, now: time(7000));
-        expect(gate.acceptedSteps, 0);
-        conserved(gate, 4);
-      });
+      test(
+        'native trust and stationary GPS shape=$shape stationary=$stationary',
+        () {
+          final gate = StepMotionGate();
+          feed(gate, 0, 2000, shape: shape);
+          gate.validateInterval(
+            steps: 4,
+            start: time(0),
+            end: time(2000),
+            receivedAt: time(2000),
+            stationaryGps: stationary,
+          );
+          feed(gate, 2050, 7000, shape: shape);
+          gate.reconcileGpsSupport((_, _) => false, now: time(7000));
+          expect(gate.acceptedSteps, stationary ? 0 : 4);
+          conserved(gate, 4);
+        },
+      );
     }
   }
   test('impossible first rate never revives', () {
@@ -982,7 +987,7 @@ void main() {
     conserved(gate, 10);
   });
   for (final shape in ['gait', 'random']) {
-    test('a short shake cannot borrow later $shape motion', () {
+    test('short native batch is fixed before later $shape motion', () {
       final gate = StepMotionGate();
       feed(gate, 0, 2000, shape: 'random');
       gate.validateInterval(
@@ -993,11 +998,11 @@ void main() {
       );
       feed(gate, 2050, 7000, shape: shape);
       gate.reconcileGpsSupport((_, _) => false, now: time(7000));
-      expect(gate.acceptedSteps, 0);
+      expect(gate.acceptedSteps, 4);
       conserved(gate, 4);
     });
   }
-  test('short rhythmic shake then random motion remains unsupported', () {
+  test('short native batch stays accepted after later random motion', () {
     final gate = StepMotionGate();
     feed(gate, 0, 2000);
     gate.validateInterval(
@@ -1008,11 +1013,11 @@ void main() {
     );
     feed(gate, 2050, 7000, shape: 'random');
     gate.reconcileGpsSupport((_, _) => false, now: time(7000));
-    expect(gate.acceptedSteps, 0);
+    expect(gate.acceptedSteps, 4);
     conserved(gate, 4);
   });
   for (final mode in ['future', 'gap', 'low_rate']) {
-    test('startup IMU retains causal continuity guard: $mode', () {
+    test('startup native batch needs no later IMU window: $mode', () {
       final gate = StepMotionGate();
       feed(gate, 0, 2000, hz: mode == 'low_rate' ? 5 : 20);
       gate.validateInterval(
@@ -1031,7 +1036,7 @@ void main() {
         (_, _) => false,
         now: time(mode == 'future' ? 3400 : 3500),
       );
-      expect(gate.acceptedSteps, 0);
+      expect(gate.acceptedSteps, 4);
       conserved(gate, 4);
     });
   }
@@ -1099,35 +1104,32 @@ void main() {
       },
     );
   }
-  test(
-    'short rhythmic shake followed by quiet sensor noise cannot complete gait',
-    () {
-      final gate = StepMotionGate();
-      feed(gate, 0, 2000);
-      gate.validateInterval(
-        steps: 4,
-        start: time(0),
-        end: time(2000),
-        receivedAt: time(2000),
-      );
-      final random = math.Random(43);
-      for (var ms = 2050; ms <= 3500; ms += 50) {
-        gate.observe((
-          kind: MotionSensorKind.acceleration,
-          timestamp: time(ms),
-          magnitude: 2 + random.nextDouble() * .001,
-        ));
-        gate.observe((
-          kind: MotionSensorKind.rotation,
-          timestamp: time(ms),
-          magnitude: random.nextDouble() * .001,
-        ));
-      }
-      gate.reconcileGpsSupport((_, _) => false, now: time(3500));
-      expect(gate.acceptedSteps, 0);
-      conserved(gate, 4);
-    },
-  );
+  test('later quiet sensor noise does not change an accepted native batch', () {
+    final gate = StepMotionGate();
+    feed(gate, 0, 2000);
+    gate.validateInterval(
+      steps: 4,
+      start: time(0),
+      end: time(2000),
+      receivedAt: time(2000),
+    );
+    final random = math.Random(43);
+    for (var ms = 2050; ms <= 3500; ms += 50) {
+      gate.observe((
+        kind: MotionSensorKind.acceleration,
+        timestamp: time(ms),
+        magnitude: 2 + random.nextDouble() * .001,
+      ));
+      gate.observe((
+        kind: MotionSensorKind.rotation,
+        timestamp: time(ms),
+        magnitude: random.nextDouble() * .001,
+      ));
+    }
+    gate.reconcileGpsSupport((_, _) => false, now: time(3500));
+    expect(gate.acceptedSteps, 4);
+    conserved(gate, 4);
+  });
 
   for (final hz in [10, 20]) {
     for (final cadence in [.65, 1.8, 3.0, 4.5]) {
@@ -1166,14 +1168,14 @@ void main() {
   }
   for (final pause in [false, true]) {
     test(
-      'late first batch reconciles at ${pause ? 'Pause' : 'Stop'} before freeze',
+      'late first batch already accepted at ${pause ? 'Pause' : 'Stop'} before freeze',
       () async {
         final f = _Fixture();
         await f.start();
         await f.motion(0, 3500);
         f.steps.events.add(batch(2000, 4));
         await pumpEventQueue();
-        expect(f.state.stepCount, 0);
+        expect(f.state.stepCount, 4);
         if (pause) {
           await f.notifier.pauseWorkout();
           expect(f.state.stepCount, 4);
@@ -1214,4 +1216,162 @@ void main() {
     expect(gate.lastAcceptedStepTime, time(4500));
     conserved(gate, 6);
   });
+
+  test(
+    'F2 Record keeps first iOS batch, fallback distance and saved moving support',
+    () async {
+      final adapter = MockStepSensorAdapter();
+      late _Fixture f;
+      final service = StepTrackingService(
+        adapter: adapter,
+        now: () => time(f.nowMs),
+      );
+      f = _Fixture(nativeSteps: service);
+      addTearDown(service.dispose);
+      await f.start();
+      f.notifier.setUserProfile(heightCm: 174, weightKg: 74, gender: 'male');
+      await f.motion(0, 4000);
+      adapter.emitSample(
+        rawSteps: 8,
+        timestamp: time(4000),
+        capturedAt: time(4000),
+        source: StepSensorSource.iosCoreMotion,
+        nativeDistanceMeters: 0,
+      );
+      await pumpEventQueue();
+      expect(f.state.stepCount, 8);
+      expect(f.state.distanceMeters, closeTo(8 * .7221, 1e-9));
+      expect(f.state.movingTimeSeconds, 4);
+      final live = f.state;
+      await f.notifier.pauseWorkout();
+      expect(f.state.stepCount, live.stepCount);
+      expect(f.state.distanceMeters, live.distanceMeters);
+      await f.notifier.stopWorkout();
+      expect(f.repo.saved!.steps, 8);
+      expect(
+        f.repo.saved!.distanceKm * 1000,
+        closeTo(live.distanceMeters, 1e-9),
+      );
+      final audit = jsonDecode(f.repo.saved!.routeMatchMetricsJson) as Map;
+      final coverage = audit[kMeasurementCoverageKey] as Map;
+      expect(coverage['supported_moving_ms'], 4000);
+      expect(
+        coverage['moving_support_sources'],
+        contains('native_pedometer_gait'),
+      );
+    },
+  );
+
+  test(
+    'F2 Record startup immediately credits native zero-distance gait once',
+    () async {
+      final f = _Fixture();
+      await f.start();
+      f.notifier.setUserProfile(heightCm: 174, weightKg: 74, gender: 'male');
+      await f.emit(0, 0);
+      await f.motion(0, 2000);
+      f.steps.events.add(batch(2000, 4, nativeStart: 0, meters: 0));
+      await pumpEventQueue();
+      expect(f.state.stepCount, 4);
+      await f.motion(2050, 3500);
+      expect(f.state.stepCount, 4);
+      expect(f.state.distanceMeters, closeTo(4 * .7221, 1e-9));
+      expect(f.state.movingTimeSeconds, 2);
+      await f.motion(3550, 4000);
+      expect(f.state.distanceMeters, closeTo(4 * .7221, 1e-9));
+      await f.notifier.stopWorkout();
+      expect(f.repo.saved!.steps, 4);
+      expect(f.repo.saved!.distanceKm * 1000, closeTo(4 * .7221, 1e-9));
+      final coverage =
+          (jsonDecode(f.repo.saved!.routeMatchMetricsJson)
+                  as Map)[kMeasurementCoverageKey]
+              as Map;
+      expect(coverage['supported_moving_ms'], 2000);
+    },
+  );
+  test(
+    'F2 Record distance veto keeps counts and the next heartbeat-spanning anchor',
+    () async {
+      final f = _Fixture();
+      await f.start();
+      f.notifier.setUserProfile(heightCm: 174, weightKg: 74, gender: 'male');
+      await f.motion(0, 5353);
+      f.nowMs = 5353;
+      f.steps.events.add(batch(5353, 10, nativeStart: 0, meters: 20));
+      await pumpEventQueue();
+      expect(f.state.stepCount, 10);
+      expect(f.state.distanceMeters, closeTo(7.221, 1e-9));
+      await f.motion(5400, 8000);
+      f.steps.events.add(batch(8000, 10, nativeStart: 5353, meters: 0));
+      await pumpEventQueue();
+      await f.motion(8050, 10353);
+      f.nowMs = 10353;
+      f.steps.events.add(batch(10353, 20, nativeStart: 8000, meters: 0));
+      await pumpEventQueue();
+      expect(f.state.stepCount, 20);
+      expect(f.state.distanceMeters, closeTo(14.442, 1e-9));
+      expect(f.state.movingTimeSeconds, 10);
+      await f.notifier.stopWorkout();
+      expect(f.repo.saved!.steps, 20);
+      expect(f.repo.saved!.distanceKm * 1000, closeTo(14.442, 1e-9));
+      final audit = jsonDecode(f.repo.saved!.routeMatchMetricsJson) as Map;
+      expect((audit['motion_validation'] as Map)['rejected_steps'], 0);
+      final coverage = audit[kMeasurementCoverageKey] as Map;
+      expect(coverage['supported_moving_ms'], 10353);
+    },
+  );
+  for (final imu in ['missing', 'sparse', 'random']) {
+    test(
+      'native indoor $imu IMU keeps moving distance calories and saved equality',
+      () async {
+        final f = _Fixture();
+        await f.start();
+        f.notifier.setUserProfile(heightCm: 174, weightKg: 74, gender: 'male');
+        // No zero-step baseline callback and no minimum IMU acquisition window.
+        final random = math.Random(815);
+        if (imu != 'missing') {
+          for (var ms = 0; ms <= 60000; ms += imu == 'sparse' ? 1500 : 50) {
+            f.acquisition.events.add((
+              kind: MotionSensorKind.acceleration,
+              timestamp: time(ms),
+              magnitude: random.nextDouble() * 2,
+            ));
+          }
+          await pumpEventQueue();
+        }
+        f.nowMs = 60000;
+        f.steps.events.add(batch(60000, 120, nativeStart: 0, meters: 84));
+        await pumpEventQueue();
+        final live = f.state;
+        expect(live.stepCount, 120);
+        expect(live.distanceMeters, closeTo(84, 1e-9));
+        expect(live.movingTimeSeconds, 60);
+        expect(live.liveCaloriesAvailable, isTrue);
+        expect(live.caloriesBurned, greaterThan(0));
+        await f.notifier.pauseWorkout();
+        expect(f.state.stepCount, live.stepCount);
+        expect(f.state.caloriesBurned, live.caloriesBurned);
+        await f.notifier.stopWorkout();
+        expect(f.repo.saved!.steps, live.stepCount);
+        expect(
+          f.repo.saved!.distanceKm * 1000,
+          closeTo(live.distanceMeters, 1e-9),
+        );
+        expect(f.repo.saved!.caloriesKcal, live.caloriesBurned.toDouble());
+        final coverage =
+            (jsonDecode(f.repo.saved!.routeMatchMetricsJson)
+                    as Map)[kMeasurementCoverageKey]
+                as Map;
+        expect(
+          coverage['moving_support_sources'],
+          contains('native_pedometer_gait'),
+        );
+        expect(coverage['supported_moving_ms'], 60000);
+        expect(
+          coverage['energy_basis'],
+          'gross_compendium_2024_1kcal_per_kg_h',
+        );
+      },
+    );
+  }
 }

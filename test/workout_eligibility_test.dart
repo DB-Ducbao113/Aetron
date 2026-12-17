@@ -338,7 +338,13 @@ void main() {
           'personal_records': false,
         },
         {...good, 'workout': false},
-        {...good, 'distance': false, 'distance_km': null},
+        {
+          ...good,
+          'distance': false,
+          'distance_km': null,
+          'steps': false,
+          'steps_count': null,
+        },
         {...good, 'duration': false, 'duration_sec': null},
         {...good, 'calories': true, 'calories_kcal': 0},
       ];
@@ -389,6 +395,113 @@ void main() {
       expect(authorized.caloriesKcal, 0);
     },
   );
+
+  test(
+    'server calories bind all supported activities and reject tampering',
+    () {
+      for (final activity in ['walking', 'running', 'cycling']) {
+        for (final mode in ['indoor', 'outdoor']) {
+          if (activity == 'cycling' && mode == 'indoor') continue;
+          final bound = {
+            ...creditContract(calories: true, steps: activity != 'cycling'),
+            'calories_kcal': 12.0,
+          };
+          final verified = workout(
+            decision: verdict('valid', contract: bound),
+          ).copyWith(activityType: activity, mode: mode, caloriesKcal: 12);
+          expect(
+            WorkoutEligibility.countsTowardMetric(
+              verified,
+              FitnessCreditMetric.calories,
+            ),
+            isTrue,
+          );
+          expect(
+            WorkoutEligibility.status(verified.copyWith(caloriesKcal: 12.01)),
+            WorkoutEligibilityStatus.unverified,
+          );
+          final forged = verified.copyWith(
+            routeMatchMetricsJson: jsonEncode({
+              'achievement_eligibility': verdict(
+                'valid',
+                contract: bound,
+                authority: 'client',
+              ),
+            }),
+          );
+          expect(WorkoutEligibility.countsTowardFitness(forged), isFalse);
+          expect(
+            WorkoutEligibility.countsTowardFitness(
+              WorkoutEligibility.ensurePending(verified),
+            ),
+            isFalse,
+          );
+          for (final bad in [null, 0, -1, '12']) {
+            final broken = verified.copyWith(
+              routeMatchMetricsJson: jsonEncode({
+                'achievement_eligibility': verdict(
+                  'valid',
+                  contract: {...bound, 'calories_kcal': bad},
+                ),
+              }),
+            );
+            expect(WorkoutEligibility.countsTowardFitness(broken), isFalse);
+          }
+        }
+      }
+    },
+  );
+
+  test(
+    'uncredited energy estimates remain display-only; nonfinite bindings fail closed',
+    () {
+      final session = workout(
+        decision: verdict('valid', contract: creditContract()),
+      ).copyWith(caloriesKcal: 12);
+      expect(WorkoutEligibility.countsTowardFitness(session), isTrue);
+      expect(
+        WorkoutEligibility.countsTowardMetric(
+          session,
+          FitnessCreditMetric.calories,
+        ),
+        isFalse,
+      );
+      for (final value in [
+        double.nan,
+        double.infinity,
+        double.negativeInfinity,
+      ]) {
+        expect(
+          FitnessCreditContract.parse({
+            ...creditContract(calories: true),
+            'calories_kcal': value,
+          }),
+          isNull,
+        );
+      }
+    },
+  );
+
+  test('indoor step credit does not require credited distance', () {
+    final verified = workout(
+      decision: verdict('valid', contract: creditContract(distance: false)),
+    ).copyWith(activityType: 'walking', mode: 'indoor');
+    expect(WorkoutEligibility.status(verified), WorkoutEligibilityStatus.valid);
+    expect(
+      WorkoutEligibility.countsTowardMetric(
+        verified,
+        FitnessCreditMetric.steps,
+      ),
+      isTrue,
+    );
+    expect(
+      WorkoutEligibility.countsTowardMetric(
+        verified,
+        FitnessCreditMetric.distance,
+      ),
+      isFalse,
+    );
+  });
 
   test('float8 serialization rounding is tolerated but drift is rejected', () {
     final rounding = workout(

@@ -123,7 +123,11 @@ class AnalyticsGoalProgressCard extends StatelessWidget {
     bool isVi,
   ) {
     final cadence = _cadenceLabel(isVi);
-    final title = cadence ?? AppTranslations.get('goal_progress', currentLang);
+    final baseTitle =
+        cadence ?? AppTranslations.get('goal_progress', currentLang);
+    final title = goal.estimated
+        ? '$baseTitle · ${isVi ? 'ước tính một phần' : 'partial estimate'}'
+        : baseTitle;
     final pctText = goal.available ? '${goal.percent}%' : '—';
     final editHint = isVi ? 'Chỉnh sửa mục tiêu' : 'Edit goal';
     final semanticValue = goal.available

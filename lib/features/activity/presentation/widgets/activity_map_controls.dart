@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/tracking_map_widget.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_control_orbs.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
@@ -11,10 +12,16 @@ class ActivityMapControls extends StatelessWidget {
     super.key,
     required this.currentLang,
     required this.onRecenter,
+    this.headingDegrees,
+    this.mapRotationDegrees = 0,
+    this.onResetNorth,
   });
 
   final AppLanguage currentLang;
   final VoidCallback onRecenter;
+  final double? headingDegrees;
+  final double mapRotationDegrees;
+  final VoidCallback? onResetNorth;
 
   String _layerTooltip(bool isVi, bool isSatellite) {
     if (isVi) {
@@ -30,6 +37,13 @@ class ActivityMapControls extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        MapDirectionCompass(
+          headingDegrees: headingDegrees,
+          mapRotationDegrees: mapRotationDegrees,
+          isVi: isVi,
+          onTap: onResetNorth,
+        ),
+        const SizedBox(height: KineticTokens.spaceXS),
         AetronMapTypeBuilder(
           builder: (context, mapType) {
             final isSatellite = mapType == AppMapType.satellite;

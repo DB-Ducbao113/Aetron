@@ -23,6 +23,7 @@ class KineticSummaryHeroDistance extends StatefulWidget {
     this.trackingMode,
     this.headerLabel,
     this.animate = true,
+    this.embedded = false,
   });
 
   final double distanceKm;
@@ -35,6 +36,7 @@ class KineticSummaryHeroDistance extends StatefulWidget {
   final String? trackingMode;
   final String? headerLabel;
   final bool animate;
+  final bool embedded;
 
   @override
   State<KineticSummaryHeroDistance> createState() =>
@@ -212,61 +214,66 @@ class _KineticSummaryHeroDistanceState extends State<KineticSummaryHeroDistance>
         colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
     final isVi = widget.currentLang == AppLanguage.vi;
 
-    return ScaleTransition(
-      scale: _entranceScale,
-      child: KineticCard(
-        useLiquidGlass: false,
-        borderRadius: KineticTokens.radiusCardLarge,
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(
-                  _resolveHeading(isVi),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: KineticTypography.label.copyWith(
-                    color: colors.primary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                KineticValidityBadge(
-                  validityFlag: widget.validityFlag,
-                  currentLang: widget.currentLang,
-                  highContrast: highContrast,
-                ),
-              ],
-            ),
-            const SizedBox(height: 6),
             Text(
-              workoutRouteQualityExplanation(
-                widget.validityFlag,
-                widget.currentLang,
-              ),
-              style: KineticTypography.caption.copyWith(
-                color: colors.textSecondary,
+              _resolveHeading(isVi),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: KineticTypography.label.copyWith(
+                color: colors.primary,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: 14),
-            _buildDistanceValue(colors, platform),
-            if (!_hasDistance) ...[
-              const SizedBox(height: 4),
-              Text(
-                _resolveUnavailableReason(isVi),
-                style: KineticTypography.caption.copyWith(
-                  color: colors.textSecondary,
-                ),
-              ),
-            ],
+            KineticValidityBadge(
+              validityFlag: widget.validityFlag,
+              currentLang: widget.currentLang,
+              highContrast: highContrast,
+            ),
           ],
         ),
-      ),
+        if (widget.validityFlag != WorkoutValidityFlag.verified) ...[
+          const SizedBox(height: 6),
+          Text(
+            workoutRouteQualityExplanation(
+              widget.validityFlag,
+              widget.currentLang,
+            ),
+            style: KineticTypography.caption.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
+        _buildDistanceValue(colors, platform),
+        if (!_hasDistance) ...[
+          const SizedBox(height: 4),
+          Text(
+            _resolveUnavailableReason(isVi),
+            style: KineticTypography.caption.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+        ],
+      ],
+    );
+    return ScaleTransition(
+      scale: _entranceScale,
+      child: widget.embedded
+          ? Padding(padding: const EdgeInsets.all(18), child: content)
+          : KineticCard(
+              useLiquidGlass: false,
+              borderRadius: KineticTokens.radiusCardLarge,
+              padding: const EdgeInsets.all(18),
+              child: content,
+            ),
     );
   }
 }

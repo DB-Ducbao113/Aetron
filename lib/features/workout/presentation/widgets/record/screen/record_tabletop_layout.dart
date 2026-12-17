@@ -11,7 +11,17 @@ import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-typedef _TabletopSlice = (double, int, int, double, int?, int, int, String?);
+typedef _TabletopSlice = (
+  double,
+  int,
+  int,
+  double,
+  int?,
+  int,
+  int,
+  String?,
+  bool,
+);
 
 String _formatTabletopPaceOrSpeed({
   required double speedKmh,
@@ -47,7 +57,7 @@ class RecordTabletopLayout extends ConsumerWidget {
     );
     final calText = slice.$5 == null
         ? '—'
-        : '${safeNonNegativeInt(slice.$5!)} kcal';
+        : '${formatLiveCalories(slice.$5, lessThanOne: slice.$9)} kcal';
     return [
       RecordTabletopStatCard(
         label: config.isVi ? 'Calo' : 'Calories',
@@ -147,6 +157,7 @@ class RecordTabletopLayout extends ConsumerWidget {
           s.stepCount,
           s.currentCadenceSpm,
           s.recordingSource,
+          s.liveCaloriesLessThanOne,
         ),
       ),
     );

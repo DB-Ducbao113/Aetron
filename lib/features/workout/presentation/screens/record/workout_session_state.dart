@@ -21,7 +21,13 @@ class WorkoutSessionState {
   final String activityType;
 
   final String trackingMode;
-  final String environmentHint;
+  // Preserve the classifier input so travel never corroborates itself.
+  final String sensorEnvironmentHint;
+  final bool gpsTravelConfirmed;
+  String get environmentHint => gpsTravelConfirmed && recordingSource == 'gps'
+      ? 'outdoor'
+      : sensorEnvironmentHint;
+
   final String recordingSource;
   final bool gpsFallbackActive;
   final bool modeDecisionLocked;
@@ -44,6 +50,7 @@ class WorkoutSessionState {
   final int xuDetectedSteps;
   final int caloriesBurned;
   final bool? liveCaloriesAvailable;
+  final bool liveCaloriesLessThanOne;
   final String? finalRouteMatchMetricsJson;
   final List<LatLng> filteredRoutePoints;
   final List<LatLng> smoothedRoutePoints;
@@ -62,7 +69,6 @@ class WorkoutSessionState {
   final LatLng? gpsGapMarker;
   final List<GpsGapSegment> gpsGapSegments;
   final bool followUser;
-  final bool isAutoPaused;
   final bool isGpsSignalWeak;
   final bool isStationaryByGps;
   final GpsConfidence gpsConfidence;
@@ -82,7 +88,8 @@ class WorkoutSessionState {
     this.sessionId,
     required this.activityType,
     required this.trackingMode,
-    this.environmentHint = 'detecting',
+    String environmentHint = 'detecting',
+    this.gpsTravelConfirmed = false,
     this.recordingSource = 'gps',
     this.gpsFallbackActive = false,
     this.modeDecisionLocked = false,
@@ -104,6 +111,7 @@ class WorkoutSessionState {
     this.xuDetectedSteps = 0,
     this.caloriesBurned = 0,
     this.liveCaloriesAvailable,
+    this.liveCaloriesLessThanOne = false,
     this.finalRouteMatchMetricsJson,
     this.filteredRoutePoints = const [],
     this.smoothedRoutePoints = const [],
@@ -121,7 +129,6 @@ class WorkoutSessionState {
     this.gpsGapMarker,
     this.gpsGapSegments = const [],
     this.followUser = true,
-    this.isAutoPaused = false,
     this.isGpsSignalWeak = false,
     this.isStationaryByGps = false,
     this.gpsConfidence = GpsConfidence.high,
@@ -130,7 +137,7 @@ class WorkoutSessionState {
     this.recenterRequestId = 0,
     this.errorMessage,
     this.startedAt,
-  });
+  }) : sensorEnvironmentHint = environmentHint;
 
   WorkoutSessionState copyWith({
     RecordingState? status,
@@ -138,6 +145,7 @@ class WorkoutSessionState {
     String? activityType,
     String? trackingMode,
     String? environmentHint,
+    bool? gpsTravelConfirmed,
     String? recordingSource,
     bool? gpsFallbackActive,
     bool? modeDecisionLocked,
@@ -159,6 +167,7 @@ class WorkoutSessionState {
     int? xuDetectedSteps,
     int? caloriesBurned,
     bool? liveCaloriesAvailable,
+    bool? liveCaloriesLessThanOne,
     String? finalRouteMatchMetricsJson,
     List<LatLng>? filteredRoutePoints,
     List<LatLng>? smoothedRoutePoints,
@@ -176,7 +185,6 @@ class WorkoutSessionState {
     LatLng? gpsGapMarker,
     List<GpsGapSegment>? gpsGapSegments,
     bool? followUser,
-    bool? isAutoPaused,
     bool? isGpsSignalWeak,
     bool? isStationaryByGps,
     GpsConfidence? gpsConfidence,
@@ -191,7 +199,10 @@ class WorkoutSessionState {
       sessionId: sessionId ?? this.sessionId,
       activityType: activityType ?? this.activityType,
       trackingMode: trackingMode ?? this.trackingMode,
-      environmentHint: environmentHint ?? this.environmentHint,
+      environmentHint: environmentHint ?? sensorEnvironmentHint,
+      gpsTravelConfirmed:
+          (status ?? this.status) == RecordingState.active &&
+          (gpsTravelConfirmed ?? this.gpsTravelConfirmed),
       recordingSource: recordingSource ?? this.recordingSource,
       gpsFallbackActive: gpsFallbackActive ?? this.gpsFallbackActive,
       modeDecisionLocked: modeDecisionLocked ?? this.modeDecisionLocked,
@@ -216,6 +227,8 @@ class WorkoutSessionState {
       caloriesBurned: caloriesBurned ?? this.caloriesBurned,
       liveCaloriesAvailable:
           liveCaloriesAvailable ?? this.liveCaloriesAvailable,
+      liveCaloriesLessThanOne:
+          liveCaloriesLessThanOne ?? this.liveCaloriesLessThanOne,
       finalRouteMatchMetricsJson:
           finalRouteMatchMetricsJson ?? this.finalRouteMatchMetricsJson,
       filteredRoutePoints: filteredRoutePoints ?? this.filteredRoutePoints,
@@ -238,7 +251,6 @@ class WorkoutSessionState {
       gpsGapMarker: gpsGapMarker ?? this.gpsGapMarker,
       gpsGapSegments: gpsGapSegments ?? this.gpsGapSegments,
       followUser: followUser ?? this.followUser,
-      isAutoPaused: isAutoPaused ?? this.isAutoPaused,
       isGpsSignalWeak: isGpsSignalWeak ?? this.isGpsSignalWeak,
       isStationaryByGps: isStationaryByGps ?? this.isStationaryByGps,
       gpsConfidence: gpsConfidence ?? this.gpsConfidence,

@@ -142,7 +142,7 @@ void main() {
       c['id'] as String: c,
   };
 
-  group('WP-16 S2 exact-ID raw GPS sync acknowledgement (isolated Isar)', () {
+  group('S2 exact-ID raw GPS sync acknowledgement (isolated Isar)', () {
     late Directory tempDir;
     const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
 

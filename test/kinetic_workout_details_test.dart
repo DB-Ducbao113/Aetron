@@ -1,3 +1,6 @@
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_hero_distance.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_grid.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/utils/workout_telemetry_resolver.dart';
@@ -26,6 +29,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _TestViLanguageNotifier extends AppLanguageNotifier {
   _TestViLanguageNotifier() : super() {
     state = AppLanguage.vi;
+  }
+}
+
+class _TestLanguageNotifier extends AppLanguageNotifier {
+  _TestLanguageNotifier(AppLanguage language) {
+    state = language;
   }
 }
 
@@ -86,6 +95,101 @@ void main() {
         paceMinPerKm: 5.50,
       ),
     ],
+  );
+
+  testWidgets(
+    'details keeps distance and metrics in one card at every layout',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (final size in const [
+        Size(320, 568),
+        Size(390, 844),
+        Size(844, 390),
+        Size(1024, 768),
+      ]) {
+        tester.view.physicalSize = size;
+        for (final scale in [1.0, 1.6, 2.0]) {
+          for (final language in AppLanguage.values) {
+            for (final theme in [
+              KineticTheme.lightTheme,
+              KineticTheme.darkTheme,
+            ]) {
+              await tester.pumpWidget(
+                ProviderScope(
+                  key: UniqueKey(),
+                  overrides: [
+                    currentUserIdProvider.overrideWithValue('user-1'),
+                    appLanguageProvider.overrideWith(
+                      (_) => _TestLanguageNotifier(language),
+                    ),
+                    metricUnitsPreferenceProvider.overrideWith(
+                      (_) async => true,
+                    ),
+                    workoutProvider(
+                      'ws-details-1',
+                    ).overrideWith((_) async => mockWorkoutSession),
+                    workoutRoutePresentationProvider(
+                      'ws-details-1',
+                    ).overrideWith(
+                      (_) async => const WorkoutRoutePresentation(
+                        routePoints: [],
+                        routeSegments: [],
+                        source: 'empty',
+                        matchStatus: 'none',
+                      ),
+                    ),
+                  ],
+                  child: MaterialApp(
+                    theme: theme,
+                    builder: (context, child) => MediaQuery(
+                      data: MediaQuery.of(
+                        context,
+                      ).copyWith(textScaler: TextScaler.linear(scale)),
+                      child: child!,
+                    ),
+                    home: const WorkoutDetailsScreen(
+                      workoutId: 'ws-details-1',
+                      showMapTiles: false,
+                    ),
+                  ),
+                ),
+              );
+              await tester.pumpAndSettle();
+              final grid = find.byType(KineticSummaryTelemetryGrid);
+              final hero = find.byType(KineticSummaryHeroDistance);
+              expect(find.descendant(of: grid, matching: hero), findsOneWidget);
+              expect(
+                find.ancestor(of: hero, matching: find.byType(KineticCard)),
+                findsOneWidget,
+              );
+              expect(
+                find.descendant(of: hero, matching: find.byType(KineticCard)),
+                findsNothing,
+              );
+              expect(
+                find.descendant(
+                  of: grid,
+                  matching: find.byType(KineticHairline),
+                ),
+                findsOneWidget,
+              );
+              expect(
+                find.byKey(const ValueKey('summary-hero-validity-badge')),
+                findsOneWidget,
+              );
+              expect(find.text('10.50'), findsOneWidget);
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$size / $scale / $language',
+              );
+            }
+          }
+        }
+      }
+    },
   );
 
   group('KineticDetailsTopBar Widget Tests', () {
@@ -258,13 +362,19 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: const WorkoutRouteFullMapScreen(
-            routePoints: [LatLng(10.7769, 106.7009), LatLng(10.7780, 106.7020)],
-            activityType: 'running',
-            currentLang: AppLanguage.vi,
-            showMapTiles: false,
+        ProviderScope(
+          overrides: [currentUserIdProvider.overrideWithValue('user-1')],
+          child: MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: const WorkoutRouteFullMapScreen(
+              routePoints: [
+                LatLng(10.7769, 106.7009),
+                LatLng(10.7780, 106.7020),
+              ],
+              activityType: 'running',
+              currentLang: AppLanguage.vi,
+              showMapTiles: false,
+            ),
           ),
         ),
       );
@@ -497,6 +607,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            currentUserIdProvider.overrideWithValue('user-1'),
             appLanguageProvider.overrideWith((_) => _TestViLanguageNotifier()),
             workoutListProvider.overrideWith(() => workouts),
             workoutProvider(
@@ -679,6 +790,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            currentUserIdProvider.overrideWithValue('user-1'),
             appLanguageProvider.overrideWith((_) => _TestViLanguageNotifier()),
             workoutProvider(
               'ws-details-1',
@@ -706,6 +818,10 @@ void main() {
 
       expect(find.text('AETRON ARCHIVE'), findsNothing);
       expect(find.text('Chi tiết buổi tập'), findsOneWidget);
+      expect(
+        find.text('Đã lưu buổi tập. Đang kiểm tra để tính thành tích.'),
+        findsOneWidget,
+      );
       expect(find.text('Chạy bộ'), findsOneWidget);
       // Header has no date label
       expect(find.textContaining('Chủ Nhật'), findsNothing);

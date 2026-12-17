@@ -55,7 +55,6 @@ class _LiveStatusExplainerSheet extends StatelessWidget {
       resolveRecordEnvironmentIcon(
         environmentHint: environmentHint,
         isPaused: false,
-        isAutoPaused: false,
       ) ??
       BladeIconName.pulse;
 

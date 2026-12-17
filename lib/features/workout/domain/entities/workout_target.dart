@@ -11,10 +11,7 @@ class WorkoutTarget {
   final WorkoutTargetType type;
   final double value; // km, minutes, or kcal
 
-  const WorkoutTarget({
-    required this.type,
-    this.value = 0.0,
-  });
+  const WorkoutTarget({required this.type, this.value = 0.0});
 
   static const free = WorkoutTarget(type: WorkoutTargetType.none);
 
@@ -36,13 +33,17 @@ class WorkoutTarget {
     final isVi = lang == AppLanguage.vi;
     switch (type) {
       case WorkoutTargetType.none:
-        return isVi ? 'Không giới hạn cự ly & thời gian' : 'No distance or time limits';
+        return isVi
+            ? 'Không giới hạn cự ly & thời gian'
+            : 'No distance or time limits';
       case WorkoutTargetType.distance:
         return isVi ? 'Mục tiêu cự ly đạt được' : 'Target distance to complete';
       case WorkoutTargetType.duration:
         return isVi ? 'Mục tiêu thời lượng vận động' : 'Target active duration';
       case WorkoutTargetType.calories:
-        return isVi ? 'Mục tiêu tiêu thụ năng lượng' : 'Target calories to burn';
+        return isVi
+            ? 'Mục tiêu tiêu thụ năng lượng'
+            : 'Target calories to burn';
     }
   }
 }

@@ -1,5 +1,5 @@
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/gps_filter_algorithm.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_mode.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_credit.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evaluator.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evidence.dart';
@@ -44,7 +44,7 @@ void main() {
     lastAcceptedCapture: lastAccepted ?? at(1000),
     rawGapDurationSec: 0,
     activityType: 'running',
-    algorithm: GpsFilterAlgorithm.ekf4State,
+    algorithm: GpsSmoothingMode.ekf4State,
     usesSelectedDistance: usesSelectedDistance,
     startedAt: start,
     receivedAt: at(2500),
@@ -68,7 +68,7 @@ void main() {
         pendingGapDurationSec: 0,
         resetAnchor: false,
         signalWeak: false,
-        algorithm: GpsFilterAlgorithm.ekf4State,
+        algorithm: GpsSmoothingMode.ekf4State,
         debugLocationMode: false,
         enablePreprocessing: false,
         shadowPreprocessing: false,

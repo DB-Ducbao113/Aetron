@@ -73,7 +73,7 @@ class StateEstimate {
   });
 }
 
-/// SDD-08 unified causal state-estimation contract.
+/// Unified causal state-estimation contract.
 abstract class StateEstimator {
   void predict(DateTime t);
   void updateGnss(GnssObs obs);

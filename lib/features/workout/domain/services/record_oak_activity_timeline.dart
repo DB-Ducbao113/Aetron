@@ -5,10 +5,12 @@ import 'package:fitness_exercise_application/core/services/sensor/step_sensor_ty
 final class RecordOakActivityTimeline {
   DateTime? _lastActivityEnd;
   DateTime? _quietSince;
+  bool _speedExpired = false;
 
   void clear() {
     _lastActivityEnd = null;
     _quietSince = null;
+    _speedExpired = false;
   }
 
   void observe({
@@ -34,23 +36,21 @@ final class RecordOakActivityTimeline {
           ? _quietSince ?? start
           : start;
     } else {
+      _speedExpired = false;
       _quietSince = null;
     }
     _lastActivityEnd = end;
   }
 
-  bool isAutoPaused({
-    required DateTime now,
-    required bool previousAutoPaused,
-    required Duration threshold,
-  }) {
+  bool speedIsExpired({required DateTime now, required Duration threshold}) {
     final end = _lastActivityEnd;
     if (end == null) return false;
     if (now.isBefore(end) || now.difference(end) >= threshold) {
-      return previousAutoPaused;
+      return _speedExpired;
     }
     final since = _quietSince;
-    return since != null &&
-        (previousAutoPaused || end.difference(since) >= threshold);
+    _speedExpired =
+        since != null && (_speedExpired || end.difference(since) >= threshold);
+    return _speedExpired;
   }
 }

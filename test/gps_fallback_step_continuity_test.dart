@@ -131,6 +131,39 @@ class _Coordinator extends Fake implements WorkoutRecordingCoordinator {
   }) async {}
 }
 
+class _CoupledWatch extends Fake implements Stopwatch {
+  _CoupledWatch(this.nowMs);
+  final int Function() nowMs;
+  int accumulatedMs = 0;
+  int? startedMs;
+  @override
+  void start() {
+    startedMs ??= nowMs();
+  }
+
+  @override
+  void stop() {
+    if (startedMs != null) accumulatedMs += nowMs() - startedMs!;
+    startedMs = null;
+  }
+
+  @override
+  void reset() {
+    accumulatedMs = 0;
+    if (startedMs != null) startedMs = nowMs();
+  }
+
+  @override
+  bool get isRunning => startedMs != null;
+  @override
+  Duration get elapsed => Duration(milliseconds: elapsedMilliseconds);
+  @override
+  int get elapsedMilliseconds =>
+      accumulatedMs + (startedMs == null ? 0 : nowMs() - startedMs!);
+  @override
+  int get elapsedMicroseconds => elapsedMilliseconds * 1000;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final activity in ['walking', 'running']) {
@@ -199,6 +232,7 @@ void main() {
             valid: true,
             strong: true,
           );
+          // Indoor strong GPS flicker must not steal available pedestrian motion.
           expect(
             arbiter.resolve(
               now: _at(second * 1000),
@@ -206,12 +240,30 @@ void main() {
               motionAvailable: true,
               active: true,
             ),
-            second == 7 ? DistanceSource.motion : DistanceSource.gps,
+            DistanceSource.motion,
+          );
+        }
+        // Moving back outdoors with two consecutive valid fixes recovers GPS.
+        for (var second = 9; second <= 10; second++) {
+          arbiter.observeGps(
+            capturedAt: _at(second * 1000),
+            receivedAt: _at(second * 1000),
+            valid: true,
+            strong: true,
+          );
+          expect(
+            arbiter.resolve(
+              now: _at(second * 1000),
+              environment: MeasurementEnvironment.outdoor,
+              motionAvailable: true,
+              active: true,
+            ),
+            second == 9 ? DistanceSource.motion : DistanceSource.gps,
           );
         }
         expect(
           arbiter.resolve(
-            now: _at(13001),
+            now: _at(15001),
             environment: MeasurementEnvironment.outdoor,
             motionAvailable: true,
             active: true,
@@ -515,7 +567,7 @@ void main() {
     );
   });
   test(
-    'stationary rhythmic shake and missing sensors cannot authorize steps',
+    'stationary GPS blocks native steps while missing IMU trusts hardware',
     () {
       for (final stationary in [false, true]) {
         final gate = StepMotionGate();
@@ -531,14 +583,18 @@ void main() {
           receivedAt: _at(5000),
           stationaryGps: stationary,
         );
-        expect(decision.decision, MotionDecision.uncertain);
-        expect(gate.acceptedSteps, 0);
+        // Owner 2026-12-15: missing IMU no longer holds native gait.
+        expect(
+          decision.decision,
+          stationary ? MotionDecision.rejected : MotionDecision.accepted,
+        );
+        expect(gate.acceptedSteps, stationary ? 0 : 10);
         gate.clearObservationWindow();
         gate.reconcileGpsSupport((_, _) => true);
         expect(
           gate.acceptedSteps,
-          0,
-          reason: 'Pause/source reset cannot revive prior counts',
+          stationary ? 0 : 10,
+          reason: 'Pause/source reset cannot duplicate or revive counts',
         );
       }
     },
@@ -627,105 +683,118 @@ void main() {
       );
     },
   );
-  test('indoor label cannot hide a conflicting stationary GPS lock', () {
-    final gate = StepMotionGate();
-    for (final sample in _gait(0, 5000)) {
-      gate.observe(sample);
+  for (final activity in ['walking', 'running']) {
+    for (final outdoor in [false, true]) {
+      test(
+        '$activity stationary GPS conflicts only with outdoor native motion outdoor=$outdoor',
+        () {
+          final gate = StepMotionGate();
+          for (final sample in _gait(0, 5000)) {
+            gate.observe(sample);
+          }
+          final validator = RecordMotionEvidenceValidator(
+            accounting: WorkoutMotionAccounting(),
+            coordinator: _Coordinator(),
+            timeline: RecordMotionTimeline()..recordMotionCapture(_at(0)),
+            gate: gate,
+            gpsSupportsMotion: (_, _) => false,
+          );
+          final result = validator.validate(
+            input: RecordMotionEvidenceInput(
+              update: _batch(5000, 10, startMs: 0, meters: 5),
+              rawDelta: 10,
+              capturedAt: _at(5000),
+              receivedAt: _at(5000),
+              activityType: activity,
+              startedAt: _at(0),
+              sessionId: 'stationary',
+              currentMovingTimeSeconds: 0,
+              stationaryGpsLock: true,
+              isOutdoor: outdoor,
+              pedestrianStepMeters: .7,
+            ),
+            elapsedActiveUs: () => 5000000,
+            elapsedSeconds: () => 5,
+          );
+          expect(
+            result.validation.decision,
+            outdoor ? MotionDecision.rejected : MotionDecision.accepted,
+          );
+          expect(gate.acceptedSteps, outdoor ? 0 : 10);
+        },
+      );
     }
-    final validator = RecordMotionEvidenceValidator(
-      accounting: WorkoutMotionAccounting(),
-      coordinator: _Coordinator(),
-      timeline: RecordMotionTimeline()..recordMotionCapture(_at(0)),
-      gate: gate,
-      gpsSupportsMotion: (_, _) => false,
-    );
-    final result = validator.validate(
-      input: RecordMotionEvidenceInput(
-        update: _batch(5000, 10, startMs: 0, meters: 5),
-        rawDelta: 10,
-        capturedAt: _at(5000),
+  }
+  test(
+    'routine lane switch preserves capture; cleared IMU still trusts native counts',
+    () {
+      final gate = StepMotionGate();
+      final timeline = RecordMotionTimeline()..recordMotionCapture(_at(5000));
+      gate.validateInterval(
+        steps: 8,
+        start: _at(0),
+        end: _at(5000),
         receivedAt: _at(5000),
-        activityType: 'walking',
-        startedAt: _at(0),
-        sessionId: 'stationary',
-        currentMovingTimeSeconds: 0,
-        stationaryGpsLock: true,
-        isOutdoor: false,
-        pedestrianStepMeters: .7,
-      ),
-      elapsedActiveUs: () => 5000000,
-      elapsedSeconds: () => 5,
-    );
-    expect(result.validation.decision, MotionDecision.uncertain);
-    expect(gate.acceptedSteps, 0);
-  });
-  test('routine lane switch keeps IMU capture and pending uncertain steps', () {
-    final gate = StepMotionGate();
-    final timeline = RecordMotionTimeline()..recordMotionCapture(_at(5000));
-    gate.validateInterval(
-      steps: 8,
-      start: _at(0),
-      end: _at(5000),
-      receivedAt: _at(5000),
-    );
-    var state = WorkoutSessionState(
-      status: RecordingState.active,
-      activityType: 'Walking',
-      trackingMode: 'outdoor',
-      recordingSource: 'gps',
-    );
-    final feature = RecordEnvironmentFeature(
-      readState: () => state,
-      publish: (next) => state = next,
-      now: () => _at(5000),
-      isMounted: () => true,
-      motionAvailable: () => true,
-      arbiter: () => AdaptiveSourceArbiter(activityType: 'walking'),
-      gpsFilter: () => _Filter(),
-      controller: WorkoutEnvironmentController(),
-      requestGpsAnchorReset: () {},
-      speedWindow: RecordSpeedWindow(),
-      refreshIndoorWatchdog: () {},
-      clearMotionObservations: () {
-        gate.clearObservationWindow();
-        timeline.clearMotionCapture();
-      },
-    );
-    feature.beforeLaneChange();
-    expect(timeline.lastMotionCapture, _at(5000));
-    gate.reconcileGpsSupport((_, _) => true);
-    expect(gate.acceptedSteps, 8);
-    state = state.copyWith(recordingSource: 'step_fallback');
-    for (final sample in _gait(1500, 5000)) {
-      gate.observe(sample);
-    }
-    feature.beforeLaneChange();
-    expect(
-      gate
-          .validateInterval(
-            steps: 2,
-            start: _at(4000),
-            end: _at(5000),
-            receivedAt: _at(5000),
-          )
-          .decision,
-      MotionDecision.accepted,
-    );
-    state = state.copyWith(status: RecordingState.paused);
-    feature.beforeLaneChange();
-    expect(timeline.lastMotionCapture, isNull);
-    expect(
-      gate
-          .validateInterval(
-            steps: 2,
-            start: _at(4000),
-            end: _at(5000),
-            receivedAt: _at(5000),
-          )
-          .decision,
-      MotionDecision.uncertain,
-    );
-  });
+      );
+      var state = WorkoutSessionState(
+        status: RecordingState.active,
+        activityType: 'Walking',
+        trackingMode: 'outdoor',
+        recordingSource: 'gps',
+      );
+      final feature = RecordEnvironmentFeature(
+        readState: () => state,
+        publish: (next) => state = next,
+        now: () => _at(5000),
+        isMounted: () => true,
+        motionAvailable: () => true,
+        arbiter: () => AdaptiveSourceArbiter(activityType: 'walking'),
+        gpsFilter: () => _Filter(),
+        controller: WorkoutEnvironmentController(),
+        requestGpsAnchorReset: () {},
+        speedWindow: RecordSpeedWindow(),
+        refreshIndoorWatchdog: () {},
+        clearMotionObservations: () {
+          gate.clearObservationWindow();
+          timeline.clearMotionCapture();
+        },
+      );
+      feature.beforeLaneChange();
+      expect(timeline.lastMotionCapture, _at(5000));
+      gate.reconcileGpsSupport((_, _) => true);
+      expect(gate.acceptedSteps, 8);
+      state = state.copyWith(recordingSource: 'step_fallback');
+      for (final sample in _gait(1500, 5000)) {
+        gate.observe(sample);
+      }
+      feature.beforeLaneChange();
+      expect(
+        gate
+            .validateInterval(
+              steps: 2,
+              start: _at(4000),
+              end: _at(5000),
+              receivedAt: _at(5000),
+            )
+            .decision,
+        MotionDecision.accepted,
+      );
+      state = state.copyWith(status: RecordingState.paused);
+      feature.beforeLaneChange();
+      expect(timeline.lastMotionCapture, isNull);
+      expect(
+        gate
+            .validateInterval(
+              steps: 2,
+              start: _at(4000),
+              end: _at(5000),
+              receivedAt: _at(5000),
+            )
+            .decision,
+        MotionDecision.accepted,
+      );
+    },
+  );
   test(
     'verified IMU gait survives real Record GPS-to-fallback batch and next batch',
     () async {
@@ -736,7 +805,7 @@ void main() {
           currentUserIdProvider.overrideWith((_) => null),
           workoutRecordingClockProvider.overrideWithValue((
             now: () => _at(nowMs),
-            stopwatch: Stopwatch.new,
+            stopwatch: () => _CoupledWatch(() => nowMs),
           )),
           iodAcquisitionServiceProvider.overrideWithValue(acquisition),
           stepTrackingServiceProvider.overrideWithValue(steps),

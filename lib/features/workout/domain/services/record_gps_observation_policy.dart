@@ -35,7 +35,9 @@ final class DefaultRecordGpsObservationPolicy
     required bool requiresAnchorReset,
     required bool isFutureCapture,
   }) {
-    final source = isSignalWeak || requiresAnchorReset
+    // Keep legacy weak-signal labels; lifecycle reanchors are normal stream
+    // observations and do not prove a rescue/restart acquisition origin.
+    final source = isSignalWeak
         ? 'geolocator_position_stream_recovery'
         : 'geolocator_position_stream';
     return isFutureCapture ? '${source}_future_at_receipt' : source;

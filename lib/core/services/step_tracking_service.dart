@@ -443,6 +443,24 @@ class StepTrackingService {
         : null;
     _lastReceivedTime = sample.receivedTimestamp ?? _now();
 
+    // Core Motion is cumulative from session start, unlike Android's boot count.
+    // https://developer.apple.com/documentation/coremotion/cmpedometer/startupdates(from:withhandler:)
+    if (!_hasBaseline &&
+        sample.source == StepSensorSource.iosCoreMotion &&
+        rawSteps > 0 &&
+        capture != null &&
+        start != null &&
+        !capture.isAfter(_lastReceivedTime!)) {
+      _hasBaseline = true;
+      _baselineSteps = 0;
+      _lastRawSteps = 0;
+      _lastEventTime = start;
+      if (!_isPaused && !beforeResume && nativeDistance != null) {
+        _lastRawDistanceMeters = 0;
+        _lastRawDistanceAt = start;
+      }
+    }
+
     // 1. Initial baseline capture
     if (!_hasBaseline) {
       _hasBaseline = true;

@@ -233,6 +233,7 @@ Future<bool> _confirmStopIfNeeded({
     durationSeconds: state.durationSeconds,
     caloriesBurned: state.caloriesBurned,
     caloriesAvailable: state.liveCaloriesAvailable != false,
+    caloriesLessThanOne: state.liveCaloriesLessThanOne,
     speedKmh: state.speedKmh,
     avgSpeedKmh: state.avgSpeedKmh,
     distanceSource: state.recordingSource,
@@ -274,11 +275,23 @@ Future<bool> runStopWorkoutFlow({
   final isVi = currentLang == AppLanguage.vi;
   final notifier = ref.read(workoutSessionProvider.notifier);
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
+  final pausedForConfirmation = state.status == RecordingState.active;
+  var discardRequested = false;
+  var saveRequested = false;
   try {
+    if (pausedForConfirmation) {
+      await notifier.pauseWorkout();
+    }
+    if (!isMounted() || !context.mounted) return false;
+    final frozen = ref.read(workoutSessionProvider);
+    if (pausedForConfirmation && frozen.status != RecordingState.paused) {
+      return false;
+    }
     final confirmed = await _confirmStopIfNeeded(
       context: context,
-      state: state,
+      state: frozen,
       onDiscard: () {
+        discardRequested = true;
         guardRecordAsync(() async {
           try {
             await notifier.discardWorkout();
@@ -295,6 +308,7 @@ Future<bool> runStopWorkoutFlow({
     if (!confirmed || !isMounted()) {
       return false;
     }
+    saveRequested = true;
     await notifier.stopWorkout();
     if (!isMounted()) {
       return false;
@@ -307,5 +321,24 @@ Future<bool> runStopWorkoutFlow({
     }
     _showGenericStopError(overlay, isVi: isVi);
     return false;
+  } finally {
+    // A cancelled/failed dialog restores only the pause owned by this flow.
+    if (pausedForConfirmation &&
+        !saveRequested &&
+        !discardRequested &&
+        isMounted()) {
+      final latest = ref.read(workoutSessionProvider);
+      if (latest.status == RecordingState.paused &&
+          latest.sessionId == state.sessionId) {
+        try {
+          await notifier.resumeWorkout();
+        } catch (error) {
+          if (kDebugMode) {
+            debugPrint('[RecordScreen] resume failed: ${error.runtimeType}');
+          }
+          _showGenericStopError(overlay, isVi: isVi);
+        }
+      }
+    }
   }
 }

@@ -105,6 +105,7 @@ FormattedWorkoutTarget _formatDurationTarget({
 
 FormattedWorkoutTarget _formatCaloriesTarget({
   required double targetKcal,
+  required bool caloriesLessThanOne,
   required int? calories,
   required bool isVi,
 }) {
@@ -127,9 +128,12 @@ FormattedWorkoutTarget _formatCaloriesTarget({
   final progress = safeUnitProgress(safeCal, safeTargetKcal);
   final rem = safeNonNegativeInt(rounded - safeCal);
   final isDone = progress >= 1.0 || rem <= 0;
-  final remainingLabel = isDone
+  final remaining = isDone
       ? _doneLabel(isVi)
       : _remainingWithUnit(isVi: isVi, value: '$rem', unit: 'kcal');
+  final remainingLabel = caloriesLessThanOne
+      ? '<1 kcal · $remaining'
+      : remaining;
   return FormattedWorkoutTarget(
     targetLabel: targetLabel,
     remainingLabel: remainingLabel,
@@ -154,6 +158,7 @@ FormattedWorkoutTarget? formatWorkoutTargetProgress({
   required bool useMetricUnits,
   required bool isVi,
   String distanceSource = 'gps',
+  bool caloriesLessThanOne = false,
 }) {
   if (target.type == WorkoutTargetType.none ||
       !target.value.isFinite ||
@@ -175,6 +180,7 @@ FormattedWorkoutTarget? formatWorkoutTargetProgress({
     ),
     WorkoutTargetType.calories => _formatCaloriesTarget(
       targetKcal: target.value,
+      caloriesLessThanOne: caloriesLessThanOne,
       calories: calories,
       isVi: isVi,
     ),

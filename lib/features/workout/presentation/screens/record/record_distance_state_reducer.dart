@@ -27,7 +27,6 @@ abstract interface class RecordDistanceStateReducer {
     required WorkoutSessionState current,
     required double canonicalDistanceMeters,
     required double creditedMotionMeters,
-    required bool isAutoPaused,
     required List<WorkoutLapSplit> lapSplits,
     required int caloriesKcal,
     required bool caloriesAvailable,
@@ -71,7 +70,6 @@ final class StandardRecordDistanceStateReducer
       lapSplits: lapSplits,
       caloriesBurned: caloriesKcal,
       liveCaloriesAvailable: caloriesAvailable,
-      isAutoPaused: false,
       isGpsSignalWeak: false,
       lastGpsGapDurationSec: gpsGapDurationSec,
     );
@@ -82,7 +80,6 @@ final class StandardRecordDistanceStateReducer
     required WorkoutSessionState current,
     required double canonicalDistanceMeters,
     required double creditedMotionMeters,
-    required bool isAutoPaused,
     required List<WorkoutLapSplit> lapSplits,
     required int caloriesKcal,
     required bool caloriesAvailable,
@@ -94,7 +91,6 @@ final class StandardRecordDistanceStateReducer
       lapSplits: lapSplits,
       caloriesBurned: caloriesKcal,
       liveCaloriesAvailable: caloriesAvailable,
-      isAutoPaused: isAutoPaused,
     );
   }
 }

@@ -1,7 +1,16 @@
+import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_telemetry_helpers.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_summary_body.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_share_card.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_visual_spec.dart';
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'dart:convert';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/utils/workout_telemetry_resolver.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_consistency_feedback.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
@@ -26,12 +35,238 @@ class _MockLanguageNotifier extends AppLanguageNotifier {
 }
 
 void main() {
+  testWidgets(
+    'live Summary snapshot refreshes scalars route details and Share',
+    (tester) async {
+      final live = StateProvider<WorkoutSession?>((_) => null);
+      final container = ProviderContainer(
+        overrides: [
+          currentUserIdProvider.overrideWithValue('owner'),
+          appConnectionProvider.overrideWith((_) => Stream.value(false)),
+          workoutProvider('live').overrideWith((ref) async => ref.watch(live)),
+          appLanguageProvider.overrideWith(
+            (_) => _MockLanguageNotifier(AppLanguage.en),
+          ),
+          metricUnitsPreferenceProvider.overrideWith((_) async => true),
+        ],
+      );
+      addTearDown(container.dispose);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: const WorkoutSummaryScreen(
+              expectedUserId: 'owner',
+              sessionId: 'live',
+              activityType: 'walking',
+              trackingMode: 'indoor',
+              durationSeconds: 60,
+              movingTimeSeconds: 30,
+              distanceMeters: 100,
+              avgSpeedKmh: 6,
+              calories: 40,
+              steps: 100,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('40'), findsOneWidget);
+      final updated = WorkoutSession(
+        id: 'live',
+        userId: 'owner',
+        activityType: 'walking',
+        mode: 'indoor',
+        startedAt: DateTime.utc(2026, 12, 14),
+        endedAt: DateTime.utc(2026, 12, 14, 0, 2),
+        createdAt: DateTime.utc(2026, 12, 14),
+        durationSec: 120,
+        movingTimeSec: 90,
+        distanceKm: .2,
+        avgSpeedKmh: 8,
+        steps: 200,
+        caloriesKcal: 80,
+      );
+      final savedRoute = updated.copyWith(
+        filteredRouteJson: '[[{"lat":1,"lng":1}]]',
+      );
+      final preview = resolveWorkoutSummaryRoutePreview(
+        routePoints: const [LatLng(0, 0)],
+        routeSegments: const [],
+        workout: savedRoute,
+      );
+      expect(preview.points, const [LatLng(1, 1)]);
+      expect(preview.segments, const [
+        [LatLng(1, 1)],
+      ]);
+      expect(
+        resolveWorkoutSummaryRoutePreview(
+          routePoints: const [LatLng(0, 0)],
+          routeSegments: const [],
+          workout: updated,
+        ).points,
+        isEmpty,
+      );
+      container.read(live.notifier).state = updated;
+      await tester.pumpAndSettle();
+      expect(find.text('80'), findsOneWidget);
+      expect(find.text('40'), findsNothing);
+      final body = tester.widget<WorkoutSummaryBody>(
+        find.byType(WorkoutSummaryBody),
+      );
+      expect(body.distanceKm, .2);
+      expect(body.steps, 200);
+      expect(body.durationSeconds, 120);
+      expect(body.movingTimeSeconds, 90);
+      expect(body.avgSpeedKmh, 8);
+      expect(body.routePoints, isEmpty);
+      await tester.tap(find.byIcon(BladeIcon.iconDataFor(BladeIconName.share)));
+      await tester.pumpAndSettle();
+      final share = tester.widget<WorkoutShareCardSheet>(
+        find.byType(WorkoutShareCardSheet),
+      );
+      expect(share.calories, 80);
+      expect(share.distanceKm, .2);
+      expect(share.durationSeconds, 120);
+      expect(share.steps, 200);
+      expect(share.avgSpeedKmh, 8);
+      expect(share.startedAt, updated.startedAt);
+      Navigator.of(tester.element(find.byType(WorkoutShareCardSheet))).pop();
+      await tester.pumpAndSettle();
+      body.onViewDetails();
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<WorkoutDetailsScreen>(find.byType(WorkoutDetailsScreen))
+            .initialWorkout,
+        updated,
+      );
+      Navigator.of(tester.element(find.byType(WorkoutDetailsScreen))).pop();
+      await tester.pumpAndSettle();
+      for (final rejected in [
+        updated.copyWith(userId: 'other-owner'),
+        updated.copyWith(id: 'another-id'),
+      ]) {
+        container.read(live.notifier).state = rejected;
+        await tester.pumpAndSettle();
+        final fallback = tester.widget<WorkoutSummaryBody>(
+          find.byType(WorkoutSummaryBody),
+        );
+        expect(fallback.calories, 40);
+        expect(fallback.distanceKm, .1);
+        expect(fallback.steps, 100);
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
+
   Widget buildTestable(Widget child) {
     return MaterialApp(
       theme: KineticTheme.darkTheme,
       home: Scaffold(body: SingleChildScrollView(child: child)),
     );
   }
+
+  test(
+    'partial calorie subtitles follow support sources in both languages',
+    () {
+      MeasurementCoverage coverageFor(List<MovingSupportSource> sources) =>
+          MeasurementCoverage(
+            elapsedActiveMs: 60000,
+            manualPausedMs: 0,
+            supportedMovingMs: 30000,
+            confirmedStationaryMs: 0,
+            unknownActiveMs: 30000,
+            coverageCompleteness: CoverageCompleteness.partial,
+            movingAvailability: MovingAvailability.partial,
+            movingSupportSources: sources,
+            stationaryEvidenceBasis: StationaryEvidenceBasis.none,
+            clockBasis: const CoverageClockBasis(
+              captureClockMapping: CaptureClockMapping.compatibleUtcWall,
+              wallClockReversalObserved: false,
+            ),
+            distanceTimeAlignment:
+                DistanceTimeAlignment.unalignedPartialOrAggregate,
+            metricAvailability: const CoverageMetricAvailability(
+              distance: MetricAvailabilityStatus.available,
+              avgSpeed: MetricAvailabilityStatus.available,
+              avgPace: MetricAvailabilityStatus.available,
+              movingSpeed: MetricAvailabilityStatus.unavailable,
+              movingPace: MetricAvailabilityStatus.unavailable,
+              cadence: MetricAvailabilityStatus.unavailable,
+              calories: MetricAvailabilityStatus.partialEstimate,
+              maxSpeed: MetricAvailabilityStatus.unavailable,
+            ),
+            weightKgUsed: 60,
+            weightProvenance: WeightProvenance.userProfile,
+            energyBasis: EnergyBasis.grossCompendium2024_1kcalPerKgH,
+            metCodeUsed: '17190',
+            metValueUsed: 3.5,
+          );
+
+      for (final (sources, en, vi)
+          in <(List<MovingSupportSource>, String, String)>[
+            (
+              [MovingSupportSource.gpsAcceptedEdgeTicks],
+              'Supported GPS portion only',
+              'Chỉ phần GPS đủ dữ liệu',
+            ),
+            (
+              [MovingSupportSource.nativePedometerGait],
+              'Supported step portion only',
+              'Chỉ tính phần có bước chân hợp lệ',
+            ),
+            (
+              [MovingSupportSource.oakEstimatedPositiveIntervals],
+              'Supported step portion only',
+              'Chỉ tính phần có bước chân hợp lệ',
+            ),
+            (
+              [MovingSupportSource.legacyStepTickerHeuristic],
+              'Supported step portion only',
+              'Chỉ tính phần có bước chân hợp lệ',
+            ),
+            (
+              [
+                MovingSupportSource.gpsAcceptedEdgeTicks,
+                MovingSupportSource.nativePedometerGait,
+              ],
+              'Supported active portion only',
+              'Chỉ tính phần vận động hợp lệ',
+            ),
+            (
+              [MovingSupportSource.none],
+              'Supported active portion only',
+              'Chỉ tính phần vận động hợp lệ',
+            ),
+          ]) {
+        for (final language in AppLanguage.values) {
+          final result = resolveCaloriesMetric(
+            caloriesKcal: 12,
+            distanceKm: .05,
+            coverage: coverageFor(sources),
+            isMalformed: false,
+            usesRecordedGps: false,
+            lang: language,
+          );
+          expect(result.value, '~12');
+          expect(result.subtitle, language == AppLanguage.en ? en : vi);
+        }
+      }
+      expect(
+        resolveCaloriesMetric(
+          caloriesKcal: 0,
+          distanceKm: null,
+          coverage: null,
+          isMalformed: false,
+          usesRecordedGps: false,
+          lang: AppLanguage.en,
+        ).value,
+        '—',
+      );
+    },
+  );
 
   testWidgets('partial GPS calories retain scope and sub-kcal display', (
     tester,
@@ -142,6 +377,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          workoutProvider('sensor-summary').overrideWith((_) async => null),
+          currentUserIdProvider.overrideWithValue('owner'),
+          appConnectionProvider.overrideWith((_) => Stream.value(false)),
           appLanguageProvider.overrideWith(
             (_) => _MockLanguageNotifier(AppLanguage.en),
           ),
@@ -150,6 +388,7 @@ void main() {
         child: MaterialApp(
           theme: KineticTheme.darkTheme,
           home: const WorkoutSummaryScreen(
+            expectedUserId: 'owner',
             sessionId: 'sensor-summary',
             activityType: 'walking',
             trackingMode: 'indoor',
@@ -172,6 +411,102 @@ void main() {
     );
     expect(find.text('10'), findsOneWidget);
   });
+  testWidgets(
+    'summary keeps distance and metrics in one card at every layout',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (final size in const [
+        Size(320, 568),
+        Size(390, 844),
+        Size(844, 390),
+        Size(1024, 768),
+      ]) {
+        tester.view.physicalSize = size;
+        for (final scale in [1.0, 1.6, 2.0]) {
+          for (final language in AppLanguage.values) {
+            for (final theme in [
+              KineticTheme.lightTheme,
+              KineticTheme.darkTheme,
+            ]) {
+              await tester.pumpWidget(
+                ProviderScope(
+                  key: UniqueKey(),
+                  overrides: [
+                    workoutProvider(
+                      'unified-summary',
+                    ).overrideWith((_) async => null),
+                    currentUserIdProvider.overrideWithValue('owner'),
+                    appConnectionProvider.overrideWith(
+                      (_) => Stream.value(false),
+                    ),
+                    appLanguageProvider.overrideWith(
+                      (_) => _MockLanguageNotifier(language),
+                    ),
+                    metricUnitsPreferenceProvider.overrideWith(
+                      (_) async => true,
+                    ),
+                  ],
+                  child: MaterialApp(
+                    theme: theme,
+                    builder: (context, child) => MediaQuery(
+                      data: MediaQuery.of(
+                        context,
+                      ).copyWith(textScaler: TextScaler.linear(scale)),
+                      child: child!,
+                    ),
+                    home: const WorkoutSummaryScreen(
+                      expectedUserId: 'owner',
+                      sessionId: 'unified-summary',
+                      activityType: 'running',
+                      trackingMode: 'outdoor',
+                      durationSeconds: 3600,
+                      movingTimeSeconds: 3400,
+                      distanceMeters: 10500,
+                      avgSpeedKmh: 10.5,
+                      calories: 680,
+                      steps: 8500,
+                    ),
+                  ),
+                ),
+              );
+              await tester.pumpAndSettle();
+              final grid = find.byType(KineticSummaryTelemetryGrid);
+              final hero = find.byType(KineticSummaryHeroDistance);
+              expect(find.descendant(of: grid, matching: hero), findsOneWidget);
+              expect(
+                find.ancestor(of: hero, matching: find.byType(KineticCard)),
+                findsOneWidget,
+              );
+              expect(
+                find.descendant(of: hero, matching: find.byType(KineticCard)),
+                findsNothing,
+              );
+              expect(
+                find.descendant(
+                  of: grid,
+                  matching: find.byType(KineticHairline),
+                ),
+                findsOneWidget,
+              );
+              expect(
+                find.byKey(const ValueKey('summary-hero-validity-badge')),
+                findsOneWidget,
+              );
+              expect(find.text('10.50'), findsOneWidget);
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$size / $scale / $language',
+              );
+            }
+          }
+        }
+      }
+    },
+  );
+
   group('KineticSummaryHeader Widget Tests', () {
     testWidgets(
       'renders running activity name and triggers back/share callbacks',
@@ -248,6 +583,91 @@ void main() {
     });
   });
 
+  testWidgets(
+    'embedded hero preserves unavailable reasons and accessible quality',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      for (final language in AppLanguage.values) {
+        for (final validity in [
+          WorkoutValidityFlag.partial,
+          WorkoutValidityFlag.unverified,
+        ]) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: KineticTheme.darkTheme,
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  highContrast: true,
+                  textScaler: TextScaler.linear(2),
+                ),
+                child: Scaffold(
+                  body: SingleChildScrollView(
+                    child: KineticSummaryTelemetryGrid(
+                      activityType: 'walking',
+                      durationSeconds: 60,
+                      movingTimeSeconds: 0,
+                      avgSpeedKmh: 0,
+                      calories: 0,
+                      steps: 0,
+                      useMetricUnits: true,
+                      currentLang: language,
+                      heroHeader: KineticSummaryHeroDistance(
+                        distanceKm: 0,
+                        useMetricUnits: true,
+                        currentLang: language,
+                        validityFlag: validity,
+                        trackingMode: 'indoor',
+                        distanceAvailability:
+                            MetricAvailabilityStatus.unavailable,
+                        embedded: true,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final hero = find.byType(KineticSummaryHeroDistance);
+          expect(find.byType(KineticCard), findsOneWidget);
+          expect(
+            find.descendant(of: hero, matching: find.text('KM')),
+            findsNothing,
+          );
+          expect(
+            find.descendant(
+              of: hero,
+              matching: find.text(kMissingMetricSymbol),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.text(workoutRouteQualityExplanation(validity, language)),
+            findsOneWidget,
+          );
+          expect(
+            find.text(
+              language == AppLanguage.vi
+                  ? 'Buổi tập trong nhà không dùng GPS'
+                  : 'Indoor session without GPS',
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.bySemanticsLabel(missingMetricSemanticsLabel(language)),
+            findsWidgets,
+          );
+          expect(
+            find.byKey(const ValueKey('summary-hero-validity-badge')),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+        }
+      }
+      semantics.dispose();
+    },
+  );
+
   group('KineticSummaryHeroDistance Widget Tests', () {
     testWidgets(
       'renders distance value and verified status without headlines',
@@ -267,6 +687,7 @@ void main() {
         // Count-up animation runs 450ms — pump through it to the final value.
         await tester.pump(const Duration(milliseconds: 450));
 
+        expect(find.byType(KineticCard), findsOneWidget);
         expect(find.text('12.45'), findsOneWidget);
         expect(find.text('KM'), findsOneWidget);
         expect(find.text('Hoàn thành xuất sắc'), findsOneWidget);
@@ -303,32 +724,84 @@ void main() {
     });
   });
 
-  testWidgets('explains each route quality state in the summary', (
-    tester,
-  ) async {
-    const explanations = {
-      WorkoutValidityFlag.verified:
-          'Measurements passed consistency checks; physical activity is unverified.',
-      WorkoutValidityFlag.partial:
-          'Some measurements were missing, rejected or insufficiently supported.',
-      WorkoutValidityFlag.unverified:
-          'Insufficient evidence to validate measurements.',
-    };
-    for (final entry in explanations.entries) {
-      await tester.pumpWidget(
-        buildTestable(
-          KineticSummaryHeroDistance(
-            distanceKm: 1,
-            activityType: 'cycling',
-            useMetricUnits: true,
-            validityFlag: entry.key,
-            currentLang: AppLanguage.en,
+  testWidgets(
+    'shows a quality note only for incomplete or unverified measurements',
+    (tester) async {
+      const explanations = {
+        WorkoutValidityFlag.partial: 'Some measurements are incomplete.',
+        WorkoutValidityFlag.unverified: 'Measurements could not be confirmed.',
+      };
+      for (final entry in explanations.entries) {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticSummaryHeroDistance(
+              distanceKm: 1,
+              activityType: 'cycling',
+              useMetricUnits: true,
+              validityFlag: entry.key,
+              currentLang: AppLanguage.en,
+            ),
           ),
-        ),
-      );
-      expect(find.text(entry.value), findsOneWidget);
-    }
-  });
+        );
+        expect(find.text(entry.value), findsOneWidget);
+      }
+    },
+  );
+
+  testWidgets(
+    'verified measurements show no quality disclaimer in either language',
+    (tester) async {
+      for (final language in AppLanguage.values) {
+        expect(
+          workoutRouteQualityExplanation(
+            WorkoutValidityFlag.verified,
+            language,
+          ),
+          isEmpty,
+        );
+        await tester.pumpWidget(
+          buildTestable(
+            KineticSummaryHeroDistance(
+              distanceKm: 1,
+              activityType: 'cycling',
+              useMetricUnits: true,
+              validityFlag: WorkoutValidityFlag.verified,
+              currentLang: language,
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('1.00'), findsOneWidget);
+        expect(find.text('KM'), findsOneWidget);
+        expect(find.textContaining('unverified'), findsNothing);
+        expect(find.textContaining('chưa xác thực'), findsNothing);
+        expect(find.text(''), findsNothing);
+      }
+    },
+  );
+
+  testWidgets(
+    'Vietnamese quality notes stay concise for partial and unverified measurements',
+    (tester) async {
+      for (final (flag, note) in [
+        (WorkoutValidityFlag.partial, 'Một số chỉ số chưa đầy đủ.'),
+        (WorkoutValidityFlag.unverified, 'Chưa thể xác nhận các chỉ số.'),
+      ]) {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticSummaryHeroDistance(
+              distanceKm: 1,
+              activityType: 'walking',
+              useMetricUnits: true,
+              validityFlag: flag,
+              currentLang: AppLanguage.vi,
+            ),
+          ),
+        );
+        expect(find.text(note), findsOneWidget);
+      }
+    },
+  );
 
   testWidgets('Cycling summary splits show speed in the selected units', (
     tester,
@@ -338,6 +811,11 @@ void main() {
         ProviderScope(
           key: ValueKey(metric),
           overrides: [
+            workoutProvider(
+              'cycling-split-test',
+            ).overrideWith((_) async => null),
+            currentUserIdProvider.overrideWithValue('owner'),
+            appConnectionProvider.overrideWith((_) => Stream.value(false)),
             appLanguageProvider.overrideWith(
               (_) => _MockLanguageNotifier(AppLanguage.en),
             ),
@@ -346,6 +824,7 @@ void main() {
           child: MaterialApp(
             theme: KineticTheme.lightTheme,
             home: const WorkoutSummaryScreen(
+              expectedUserId: 'owner',
               sessionId: 'cycling-split-test',
               activityType: 'cycling',
               trackingMode: 'outdoor',
@@ -596,7 +1075,7 @@ void main() {
       await tester.pump();
       expect(donePressed, isTrue);
 
-      await tester.tap(find.text('Xem chi tiết kỹ thuật'));
+      await tester.tap(find.text('Xem chi tiết buổi tập'));
       await tester.pump();
       expect(detailsPressed, isTrue);
     });
@@ -647,6 +1126,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            workoutProvider('root-summary').overrideWith((_) async => null),
+            currentUserIdProvider.overrideWithValue('owner'),
+            appConnectionProvider.overrideWith((_) => Stream.value(false)),
             appLanguageProvider.overrideWith(
               (ref) => _MockLanguageNotifier(AppLanguage.en),
             ),
@@ -659,6 +1141,7 @@ void main() {
                   const Scaffold(body: Text('main route fixture')),
             },
             home: const WorkoutSummaryScreen(
+              expectedUserId: 'owner',
               sessionId: 'root-summary',
               activityType: 'running',
               trackingMode: 'indoor',
@@ -688,6 +1171,9 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            workoutProvider('test-session-123').overrideWith((_) async => null),
+            currentUserIdProvider.overrideWithValue('owner'),
+            appConnectionProvider.overrideWith((_) => Stream.value(false)),
             appLanguageProvider.overrideWith(
               (ref) => _MockLanguageNotifier(AppLanguage.vi),
             ),
@@ -696,6 +1182,7 @@ void main() {
           child: MaterialApp(
             theme: KineticTheme.darkTheme,
             home: const WorkoutSummaryScreen(
+              expectedUserId: 'owner',
               sessionId: 'test-session-123',
               activityType: 'running',
               trackingMode: 'outdoor',
@@ -716,6 +1203,11 @@ void main() {
       // AETRON TELEMETRY is removed
       expect(find.text('AETRON TELEMETRY'), findsNothing);
       expect(find.text('Tóm tắt buổi tập'), findsOneWidget);
+      expect(
+        find.text('Đã lưu buổi tập. Đang kiểm tra để tính thành tích.'),
+        findsOneWidget,
+      );
+      expect(find.text('Đã ghi: 5,20 km · Được tính: 0,00 km'), findsOneWidget);
       expect(find.text('Chạy bộ'), findsOneWidget);
       // GPS Ngoài trời is removed
       expect(find.text('GPS Ngoài trời'), findsNothing);
@@ -732,7 +1224,7 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Hoàn thành'), findsOneWidget);
-      expect(find.text('Xem chi tiết kỹ thuật'), findsOneWidget);
+      expect(find.text('Xem chi tiết buổi tập'), findsOneWidget);
     });
   });
 }

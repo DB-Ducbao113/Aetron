@@ -5,13 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
-const Distance _kRouteBridgeDistance = Distance();
+const Distance _kRouteBridgeDistance = Distance(roundResult: false);
 const Color _kLightRouteCoreStart = Color(0xFF0057D8);
 const Color _kRouteCoreMid = Color(0xFF2A85FF);
 const Color _kLightCasingColor = Color(0xF5FFFFFF);
 const Color _kDarkCasingColor = Color(0xDD0C1420);
 const List<double> _kGradientStops = <double>[0.0, 0.55, 1.0];
-const List<double> _kDashSegments = <double>[7.0, 7.0];
 
 List<List<LatLng>> _sanitizeInputSegments(List<List<LatLng>> segments) {
   final valid = <List<LatLng>>[];
@@ -31,53 +30,32 @@ double _safeFiniteNonNegative(double value, double fallback) {
   return value;
 }
 
-void _appendDashedBridges({
-  required List<Polyline> target,
-  required List<List<LatLng>> visualSegments,
-  required double coreWidth,
-  required Color casingColor,
-  required Color accentColor,
-  required double maxDashedBridgeMeters,
-}) {
-  final dashedPattern = StrokePattern.dashed(segments: _kDashSegments);
-  final bridgeCoreWidth = coreWidth * 0.72;
-  for (var i = 0; i < visualSegments.length - 1; i++) {
-    final prevEnd = visualSegments[i].last;
-    final nextStart = visualSegments[i + 1].first;
-    final gapMeters = _kRouteBridgeDistance.distance(prevEnd, nextStart);
-    if (!gapMeters.isFinite ||
-        gapMeters <= 0.5 ||
-        gapMeters > maxDashedBridgeMeters) {
-      continue;
+List<List<LatLng>> _continuousDisplaySegments(
+  List<List<LatLng>> segments,
+  double maxBridgeMeters,
+) {
+  final runs = <List<LatLng>>[];
+  var run = <LatLng>[];
+  for (final segment in segments) {
+    for (final point in segment) {
+      if (run.isNotEmpty) {
+        if (point == run.last) continue;
+        final gapMeters = _kRouteBridgeDistance.distance(run.last, point);
+        if (!gapMeters.isFinite || gapMeters > maxBridgeMeters) {
+          if (run.length > 1) runs.add(run);
+          run = <LatLng>[];
+        }
+      }
+      run.add(point);
     }
-    final bridgePoints = <LatLng>[prevEnd, nextStart];
-    target.add(
-      Polyline(
-        points: bridgePoints,
-        strokeWidth: bridgeCoreWidth + 2.4,
-        color: casingColor.withValues(alpha: 0.75),
-        pattern: dashedPattern,
-        strokeCap: StrokeCap.round,
-        strokeJoin: StrokeJoin.round,
-      ),
-    );
-    target.add(
-      Polyline(
-        points: bridgePoints,
-        strokeWidth: bridgeCoreWidth,
-        color: accentColor.withValues(alpha: 0.78),
-        pattern: dashedPattern,
-        strokeCap: StrokeCap.round,
-        strokeJoin: StrokeJoin.round,
-      ),
-    );
   }
+  if (run.length > 1) runs.add(run);
+  return runs;
 }
 
 void _appendSolidSegment({
   required List<Polyline> target,
   required List<LatLng> segment,
-  required bool alreadyPrepared,
   required bool lite,
   required double coreWidth,
   required Color haloColor,
@@ -139,18 +117,17 @@ List<Polyline> buildAetronRoutePolylines({
   required bool isDark,
   double coreWidth = 5.0,
   bool lite = false,
-  double maxSeamlessGapMeters = 45.0,
-  double maxDashedBridgeMeters = 2000.0,
-  bool alreadyPrepared = false,
+  double maxBridgeMeters = 2000.0,
 }) {
   final safeCoreWidth = coreWidth.isFinite && coreWidth > 0.0 ? coreWidth : 5.0;
-  final safeDashedGap = _safeFiniteNonNegative(maxDashedBridgeMeters, 2000.0);
+  final safeBridgeGap = _safeFiniteNonNegative(maxBridgeMeters, 2000.0);
   final sanitized = _sanitizeInputSegments(segments);
   if (sanitized.isEmpty) {
     return const <Polyline>[];
   }
-  // Segment boundaries encode missing evidence, including isolated observations.
-  final visualSegments = sanitized;
+  // Display-only joins; measurement segments and recorded metrics stay intact.
+  // Keep the existing 2 km gap budget and reject teleports in legacy flat routes.
+  final visualSegments = _continuousDisplaySegments(sanitized, safeBridgeGap);
   if (visualSegments.isEmpty) {
     return const <Polyline>[];
   }
@@ -163,9 +140,6 @@ List<Polyline> buildAetronRoutePolylines({
   final haloColor = isDark
       ? AetronLogoPaths.darkAccentColor.withValues(alpha: 0.24)
       : _kLightRouteCoreStart.withValues(alpha: 0.18);
-  final accentColor = isDark
-      ? AetronLogoPaths.darkAccentColor
-      : _kLightRouteCoreStart;
   final gradient = <Color>[
     startColor,
     _kRouteCoreMid,
@@ -173,19 +147,10 @@ List<Polyline> buildAetronRoutePolylines({
   ];
 
   final polylines = <Polyline>[];
-  _appendDashedBridges(
-    target: polylines,
-    visualSegments: visualSegments,
-    coreWidth: safeCoreWidth,
-    casingColor: casingColor,
-    accentColor: accentColor,
-    maxDashedBridgeMeters: safeDashedGap,
-  );
   for (final segment in visualSegments) {
     _appendSolidSegment(
       target: polylines,
       segment: segment,
-      alreadyPrepared: alreadyPrepared,
       lite: lite,
       coreWidth: safeCoreWidth,
       haloColor: haloColor,

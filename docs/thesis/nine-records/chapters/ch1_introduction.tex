@@ -1,0 +1,43 @@
+\chapter{Introduction}
+\label{ch1:introduction}
+\section{Background and Motivation}
+A runner on an indoor treadmill can complete a workout while the phone stays near one geographic position. Outdoors, the same person needs a route and a distance estimate that follows real movement. A phone may lose satellite reception near buildings or receive noisy positions that add apparent distance~\cite{ranacher2016gpsdistance}. Conversely, counting steps cannot estimate Cycling distance. A useful fitness recorder must explain which observations support its numbers and preserve those numbers when the user pauses, saves or reopens a workout.
+
+\textbf{Aetron} addresses these problems for Walking, Running and Cycling. It uses satellite location for supported outdoor travel and eligible native pedestrian observations when geographic tracking cannot support Walking or Running. Environmental classification supplies context: an Indoor hint helps interpret a treadmill workout, while Outdoor evidence helps interpret a geographic lock. A scene label alone does not prove that a position or a step count is reliable. Missing or conflicting scene cues produce Uncertain rather than a forced label; an Unavailable distance source means that neither measurement lane can currently support distance.
+
+Sensor checks, exclusive source accounting and local storage address different failure modes. Agreement between stored values cannot by itself establish physical accuracy.
+
+\section{Problem Statement and Research Questions}
+\label{ch1:questions}
+The engineering problem is to integrate activity-appropriate smartphone observations into one recording workflow. The research problem is to assess what the selected methods actually support, how alternatives behave on comparable data, and which claims remain unverified. Filtering coordinates cannot supply missing pedestrian observations or justify adding distance across an outage. Likewise, an environmental label cannot substitute for capture-time and source-ownership checks.
+
+The thesis addresses four questions, linked to the objectives below:
+\begin{enumerate}[label=Q\arabic*.,leftmargin=3em]
+\item How do the implemented measurement and environmental rules behave under explicit inputs, and how do the inspected product and research versions differ?
+\item What do compatible numerical references, archived observations and matched algorithm comparisons establish about position, trajectory length, step retention and measurement coverage?
+\item What evidence establishes recording responsiveness and the visible tracking workflow, and what remains unmeasured on the intended device?
+\item Do three saved workouts per activity on one device preserve distance, elapsed time and applicable steps when reopened through History and Details?
+\end{enumerate}
+
+\section{Research Objectives}
+\label{ch1:objectives}
+\begin{enumerate}[label=\arabic*.,leftmargin=3em]
+\item Explain and verify the activity-specific measurement pipeline, environmental decisions, source changes and single-count distance accounting against identified implementations and component tests (Q1).
+\item Compare compatible measurement methods and retain adverse results, using explicit references, units, coverage and version boundaries (Q2).
+\item Evaluate how responsively the application tracks a workout and responds to recording actions, using traceable timing and interface evidence (Q3).
+\item Check Start, Finish, Save and History/Details reopening for exactly nine workouts on one device, comparing distance, elapsed time and pedestrian steps where applicable (Q4).
+\end{enumerate}
+
+\section{Research Scope}
+The application targets Android and iOS. Walking and Running support indoor and outdoor activity; Cycling uses geographic distance without a pedestrian fallback. Activity, Environment and Distance Source remain independent states. Reliable admitted satellite observations have priority for pedestrian travel, including when scene hints conflict. Native distance or a supported step-length estimate supplements unusable satellite measurements. Supported stationary observations differ from missing observations.
+
+The evaluation separates component calculations, historical observations, archived-device replays, algorithm comparisons, interface/performance evidence and the nine-workout consistency check. The last check uses one device with Walking 1--3, Running 1--3 and Cycling 1--3. Operating system and environment are recorded context, not repetition factors. It requires no extra routes or reference equipment and cannot establish physical accuracy. Computational comparisons can answer only endpoints supported by their own reference data.
+
+\section{Research Methodology}
+\label{ch1:methodology}
+Source inspection links methods to actual callers. Numerical references check calculations, software tests check decisions, and archived observations retain their original revisions and limits. Comparisons use identical eligible inputs, explicit missing-data policies and independent references. Timing claims require execution traces. Appendix~\ref{app:D-traceability} maps questions to evidence; Chapter~\ref{ch2:review} presents the necessary theory.
+
+\section{Research Contributions}
+The thesis integrates activity-specific measurements, single-count interval accounting and local-first records. It documents method choices, implementation differences and adverse outcomes without claiming a new general-purpose filter or universal superiority.
+
+Chapters~\ref{ch2:review}--\ref{ch5:conclusion} present theory, implementation, results and conclusions. Appendices retain configurations, dataset suitability, the nine-workout check, reproducibility, historical observations and source excerpts.

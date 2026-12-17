@@ -41,6 +41,7 @@ class _NativeGlassPanelState extends State<NativeGlassPanelBackdrop> {
       unawaited(_sync());
     }
   }
+
   Future<void> _sync() async {
     final channel = _channel;
     final next = _props();
@@ -56,11 +57,13 @@ class _NativeGlassPanelState extends State<NativeGlassPanelBackdrop> {
       return;
     }
   }
+
   @override
   void didUpdateWidget(covariant NativeGlassPanelBackdrop oldWidget) {
     super.didUpdateWidget(oldWidget);
     unawaited(_sync());
   }
+
   @override
   void dispose() {
     _channel?.setMethodCallHandler(null);

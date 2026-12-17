@@ -120,6 +120,7 @@ final class RecordSensorAcquisitionFeature {
     if (!owns()) return;
     try {
       if (startPlan.requiresGps) {
+        _subscriptions.claimStartupGps(_locationService());
         try {
           if (startPlan.activityType.toLowerCase() != 'cycling') {
             await _environmentController.start(
@@ -150,7 +151,13 @@ final class RecordSensorAcquisitionFeature {
           locationService,
         );
         if (!owns()) return;
-        final seededState = lastKnown == null
+        final seededState =
+            lastKnown == null ||
+                !locationService.isFreshStartupLock(
+                  lastKnown,
+                  activityType: startPlan.activityType,
+                  now: _now(),
+                )
             ? _processingState
             : _sensorBootstrapper.applyLastKnownPosition(
                 current: _processingState,
@@ -189,6 +196,11 @@ final class RecordSensorAcquisitionFeature {
       );
       if (!owns()) return;
       if (lastKnown != null &&
+          locationService.isFreshStartupLock(
+            lastKnown,
+            activityType: activityType,
+            now: _now(),
+          ) &&
           _isMounted() &&
           _processingState.initialPosition == null &&
           _processingState.routePoints.isEmpty) {
@@ -238,6 +250,10 @@ final class RecordSensorAcquisitionFeature {
           _processingState,
           e.toString().replaceAll('Exception: ', ''),
         );
+        if (!LocationTrackingService.isAccessFailure(e)) {
+          _gpsTimeline.startStream(_now());
+          startGpsHealthWatchdog(activityType);
+        }
         _reconcileDistanceSource();
         _refreshIndoorWatchdog();
         _startCalorieTimer();

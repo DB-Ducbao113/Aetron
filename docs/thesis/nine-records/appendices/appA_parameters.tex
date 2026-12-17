@@ -1,0 +1,45 @@
+\chapter{Measurement Configurations and Parameter Provenance}
+\label{app:A-parameters}
+Table~\ref{tab:app-parameters} summarises the measurement parameters used in the inspected research revision described in Chapter~\ref{ch3:design}. Project-specific thresholds represent design choices rather than calibrated physical constants.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.22\textwidth}L{.33\textwidth}L{.36\textwidth}@{}}
+\caption{Selected measurement parameters and provenance.}\label{tab:app-parameters}\\
+\toprule Item & Value / rule & Attribution \\
+\midrule\endfirsthead
+\multicolumn{3}{@{}l}{\tablename~\thetable\ (continued)}\\[2pt]
+\toprule Item & Value / rule & Attribution \\
+\midrule\endhead\bottomrule\endfoot
+extended Kalman filter state & $[p_E,p_N,v,\theta]^T$ & Local east/north coordinates, speed and heading clockwise from north; Chapter~\ref{ch3:design}. \\
+Observation dimension & Research: two (position), three (position with speed or heading), or four; application build: two/four & State stays four-dimensional in both; eligibility and numerical fallbacks in Chapter~\ref{ch3:design}. \\
+extended Kalman filter time interval & $0.05$--$5$ s; invalid interval: 1 s & Implementation-specific numerical guard. \\
+extended Kalman filter process covariance & $\Delta t\,\operatorname{diag}(0.6^2,0.6^2,1.2^2,0.5^2)$ & Implementation-specific noise scales, not calibrated physical noise. \\
+Initial position variance & At least $2.25\,\mathrm{m}^2$ & Numerical lower bound. \\
+satellite navigation covariance scale & $r=\max(2.25,a^2)$ & Isotropic approximation from sanitised reported accuracy; calibration pending. \\
+Cross-covariance bound & $0.99\sqrt{P_{EE}P_{NN}}$ & Numerical bound in innovation covariance. \\
+Innovation gates & Nominal $q\leq5.991$; inflated $5.991<q\leq13.816$; critical above 13.816 & Two-dimensional spatial test, independent of observation dimension; conditional recovery below. \\
+Accuracy inflation & $a_{\mathrm{eff}}=\max(1.5,a)\sqrt{q/5.991}$ & Research intermediate branch only; metres; application omits the 1.5 m pre-scale floor. Research update clamps supplied scale to 1--500 m. \\
+Heading variance & Application: bounded ratio without squaring; research: bounded standard deviation squared and variance floor & Equations~\eqref{eq:ch3-heading-noise-app} and~\eqref{eq:ch3-heading-noise-research}; source-specific assignments, no shared calibration established. \\
+Heading input & Coordinate-derived bearing after accumulated displacement $\geq2$ m & Native course archived, suppressed for default smoothing; deadbands 0.8/1.2/1.8 m/s for Walking/Running/Cycling. \\
+Critical-outlier recovery & Four consecutive critical calls reaching the engine request re-anchor & Nominal/inflated calls clear count; separate resets can intervene; no guaranteed fourth live fix. \\
+Transient rejection & Research retains causal state; application Record caller resets; both interrupt distance support & No rejected-span distance; invalid coordinates, source changes, long gaps and lifecycle boundaries reset separately. \\
+Walking fallback estimate & $0.415H$ or $0.413H$ & Pratama et al.~\cite{pratama2012pdr}, Eq.~(3); original population derivation and applicability unverified. \\
+Running fallback model & $\ell=H(af+b)+c$ & Aetron fit to Fukuchi data~\cite{fukuchi2017public} using Renaudin model form~\cite{renaudin2012step}; supported on either native platform. \\
+Running model coefficients & $a=0.3210564550962659$, $b=0.7252540911327735$, $c=-1.680950042382748$ m & Project-fitted to treadmill belt-speed/force-cadence targets; not independently measured phone step length or Renaudin published parameters. \\
+Running model input domain & Height $162.7$--$187.2$ cm; native cadence $143$--$223$ steps/min & Development-domain guard; no height or cadence is invented. \\
+Optional personal refinement & Measured calibration metres / synchronised native count & Aetron effective coefficient where supported; no personal physical profile installed. \\
+Native metre fallback & Actual captured native metre differences & Platform observation, not a synthetic fallback. \\
+Environment daylight & $2{,}000$ lux plus independent corroboration & Aetron threshold and corroboration rule; inspired by the light-based environmental service~\cite{zhou2012iodetector}. \\
+Temporal magnetic default & Variance of ten contiguous one-Hz means & Empirical feature in $\mu\mathrm{T}^2$, distinct from optional profile features. \\
+Temporal variance/accuracy bounds & $V^*=5.586760182306787\,\mu\mathrm{T}^2$, $G^*=10$ m & Here $V^*$ is the variance threshold and $G^*$ the location-accuracy threshold. Project-specific thresholds selected using the visual-inertial odometry development data identified in Appendix~\ref{app:B-datasets}; independent calibration pending. \\
+Temporal timing & Two-second gap reset; known satellite location outage at five seconds & Engineering acquisition constraints. \\
+Pedestrian satellite location support & Five-second freshness; Indoor accuracy at most 18 m Walking / 16 m Running; other states 50 m / 42 m & Existing engineering quality/continuity guards; strong satellite location remains eligible indoors. \\
+Pedestrian satellite location recovery & Two new admitted captures after support loss; first eligible startup fix may seed & Engineering ownership safeguard; expiry reconciled before a new capture and periodic tick. \\
+Motion sanity gate & \code{production_native_pedometer_sanity_v3}: rate $\leq 4.5$ steps/s; reject $\geq 3$ flat zero-dynamic-energy accel samples; stationary outdoor satellite location conflict; 20 Hz autocorrelation veto retired from production & Application engineering policy; experimental autocorrelation isolated in \code{step_motion_experimental.dart}. \\
+Server eligibility replay & Independent streaming trajectory admission followed by the four-state extended Kalman filter with adaptive correction (v20) in unmixed production/debug modes; skip explicit recovery duplicate only; reject \code{is_mocked}; allow client-excluded raw step bursts $\leq 5\%$ and $\leq 10$ steps & Deterministic backend consistency and anti-spoofing policy in \code{deterministic-finalize-worker}. \\
+Route display & Continuous solid strokes within 2,000 m display gap budget; Start and Finish/live markers only & Presentation-only rendering in \code{map_route_polylines.dart}; canonical distance unchanged. \\
+Compass orientation & Native iOS \code{CLLocationManager} heading with tilt-compensated \code{sensors_plus} fallback and circular smoothing & Presentation-only pre-record and live orientation; no effect on distance accounting. \\
+Optional device profiles & No physical owner-specific profile installed & Refinement where supported, separate from the operational temporal default. \\
+\end{longtable}\endgroup
+
+The parameters define the operational models; their suitability across individuals and devices requires independent physical validation.

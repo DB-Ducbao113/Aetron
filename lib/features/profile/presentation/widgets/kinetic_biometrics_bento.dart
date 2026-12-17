@@ -117,7 +117,7 @@ class KineticBiometricsBento extends StatelessWidget {
           ),
           const SizedBox(height: KineticTokens.spaceSM),
           Text(
-            isVi ? 'Chưa thiết lập chỉ số cơ thể' : 'Biometrics not set up',
+            isVi ? 'Thêm chỉ số cơ thể' : 'Add body measurements',
             style: KineticTypography.headlineSmall.copyWith(
               color: colors.textPrimary,
               fontWeight: FontWeight.w700,
@@ -126,8 +126,8 @@ class KineticBiometricsBento extends StatelessWidget {
           const SizedBox(height: KineticTokens.spaceXXS),
           Text(
             isVi
-                ? 'Thêm chiều cao, cân nặng và giới tính để ước lượng bước trong nhà và calo.'
-                : 'Add height, weight, and gender for indoor stride and calorie estimates.',
+                ? 'Giúp ước tính bước trong nhà và calo.'
+                : 'For indoor stride and calorie estimates.',
             style: KineticTypography.bodySmall.copyWith(
               color: colors.textMuted,
               height: 1.4,
@@ -163,8 +163,8 @@ class KineticBiometricsBento extends StatelessWidget {
         ? _resolveBmi(currentProfile.bmi, colors)
         : ('--', null, null);
     final footnote = isVi
-        ? 'Chiều cao và giới tính giúp ước lượng độ dài sải chân khi chạy trong nhà; cân nặng hỗ trợ ước tính calo.'
-        : 'Height and gender help estimate indoor stride length; weight helps estimate calories burned.';
+        ? 'Hỗ trợ ước tính sải chân trong nhà và calo.'
+        : 'Used to estimate indoor stride length and calories.';
 
     return KineticCard(
       useLiquidGlass: false,

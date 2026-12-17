@@ -15,7 +15,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  source-protection:
+    name: Private repository and source protection
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - name: Require a private repository
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          if [ "$REPOSITORY_PRIVATE" != "true" ]; then
+            echo "Source protection requires a verified private repository."
+            exit 1
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Scan tracked source and artifacts
+        run: python3 security/source_protection.py tracked
+      - name: Verify source protection controls
+        run: python3 -m unittest discover -s security -p 'test_*.py'
+
   flutter:
+    needs: source-protection
     name: Flutter analyze and test
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -37,6 +61,7 @@ jobs:
           test -f build/web/terms.html
 
   isar-native:
+    needs: source-protection
     name: Isar persistence and ownership on macOS
     runs-on: macos-latest
     timeout-minutes: 20
@@ -53,6 +78,7 @@ jobs:
       - run: flutter test test/workout_repository_sync_ownership_test.dart test/recording_durability_test.dart test/raw_tracking_upload_lifecycle_test.dart
 
   edge-functions:
+    needs: source-protection
     name: Deno lint, type-check and test
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -72,6 +98,7 @@ jobs:
       - run: deno test --allow-env --allow-read=../test/helpers/benchmark,../test/fixtures supabase/functions
 
   database:
+    needs: source-protection
     name: Database migrations, lint and RLS tests
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -134,6 +161,7 @@ jobs:
           fi
 
   dependency-security:
+    needs: source-protection
     name: Dependency, secret and config scan
     runs-on: ubuntu-latest
     timeout-minutes: 15

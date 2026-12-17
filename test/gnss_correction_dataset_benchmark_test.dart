@@ -24,7 +24,7 @@ enum AblationPipeline {
   cAdaptiveRInflation,
   dTurnRateQScaling,
   eHeadingDeadband,
-  fCompleteP02,
+  completeCorrection,
 }
 
 class PipelineConfig {
@@ -42,7 +42,7 @@ class PipelineConfig {
 List<PipelineConfig> get ablationPipelines => [
   PipelineConfig(
     id: AblationPipeline.aBaselineEkf,
-    label: 'Pipeline A: P01 + Baseline AEKF (Frozen P01)',
+    label: 'Pipeline A: trajectory preprocessing + Baseline AEKF (Frozen trajectory preprocessing)',
     createFilter: (activity) => ExtendedKalmanFilter(
       processPosStd: 0.6,
       processSpeedStd: 1.2,
@@ -125,8 +125,8 @@ List<PipelineConfig> get ablationPipelines => [
     ),
   ),
   PipelineConfig(
-    id: AblationPipeline.fCompleteP02,
-    label: 'Pipeline F: + Complete P02 Engine (All Active)',
+    id: AblationPipeline.completeCorrection,
+    label: 'Pipeline F: + Complete adaptive GNSS correction Engine (All Active)',
     createFilter: (activity) => ExtendedKalmanFilter(
       processPosStd: 0.6,
       processSpeedStd: 1.2,
@@ -182,7 +182,7 @@ class RawCsvRecord {
 }
 
 void main() {
-  group('Aetron P02 GNSS Correction Full Ablation Benchmark Suite (6 Pipelines x 4 Datasets)', () {
+  group('Aetron Adaptive GNSS Correction Full Ablation Benchmark Suite (6 Pipelines x 4 Datasets)', () {
     late List<GroundTruthPoint> groundTruth;
     late List<SimulatedGpsMeasurement> measurements;
     late double groundTruthDistanceMeters;
@@ -222,7 +222,7 @@ void main() {
       }
 
       print('\n========================================================================================================================');
-      print('AETRON RESEARCH P02 BENCHMARK 1: OSM GROUND TRUTH CIRCUIT (247 EPOCHS, 1,113.0 M REFERENCE)');
+      print('AETRON RESEARCH adaptive GNSS correction BENCHMARK 1: OSM GROUND TRUTH CIRCUIT (247 EPOCHS, 1,113.0 M REFERENCE)');
       print('========================================================================================================================');
       print('| Pipeline Stack                           | RMSE (m) | P95 (m) | Max Err | Distance (m) | Dist Err % | Drift (m) | Apex Lag | Latency |');
       print('|:-----------------------------------------|:--------:|:-------:|:-------:|:------------:|:----------:|:---------:|:--------:|:-------:|');
@@ -333,7 +333,7 @@ void main() {
       expect(sessionGroups.length, equals(7));
 
       print('========================================================================================================================');
-      print('AETRON RESEARCH P02 BENCHMARK 2: AUTHENTIC 7 SMARTPHONE SESSIONS (595 RAW FIXES)');
+      print('AETRON RESEARCH adaptive GNSS correction BENCHMARK 2: AUTHENTIC 7 SMARTPHONE SESSIONS (595 RAW FIXES)');
       print('========================================================================================================================');
       print('| Pipeline Stack                           | Total Dist (km) | Pause Jitter (m) | Blackout Recoveries | Diagnostic Rejections |');
       print('|:-----------------------------------------|:---------------:|:----------------:|:-------------------:|:---------------------:|');
@@ -441,7 +441,7 @@ void main() {
       expect(sessionGroups.length, equals(7));
 
       print('========================================================================================================================');
-      print('AETRON RESEARCH P02 BENCHMARK 3: HISTORICAL EXTENDED CYCLING DATASET (10,779 RAW FIXES)');
+      print('AETRON RESEARCH adaptive GNSS correction BENCHMARK 3: HISTORICAL EXTENDED CYCLING DATASET (10,779 RAW FIXES)');
       print('========================================================================================================================');
       print('| Pipeline Stack                           | Total Dist (km) | High-Speed Var  | Fast Turn Cornering | Rejection Rate % |');
       print('|:-----------------------------------------|:---------------:|:---------------:|:-------------------:|:----------------:|');
@@ -565,7 +565,7 @@ void main() {
       }
 
       print('========================================================================================================================');
-      print('AETRON RESEARCH P02 BENCHMARK 4: SYNTHETIC MULTIPATH STRESS TEST (30 EPOCHS, 25M PULSE + 90° TURN)');
+      print('AETRON RESEARCH adaptive GNSS correction BENCHMARK 4: SYNTHETIC MULTIPATH STRESS TEST (30 EPOCHS, 25M PULSE + 90° TURN)');
       print('========================================================================================================================');
       print('| Pipeline Stack                           | Max Lateral Err | Multipath Pulses Rej | Turn False Rejections | Convergence Time |');
       print('|:-----------------------------------------|:---------------:|:--------------------:|:---------------------:|:----------------:|');
@@ -610,7 +610,7 @@ void main() {
 
         if (cfg.id == AblationPipeline.aBaselineEkf) {
           expect(maxLatErr, greaterThan(9.0)); // Suffers ~10m lateral distortion
-        } else if (cfg.id == AblationPipeline.fCompleteP02) {
+        } else if (cfg.id == AblationPipeline.completeCorrection) {
           expect(maxLatErr, lessThan(6.0)); // > 40% error reduction
           expect(turnRejections, equals(0)); // Zero false rejection on legitimate turn!
         }
@@ -671,7 +671,7 @@ void main() {
       }
 
       print('========================================================================================================================');
-      print('AETRON RESEARCH P02 BENCHMARK 4b: REALISTIC STOCHASTIC NOISE (SIGMA = 1.5M, 25M PULSE + 90° TURN)');
+      print('AETRON RESEARCH adaptive GNSS correction BENCHMARK 4b: REALISTIC STOCHASTIC NOISE (SIGMA = 1.5M, 25M PULSE + 90° TURN)');
       print('========================================================================================================================');
       print('| Pipeline Stack                           | Max Lateral Err | Multipath Pulses Rej | Turn False Rejections | Convergence Time |');
       print('|:-----------------------------------------|:---------------:|:--------------------:|:---------------------:|:----------------:|');
@@ -717,7 +717,7 @@ void main() {
 
         if (cfg.id == AblationPipeline.aBaselineEkf) {
           expect(maxLatErr, greaterThan(12.0)); // Unmitigated multipath spike
-        } else if (cfg.id == AblationPipeline.fCompleteP02) {
+        } else if (cfg.id == AblationPipeline.completeCorrection) {
           // With realistic prior heading noise, lateral error is bounded to ~0.5m-2.0m (vs 15.8m baseline)
           expect(maxLatErr, lessThan(3.0));
           expect(pulseRejections, equals(1));

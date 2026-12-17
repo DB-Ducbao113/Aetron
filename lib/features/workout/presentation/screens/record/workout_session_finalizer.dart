@@ -254,6 +254,7 @@ class WorkoutSessionFinalizer {
       gpsAnalysis: gpsAnalysis,
       coverage: coverage,
       selectedPartial: coverageResult.selectedPartial,
+      selectedNative: coverageResult.selectedNative,
       selectedCaptureEvidence: coverageResult.selectedCaptureEvidence,
       distanceLedger: distanceLedger,
       partition: partition,

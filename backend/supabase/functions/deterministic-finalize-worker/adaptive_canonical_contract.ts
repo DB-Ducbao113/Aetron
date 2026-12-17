@@ -1,4 +1,5 @@
 import { AdaptiveCanonicalInvalid } from "./adaptive_canonical_invalid.ts";
+import { compendiumDistanceMet } from "../_shared/compendium_met.ts";
 
 // Additive custody validation. This does not authenticate physical measurements.
 // See docs/research/ADAPTIVE_CANONICAL_CONTRACT.md and ADAPTIVE_CANONICAL_SECURITY.md.
@@ -132,6 +133,12 @@ export function validateAdaptiveCanonical(
   equal(s.distance_km, meters / 1000);
   equal(audit.gps_live_distance_m, gpsMeters);
   equal(audit.step_distance_m, nativeMeters);
+  // Neither client declares an owner for metres it did not credit.
+  if (
+    nativeMeters === 0 &&
+    (Object.hasOwn(audit, "step_distance_source") ||
+      Object.hasOwn(audit, "step_distance_sources_m"))
+  ) invalid();
   if (nativeMeters > 0) {
     if (
       audit.distance_authority_version !== 1 &&
@@ -161,6 +168,8 @@ export function validateAdaptiveCanonical(
         !([
           "android_rbds_height_cadence_running_development_estimate",
           "ios_rbds_height_cadence_running_development_estimate",
+          "android_guided_walk_pratama_population_estimate",
+          "ios_guided_walk_pratama_population_estimate",
         ].includes(name) &&
           activity === "running") &&
         !(name === "android_personally_calibrated_running_estimate" &&
@@ -196,7 +205,7 @@ export function validateAdaptiveCanonical(
   }
   if (pace === null ? s.avg_pace_min_per_km !== null : false) invalid();
   if (pace !== null) equal(s.avg_pace_min_per_km, pace);
-  // P01 physical limits, matching Dart KinematicLimits. Legacy snapshots retain
+  // trajectory admission physical limits, matching Dart KinematicLimits. Legacy snapshots retain
   // their existing custody contract; v1 validation adds measurement checks.
   let measurementVerification: string | null = null;
   if (s.validation_version !== undefined) {
@@ -277,6 +286,29 @@ export function validateAdaptiveCanonical(
     equal(workout[key], value);
   }
   // Capture-edge estimates disclose an aggregate budget, not proof of motion.
+  if (audit.calorie_scope === "supported_step_intervals_only") {
+    const coverage = row(audit.coverage);
+    const clock = row(coverage.clock_basis);
+    const metrics = row(coverage.metric_availability);
+    const distance = amount(audit.calorie_supported_step_distance_m);
+    const movingMs = integer(audit.calorie_supported_step_moving_ms);
+    const weight = amount(coverage.weight_kg_used, 500);
+    const nativeUs = (intervals as Row[]).filter(i => i.source === "motion")
+      .reduce((sum, i) => sum + Number(i.end_us) - Number(i.start_us), 0);
+    const entry = compendiumDistanceMet(activity, distance * 3600 / movingMs);
+    if (activity === "cycling" || distance <= 0 || movingMs <= 0 || weight <= 0 ||
+      distance - nativeMeters > 1e-9 || movingMs > Math.floor(nativeUs / 1000) ||
+      movingMs > integer(coverage.supported_moving_ms, activeMs) ||
+      !Array.isArray(coverage.moving_support_sources) ||
+      !coverage.moving_support_sources.includes("native_pedometer_gait") ||
+      clock.capture_clock_mapping !== "compatible_utc_wall" || clock.wall_clock_reversal_observed !== false ||
+      !["available", "partial_estimate"].includes(String(metrics.calories)) ||
+      coverage.energy_basis !== "gross_compendium_2024_1kcal_per_kg_h" ||
+      !["user_profile", "default_fallback_60kg"].includes(String(coverage.weight_provenance)) ||
+      (coverage.weight_provenance === "default_fallback_60kg" && weight !== 60) ||
+      !s.calories_available || !entry || coverage.met_code_used !== entry.code || coverage.met_value_used !== entry.met ||
+      calories !== Math.round(entry.met * weight * movingMs / 3600000)) invalid();
+  }
   // Legacy archives with neither discriminator nor evidence retain their rules.
   if (
     audit.calorie_scope === "accepted_capture_edges_under_tick_budget_v1" ||

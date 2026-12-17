@@ -1,0 +1,314 @@
+\chapter{Research Implementation Excerpts}
+\label{app:F-implementation}
+These 17 excerpts belong to the inspected \textbf{research revision of 16 December 2026}, not the application build. Appendix~\ref{app:D-traceability} identifies both snapshots and the separate historical test revisions. The first printed number is the actual starting line in that research source; subsequent numbers count contiguous source lines. Whitespace and comments have no numerical effect. The original excerpts remain preserved in the archived manuscript. Algorithms~\ref{alg:gps}--\ref{alg:ownership} describe the corresponding decisions without treating a component output as credited workout distance.
+
+\begin{lstlisting}[caption={Accepted trajectory anchors and outage handling.},label={lst:preprocessing},firstnumber=106]
+    if (processed.isAccepted) {
+      _acceptedCount++;
+      // Only accumulate distance if this point does not bridge an outage gap
+      if (!processed.isGapRecovery && _lastAcceptedPoint != null) {
+        _accumulatedCleanDistanceMeters += processed.segmentDistanceMeters;
+      }
+
+      _twoPointsAgoAccepted = _lastAcceptedPoint;
+      _lastAcceptedPoint = processed;
+    }
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Nonlinear prediction, Jacobian and covariance propagation.},label={lst:prediction},firstnumber=334]
+    final px = _x[0];
+    final py = _x[1];
+    final v = _x[2];
+    final theta = _x[3];
+
+    final sinTheta = math.sin(theta);
+    final cosTheta = math.cos(theta);
+
+    // Non-linear state transition f(x, dt)
+    _x[0] = px + v * sinTheta * dt;
+    _x[1] = py + v * cosTheta * dt;
+    // v and theta are modeled as constant velocity / heading with process noise
+
+    // Jacobian F = df / dx
+    final f = Matrix4x4.identity();
+    f.set(0, 2, sinTheta * dt);
+    f.set(0, 3, v * cosTheta * dt);
+    f.set(1, 2, cosTheta * dt);
+    f.set(1, 3, -v * sinTheta * dt);
+
+    // Process noise covariance Q
+    final qPos = processPosStd * processPosStd * dt;
+    final qSpeed = processSpeedStd * processSpeedStd * dt;
+    final qHeading = processHeadingStd * processHeadingStd * dt;
+    final q = Matrix4x4.diagonal(qPos, qPos, qSpeed, qHeading);
+
+    // P = F * P * F^T + Q
+    final fTranspose = f.transpose();
+    _p = (f * _p * fTranspose) + q;
+    _p.symmetrizeAndClamp();
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Full-state gain, wrapped innovation and state correction.},label={lst:gain},firstnumber=412]
+      // K = P * S^-1
+      final k = _p * sInv;
+
+      // Innovation y = z - x
+      var headingInnov = zHeadingRad - _x[3];
+      headingInnov = EquirectangularProjection.normalizeAngleRad(headingInnov);
+
+      final y = Float64List(4);
+      y[0] = zx - _x[0];
+      y[1] = zy - _x[1];
+      y[2] = speedMs - _x[2];
+      y[3] = headingInnov;
+
+      final ky = k.multiplyVector(y);
+      _x[0] += ky[0];
+      _x[1] += ky[1];
+      _x[2] += ky[2];
+      _x[3] += ky[3];
+
+      _updateCovariance(k, r);
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Posterior covariance in Joseph form.},label={lst:joseph},firstnumber=632]
+    final residual = Matrix4x4.identity() - gain;
+    _p =
+        residual * _p * residual.transpose() +
+        gain * measurementNoise * gain.transpose();
+    _p.symmetrizeAndClamp();
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Two-dimensional spatial innovation quadratic form.},label={lst:innovation},firstnumber=162]
+    final dMSq =
+        ((yEast * yEast * s11) -
+            (2.0 * yEast * yNorth * s01) +
+            (yNorth * yNorth * s00)) /
+        safeDet;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Innovation threshold decisions.},label={lst:gating},firstnumber=224]
+    final isGatedOutlier = enableInnovationGating && (dMSq > gammaCritical);
+    final isInflated =
+        enableAdaptiveCovarianceInflation &&
+        (dMSq > gammaNominal &&
+            (!enableInnovationGating || dMSq <= gammaCritical));
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Adaptive accuracy-scale inflation.},label={lst:inflation},firstnumber=253]
+      final inflationFactor = math.sqrt(dMSq / gammaNominal);
+      final effectiveAcc = math.max(1.5, safeAcc) * inflationFactor;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Static Walking step-length calculation and input guards.},label={lst:walking},firstnumber=22]
+    if (heightCm == null ||
+        !heightCm.isFinite ||
+        heightCm <= 0 ||
+        coefficient == null) {
+      return null;
+    }
+    final heightMetres = heightCm / 100;
+    final ratio = switch (coefficient) {
+      PratamaWalkingCoefficient.male => maleHeightRatio,
+      PratamaWalkingCoefficient.female => femaleHeightRatio,
+    };
+    final length = ratio * heightMetres;
+    return length.isFinite && length > 0 ? length : null;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Walking distance from a native step increment.},label={lst:walking-interval},firstnumber=43]
+    if (!isWalking || nativeStepDelta == null || nativeStepDelta <= 0) {
+      return null;
+    }
+    final length = metresPerStep(heightCm: heightCm, coefficient: coefficient);
+    if (length == null) return null;
+    final metres = nativeStepDelta * length;
+    return metres.isFinite && metres > 0 ? metres : null;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Running model: domain guards and cadence conversion.},label={lst:running},firstnumber=23]
+    if (activityType.toLowerCase() != 'running' ||
+        heightCm == null ||
+        !heightCm.isFinite ||
+        heightCm < 162.7 ||
+        heightCm > 187.2 ||
+        cadenceSpm == null ||
+        cadenceSpm < 143 ||
+        cadenceSpm > 223) {
+      return null;
+    }
+    final length = heightCm / 100 * (a * cadenceSpm / 60 + b) + c;
+    return length.isFinite && length > 0 ? length : null;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Production native step rate and capture-timeline guards.},label={lst:motion-rhythm},firstnumber=217]
+    final impossibleStepRate =
+        start != null &&
+        end.isAfter(start) &&
+        steps * 1000000 / end.difference(start).inMicroseconds > 4.5;
+    // Distance plausibility belongs to the distance authority, never counts.
+    if (impossibleStepRate) {
+      result = const MotionValidationResult(
+        MotionDecision.rejected,
+        'implausible_interval_speed',
+      );
+    } else if (start == null ||
+        !end.isAfter(start) ||
+        end.isAfter(receivedAt)) {
+      result = const MotionValidationResult(
+        MotionDecision.uncertain,
+        'missing_capture_support',
+      );
+    } else if (gpsMovement) {
+      result = const MotionValidationResult(
+        MotionDecision.accepted,
+        'gps_displacement',
+      );
+    } else {
+      result = _motionDecision(start, end, stationaryGps);
+    }
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Stationary outdoor location and flat-table acceleration guards.},label={lst:motion-decision},firstnumber=294]
+    if (stationaryGps) {
+      return const MotionValidationResult(
+        MotionDecision.rejected,
+        'stationary_gps_conflict',
+      );
+    }
+    final acceleration = _observations[MotionSensorKind.acceleration]
+        ?.where((s) => !s.at.isBefore(start) && !s.at.isAfter(end))
+        .map((s) => s.value)
+        .toList();
+    // Fewer than three samples cannot establish flatness. Missing/sparse IMU
+    // never withholds a native batch or waits for a later acquisition window.
+    if (acceleration != null &&
+        acceleration.length >= 3 &&
+        !StepMotionSignalMath.hasDynamicEnergy(acceleration)) {
+      return const MotionValidationResult(
+        MotionDecision.rejected,
+        'stationary_without_motion',
+      );
+    }
+    // Legacy wire reason: both Record callers use it for native gait coverage.
+    return const MotionValidationResult(
+      MotionDecision.accepted,
+      'acceleration_rhythm',
+    );
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Ten-epoch magnetic sample variance.},label={lst:magnetic-variance},firstnumber=108]
+    double? variance;
+    if (_magneticMeans.length == windowEpochs) {
+      final center = _magneticMeans.reduce((a, b) => a + b) / windowEpochs;
+      variance =
+          _magneticMeans.fold(
+            0.0,
+            (sum, value) => sum + (value - center) * (value - center),
+          ) /
+          (windowEpochs - 1);
+      if (!variance.isFinite) variance = null;
+    }
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Temporal environment decisions with explicit abstention.},label={lst:environment-decision},firstnumber=186]
+    final poor =
+        (fresh && accuracy > config.gpsAccuracyThresholdMeters) ||
+        (!snapshot.hasGpsFix && age != null && age >= gpsFreshnessSeconds);
+    if (variance <= config.magneticVarianceThreshold && good) {
+      return result(
+        TemporalEnvironmentLabel.outdoor,
+        'calibrated_temporal_magnetic_and_gps_outdoor',
+      );
+    }
+    if (variance > config.magneticVarianceThreshold && poor) {
+      return result(
+        TemporalEnvironmentLabel.indoor,
+        'calibrated_temporal_magnetic_and_gps_indoor',
+      );
+    }
+    return result(
+      TemporalEnvironmentLabel.uncertain,
+      'missing_or_conflicting_temporal_environment_cues',
+    );
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Location freshness, indoor stability, dwell and source selection.},label={lst:source-arbiter},firstnumber=108]
+    final reliableRecovery =
+        _hasUsedGps &&
+        _strong &&
+        _recoveryFixes >= 2 &&
+        _travel.currentMovingFix;
+    final preferIndoorMotion =
+        !_cycling &&
+        (environment == MeasurementEnvironment.indoor ||
+            (environment != MeasurementEnvironment.outdoor &&
+                _stationaryImprecise)) &&
+        motionAvailable &&
+        !((_travel.sustained && _travel.currentMovingFix) || reliableRecovery);
+    // Without motion, preserve the existing strong-fix indoor fallback.
+    final quality =
+        _valid &&
+        !preferIndoorMotion &&
+        (environment != MeasurementEnvironment.indoor ||
+            _strong ||
+            _cycling ||
+            _travel.confirmedAt(now, gpsFreshness));
+    // Reuse the acquisition freshness budget as a loss dwell, not an
+    // accuracy threshold. Scene flicker alone cannot tear down a GPS lock.
+    if (quality) {
+      _degradedSince = null;
+    } else {
+      _degradedSince ??= _lastObservation ?? now;
+    }
+    final holdingGps =
+        _source == DistanceSource.gps &&
+        !(preferIndoorMotion && _stationaryImprecise) &&
+        fresh &&
+        !quality &&
+        now.difference(_degradedSince!) < gpsFreshness;
+    if (holdingGps) return DistanceSource.gps;
+    // A lost lock must recover with new admitted captures, not label changes.
+    if (!fresh || (!quality && !_travel.building)) _recoveryFixes = 0;
+    // Two consecutive admitted captures re-establish pedestrian GPS after
+    // an interruption. Cycling remains direct GPS-only processing.
+    final recovered =
+        _cycling ||
+        (!_hasUsedGps && _source == DistanceSource.unavailable) ||
+        _source == DistanceSource.gps ||
+        _recoveryFixes >= 2;
+    _source = fresh && quality && recovered
+        ? DistanceSource.gps
+        : !_cycling && motionAvailable
+        ? DistanceSource.motion
+        : DistanceSource.unavailable;
+    if (_source == DistanceSource.gps) _hasUsedGps = true;
+    return _source;
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Capture ownership and overlap validation.},label={lst:ledger-guard},firstnumber=345]
+    if (_paused ||
+        source == DistanceSource.unavailable ||
+        offered != source ||
+        (offered == DistanceSource.motion && activityType == 'cycling') ||
+        !meters.isFinite ||
+        meters < 0 ||
+        !(distanceMeters + meters).isFinite ||
+        startUs < 0 ||
+        endUs < _epochs.last.startUs ||
+        _crossesPausedEpoch(startUs, endUs) ||
+        startUs < (_rejectedUntilUs[offered] ?? 0) ||
+        endUs <= startUs ||
+        endUs > receivedAtUs ||
+        receivedAtUs < _lastControlUs ||
+        receivedAtUs < _lastReceiptUs ||
+        (_intervals.isNotEmpty && startUs < _intervals.last.endUs) ||
+        _motionGaps.any((i) => i.startUs < endUs && i.endUs > startUs)) {
+      return false;
+    }
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Canonical sum of accepted interval metres.},label={lst:ledger-sum},firstnumber=100]
+  double get distanceMeters =>
+      _measuredIntervals.fold(0.0, (sum, interval) => sum + interval.meters);
+\end{lstlisting}

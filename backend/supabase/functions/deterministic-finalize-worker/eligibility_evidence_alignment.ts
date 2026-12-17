@@ -118,10 +118,14 @@ export function alignRecordedDistance(input: {
     const key = `${edge.startUs}:${edge.endUs}`;
     if (
       !positive(edge.distanceM) || !integer(edge.startUs) ||
-      !integer(edge.endUs) || edge.startUs < input.sessionStartUs ||
-      edge.endUs > input.sessionEndUs || edge.endUs <= edge.startUs ||
+      !integer(edge.endUs) || edge.endUs <= edge.startUs ||
       replayByKey.has(key)
     ) return fail("independent_gps_edge_identity_ambiguous");
+    // A startup lock may predate Start. Context legs cannot back an archived
+    // session edge, and must not invalidate all subsequent in-session fixes.
+    if (
+      edge.startUs < input.sessionStartUs || edge.endUs > input.sessionEndUs
+    ) continue;
     replayByKey.set(key, edge);
   }
   let cursor = 0, totalClientM = 0, supportedM = 0, supportedUs = 0;
@@ -221,7 +225,10 @@ export function alignRecordedDistance(input: {
       absoluteErrorM <= 1 + supportedM * 0.01
     ? 0
     : Math.max(0, totalClientM - matchedClientM) + positiveDeficitM;
-  if (!allMatched || replayByKey.size !== 0) {
+  // Independent replay may retain legs excluded by the live ledger (startup,
+  // pause or source handover). They add no distance or time credit.
+  evidence.uncredited_replayed_edge_count = replayByKey.size;
+  if (!allMatched) {
     return fail("recorded_gps_edges_not_fully_aligned");
   }
   if (edgeDiscrepancy || absoluteErrorM > 1 + supportedM * 0.01) {

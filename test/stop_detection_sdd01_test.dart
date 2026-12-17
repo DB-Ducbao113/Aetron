@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
-  group('SDD-01 ZhengStayPointDetector (Causal Adaptation)', () {
+  group('ZhengStayPointDetector (Causal Adaptation)', () {
     test('Detects stationary stay after thetaT and resets on movement >= thetaD', () {
       final det = ZhengStayPointDetector(
         thetaDMeters: 10.0,
@@ -40,7 +40,7 @@ void main() {
     });
   });
 
-  group('SDD-01 ImmStopDetector (Blom & Bar-Shalom 1988)', () {
+  group('ImmStopDetector (Blom & Bar-Shalom 1988)', () {
     test('Mode probabilities sum to 1 and switch between moving and stationary', () {
       final imm = ImmStopDetector();
       final t0 = DateTime.utc(2026, 11, 27, 8, 0, 0);

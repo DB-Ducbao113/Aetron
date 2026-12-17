@@ -1,5 +1,7 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_telemetry_helpers.dart'
+    show resolveCaloriesMetric;
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:flutter/foundation.dart';
 import 'package:intl/intl.dart';
@@ -34,6 +36,7 @@ class ShareCardMetrics {
     required this.caloriesDisplay,
     required this.hasCalories,
     this.hasPartialCalories = false,
+    this.partialCaloriesSubtitle,
     required this.stepsDisplay,
     required this.hasSteps,
     required this.dateDisplay,
@@ -51,6 +54,7 @@ class ShareCardMetrics {
   final String caloriesDisplay;
   final bool hasCalories;
   final bool hasPartialCalories;
+  final String? partialCaloriesSubtitle;
   final String stepsDisplay;
   final bool hasSteps;
   final String dateDisplay;
@@ -152,6 +156,16 @@ class ShareCardMetrics {
       caloriesDisplay: caloriesDisplay,
       hasCalories: hasCalories,
       hasPartialCalories: partialCalories,
+      partialCaloriesSubtitle: partialCalories
+          ? resolveCaloriesMetric(
+              caloriesKcal: calories.toDouble(),
+              distanceKm: safeDistanceKm,
+              coverage: coverage,
+              isMalformed: isCoverageMalformed,
+              usesRecordedGps: false,
+              lang: currentLang,
+            ).subtitle
+          : null,
       stepsDisplay: stepsDisplay,
       hasSteps: hasSteps,
       dateDisplay: _formatDate(localTimestamp),

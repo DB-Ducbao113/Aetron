@@ -1094,6 +1094,7 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             overrides: [
+              currentUserIdProvider.overrideWithValue('owner'),
               appLanguageProvider.overrideWith((ref) => English()),
               metricUnitsPreferenceProvider.overrideWith((ref) async => true),
               workoutListProvider.overrideWith(
@@ -1103,6 +1104,7 @@ void main() {
             child: MaterialApp(
               theme: KineticTheme.darkTheme,
               home: WorkoutSummaryScreen(
+                expectedUserId: 'owner',
                 sessionId: 'summary',
                 activityType: 'walking',
                 trackingMode: 'outdoor',

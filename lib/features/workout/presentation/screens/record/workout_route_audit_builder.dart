@@ -32,6 +32,7 @@ class WorkoutRouteAuditBuilder {
     required WorkoutGpsAnalysis gpsAnalysis,
     required MeasurementCoverage? coverage,
     ({double distanceMeters, int movingMs})? selectedPartial,
+    ({double distanceMeters, int movingMs})? selectedNative,
     ({
       double distanceMeters,
       int movingMs,
@@ -51,8 +52,7 @@ class WorkoutRouteAuditBuilder {
     required TrajectoryReconstructionResult? reconstructionResult,
     required bool enableTrajectoryPreprocessing,
   }) {
-    // P6-M4 lap conservation accounting on the exact official distance and
-    // elapsed active axis.
+    // Reconcile lap totals against official distance and active time.
     final totalLapDistanceKm = state.lapSplits.fold<double>(
       0.0,
       (sum, lap) => sum + lap.distanceKm,
@@ -122,14 +122,21 @@ class WorkoutRouteAuditBuilder {
             : distanceLedger!.maxValidatedSpeedMs! * 3.6,
       },
       'motion_validation': ?motionValidation,
+      if (selectedNative != null) ...{
+        if (selectedPartial == null)
+          'calorie_scope': 'supported_step_intervals_only',
+        'calorie_supported_step_distance_m': selectedNative.distanceMeters,
+        'calorie_supported_step_moving_ms': selectedNative.movingMs,
+      },
       if (coverage?.metricAvailability.calories ==
               MetricAvailabilityStatus.partialEstimate &&
           selectedPartial != null) ...{
         'calorie_supported_gps_distance_m': selectedPartial.distanceMeters,
         'calorie_supported_gps_moving_ms': selectedPartial.movingMs,
-        'calorie_scope': selectedCaptureEvidence == null
-            ? 'supported_gps_edges_only'
-            : captureCalorieScope,
+        if (selectedNative == null)
+          'calorie_scope': selectedCaptureEvidence == null
+              ? 'supported_gps_edges_only'
+              : captureCalorieScope,
         if (selectedCaptureEvidence != null)
           'calorie_evidence': {
             'version': 1,
@@ -264,7 +271,10 @@ class WorkoutRouteAuditBuilder {
           source.endsWith('_pratama_population_estimate')) {
         models.add('pratama2012_height_ratio');
       } else if (activityType.toLowerCase() == 'running') {
-        if (source.endsWith(
+        if (source == 'ios_guided_walk_pratama_population_estimate' ||
+            source == 'android_guided_walk_pratama_population_estimate') {
+          models.add('pratama2012_height_ratio');
+        } else if (source.endsWith(
           '_rbds_height_cadence_running_development_estimate',
         )) {
           models.add('renaudin2012_rbds_fit');

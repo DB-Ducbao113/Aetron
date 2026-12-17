@@ -31,20 +31,20 @@ class AdhinugrahaTrajectoryFilter {
   List<ProcessedTrajectoryPoint> process(List<TrajectoryRawSample> rawSamples) {
     if (rawSamples.isEmpty) return const [];
 
-    // Stage 1: Point-level filtering (Speed & temporal gap verification)
-    final stage1 = _evaluateStage1PointAnomalies(rawSamples);
+    // Point-level filtering (Speed & temporal gap verification)
+    final pointFiltered = _evaluatePointAnomalies(rawSamples);
 
-    // Stage 2: Track-level acute detour spike filtering
-    final stage2 = _evaluateStage2DetourAnomalies(stage1);
+    // Track-level acute detour spike filtering
+    final detourFiltered = _evaluateDetourAnomalies(pointFiltered);
 
-    // Stage 3: Density-Adaptive sliding-window median/MAD spatial smoothing
-    final stage3 = _applyStage3AdaptiveMedianFilter(stage2);
+    // Density-Adaptive sliding-window median/MAD spatial smoothing
+    final smoothed = _applyAdaptiveMedianFilter(detourFiltered);
 
-    return stage3;
+    return smoothed;
   }
 
-  /// Stage 1: Point Anomaly Detection based on physical speed limits and outage gaps.
-  List<ProcessedTrajectoryPoint> _evaluateStage1PointAnomalies(
+  /// Point Anomaly Detection based on physical speed limits and outage gaps.
+  List<ProcessedTrajectoryPoint> _evaluatePointAnomalies(
     List<TrajectoryRawSample> samples,
   ) {
     final result = <ProcessedTrajectoryPoint>[];
@@ -76,9 +76,8 @@ class AdhinugrahaTrajectoryFilter {
         continue;
       }
 
-      final dtSec = sample.timestamp
-              .difference(lastAccepted.timestamp)
-              .inMilliseconds /
+      final dtSec =
+          sample.timestamp.difference(lastAccepted.timestamp).inMilliseconds /
           1000.0;
       final isOutageGap = dtSec > limits.outageGapThresholdSeconds;
 
@@ -99,7 +98,8 @@ class AdhinugrahaTrajectoryFilter {
         }
       }
 
-      final isAccepted = !flags.contains(TrajectoryQualityFlag.lowAccuracy) &&
+      final isAccepted =
+          !flags.contains(TrajectoryQualityFlag.lowAccuracy) &&
           !flags.contains(TrajectoryQualityFlag.speedSpike);
 
       if (flags.isEmpty) flags.add(TrajectoryQualityFlag.clean);
@@ -125,11 +125,11 @@ class AdhinugrahaTrajectoryFilter {
     return result;
   }
 
-  /// Stage 2: Track Anomaly Detection based on acute directional deflection.
+  /// Track Anomaly Detection based on acute directional deflection.
   ///
   /// Evaluates consecutive triplets (p_{i-2}, p_{i-1}, p_i).
   /// If heading reversal > 135 deg and chord ratio > 2.0, p_{i-1} is marked as detour spike.
-  List<ProcessedTrajectoryPoint> _evaluateStage2DetourAnomalies(
+  List<ProcessedTrajectoryPoint> _evaluateDetourAnomalies(
     List<ProcessedTrajectoryPoint> points,
   ) {
     if (points.length < 3) return points;
@@ -178,12 +178,12 @@ class AdhinugrahaTrajectoryFilter {
     return result;
   }
 
-  /// Stage 3: Density-Adaptive Sliding-Window Median/MAD Filter.
+  /// Density-Adaptive Sliding-Window Median/MAD Filter.
   ///
   /// Adapts half-window k based on local sample density rho:
   /// k = clamp(1, 4, round(rho * 2.5)).
   /// Deviation threshold = max(10.0, 3 * MAD).
-  List<ProcessedTrajectoryPoint> _applyStage3AdaptiveMedianFilter(
+  List<ProcessedTrajectoryPoint> _applyAdaptiveMedianFilter(
     List<ProcessedTrajectoryPoint> points,
   ) {
     if (points.length < 3) return points;
@@ -200,9 +200,11 @@ class AdhinugrahaTrajectoryFilter {
       // Compute local sample density (samples per second in 30s window)
       final tCurrent = pt.timestamp;
       var localCount = 0;
-      for (var j = math.max(0, i - 15);
-          j <= math.min(points.length - 1, i + 15);
-          j++) {
+      for (
+        var j = math.max(0, i - 15);
+        j <= math.min(points.length - 1, i + 15);
+        j++
+      ) {
         if (points[j].timestamp.difference(tCurrent).inSeconds.abs() <= 15) {
           localCount++;
         }
@@ -212,8 +214,10 @@ class AdhinugrahaTrajectoryFilter {
 
       final start = math.max(0, i - k);
       final end = math.min(points.length - 1, i + k);
-      final window =
-          points.sublist(start, end + 1).where((p) => p.isAccepted).toList();
+      final window = points
+          .sublist(start, end + 1)
+          .where((p) => p.isAccepted)
+          .toList();
 
       if (window.length < 3) {
         result.add(pt);
@@ -230,29 +234,33 @@ class AdhinugrahaTrajectoryFilter {
       final distToMed = _distance.distance(pt.point, medPt);
 
       // Median Absolute Deviation of distances to median
-      final dists = window
-          .map((p) => _distance.distance(p.point, medPt))
-          .toList()
-        ..sort();
+      final dists =
+          window.map((p) => _distance.distance(p.point, medPt)).toList()
+            ..sort();
       final mad = dists[dists.length ~/ 2];
-      final threshold = math.max(10.0, math.max(3.0 * mad, pt.accuracyMeters * 1.8));
+      final threshold = math.max(
+        10.0,
+        math.max(3.0 * mad, pt.accuracyMeters * 1.8),
+      );
 
       if (distToMed > threshold) {
         final updatedFlags = Set<TrajectoryQualityFlag>.from(pt.qualityFlags)
           ..add(TrajectoryQualityFlag.statisticalOutlier)
           ..remove(TrajectoryQualityFlag.clean);
 
-        result.add(ProcessedTrajectoryPoint(
-          rawSample: pt.rawSample,
-          qualityFlags: updatedFlags,
-          segmentDistanceMeters: pt.segmentDistanceMeters,
-          timeDeltaSec: pt.timeDeltaSec,
-          impliedSpeedMs: pt.impliedSpeedMs,
-          impliedAccelerationMs2: pt.impliedAccelerationMs2,
-          forwardBearingDeg: pt.forwardBearingDeg,
-          isAccepted: false,
-          isGapRecovery: pt.isGapRecovery,
-        ));
+        result.add(
+          ProcessedTrajectoryPoint(
+            rawSample: pt.rawSample,
+            qualityFlags: updatedFlags,
+            segmentDistanceMeters: pt.segmentDistanceMeters,
+            timeDeltaSec: pt.timeDeltaSec,
+            impliedSpeedMs: pt.impliedSpeedMs,
+            impliedAccelerationMs2: pt.impliedAccelerationMs2,
+            forwardBearingDeg: pt.forwardBearingDeg,
+            isAccepted: false,
+            isGapRecovery: pt.isGapRecovery,
+          ),
+        );
       } else {
         result.add(pt);
       }
@@ -266,4 +274,3 @@ class AdhinugrahaTrajectoryFilter {
     return diff > 180.0 ? 360.0 - diff : diff;
   }
 }
-

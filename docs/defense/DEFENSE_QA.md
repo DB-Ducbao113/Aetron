@@ -14,6 +14,10 @@ They provide understandable mechanisms matched to available inputs: Walking posi
 
 The current selection follows the documented scoped development decisions. Historical AEKF/One Euro, custom step detectors and neural/HMM experiments are retained as comparison evidence, not active metric authority. H2 removal of the Walking heading rule was rejected for validation/stationary regressions; other sensitivity candidates also retained negative results. The evidence does not prove every alternative inferior. [Disposition ledger](https://github.com/DB-Ducbao113/Aetron/blob/6995939ec06e9c94e421622305ccdca07237733c/docs/research/ITERATIVE_REFINEMENT_LOG_20261206.md).
 
+## Why Polyline6 instead of Polyline4 or Polyline5 for the route cache?
+
+Separate current cache evidence (2026-12-14), outside the frozen measurement benchmark above: Polyline4 saved the most bytes in the tested set but collapsed 2,052 of 5,696 originally distinct adjacent pairs (36.025%) and inflated aggregate decoded geometric length by 9.909%. Polyline5 cost only 476 bytes more and reduced collapse to 58 pairs and length change to +0.327%. Polyline6 cost 8,687 bytes more than Polyline4 across 6,113 points, still reduced compact JSON size by 92.171%, collapsed no distinct adjacent pairs, and changed aggregate geometric length by +0.002%. This supports the existing choice for detailed route display, not an unconditional optimum or proof of the original selection rationale. Raw GPS and canonical workout distance are unaffected by this cache codec. [Mechanism, evidence and limitations](ROUTE_COMPRESSION_DECISION_20261214.md).
+
 ## What is the research contribution?
 
 The contribution is the literature-informed application design, implementation and integration: one activity-aware engine, explicit uncertainty, adaptive supported sources, exclusive interval ownership, canonical saved results, parameter provenance and reproducible quality-aware evaluation. Established algorithms are components. A novel GPS filter, medical validation and global commercial superiority are not claimed. [Scope](../thesis/AUTHORING_BRIEF.md).

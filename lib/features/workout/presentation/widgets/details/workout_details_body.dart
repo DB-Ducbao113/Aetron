@@ -80,12 +80,14 @@ class WorkoutDetailsBody extends StatelessWidget {
       trackingMode: workout.mode,
       headerLabel: isVi ? 'Tổng quãng đường' : 'Total distance',
       animate: false,
+      embedded: true,
     );
     final VoidCallback? openMap =
         hasDisplayableRoute(routePoints, routeSegments)
         ? () => onOpenFullMap(routePoints, routeSegments)
         : null;
     final telemetry = KineticDetailsTelemetryListCard(
+      heroHeader: hero,
       workout: workout,
       useMetricUnits: useMetricUnits,
       currentLang: currentLang,
@@ -116,6 +118,7 @@ class WorkoutDetailsBody extends StatelessWidget {
             children: [
               header,
               WorkoutEligibilityNotice(
+                currentLang: currentLang,
                 metadata: workout.routeMatchMetricsJson,
                 workout: workout,
               ),
@@ -149,8 +152,6 @@ class WorkoutDetailsBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                hero,
-                const SizedBox(height: 14),
                 telemetry,
                 if (splits != null) ...[const SizedBox(height: 14), splits],
               ],
@@ -174,13 +175,12 @@ class WorkoutDetailsBody extends StatelessWidget {
         children: [
           header,
           WorkoutEligibilityNotice(
+            currentLang: currentLang,
             metadata: workout.routeMatchMetricsJson,
             workout: workout,
           ),
           if (kFieldBenchmarkMode)
             FieldTrialExportButton(workoutId: workout.id),
-          const SizedBox(height: 14),
-          hero,
           const SizedBox(height: 14),
           KineticDetailsRouteCard(
             routePoints: routePoints,

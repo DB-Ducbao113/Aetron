@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
 import 'package:fitness_exercise_application/features/activity/presentation/screens/activity_screen.dart';
@@ -308,6 +309,7 @@ void main() {
       await tester.pumpWidget(
         createTestApp(
           const WorkoutSummaryScreen(
+            expectedUserId: 'u1',
             sessionId: 'w1',
             activityType: 'running',
             trackingMode: 'outdoor',
@@ -318,6 +320,7 @@ void main() {
             calories: 380,
             steps: 6200,
           ),
+          overrides: [currentUserIdProvider.overrideWithValue('u1')],
         ),
       );
       await tester.pumpAndSettle();
@@ -340,6 +343,7 @@ void main() {
         createTestApp(
           const WorkoutDetailsScreen(workoutId: 'w1'),
           overrides: [
+            currentUserIdProvider.overrideWithValue('u1'),
             workoutProvider('w1').overrideWith((ref) async => mockWorkout),
             workoutRoutePresentationProvider('w1').overrideWith(
               (ref) async => const WorkoutRoutePresentation(

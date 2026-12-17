@@ -20,6 +20,7 @@ Future<bool?> showKineticWorkoutStopConfirmation(
   double? avgSpeedKmh,
   String distanceSource = 'gps',
   bool caloriesAvailable = true,
+  bool caloriesLessThanOne = false,
   VoidCallback? onDiscard,
 }) {
   HapticFeedback.mediumImpact();
@@ -35,6 +36,7 @@ Future<bool?> showKineticWorkoutStopConfirmation(
         avgSpeedKmh: avgSpeedKmh,
         distanceSource: distanceSource,
         caloriesAvailable: caloriesAvailable,
+        caloriesLessThanOne: caloriesLessThanOne,
         activityType: activityType,
         useMetricUnits: useMetricUnits,
         isVi: isVi,
@@ -57,6 +59,7 @@ class KineticWorkoutStopSheet extends StatefulWidget {
     this.avgSpeedKmh,
     this.distanceSource = 'gps',
     this.caloriesAvailable = true,
+    this.caloriesLessThanOne = false,
     this.onDiscard,
   });
 
@@ -67,6 +70,7 @@ class KineticWorkoutStopSheet extends StatefulWidget {
   final double? avgSpeedKmh;
   final String distanceSource;
   final bool caloriesAvailable;
+  final bool caloriesLessThanOne;
   final String activityType;
   final bool useMetricUnits;
   final bool isVi;
@@ -89,6 +93,7 @@ class _KineticWorkoutStopSheetState extends State<KineticWorkoutStopSheet> {
         avgSpeedKmh: widget.avgSpeedKmh,
         distanceSource: widget.distanceSource,
         caloriesAvailable: widget.caloriesAvailable,
+        caloriesLessThanOne: widget.caloriesLessThanOne,
         activityType: widget.activityType,
         useMetricUnits: widget.useMetricUnits,
         isVi: widget.isVi,

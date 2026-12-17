@@ -128,7 +128,7 @@ void main() {
       () {
         final pipeline = GpsPipeline();
         final smoothingService = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
         );
         final t0 = DateTime.utc(2026, 10, 28, 0, 29, 19);
 
@@ -207,7 +207,7 @@ void main() {
       () {
         final pipeline = GpsPipeline();
         final smoothingService = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
         );
         var t = DateTime.utc(2026, 10, 28, 0, 30, 0);
         var currentLat = 10.740000;
@@ -294,7 +294,7 @@ void main() {
       'Gate 4: Stationary start followed by movement has zero phantom drift',
       () {
         final smoothingService = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
         );
         final base = const LatLng(10.740000, 106.630000);
 
@@ -347,7 +347,7 @@ void main() {
       () {
         final pipeline = GpsPipeline();
         final smoothingService = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
         );
         final t0 = DateTime.utc(2026, 10, 28, 0, 30, 0);
         final p0 = buildPosition(
@@ -426,7 +426,7 @@ void main() {
       () {
         final pipeline = GpsPipeline();
         final smoothingService = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
         );
         final t0 = DateTime.utc(2026, 10, 28, 0, 30, 0);
         final p0 = buildPosition(
@@ -633,7 +633,7 @@ void main() {
       () {
         final pipeline = GpsPipeline();
         final smoothingService = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
         );
 
         // Workout #1 in Ho Chi Minh City
@@ -690,11 +690,11 @@ void main() {
       'Gate 9: Dual-algorithm switchability between EKF 4-State candidate and Fixed Alpha baseline',
       () {
         final ekfService = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
           enableGnssCorrection: false,
         );
         final alphaService = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.fixedAlpha,
+          algorithm: GpsSmoothingMode.fixedAlpha,
         );
 
         expect(ekfService.algorithmName, 'ekf_4state');

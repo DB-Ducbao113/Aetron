@@ -1,0 +1,517 @@
+\chapter{System Analysis, Design and Implementation}
+\label{ch3:design}
+
+
+\section{Implementation Versions and Claim Boundaries}
+\label{ch3:versions}
+\textbf{Application build} denotes the inspected product working-source snapshot recorded on 16 December 2026. \textbf{Research revision} denotes the separately inspected research source snapshot used for the explanations and excerpts in this chapter. Except where explicitly labelled application build, the equations and source excerpts below describe the research revision. The two are not interchangeable releases. Appendix~\ref{app:D-traceability} pins their source identities and the older revisions used for reported results. Common class names do not establish equal numerical behaviour.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Material differences between the inspected application build and research versions.}
+\label{tab:version-differences}
+\begin{tabularx}{\textwidth}{@{}L{.22\textwidth}YY@{}}
+\toprule Boundary & application build & research revision \\
+\midrule
+State / observation & Four states; two- or four-component observation. & Four states; two-, three- or four-component observation. \\
+One optional scalar & Position-only if speed and heading do not both qualify. & Position plus eligible speed or heading remains usable. \\
+Initial heading absent & Supplied speed retained with default heading covariance. & No arbitrary initial speed projection; wider unknown-heading uncertainty. \\
+Rejected correction in Record & Caller resets smoothing and clears speed; next accepted capture needs an anchor. & Transient rejection preserves predicted filter state and correction history; route credit is interrupted. \\
+Inflated accuracy & Sanitised accuracy multiplied by innovation scale. & At least 1.5 m before multiplication by the same scale. \\
+Heading-noise variance & Unsquared bounded accuracy/speed/time ratio. & Squared bounded heading standard deviation, then a variance floor. \\
+Consecutive outliers & Fourth standalone critical call accepts with doubled accuracy; no explicit filter reinitialisation flag. & Fourth critical correction call requests re-anchor by default; intervening caller resets can prevent that sequence. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The partial-observation repair established in the prior research verification is retained. It is not presented as a product fix. In the application build, removing heading can also remove the speed observation: a no-heading comparison there is a coupled change, not an isolated heading ablation. Neither removal deletes the heading \emph{state}. Predictions, component trajectory lengths, display polylines and credited workout distance are separate outputs.
+
+\section{System Requirements}
+The recording system must estimate supported distance and step metrics, identify the environment, respond to changes in measurement availability and save recoverable workout sessions. Observations must be processed in capture order without assigning distance to unsupported intervals or counting movement twice. The architecture keeps platform-specific sensor acquisition separate from the rules that decide which measurements contribute to a workout.
+
+\section{Overall System Architecture}
+\label{ch3:architecture}
+The recording controller links sensor acquisition to measurement processing, source selection and persistence. Raw observations retain their origin and timestamps. Processing produces eligible distance and motion estimates; environment classification supplies context for the source arbiter. The distance ledger credits accepted intervals, and the finaliser prepares the resulting workout for local storage. Route visualisation consumes the recorded geometry without adding to the measured distance.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig01_system_architecture}
+\caption{Shared conceptual measurement and persistence architecture; the implementation differences are listed in Table~\ref{tab:version-differences}. After streaming admission, the estimator predicts state and covariance, evaluates spatial innovation, then updates from eligible observations; arrows show information flow.}
+\label{fig:ch3-system}
+\end{figure}
+
+Table~\ref{tab:ch3-state-dimensions} separates activity, environment and distance source because these states answer different questions. Indoor does not automatically rule out eligible satellite location, and Walking or Running may need pedestrian fallback outdoors when satellite location degrades. The measurement parameters appear in Appendix~\ref{app:A-parameters}.
+
+\begin{table}[htbp]
+\centering
+\caption{Independent state dimensions of the recording system.}
+\label{tab:ch3-state-dimensions}
+\begin{tabularx}{\textwidth}{@{}L{.24\textwidth}L{.32\textwidth}Y@{}}
+\toprule
+Dimension & Values & Responsibility\\
+\midrule
+Activity & Walking, Running, Cycling & Select applicable motion and admission policies.\\
+Environment & Indoor, Outdoor, Uncertain & Represent available evidence about surroundings.\\
+Distance source & satellite location, pedestrian fallback, Unavailable & Identify the eligible measurement lane.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mobile Application Architecture}
+The presentation layer uses Flutter, while Riverpod manages application state and dependencies~\cite{flutter2024framework,riverpod2024state}. During initialisation, the application configures Supabase, local storage and notification services before mounting the provider scope. An authentication wrapper controls access to the application, and session storage uses native platform security facilities.
+
+The workout module separates presentation, domain logic and data access. The recording controller manages sensor subscriptions, timers, measurement processing and session finalisation. Repositories provide local and remote records, while native channels supply pedestrian observations. Individual domain rules can be checked with component tests; their asynchronous interaction throughout a workout requires integration testing.
+
+\section{Sensor Acquisition and Data Preprocessing}
+Each satellite navigation observation includes coordinates, a capture timestamp and reported horizontal accuracy, together with speed, course and their uncertainty where available. The raw record also stores receipt time, altitude accuracy, mock-location status and device source. Missing metadata remains missing rather than being treated as valid evidence. Capture time defines the measurement interval; receipt time helps determine whether a delayed observation can still be admitted.
+
+The recording controller checks observations according to the activity and initialises the streaming trajectory preprocessor. The initial location fix must satisfy the same admission rules as subsequent observations. Streaming preprocessing is enabled by default and remains mandatory in release builds. The additional location input-quality gate is disabled by default, and its debug configuration cannot enable it in release builds. Shadow processing is also restricted to debug and other non-release builds.
+
+Connecting the last accepted position to the first fix after an outage would credit distance across a span with no reliable observations. The controller therefore tracks continuity and starts a new distance anchor when recovery opens a new segment. Raw observations remain available for inspection, while rejected coordinates are excluded from accepted route geometry and measured distance.
+
+The preprocessor retains the last accepted anchor but does not add a segment across a detected outage. Listing~\ref{lst:preprocessing} illustrates this rule. The preprocessor's diagnostic distance accumulator is separate from the canonical workout ledger.
+
+
+
+\section{Satellite Navigation Processing and Adaptive Correction}
+\subsection{Default state estimator}
+Both inspected activity factories select a four-state extended Kalman filter with innovation-based adaptive satellite navigation correction. Streaming trajectory preprocessing and observation admission precede the estimator. Within the estimator, state and covariance prediction precede the spatial innovation decision, which in turn controls the measurement update. Admission, innovation-based correction and state estimation are distinct mechanisms. The state comprises local east and north coordinates $p_E,p_N$ in metres, speed $v$ in metres per second, and heading $\theta$ in radians clockwise from north. The nonlinear prediction is
+\begin{equation}
+\label{eq:ch3-kalman}
+\mathbf{x}_k^-=
+\begin{bmatrix}
+p_E+v\sin\theta\,\Delta t\\
+p_N+v\cos\theta\,\Delta t\\
+v\\
+\theta
+\end{bmatrix},
+\qquad
+\mathbf{P}_k^-=\mathbf{F}_k\mathbf{P}_{k-1}\mathbf{F}_k^T+\mathbf{Q}_k ,
+\end{equation}
+Here $k$ indexes accepted estimator calls; $k-1$ is the preceding state, and superscript $-$ denotes prediction before this measurement. The four entries form $\mathbf x\in\mathbb R^4$; $E,N$ mean east and north. The covariance $\mathbf P\in\mathbb R^{4\times4}$ contains variances on its diagonal and mixed-unit covariances elsewhere. In the prediction, $p_E,p_N,v,\theta$ are the preceding state components. Superscript $T$ transposes a matrix. $\mathbf Q\in\mathbb R^{4\times4}$ is additive process covariance. In this equation, $\mathbf{F}_k$ is the Jacobian of the transition and $\Delta t$ is the effective update interval in seconds. The filter bounds a valid positive interval to $0.05$--$5$ s and uses a one-second fallback for invalid intervals. The prediction assumes constant speed and heading over the update interval. The implemented process covariance is
+\begin{equation}
+\mathbf{Q}_k=\Delta t\,\operatorname{diag}(0.6^2,0.6^2,1.2^2,0.5^2).
+\end{equation}
+Here $\operatorname{diag}$ constructs a diagonal $4\times4$ matrix. The process scales are $0.6\,\mathrm{m}/\sqrt{\mathrm s}$ for each position, $1.2\,(\mathrm{m/s})/\sqrt{\mathrm s}$ for speed and $0.5\,\mathrm{rad}/\sqrt{\mathrm s}$ for heading. The coefficients are implementation-specific noise scales; their squared values multiplied by elapsed seconds have the corresponding position, speed and angular variance units. They are not independently calibrated physical noise measurements. The initial position variance is bounded below by $2.25\,\mathrm{m}^2$.
+
+Following the standard extended Kalman filtering formulation~\cite{kalman1960filter,barshalom2001estimation}, differentiating the transition with respect to $(p_E,p_N,v,\theta)$ gives
+\begin{equation}
+\label{eq:ch3-jacobian}
+\mathbf{F}_k=
+\begin{bmatrix}
+1&0&\Delta t\sin\theta&v\Delta t\cos\theta\\
+0&1&\Delta t\cos\theta&-v\Delta t\sin\theta\\
+0&0&1&0\\
+0&0&0&1
+\end{bmatrix}.
+\end{equation}
+\Needspace{7\baselineskip}
+For an eligible measurement $\mathbf z$, let $\mathbf H$ select the observed state components, with innovation $\mathbf y=\mathbf z-\mathbf H\mathbf x^-$ and noise covariance $\mathbf R$. The update and Joseph covariance form are
+\begin{align}
+\label{eq:ch3-gain}
+\mathbf K&=\mathbf P^-\mathbf H^T(\mathbf H\mathbf P^-\mathbf H^T+\mathbf R)^{-1},\\
+\mathbf x^+&=\mathbf x^-+\mathbf K\mathbf y,\\
+\label{eq:ch3-joseph}
+\mathbf P^+&=(\mathbf I-\mathbf K\mathbf H)\mathbf P^-(\mathbf I-\mathbf K\mathbf H)^T
++\mathbf K\mathbf R\mathbf K^T.
+\end{align}
+For $m$ eligible observed components, $\mathbf z,\mathbf y\in\mathbb R^m$, $\mathbf H\in\mathbb R^{m\times4}$, $\mathbf R\in\mathbb R^{m\times m}$ and $\mathbf K\in\mathbb R^{4\times m}$. $\mathbf I$ is the $4\times4$ identity; superscript $+$ denotes the posterior. Position residuals are metres, speed residuals metres per second and wrapped heading residuals radians. Covariance entries carry the corresponding products of units. An inverse is used only when numerically available; the fallbacks below handle singularity. In the research revision, the state remains four-dimensional for every update. The observation dimension is two, three or four: position alone, position with speed, position with heading, or all four components. In Equation~\eqref{eq:ch3-gain}, $\mathbf H$ selects the corresponding rows of the identity matrix and $\mathbf K$ has size $4\times m$ for $m$ observations. Even a position-only observation can change speed or heading through cross-covariance; an unobserved component is not necessarily held fixed.
+
+The full observation requires finite nonnegative speed and heading, with speed above 0.6 m/s when both are supplied. Otherwise, eligible speed above 0.6 m/s gives a position-and-speed update, or eligible heading gives a position-and-heading update; the remaining case is position-only. Heading eligibility also permits absent or non-finite speed, but suppresses heading when a supplied finite speed is at most 0.6 m/s. A failed full covariance inversion falls back to position-only. A three-dimensional inversion is regularised first and falls back to position-only if still singular. The position-only path also has a diagonal regulariser. These numerical guards differ from observation eligibility.
+
+In the default recording configuration, native course is archived but suppressed as a smoothing input. Bearing is derived after at least 2 m of displacement from a retained coordinate anchor, allowing smaller movements to accumulate. The correction engine may suppress this heading below its activity-specific speed deadband. Thus, component support for heading observations does not imply that every recording update uses heading. Coordinate-derived bearing and position share measurement errors; the diagonal observation-noise model does not explicitly represent that dependence.
+
+\subsection{Innovation-based correction}
+The adaptive satellite navigation correction evaluates spatial innovation before applying the measurement update. Let $\mathbf{y}$ denote the east--north displacement between the observed and predicted positions, in metres. The innovation covariance $\mathbf{S}$ combines the predicted position covariance and an isotropic measurement covariance:
+\begin{equation}
+\label{eq:ch3-nis}\mathbf{S}=\mathbf{P}_{EN}^{-}+r\mathbf{I}_2,\qquad
+r=\max(2.25,a^2),\qquad
+q=\mathbf{y}^{T}\mathbf{S}^{-1}\mathbf{y}.
+\end{equation}
+Here $\mathbf P_{EN}^{-}$ and $\mathbf S$ are $2\times2$ position covariances in $\mathrm m^2$, $\mathbf y\in\mathbb R^2$ is a metre-valued residual and $\mathbf I_2$ is the $2\times2$ identity. The scalar $r$ is measurement variance in $\mathrm m^2$; $P_{EE},P_{NN}$ denote east/north variances and $P_{EN}$ their cross-covariance. The constant 2.25 in this variance expression is in $\mathrm m^2$. Here $a$ denotes reported horizontal accuracy clamped to 1--500 m when finite and positive, with a 10 m fallback in the correction engine, $\mathbf{P}_{EN}^{-}$ denotes the bounded predicted covariance in two dimensions, and $q$ is dimensionless. The correction engine clamps valid diagonal variances to 0.5--10,000 $\mathrm{m}^2$ (substituting $4\,\mathrm{m}^2$ for invalid values) and limits the magnitude of the cross-covariance to $0.99\sqrt{P_{EE}P_{NN}}$. The statistic follows established estimation principles~\cite{barshalom2001estimation,piche2016online}. Using the reported accuracy radius as an isotropic per-axis scale is an approximation. It does not establish that the residuals follow a calibrated Gaussian distribution.
+
+With the default correction options enabled, $q\leq5.991$ is nominal and $5.991<q\leq13.816$ inflates uncertainty. The effective accuracy and subsequent position-noise variance are
+\begin{equation}
+\label{eq:ch3-accuracy-inflation}
+\begin{aligned}
+a_{\mathrm{eff}}&=\begin{cases}
+a,&q\leq5.991,\\
+\max(1.5,a)\sqrt{q/5.991},&5.991<q\leq13.816,
+\end{cases}\\
+r_{\mathrm{update}}&=\max\!\left(2.25,\operatorname{clamp}(a_{\mathrm{eff}},1,500)^2\right).
+\end{aligned}
+\end{equation}
+Accuracy scales are in metres and variances in square metres. The clamp operator bounds its argument between the supplied lower and upper limits in the same units; $a_{\mathrm{eff}}$ is the effective accuracy and $r_{\mathrm{update}}$ the position measurement variance. The 1.5 m floor applies before multiplication in the inflated branch; the update clamps the resulting scale before squaring. Values above 13.816 are critical outliers, subject to recovery below. The two thresholds concern the two-dimensional spatial innovation, irrespective of whether the subsequent observation has two, three or four components. Their chi-square interpretation requires the covariance assumptions discussed in Chapter~\ref{ch2:review}.
+
+Activity-dependent rules suppress heading below 0.8, 1.2 and 1.8 m/s for Walking, Running and Cycling, respectively. Turn-rate adaptation adds bounded angular process variance rather than repeatedly scaling the whole covariance. These are engineering policies, not calibrated physical constants.
+
+In the research revision, a transient rejection does not itself reset the recording filter. An innovation rejection retains the predicted state and covariance but omits the measurement update. The recording feature checks \code{isMeasurementApplied}; if false, it refuses distance, marks the rejected edge, clears live speed and leaves the filter and correction history intact. A preprocessing rejection need not reach the estimator at all. In either case, the ledger blocks credit through the rejected capture. The next applied observation, if satellite location still owns the interval, becomes a new route anchor with zero distance across the rejected span; subsequent eligible edges may contribute distance.
+
+The research revision correction engine counts consecutive critical outliers that actually reach it. A nominal or inflated observation clears the count. On the fourth critical call by default, it requests re-anchoring and clears the count; the extended Kalman filter then reinitialises at that observation without resetting the correction engine again. This is not a guarantee that the fourth live fix is admitted: preprocessing, source expiry, a long gap or another reset may intervene. Invalid coordinates explicitly reset the filter; source changes, session startup, resume and explicit smoothing re-anchors also reset it. A gap longer than five seconds resets smoothing. Retaining state during a short rejection preserves causal history, while these separate boundaries prevent stale state from spanning incompatible segments. Neither prediction nor recovery backfills the rejected distance.
+
+\Needspace{6\baselineskip}
+
+\subsection{Version-specific accuracy and heading noise}
+\label{ch3:version-noise}
+The 1.5 m inflation floor in Equation~\eqref{eq:ch3-accuracy-inflation} is a research implementation detail and must not be attributed to the inspected application build. For the intermediate range $5.991<q\leq13.816$, the corresponding application expression is
+\begin{equation}
+\label{eq:ch3-product-inflation}
+a_{\mathrm{eff,app}}=a\sqrt{q/5.991}.
+\end{equation}
+Here $a$ is the correction engine's sanitised reported accuracy in metres: finite positive input is clamped to 1--500 m, otherwise the engine uses 10 m. The same sanitisation applies in the research correction engine. The symbol $q$ is the dimensionless spatial innovation statistic; the square-root ratio is dimensionless and positive in this branch. The research formula additionally takes $\max(1.5,a)$ before multiplying. The application filter constructs its subsequent position variance as the maximum of $2.25\,\mathrm m^2$ and the squared supplied effective accuracy; the research measurement update first clamps that supplied accuracy to 1--500 m before squaring. A shared nominal covariance floor therefore does not make the two inflation paths equal.
+
+Heading measurement noise also differs. For a full eligible speed/heading observation, define $\Delta t>0$ as the effective update time in seconds, $v_o\geq0$ as supplied speed in metres per second and $a_u>0$ as the supplied accuracy in metres at the measurement update (which may already be inflated). Let $a_c=\operatorname{clamp}(a_u,1,500)$ in metres and let the scale speed be $\max(1,v_o)$ in metres per second. The implemented assignments are
+\begin{align}
+\eta_{\mathrm{app}}&=\frac{a_u}{\max(1,v_o)\Delta t}, &
+R_{\theta,\mathrm{app}}&=\max\!\left(0.1,\operatorname{clamp}(\eta_{\mathrm{app}},0.1,1.5)\right),
+\label{eq:ch3-heading-noise-app}\\
+\eta_{\mathrm{res}}&=\frac{a_c}{\max(1,v_o)\Delta t}, &
+R_{\theta,\mathrm{res}}&=\max\!\left(0.04,\operatorname{clamp}(\eta_{\mathrm{res}},0.1,1.25)^2\right).
+\label{eq:ch3-heading-noise-research}
+\end{align}
+The subscripts app and res distinguish application and research assignments; $\theta$ names the heading component. Each $\eta$ is a dimensionless accuracy-to-displacement ratio. $R_\theta$ is inserted as the heading measurement variance in $\mathrm{rad}^2$. In research, the bounded ratio is treated as a heading standard deviation in radians and then squared; the application assigns its bounded ratio directly as a variance. These are implementation policies, not a calibrated derivation establishing that the two choices have equal statistical meaning. The constants 0.1/1.5 bound the application assignment, while 0.1/1.25 bound research standard deviation and 0.04 floors its variance. The $\operatorname{clamp}$ operator saturates its first argument between the supplied lower and upper bounds.
+
+Both paths bound valid positive update time to 0.05--5 s and substitute 1 s otherwise, avoiding a zero denominator. These formulas concern admitted full observations; missing heading is not made valid by assigning a noise value. The research heading-only branch uses eligible supplied speed when available, otherwise its predicted speed, with the same 1 m/s lower scale. Listing~\ref{lst:gain} reproduces the research gain application, and Listing~\ref{lst:inflation} the research accuracy floor. The version-specific assignments above were checked directly in each filter's measurement-update method and each correction engine; one excerpt cannot stand for both sources.
+
+\subsection{Equation-to-code correspondence}
+Appendix~\ref{app:F-implementation} contains all implementation excerpts, labelled research revision. Listings~\ref{lst:prediction}--\ref{lst:inflation} reproduce the inspected research source. The earlier numerical results in Chapter~\ref{ch4:evaluation} retain their original implementation revision (Appendix~\ref{app:D-traceability}); those results do not by themselves verify every current recording branch.
+
+\paragraph{Prediction and process covariance.} In \code{ExtendedKalmanFilter}, the state indices 0--3 correspond to $(p_E,p_N,v,\theta)$. The four nonzero off-diagonal Jacobian entries implement Equation~\eqref{eq:ch3-jacobian}, and the covariance propagation implements Equation~\eqref{eq:ch3-kalman}.
+
+
+
+\paragraph{Measurement update.} For a complete measurement, $\mathbf H=\mathbf I$ and the gain reduces to $\mathbf P^-\mathbf S^{-1}$. Listing~\ref{lst:gain} shows the heading innovation normalisation and state correction. For partial observations, the implementation computes a $4\times3$ or $4\times2$ gain from the selected covariance columns. Zero-padding the unobserved columns represents $\mathbf K\mathbf H$ in the shared Joseph update; the corresponding noise entries are zero-padded as well.
+
+
+
+The Joseph update in Listing~\ref{lst:joseph} implements Equation~\eqref{eq:ch3-joseph} and subsequently bounds the covariance numerically.
+
+
+
+\paragraph{Adaptive innovation processing.} In \code{AdaptiveGnssCorrectionEngine}, local east/north residuals are combined with the bounded predicted position covariance. For Equation~\eqref{eq:ch3-nis}, direct inversion of a symmetric $2\times2$ matrix gives
+\begin{equation}
+q=\frac{y_E^2S_{NN}-2y_Ey_NS_{EN}+y_N^2S_{EE}}{S_{EE}S_{NN}-S_{EN}^2}.
+\end{equation}
+Listing~\ref{lst:innovation} shows the quadratic form using these covariance entries. Here $y_E,y_N$ are residual coordinates in metres; $S_{EE},S_{NN}$ are east/north variances and $S_{EN}=S_{NE}$ is cross-covariance in $\mathrm m^2$. The determinant $S_{EE}S_{NN}-S_{EN}^2$ is in $\mathrm m^4$; both numerator and denominator have that unit, so $q$ is dimensionless. The implementation uses the determinant when it exceeds $10^{-4}\,\mathrm m^4$, otherwise it uses $r^2$; $r$ is the measurement variance in Equation~\eqref{eq:ch3-nis}. This fallback is a numerical guard rather than a different statistical model.
+
+
+
+The correction engine uses the innovation statistic to determine whether to reject the observation or increase its measurement uncertainty (Listing~\ref{lst:gating}). In the intermediate range, it increases the accuracy scale without replacing the position estimate with the raw measurement. The extended Kalman filter uses the adjusted scale to construct the measurement covariance.
+
+
+
+
+Chapter~\ref{ch4:evaluation} preserves the earlier numerical comparisons and states their revision and coverage limits.
+
+\subsection{Causal processing algorithms}
+Algorithms~\ref{alg:gps} and~\ref{alg:product-gps} make the version distinction operational. The first describes the research revision estimator and Record boundary; the second identifies the different application build branch. Both retain four states. The engineering thresholds limit unsupported observations and continuity; they are not measured accuracy guarantees.
+
+\begin{algorithm}[htbp]
+\caption{Research revision: admitted satellite observation and distance boundary}
+\label{alg:gps}
+\begin{algorithmic}[1]
+\Require Activity; coordinate, capture/receipt times, accuracy; optional speed/heading; prior state, covariance, correction count and route anchor
+\Ensure Applied/predicted state, acceptance status and an eligible distance proposal (possibly zero)
+\If{invalid coordinate or separate lifecycle/source/long-gap reset}
+\State Reset the appropriate smoothing and continuity state; require a fresh anchor
+\EndIf
+\If{streaming admission refuses the observation}
+\State Mark the rejected span; publish zero live speed; \Return no distance
+\EndIf
+\If{estimator is uninitialised}
+\State Initialise at this admitted coordinate; \Return anchor with zero connecting distance
+\EndIf
+\State Bound positive update time to $0.05$--$5$ s; use $1$ s for invalid time
+\State Predict state and covariance by Equation~\eqref{eq:ch3-kalman}
+\State Compute spatial innovation $q$ by Equation~\eqref{eq:ch3-nis}
+\If{$q>13.816$}
+\State Increment the critical-call count
+\If{count reaches $4$}
+\State Clear count; reinitialise filter here, preserving correction-engine history
+\Else
+\State Retain prediction; omit update; break distance continuity; \Return zero distance
+\EndIf
+\Else
+\State Clear count; select nominal or inflated accuracy by Equation~\eqref{eq:ch3-accuracy-inflation}
+\State Apply activity heading deadband; use research heading noise from Equation~\eqref{eq:ch3-heading-noise-research}
+\State Update position alone, position+speed, position+heading, or all four components
+\State Use regularised/position-only fallback if the selected covariance inversion fails
+\EndIf
+\If{a rejected span, ownership change or recovery boundary precedes this capture}
+\State Establish a fresh accounting anchor; \Return zero connecting distance
+\EndIf
+\State Submit only supported same-source captured edges to the exclusive ledger
+\end{algorithmic}
+\end{algorithm}
+
+Here $q$ is dimensionless; the critical-call count is a nonnegative integer incremented only by observations reaching the correction engine. The time is seconds; position/accuracy are metres, speed metres per second, and input heading degrees converted to radians internally. A missing optional scalar is omitted, not fabricated. Activity deadbands are 0.8/1.2/1.8 m/s (Walking/Running/Cycling); the filter's own supplied-speed threshold is 0.6 m/s. The research inflation floor is 1.5 m \emph{before} scaling; the application expression is Equation~\eqref{eq:ch3-product-inflation}. The fourth-call rule is conditional: a separate reset can intervene, so the fourth live fix is not guaranteed admission. Listings~\ref{lst:preprocessing}--\ref{lst:inflation} show the research implementation excerpts. The controller remains responsible for gaps, ownership and credit.
+
+\begin{algorithm}[htbp]
+\caption{Application build: observation branch and refused-update handling}
+\label{alg:product-gps}
+\begin{algorithmic}[1]
+\Require Admitted fix and selected smoothing inputs in the inspected application build
+\Ensure Four-state estimate and caller acceptance/anchor status
+\State Predict; evaluate application correction using Equation~\eqref{eq:ch3-product-inflation} in the intermediate branch
+\State If correction refuses the measurement, skip the observation update below
+\If{correction permits an update and both speed and heading satisfy the build's rules}
+\State Construct application heading variance by Equation~\eqref{eq:ch3-heading-noise-app}; attempt the full update
+\State On covariance-inversion failure, use the position-only update
+\Else
+\State If correction permits an update, use position only; keep all four states
+\EndIf
+\If{the smoother reports that no measurement was applied}
+\State Record caller resets smoothing, clears stationary/speed evidence and requests a new anchor
+\State Publish zero speed; \Return no distance for this rejected observation
+\EndIf
+\State Continue through the caller's source, continuity and ledger checks
+\end{algorithmic}
+\end{algorithm}
+
+This algorithm is a source-inspection result, not a newly executed whole-session test. A no-heading application build run can lose speed observations as well, unlike the research scalar branch. The application correction engine accepts its fourth consecutive standalone critical call with doubled accuracy, without the research-only reinitialisation flag. Its standalone acceptance does not override the Record caller's reset. A position update can still change unobserved speed/heading through cross-covariance. The configured factory, not a bare constructor, defines the application path.
+
+\section{Pedestrian Distance Estimation and Motion Validation}
+Android acquisition uses the hardware cumulative step counter, whereas iOS uses CMPedometer, including native distance where available~\cite{androidstepcounter,applecoremotion,applecmpedometerdistance}. The platform adapter and step service supply session-relative observations with source and capture information. A counter reset, changed source or missing baseline cannot establish a new distance interval by itself.
+
+The application gives priority to valid native iOS distance increments when their capture intervals are eligible. Otherwise, a supported step-length model converts the increment in native step count into distance:
+\begin{equation}
+d_{\mathrm{ped}}=(N_k-N_{k-1})\ell,
+\end{equation}
+where $k$ indexes consecutive native observations and $N_k,N_{k-1}$ are nonnegative session counts, in steps. Their positive difference belongs to the current accepted capture window; resets or missing support must establish a new baseline. $d_{\mathrm{ped}}$ is the proposed pedestrian distance in metres, not automatic ledger credit. Here $N_k$ and $N_{k-1}$ are session counts and $\ell$ is metres per individual step. Walking uses the static relation documented by Pratama et al. in Eq.~(3), $\ell=0.415H$ or $\ell=0.413H$, according to the supported profile category and measured height $H$ in metres~\cite{pratama2012pdr}. Their original population derivation and suitability for Aetron remain unverified. The Running development model uses
+\begin{equation}
+\label{eq:ch3-fallback-model}
+\ell=H(af+b)+c,
+\end{equation}
+The $a$ in this step-length equation is a fitted coefficient, unrelated to satellite horizontal accuracy $a$ in Equation~\eqref{eq:ch3-nis}; $b$ is dimensionless, $c$ is metres and $H$ is height in metres. Here $f$ is native cadence in steps per second, $a=0.3210564551$ s, $b=0.7252540911$ and $c=-1.6809500424$ m. These fitted coefficients use the form of Renaudin's Walking model with Fukuchi treadmill development data; they are not published Running coefficients~\cite{renaudin2012step,fukuchi2017public}. The pinned Running-model fitting script derives a development target as treadmill belt speed divided by force-derived cadence and fits whole-trial means. Thus, the target shares its cadence measurement with the predictor and is not independently measured foot placement or native smartphone step length. The implementation restricts height to 162.7--187.2 cm and cadence to 143--223 steps/min. Optional Android personal calibration uses independently measured distance divided by synchronised native counts. Neither a missing profile nor an unsupported cadence is replaced with an arbitrary distance.
+
+The Step Motion Gate evaluates native step intervals using interval plausibility, capture-timeline validity, satellite location movement evidence and lightweight acceleration sanity checks. Earlier development revisions tested a 20 Hz scalar inertial autocorrelation gate (requiring rhythm correlation at least 0.5 with a 3.5 s inertial wait) to suppress handset shaking. Exploratory indoor corridor trials on iPhone 15 Pro Max showed that normal handheld posture and room turns frequently lacked sustained scalar periodicity, discarding 74\%--81\% of valid hardware steps (Section~\ref{ch4:native-retention}). Because Apple CMPedometer and Android \code{TYPE_STEP_COUNTER} already filter gait in hardware, the active production policy (\code{production_native_pedometer_sanity_v3}) trusts native hardware counts immediately without a scalar autocorrelation veto or inertial wait, while retaining four non-destructive guards: rejecting bursts above 4.5 steps/s, marking invalid or post-receipt capture spans uncertain, rejecting batches whose capture span contains at least three flat zero-dynamic-energy acceleration samples, and rejecting batches contradicted by stationary outdoor satellite location. Missing or sparse inertial samples never withhold native steps, and Start or Resume no longer drops the first positive batch when a zero-step baseline callback is absent. The former autocorrelation and feature-gating pipeline remains isolated behind an opt-in experimental policy hook for ablation and is inactive during normal recording. The gate validates existing native observations; it never creates footfalls from accelerometer samples. Its physical step-count accuracy and anti-shake limits still require independent field testing.
+
+\subsection{Pedestrian model implementation}
+The Walking implementation rejects unsupported profiles, converts height to metres and selects the published ratio (Listing~\ref{lst:walking}). The interval method subsequently multiplies the model output by the actual positive native-count increment (Listing~\ref{lst:walking-interval}).
+
+
+
+
+The Running adaptation uses Equation~\eqref{eq:ch3-fallback-model}; Listing~\ref{lst:running} implements its activity, height and cadence domain restrictions and the conversion from steps/min to steps/s.
+
+
+
+\subsection{Native pedometer sanity-guard implementation}
+Under \code{production_native_pedometer_sanity_v3}, \code{StepMotionGate} applies physical sanity bounds directly to each native batch rather than computing scalar autocorrelation in production. Listing~\ref{lst:motion-rhythm} shows the top-level rate, capture-timeline and satellite location-movement dispatch, enforcing the 4.5 steps/s ceiling before inspecting inertial samples. Listing~\ref{lst:motion-decision} shows the stationary-satellite location and flat-table acceleration guards: when at least three capture-aligned acceleration samples exhibit zero dynamic energy, the batch is rejected, whereas missing or sparse inertial samples allow the hardware pedometer count to stand. The retired normalised autocorrelation computation remains isolated in the opt-in experimental module and does not execute in production.
+
+
+
+
+
+\begin{algorithm}[htbp]
+\caption{Native pedestrian support and activity-specific distance proposal}
+\label{alg:motion}
+\begin{algorithmic}[1]
+\Require Activity, native count increment and capture window, optional native metres/profile, pause/source boundaries, capture-aligned motion evidence
+\Ensure Accepted/uncertain/rejected native count and a supported distance proposal
+\If{Cycling, nonpositive increment, or no valid active capture window}
+\State \Return no pedestrian distance; preserve the reason and raw observation
+\EndIf
+\State Anchor the first positive batch inside Start/Resume when no zero callback exists
+\If{rate exceeds 4.5 steps/s, confirmed Outdoor stationary conflict, or flat zero-dynamic-energy table evidence}
+\State Reject the batch with its reason; \Return no count/distance credit
+\EndIf
+\State Retain native counts without requiring scalar periodicity or an inertial wait
+\If{eligible native distance exists}
+\State Use the actual native metre increment
+\ElsIf{Walking profile and positive measured height are supported}
+\State Apply the selected published height ratio to accepted steps
+\ElsIf{Running height and cadence lie within the model domain}
+\State Apply Equation~\eqref{eq:ch3-fallback-model} to accepted steps
+\Else
+\State Preserve count; \Return unavailable model distance
+\EndIf
+\State Submit the capture-aligned proposal to the ledger; do not duplicate an owned span
+\end{algorithmic}
+\end{algorithm}
+
+Here rate divides accepted candidate steps by a strictly positive capture duration in seconds; an absent or invalid duration is not divided. Flat-table rejection needs at least three aligned acceleration samples with zero dynamic energy. Missing/sparse inertial samples do not veto native counts. Height and cadence domains, coefficient units and unsupported-profile behaviour are defined above. Count retention differs from physical footfall accuracy, and a distance proposal still requires exclusive admission. Listings~\ref{lst:walking}--\ref{lst:motion-decision} show these research boundaries.
+
+\section{Environment Classification}
+The rule-based environment classifier uses temporal magnetic observations and satellite navigation quality, with an optional corroborated daylight rule inspired by the two environmental-awareness studies reviewed in Chapter~\ref{ch2:review}~\cite{zhou2012iodetector,mansour2022suns}. The operational default computes sample variance over ten consecutive one-second magnetic magnitude means:
+\begin{equation}
+\label{eq:ch3-magnetic-variance}
+s_m^2=\frac{1}{9}\sum_{j=1}^{10}(m_j-\bar m)^2,
+\qquad \bar m=\frac{1}{10}\sum_{j=1}^{10}m_j .
+\end{equation}
+Here $j\in\{1,\ldots,10\}$ indexes ten consecutive one-second epochs; $m_j$ is their magnetic magnitude mean in microtesla, $\bar m$ is the arithmetic window mean in microtesla, and $s_m^2$ is sample variance in squared microtesla. The denominator $9=10-1$ is defined only for the full ten-epoch window; an incomplete window produces no variance decision. Duplicate or out-of-order epochs do not extend the window; missing buckets reset it. The exposed-development default threshold is approximately $5.58676\,\mu\mathrm{T}^2$, with a satellite location accuracy threshold of 10 m. Low variance with good satellite location supports Outdoor; high variance with poor satellite location supports Indoor. Daylight above 2000 lux may support Outdoor when corroborated and not contradicted by magnetic variation. Missing or conflicting observations can yield Uncertain.
+
+These cues describe the environment indirectly, so their interpretation depends on phone placement, sensor availability and local conditions. Optional calibrated profiles have their own assumptions. While a classification is being determined, the recording system reports Uncertain. Cycling remains satellite-only regardless of the environmental label.
+
+\subsection{Temporal classifier implementation}
+Listing~\ref{lst:magnetic-variance} implements Equation~\eqref{eq:ch3-magnetic-variance}, including the $10-1$ denominator and the requirement for a complete ten-epoch window. The satellite location corroboration rules in Listing~\ref{lst:environment-decision} implement the low-variance/good-satellite location and high-variance/poor-satellite location conditions. They execute after the optional daylight, missing-window and invalid-quality checks.
+
+
+
+
+
+\begin{algorithm}[htbp]
+\caption{Temporal environmental classification with abstention}
+\label{alg:environment}
+\begin{algorithmic}[1]
+\Require Consecutive one-second magnetic means, fresh location quality and optional corroborated daylight
+\Ensure Indoor, Outdoor or Uncertain, with a decision reason
+\State Ignore duplicate/out-of-order epochs; reset the window after a missing epoch
+\If{the optional daylight rule has sufficient independent corroboration}
+\State \Return Outdoor if all configured daylight/corroboration checks pass
+\EndIf
+\If{fewer than ten magnetic epochs or invalid required quality}
+\State \Return Uncertain
+\EndIf
+\State Compute ten-epoch sample variance by Equation~\eqref{eq:ch3-magnetic-variance}
+\If{variance is at most the configured threshold and location is good}
+\State \Return Outdoor
+\ElsIf{variance is above the threshold and location is poor}
+\State \Return Indoor
+\Else
+\State \Return Uncertain
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+The default variance threshold is $5.586760182306787\,\mu\mathrm T^2$ and the location-accuracy threshold is 10 m; freshness and missing-location age are checked before the decision. The optional daylight threshold is 2,000 lux with corroboration. These development parameters are not universal scene boundaries. Uncertain is an abstention, not a third physical environment; no distance is created by a label. Listings~\ref{lst:magnetic-variance} and~\ref{lst:environment-decision} implement the temporal branch.
+
+\section{Adaptive Distance Source Arbitration}
+\label{ch3:arbiter}
+The source arbiter examines recent satellite location quality and freshness, recovery history, eligible pedestrian observations and recording state. During an active session, it applies the following priority rule:
+\begin{equation}
+\label{eq:ch3-arbiter}
+S_t=
+\begin{cases}
+\mathrm{GPS}, & G_t,\\
+\mathrm{Motion}, & \neg G_t\land M_t\land A\ne\mathrm{Cycling},\\
+\mathrm{Unavailable}, & \text{otherwise},
+\end{cases}
+\end{equation}
+Here $t$ is the decision time; $S_t$ is the selected categorical source, not a distance. $G_t,M_t$ are Boolean eligible-support predicates after freshness, activity, dwell and recovery checks. The operators $\neg$ and $\land$ mean logical NOT and AND. $\mathrm{GPS}$ denotes the Global Positioning System source in these equations; $A$ is activity, $G_t$ represents eligible satellite location support and $M_t$ represents available pedestrian distance support. Inactive sessions resolve to Unavailable. The satellite location freshness limit is five seconds. In the inspected research revision policy, an Indoor hint may prefer eligible native motion until sustained admitted travel corroborates satellite movement. Previously established strong satellite support can recover after two fresh bounded moving captures. Initial or weak conflicting-Indoor evidence still requires sustained travel. A five-second freshness/loss dwell protects an active outdoor lock from brief scene flicker, except for stationary imprecise support. Without motion, a strong valid fix remains eligible. Recovery after loss of satellite location ownership requires two consecutive admitted captures. Cycling bypasses pedestrian recovery hysteresis and has no motion-distance fallback.
+
+Listing~\ref{lst:source-arbiter} implements Equation~\eqref{eq:ch3-arbiter} with eligibility, indoor motion stability, outdoor dwell and recovery checks. The non-Cycling fallback expression does not depend on an Indoor label alone.
+
+
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig02_source_ownership}
+\caption{Permitted distance-source transitions. Environmental classification is contextual evidence rather than a distance source.}
+\label{fig:ch3-ownership}
+\end{figure}
+
+When the source changes, smoothing state, speed samples and the distance anchor are reset. This prevents a new measurement from being joined to an incompatible earlier interval. Movement during an interruption may remain unmeasured if no source provides eligible evidence.
+
+\section{Unified Distance Accounting}
+The adaptive distance ledger establishes exclusive ownership of captured intervals. Each credited interval belongs to the current source generation, lies outside paused periods and must not overlap an earlier contribution. Capture times must be ordered and cannot exceed receipt time. The ledger rejects non-finite or negative distance, excessive speed or acceleration, invalid accuracy when supplied, and unsupported satellite location gaps. Rejection consumes the affected capture support, preventing subsequent backfill across that span.
+
+For a set $\mathcal I$ of accepted non-overlapping intervals, the canonical total is
+\begin{equation}
+\label{eq:ch3-unified-distance}
+D=\sum_{i\in\mathcal I}
+\left[
+\mathbf{1}_{S_i=\mathrm{GPS}}d_i^{\mathrm{GPS}}+
+\mathbf{1}_{S_i=\mathrm{Motion}}d_i^{\mathrm{ped}}
+\right].
+\end{equation}
+Here $i$ indexes a captured interval in the accepted non-overlapping set $\mathcal I$, $S_i$ is its exclusive source, and $\mathbf1$ is an indicator equal to one when its subscript condition holds and zero otherwise. $d_i^{\mathrm{GPS}}$ and $d_i^{\mathrm{ped}}$ are that interval's accepted geographic and pedestrian metres, respectively; only its owner term contributes. $D$ is the canonical distance in metres; an empty set sums to zero and does not imply observed stationary motion. All distance terms are expressed in metres. Intervals without an eligible observation are excluded from the total, while a supported stationary interval may contribute zero distance. Satellite location movement evidence requires positive accepted segments covering the requested capture interval. The ledger distinguishes the duration of credited intervals from that of validated intervals: uncertain native observations may contribute to the former without increasing the latter. Neither duration is equivalent to total active session duration.
+
+The adaptive estimator calculates eligible segment distances between corrected geographic positions using the location-distance helper. Source transitions, stationary suppression and rejected observations determine which segments are submitted to the ledger. Unchanged-source user-interface heartbeats do not advance the ledger's Coordinated Universal Time control boundary, preventing monotonic clock ticks from rejecting valid satellite location receipts; rejected edges publish zero live speed and route breaks clear the rolling speed window. Indoor pedestrian support remains eligible while sustained admitted satellite travel can restore the primary source; the five-second outdoor dwell is retained, interior zero-width epochs are compacted on snapshot with remapped indices, and mixed satellite location plus native pedometer sessions compute disjoint energy totals without double counting. The finaliser checks agreement between the ledger and the live distance before storing the canonical total in kilometres. Display geometry is sanitised and rendered separately as continuous solid strokes joining sequential valid points (including singletons) within the 2,000 m display gap budget, showing only Start and Finish or live-user markers with zero intermediate dots; displayed polyline length remains separate from the canonical workout total.
+
+\subsection{Interval ownership implementation}
+The research revision interval ledger realises Equation~\eqref{eq:ch3-unified-distance} as a sum of accepted entries. A whole accepted native capture window can also fill a completely unmeasured active gap; it cannot reclaim any positive satellite or native interval, cross Pause, or prorate a count. Gap ownership is overlaid in canonical export without advancing live satellite generations. Kinematic guards and later-anchor protection remain necessary. Listing~\ref{lst:ledger-guard} shows the source, timestamp and overlap guards before kinematic checks; a duplicated or out-of-generation capture is rejected rather than assigned to the new source. Listing~\ref{lst:ledger-sum} shows the canonical sum. The runtime also merges adjacent intervals of the same generation and maintains separately measured and supported durations.
+
+
+
+
+
+\begin{algorithm}[htbp]
+\caption{Exclusive capture accounting and canonical export}
+\label{alg:ownership}
+\begin{algorithmic}[1]
+\Require Activity, active/pause epochs, source eligibility, proposal metres and capture/receipt timestamps
+\Ensure Canonical distance and per-source captured-interval provenance
+\State Resolve eligible satellite support first, then supported pedestrian fallback for Walking/Running
+\State Apply five-second freshness/loss dwell and the configured travel-recovery checks
+\If{inactive or no compatible source is supported}
+\State Select Unavailable; \Return without adding distance
+\EndIf
+\If{proposal crosses Pause, has reversed/future capture time, duplicates an owned span, or violates source/kinematic bounds}
+\State Reject with reason; consume rejected support where required; \Return no credit
+\EndIf
+\If{a whole accepted native window fills a completely unmeasured active gap}
+\State Admit only with native gap and acceleration guards; retain live satellite generation
+\Else
+\State Require the proposal to belong to the selected source generation
+\EndIf
+\State Add accepted interval metres once; preserve its capture and receipt evidence
+\State On export, overlay admitted native gap ownership and compact empty interior epochs
+\State Sum disjoint accepted intervals by Equation~\eqref{eq:ch3-unified-distance}
+\State Persist the canonical total and keep display geometry separate
+\end{algorithmic}
+\end{algorithm}
+
+Timestamps use a common capture/receipt timeline in microseconds; pause and control barriers are explicit. Duration must be positive and receipt cannot precede capture. Speed is metres divided by capture seconds; acceleration compares compatible adjacent same-native intervals. Activity-specific bounds come from the inspected kinematic policy, not fitted outcome targets. A native gap can be admitted after a delayed receipt only if its \emph{whole} window remains unmeasured; no counts are prorated. Listings~\ref{lst:source-arbiter}--\ref{lst:ledger-sum} show selected research decisions, not the full set of application or backend callers.
+
+\section{Workout Recording Lifecycle}
+The controller does not allow a new workout to replace an unfinished recording. At startup, it assigns a session identifier and owner and resets the measurement components. Recording can then become active while sensor startup and remote shell creation continue asynchronously. Timers update elapsed time, checkpoints and the interface.
+
+On pause, the controller flushes pending native observations, clears motion support, stops the active stopwatch and records the pause boundary before asynchronous sensor shutdown. Resume waits for pause processing to finish, then clears stale observations and resets preprocessing and smoothing. This prevents a route edge from spanning the pause. Satellite location stream recovery is handled separately from a manual resume and restores acquisition without estimating distance across the outage.
+
+When the user taps Finish during active recording, the stop flow pauses the session before opening the confirmation sheet so the displayed duration, distance, speed and calories remain frozen and match the saved record; dismissing or cancelling resumes automatically only when the stop flow initiated that pause. On confirmation, the controller closes the checkpoint writer, synchronises moving time at the terminal boundary, fixes the terminal recording state and passes the ledger, raw observations and motion coverage to the session finaliser. Pending accepted local writes are completed before the session is stored. The interface enters the Finished state after local persistence succeeds, without waiting for a network acknowledgement.
+
+\begin{figure}[!htbp]
+\centering\input{figures/tikz/fig07_record_lifecycle}
+\caption{Logical workout lifecycle; local persistence precedes the Finished state, while synchronisation is asynchronous.}
+\label{fig:ch3-lifecycle}
+\end{figure}
+
+\section{Local Persistence and Synchronisation}
+The native application stores workouts and raw observations in Isar~\cite{isar2024database}. Workout identifiers link summaries, satellite points and step intervals. Checkpoints remain distinct from completed unsynchronised records. The repository prevents account mismatches and excludes active recordings, incomplete checkpoints and pending deletions from ordinary uploads.
+
+After local completion, synchronisation uploads the workout and raw observations and requests applicable deterministic processing or route correction. It marks a record synchronised only if its current local snapshot matches the uploaded version, preventing stale acknowledgements from overwriting later changes. Failed uploads remain retryable. Initial authentication/configuration may require connectivity; subsequent workout completion can proceed locally.
+
+\clearpage
+\subsection{Database Design}
+\label{sec:physical-database}
+{\small
+The relational database is organised around \code{workout_sessions}, which associates each workout with its authenticated owner, sensor observations, processing records and analytical insights. Account profiles and goals reference the authentication identity independently of workout records. Primary keys identify records, foreign keys enforce referential integrity, and unique constraints prevent duplicate key values. Figure~\ref{fig:ch3-erd} illustrates the physical database schema.
+\par}
+\begin{center}
+\resizebox{\linewidth}{!}{\input{figures/tikz/fig04_workout_erd}}
+\captionsetup{hypcap=false}
+\captionof{figure}[Physical entity-relationship diagram]{Physical entity-relationship diagram. P = primary key member (multiple P fields form a composite key), F = foreign key, U = single-column unique constraint, ? = nullable. Lines connect actual primary-key and foreign-key rows; multiplicities indicate permitted related rows. Types use PostgreSQL aliases; composite and conditional uniqueness is defined at table level.}
+\label{fig:ch3-erd}
+\end{center}
+\clearpage
+
+\subsection{Local-to-remote Persistence}
+The local store uses a unique client session identifier in \code{LocalWorkout} and an indexed \code{sessionId} in \code{LocalGPSPoint}; this is an application-managed association, not a declared Structured Query Language foreign key. The local numeric identifiers are not remote workout identifiers. Summary data and route presentation are stored with the workout; raw observations retain capture metadata for synchronisation. The session identifier connects the stored local snapshot with the remote session and observation records. Figure~\ref{fig:ch3-sequence} shows the logical ordering of finalisation and synchronisation.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig05_record_sequence}
+\caption{Logical sequence of local completion and subsequent synchronisation. Failure leaves a local record pending retry.}
+\label{fig:ch3-sequence}
+\end{figure}
+
+\section{Backend Processing and Validation}
+Supabase provides remote data storage and server-side processing~\cite{supabase2024backend}. The deterministic finalisation worker invokes the adaptive canonical contract for records carrying the corresponding measurement claim. The validator checks session and activity identity, schema and policy versions, elapsed time, epoch continuity, interval ownership, receipt ordering and consistency between declared source totals and the sum of accepted intervals. Native distance provenance must use supported activity-specific labels; a personally calibrated Running estimate additionally requires a calibration reference.
+
+The worker recomputes totals from submitted intervals, compares them with the workout summary, and independently replays raw satellite location observations through server-side streaming trajectory preprocessing and observation admission and the four-state adaptive extended Kalman filter (deployed revision v20) in complete, unmixed production and debug modes without using client-claimed metres or routes as inputs. Anti-spoofing guards strictly reject mocked locations (\code{is_mocked} not false), reversed capture or receipt timestamps, duplicate identifiers, future-at-receipt fixes and missing speed uncertainty; only an explicit adjacent recovery-stream to main-stream pair sharing an identical capture timestamp is skipped during geometry replay after full provenance validation. For indoor and mixed pedestrian sessions, raw platform step intervals are partitioned by the 4.5 steps/s limit so that a minor client-excluded startup burst (at most 5\% of raw steps and at most 10 burst steps, with all credited steps corroborated by plausible intervals) does not invalidate an otherwise corroborated indoor walk, whereas burst crediting and shaking attacks remain rejected. Legacy records lacking the additive contract follow a separate path. These checks verify sensor-to-summary consistency and deter tampering, but cannot authenticate physical ground truth without independent references.
+
+\section{Functional Design}
+Figure~\ref{fig:ch3-usecase} presents the supported user-facing functions in relation to the workout recording lifecycle.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig06_use_cases}
+\caption{User-facing functional groups in Aetron.}
+\label{fig:ch3-usecase}
+\end{figure}
+
+\section{Application Features and Interfaces}
+The recording interface exposes activity selection, elapsed time, distance, speed or pace, native step metrics where applicable, environmental status and geographic route presentation. Pre-record and live maps support two-finger rotation, a tappable North-reset compass and a compact blue location dot whose integrated heading beam rotates continuously via native iOS \code{CLLocationManager} heading with tilt-compensated \code{sensors_plus} fallback and circular smoothing. Guided running programmes appear contextually when Running is selected. The summary and workout-details interfaces consume completed session records. History and analytics provide access to stored activities and their aggregate information. The application also contains authentication, profile, goal and notification settings interfaces.
+
+These screens display recorded metrics and stored workout information. Their usability and the accuracy of physiological estimates have not been established by the component checks described here.
+
+
+\subsection{User-facing Verification Boundary}
+Live metrics, pause/resume, local completion, asynchronous upload and History/Details reopening are separate behaviours. A rendered screen demonstrates only what is visible in that state; a component test does not execute every navigation and persistence path. Chapter~\ref{ch4:evaluation} distinguishes authentic interface observations, timing measurements and the still-unperformed nine-workout consistency check. The archived interface and recovery observations in Appendix~\ref{app:E-prethesis} retain their historical scope.

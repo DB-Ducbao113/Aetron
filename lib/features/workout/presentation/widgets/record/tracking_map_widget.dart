@@ -43,6 +43,8 @@ class TrackingMapWidget extends StatefulWidget {
     this.gpsGapSegments = const <GpsGapSegment>[],
     this.isGpsSignalWeak = false,
     this.headingDegrees,
+    this.mapController,
+    this.onMapRotationChanged,
     this.followUser = true,
     this.recenterRequestId = 0,
     this.showRoute = true,
@@ -68,6 +70,8 @@ class TrackingMapWidget extends StatefulWidget {
   final List<GpsGapSegment> gpsGapSegments;
   final bool isGpsSignalWeak;
   final double? headingDegrees;
+  final MapController? mapController;
+  final ValueChanged<double>? onMapRotationChanged;
   final bool followUser;
   final int recenterRequestId;
   final bool showRoute;
@@ -99,6 +103,7 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
   bool _isSplitHorizontal = false;
   AppMapType _fallbackMapType = AppMapType.satellite;
   int? _zoomBucket;
+  double _mapRotationDegrees = 0;
 
   double _recommendedZoom() => _camera.recommendedZoom(
     activityType: widget.activityType,
@@ -109,7 +114,7 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
   @override
   void initState() {
     super.initState();
-    _mapController = MapController();
+    _mapController = widget.mapController ?? MapController();
     _tilt = TrackingMapTiltController(
       vsync: this,
       initiallyEnabled: widget.enableTilt,
@@ -139,7 +144,7 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
 
   @override
   void dispose() {
-    _mapController.dispose();
+    if (widget.mapController == null) _mapController.dispose();
     _tilt.dispose();
     super.dispose();
   }
@@ -232,12 +237,19 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
       recommendedZoom: _recommendedZoom(),
       currentBucket: _zoomBucket,
     );
-    if (nextBucket != null) {
+    final rotation = camera.rotation;
+    final rotationChanged =
+        rotation.isFinite && rotation != _mapRotationDegrees;
+    if (nextBucket != null || rotationChanged) {
       setState(() {
-        _zoomBucket = nextBucket;
-        _syncDisplayRoute();
+        if (rotationChanged) _mapRotationDegrees = rotation;
+        if (nextBucket != null) {
+          _zoomBucket = nextBucket;
+          _syncDisplayRoute();
+        }
       });
     }
+    if (rotationChanged) widget.onMapRotationChanged?.call(rotation);
     if (hasGesture) {
       widget.onUserGesturePan?.call();
     }
@@ -266,6 +278,8 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
       builder: (context, activeMapType) {
         return TrackingMapCanvasView(
           mapController: _mapController,
+          mapRotationDegrees: _mapRotationDegrees,
+          onResetNorth: () => _mapController.rotate(0),
           backgroundColor: colors.surface2,
           initialCenter: initialCenter,
           initialZoom: initialZoom,

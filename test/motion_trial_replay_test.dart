@@ -132,14 +132,15 @@ void main() {
       expect((first['refined'] as Map)['authoritative_credited_m'], 0);
       expect((first['refined'] as Map)['uncertain_steps'], 12);
       final production = first['production'] as Map;
-      expect(production['accepted_steps'], 0);
-      expect(production['uncertain_steps'], 12);
-      expect(production['authoritative_credited_m'], 0.0);
+      // Owner 2026-12-15: production trusts native counts without IMU.
+      expect(production['accepted_steps'], 12);
+      expect(production['uncertain_steps'], 0);
+      expect(production['authoritative_credited_m'], 8.4);
       final stopped = a.add({
         'type': 'stop',
         'receipt_us': originUs + 10000000,
       });
-      expect((stopped['production'] as Map)['authoritative_credited_m'], 0.0);
+      expect((stopped['production'] as Map)['authoritative_credited_m'], 8.4);
     },
   );
 

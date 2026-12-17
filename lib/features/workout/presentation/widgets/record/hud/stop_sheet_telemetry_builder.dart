@@ -45,6 +45,7 @@ List<StopSheetTelemetryCell> buildStopSheetTelemetryItems({
   required double? avgSpeedKmh,
   required String distanceSource,
   required bool caloriesAvailable,
+  bool caloriesLessThanOne = false,
   required String activityType,
   required bool useMetricUnits,
   required bool isVi,
@@ -92,7 +93,10 @@ List<StopSheetTelemetryCell> buildStopSheetTelemetryItems({
     if (caloriesAvailable)
       StopSheetTelemetryCell(
         label: isVi ? 'Calo' : 'Calories',
-        value: '$safeCalories',
+        value: formatLiveCalories(
+          safeCalories,
+          lessThanOne: caloriesLessThanOne,
+        ),
         unit: 'kcal',
       ),
   ];

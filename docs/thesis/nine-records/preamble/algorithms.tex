@@ -1,0 +1,26 @@
+% Local algorithm floats and numbered pseudocode; uses the existing LaTeX kernel
+% and enumitem. No external algorithm package is required by the source ZIP.
+\makeatletter
+\newcounter{algorithm}[chapter]
+\renewcommand{\thealgorithm}{\thechapter.\arabic{algorithm}}
+\def\fps@algorithm{htbp}
+\def\ftype@algorithm{4}
+\def\ext@algorithm{loa}
+\def\fnum@algorithm{Algorithm~\thealgorithm}
+\newenvironment{algorithm}[1][htbp]{\@float{algorithm}[#1]\small}{\end@float}
+\newcommand{\listofalgorithms}{\chapter*{List of Algorithms}\@starttoc{loa}}
+\newcommand*{\l@algorithm}{\@dottedtocline{1}{1.5em}{2.3em}}
+\makeatother
+\newcounter{algorithmindent}
+\newenvironment{algorithmic}[1][]{%
+  \setcounter{algorithmindent}{0}%
+  \begin{enumerate}[label=\arabic*.,leftmargin=2.4em,labelsep=.6em,itemsep=2pt,topsep=5pt,parsep=0pt]%
+}{\end{enumerate}}
+\newcommand{\Require}{\item[]\textbf{Input:} }
+\newcommand{\Ensure}{\item[]\textbf{Output:} }
+\newcommand{\State}{\item\hspace*{\dimexpr\value{algorithmindent}em\relax}}
+\newcommand{\If}[1]{\State\textbf{if} #1 \textbf{then}\stepcounter{algorithmindent}}
+\newcommand{\ElsIf}[1]{\addtocounter{algorithmindent}{-1}\State\textbf{else if} #1 \textbf{then}\stepcounter{algorithmindent}}
+\newcommand{\Else}{\addtocounter{algorithmindent}{-1}\State\textbf{else}\stepcounter{algorithmindent}}
+\newcommand{\EndIf}{\addtocounter{algorithmindent}{-1}\State\textbf{end if}}
+\newcommand{\Return}{\textbf{return} }

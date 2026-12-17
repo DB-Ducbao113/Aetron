@@ -1,0 +1,100 @@
+\chapter{Literature Review and Theoretical Foundations}
+\label{ch2:review}
+
+\section{Mobile Fitness Tracking Systems}
+Germini et al.~\cite{germini2022wearables} review the accuracy of wrist-worn activity trackers for step count, distance, speed and energy expenditure. Their review provides a basis for assessing each metric separately rather than reporting a single measure of accuracy. The findings do not necessarily apply to smartphones, whose sensor configurations and carrying positions differ from those of wearables.
+
+\section{Smartphone Sensors and Measurement Uncertainty}
+Smartphone location services provide estimated coordinates and may provide speed, bearing and associated uncertainty. Accelerometers measure specific force, gyroscopes measure angular velocity and magnetometers measure the local magnetic field. These signals describe different physical quantities and are affected by device orientation, placement, sampling irregularity and environmental interference. A native step counter supplies an inferred count rather than a direct observation of each foot contacting the ground.
+
+Platform metadata must be interpreted according to its documented semantics. Android defines horizontal location accuracy as an estimated radius corresponding to the 68th percentile confidence level~\cite{androidlocation}. Such a radius is not generally the standard deviation of either horizontal coordinate. For example, under an isotropic zero-mean bivariate Gaussian error model with per-axis standard deviation $\sigma$, the radial error $R$ satisfies
+\begin{equation}
+\Pr(R\leq r)=1-\exp[-r^2/(2\sigma^2)].
+\end{equation}
+Here $\Pr$ denotes probability; $R\geq0$ is radial horizontal error, $r\geq0$ a radius in metres and $\sigma>0$ the common east/north standard deviation in metres. The exponential argument is dimensionless; the relation assumes independent equally distributed coordinate errors and does not apply to an uncalibrated anisotropic distribution without modification. This implies a 68-percent radius of approximately $1.51\sigma$. The relation is a mathematical consequence of the assumed distribution, not a calibration of Android or iOS observations. Using a reported radius as a covariance scale is therefore an approximation whose consistency requires empirical assessment.
+
+The capture timestamp identifies the time of a measurement, whereas the receipt timestamp identifies when it becomes available for processing. A delayed aggregate count may represent steps taken over an earlier interval rather than movement at the time of receipt.
+
+\section{Satellite Navigation Positioning and Signal Processing}
+Satellite navigation position estimates are affected by obstruction, multipath, satellite geometry and receiver limitations. Applications using operating-system fixes operate downstream of receiver-level pseudorange and carrier-phase processing.
+
+Position accuracy and trajectory-distance accuracy are distinct. Ranacher et al.~\cite{ranacher2016gpsdistance} show that position error produces an upward bias in measured displacement under their analysis assumptions, with the effect depending on the correlation of successive errors. Conversely, a sparsely sampled trajectory may omit turns and underestimate travelled distance. Filtering can reduce jitter but may also attenuate genuine curvature or delay response to changes in motion. Evaluation must therefore examine distance and position separately wherever independent references are available.
+
+Coordinate filters estimate position, while speed filters estimate speed for integration over time. Caramaschi et al.~\cite{caramaschi2024outdoor6mwt} compare six walking distance estimators and report that their relative performance varies by route. Biernacki~\cite{biernacki2023running} examines post-processed running speed, whereas Li\ss ner and Huber~\cite{lissner2021bicycle} investigate cycling trajectory smoothing. Direct comparisons of their reported errors are inappropriate because the methods use different observations and estimate different quantities. Aetron adopts recursive coordinate estimation because it can process eligible position fixes as they arrive, without requiring speed at every update. The physical accuracy of this design requires separate evaluation.
+
+\section{Kalman Filtering and Adaptive Satellite Navigation Correction}
+\subsection{State-space estimation}
+Kalman's original formulation provides a recursive solution to linear filtering and prediction~\cite{kalman1960filter}. State estimation and navigation theory provide the basis for the nonlinear extension~\cite{barshalom2001estimation}. For nonlinear motion and observation models, an extended Kalman filter propagates a local linear approximation. Let $\mathbf{x}_k$ denote the state, $\mathbf{z}_k$ the observation, and $\mathbf{w}_k,\mathbf{e}_k$ the process and observation errors:
+\begin{align}
+\mathbf{x}_k &= f(\mathbf{x}_{k-1},\Delta t_k)+\mathbf{w}_k,\\
+\mathbf{z}_k &= h(\mathbf{x}_k)+\mathbf{e}_k .
+\end{align}
+The integer $k$ indexes observations and $k-1$ the preceding update; $\Delta t_k>0$ is the elapsed interval in seconds. $f$ is the state-transition function and $h$ the observation function. For $n$ states and $m$ observed quantities, $\mathbf x_k,\mathbf w_k\in\mathbb R^n$ and $\mathbf z_k,\mathbf e_k\in\mathbb R^m$, with component units inherited from their physical quantities. The process covariance $\mathbf{Q}_k$ describes uncertainty introduced by the motion model; measurement covariance $\mathbf{R}_k$ describes observation uncertainty. The matrices $\mathbf Q_k\in\mathbb R^{n\times n}$ and $\mathbf R_k\in\mathbb R^{m\times m}$ have entries in the products of the corresponding component units. The extended Kalman filter linearises $f$ and $h$ around its current estimates. This approximation supports recursive estimation with a small state, but its quality depends on model adequacy, initialisation and covariance assumptions.
+
+A state comprising position, speed and heading can represent nonlinear motion. However, abrupt turns and stops may violate the constant-motion assumption. Positions predicted during a measurement gap do not provide independent evidence of the distance travelled.
+
+\subsection{Innovation and adaptive weighting}
+The difference between an observation and its predicted value is the innovation $\mathbf{y}_k$. With observation Jacobian $\mathbf{H}_k$ and predicted covariance $\mathbf{P}_k^-$, the innovation covariance and Kalman gain are
+\begin{align}
+\mathbf{y}_k &= \mathbf{z}_k-h(\mathbf{x}_k^-),\\
+\mathbf{S}_k &= \mathbf{H}_k\mathbf{P}_k^-\mathbf{H}_k^T+\mathbf{R}_k,\\
+\mathbf{K}_k &= \mathbf{P}_k^-\mathbf{H}_k^T\mathbf{S}_k^{-1}.
+\end{align}
+Superscript $-$ denotes the prediction before observing sample $k$, and $T$ transposes a matrix. $\mathbf P_k^-\in\mathbb R^{n\times n}$ is predicted state covariance, $\mathbf H_k\in\mathbb R^{m\times n}$ is the observation Jacobian, $\mathbf S_k\in\mathbb R^{m\times m}$ the innovation covariance and $\mathbf K_k\in\mathbb R^{n\times m}$ the gain. Residual and covariance units follow the selected observations. For an invertible innovation covariance, the normalised innovation squared is $q_k=\mathbf{y}_k^T\mathbf{S}_k^{-1}\mathbf{y}_k$. Pich\'e~\cite{piche2016online} examines online filter consistency using this statistic without requiring knowledge of the true state. Under a correctly specified Gaussian innovation model of dimension $m$, $q_k$ has a chi-square distribution with $m$ degrees of freedom. In practice, model mismatch, correlated errors and inaccurate covariance estimates limit this interpretation.
+
+Increasing measurement covariance reduces the influence of an uncertain observation in the update; rejecting a measurement prevents that observation from correcting the prediction. Both strategies have costs: excessive rejection reduces coverage, while insufficient rejection permits large errors to affect the estimate. Innovation magnitude alone cannot identify a physical cause such as multipath with certainty.
+
+Aetron uses causal trajectory admission followed by a four-state extended Kalman filter with innovation-based adaptive satellite navigation correction. Prediction precedes spatial innovation testing; eligible observations then update the state. Four state variables do not require four observed quantities at every fix (Chapter~\ref{ch3:design}).
+
+On the same operating-system fixes, raw-coordinate accumulation or fixed-weight smoothing is simpler but lacks state covariance and conditional observation updates. A linear position-and-velocity filter avoids heading linearisation but changes the motion representation. An unscented Kalman filter avoids a Jacobian but propagates additional points and still requires credible noise assumptions. Speed integration requires eligible speed and gap handling; coordinate estimation can continue with position alone. These engineering trade-offs do not establish superiority: the retained component checks alone do not measure matched whole-workflow accuracy, coverage, latency or energy advantages.
+
+\subsection{Bearing and stationary motion}
+In a local east--north frame, coordinate-derived bearing is $\theta=\operatorname{atan2}(\Delta p_E,\Delta p_N)$. Here $\Delta p_E,\Delta p_N$ are adjacent east/north displacements in metres, $\operatorname{atan2}$ is the quadrant-aware two-argument angle, and $\theta$ is radians clockwise from north. A zero displacement has no supported bearing; small displacement makes the angle noise-sensitive. It becomes poorly conditioned as displacement approaches zero. Stationary position noise may therefore appear as movement or a change in heading; weak bearing observations and unsupported distance require separate treatment.
+
+\section{Pedestrian Distance Estimation and Motion Validation}
+Native pedometer interfaces expose aggregate step observations. Android distinguishes its cumulative step counter from the step detector, and Apple provides a pedometer interface that can also report estimated distance on supported devices~\cite{androidstepcounter,applecoremotion,applecmpedometerdistance}. These platform contracts establish the meaning of observations, not their accuracy under every gait or device placement.
+
+A step-length model can estimate distance when native metres are unavailable. Pratama et al.~\cite{pratama2012pdr} specify a static height-proportional relation in Eq.~(3), with coefficients 0.415 for men and 0.413 for women. Their study compares static and dynamic estimates in short indoor walking trials; the dynamic methods yielded smaller distance errors. The static coefficients are population estimates, not individualised gait calibration.
+
+Renaudin et al.~\cite{renaudin2012step} examine step-length estimation from handheld inertial observations. They fitted universal model parameters with twelve subjects and evaluated the model with ten different subjects walking on flat ground, reporting benefits from personal calibration. The height-and-frequency model can represent gait changes that a fixed height coefficient cannot. Aetron's Running fit adapts this model form using Fukuchi treadmill biomechanics data~\cite{fukuchi2017public}; the resulting coefficients are neither published Walking coefficients nor validated native-phone measurements.
+
+Khedr and El-Sheimy~\cite{khedr2017step} investigate step detection with inertial and magnetic observations under varying carrying conditions. Native-count validation instead examines whether reported counts have plausible support. Rhythmic acceleration, rotation and geographic movement can corroborate counts, but handset manipulation may resemble gait and treadmill exercise may lack geographic displacement. Such checks cannot establish physical footfalls without independent references. A fixed per-step scale is cheaper and requires less timing information than a cadence-dependent model, but it cannot adapt to gait changes. A cadence model can change its scale with speed, at the cost of a supported cadence/profile domain and fitted-parameter uncertainty. Native platform distance avoids applying an additional height model when eligible, but its internal estimation error is not exposed as a calibrated observation covariance. These options must be compared on retained steps and distance error for the actual phone inputs; the present numerical references alone do not establish a physical winner.
+
+\section{Indoor--Outdoor Environment Classification}
+Environmental classification estimates the surroundings of a device from indirect cues. \emph{IODetector: A Generic Service for Indoor Outdoor Detection} combines light, magnetic and cellular observations. \emph{SUNS: A User-Friendly Scheme for Seamless and Ubiquitous Navigation Based on an Enhanced Indoor-Outdoor Environmental Awareness Approach} investigates navigation using multiple cues~\cite{zhou2012iodetector,mansour2022suns}. The former study evaluated Android phones across 84 locations in 19 traces; the latter evaluated three phone models and reported lower recognition accuracy in semi-indoor areas than in indoor or outdoor areas. These observations motivate corroboration rather than treating a single sensor as definitive evidence. The original sensor sets and experimental settings are not identical to the inputs of a fitness application.
+
+Light depends on exposure and time of day; magnetic variation reflects nearby materials and orientation; satellite navigation quality may deteriorate outdoors. An Uncertain state allows abstention on missing or conflicting evidence at the cost of decision coverage. Aetron's temporal magnetic thresholds are development parameters, rather than universal constants derived from these studies. A location-accuracy-only rule is simpler but can mistake poor outdoor reception for an indoor scene. Combining temporal magnetic and location cues makes disagreement explicit and allows abstention. A learned multisensor classifier could represent more complex boundaries, but requires compatible labelled sensor data and validation on the target platform; the present evidence does not establish that advantage or the associated resource cost. The rule-based choice is inspectable, with unresolved field accuracy and coverage, rather than demonstrated optimality.
+
+\section{Adaptive Measurement Source Selection}
+\label{ch2:selection}
+Multi-sensor estimation can combine complementary observations in one state estimator or select between distinct measurement sources. The former requires a defensible observation model and treatment of inter-source dependence. The latter requires eligibility rules and control of transitions. For heterogeneous operating-system outputs, source selection can preserve the distinct meanings of geographic displacement and pedestrian distance without imposing an unsupported common covariance model.
+
+Source selection must consider activity compatibility, observation availability and environmental evidence. Recovery hysteresis can prevent repeated switching but delay reacquisition; its effect on distance coverage requires evaluation.
+
+\section{Measurement Provenance and Workout Data Integrity}
+A workout total aggregates distance contributions over time. When sources change, a cumulative observation may span a previous source interval; adding it in full can duplicate an already credited contribution. An exclusive interval policy establishes a single accounting owner for each credited span. This is an application integrity mechanism rather than a new positioning estimator.
+
+Provenance links an estimate to its source, captured span and support status. Missing coverage differs from observed zero motion; a credited interval need not be validated. Consistent persistence and synchronisation preserve these distinctions. Contract checks establish agreement with recorded intervals, not independently measured physical accuracy.
+
+\Needspace{20\baselineskip}
+\section{Related Work Synthesis and Research Gap}
+The reviewed work addresses several complementary aspects of fitness measurement: position and speed estimation, pedestrian distance estimation, environmental awareness and endpoint-specific validation. Table~\ref{tab:ch2-selected} summarises their applicability without ranking incompatible reported errors.
+
+\begin{table}[htbp]
+\centering
+\caption{Measurement approaches and their applicability to the fitness tracking artefact.}
+\label{tab:ch2-selected}
+\begin{tabularx}{\textwidth}{@{}L{.28\textwidth}YY@{}}
+\toprule
+Approach & Principal observations and output & Operational limitation\\
+\midrule
+Recursive position estimation & Coordinates and uncertainty; estimated state & Model mismatch and covariance calibration\\
+Speed filtering & Observed speed; scalar estimate & Missing speed and integration gaps\\
+Native Pedometer Fallback & Native count, distance or gait scale & Placement, gait and calibration dependence\\
+Environmental rules & Magnetic, light and location evidence; scene label & Ambiguous or missing cues\\
+Source selection and accounting & Eligibility and captured intervals; canonical total & Coverage loss and policy verification\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The reviewed methods address complementary measurement problems. This study focuses on integrating them within a workout recording system that assigns distance to non-overlapping time intervals and preserves measurement provenance in stored records. Since the environmental-awareness navigation study already combines environmental awareness with positioning selection, the proposed contribution concerns application-level integration and evaluation rather than the novelty of source switching or general-purpose filtering.

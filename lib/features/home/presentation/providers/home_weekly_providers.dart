@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
 import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
@@ -6,7 +7,6 @@ import 'package:fitness_exercise_application/features/profile/domain/entities/us
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
@@ -18,6 +18,7 @@ class HomeWeeklyStats {
   final DateTime startOfWeek;
   final double weeklyDistanceKm;
   final double? weeklyCalories;
+  final bool caloriesEstimated;
   final int weeklyWorkoutsDurationSec;
   final int workoutCount;
   final Set<int> activeWeekdays;
@@ -26,6 +27,7 @@ class HomeWeeklyStats {
     required this.startOfWeek,
     required this.weeklyDistanceKm,
     required this.weeklyCalories,
+    this.caloriesEstimated = false,
     required this.weeklyWorkoutsDurationSec,
     required this.workoutCount,
     required this.activeWeekdays,
@@ -38,6 +40,7 @@ class HomeWeeklyStats {
           other.startOfWeek == startOfWeek &&
           other.weeklyDistanceKm == weeklyDistanceKm &&
           other.weeklyCalories == weeklyCalories &&
+          other.caloriesEstimated == caloriesEstimated &&
           other.weeklyWorkoutsDurationSec == weeklyWorkoutsDurationSec &&
           other.workoutCount == workoutCount &&
           setEquals(other.activeWeekdays, activeWeekdays);
@@ -47,6 +50,7 @@ class HomeWeeklyStats {
     startOfWeek,
     weeklyDistanceKm,
     weeklyCalories,
+    caloriesEstimated,
     weeklyWorkoutsDurationSec,
     workoutCount,
     Object.hashAllUnordered(activeWeekdays),
@@ -59,12 +63,14 @@ class HomeWeeklyHeroData {
   final double target;
   final String unit;
   final double distanceTargetKm;
+  final bool estimated;
 
   const HomeWeeklyHeroData({
     required this.current,
     required this.target,
     required this.unit,
     required this.distanceTargetKm,
+    this.estimated = false,
   });
 
   @override
@@ -74,10 +80,12 @@ class HomeWeeklyHeroData {
           other.current == current &&
           other.target == target &&
           other.unit == unit &&
-          other.distanceTargetKm == distanceTargetKm;
+          other.distanceTargetKm == distanceTargetKm &&
+          other.estimated == estimated;
 
   @override
-  int get hashCode => Object.hash(current, target, unit, distanceTargetKm);
+  int get hashCode =>
+      Object.hash(current, target, unit, distanceTargetKm, estimated);
 }
 
 @immutable
@@ -180,21 +188,19 @@ final homeWeeklyStatsProvider = Provider<HomeWeeklyStats>((ref) {
     weeklyWorkouts,
     metric: FitnessCreditMetric.duration,
   );
-  final energy = WorkoutEligibility.credited(
-    weeklyWorkouts,
-    metric: FitnessCreditMetric.calories,
+  final energy = PersonalCalories.summarize(
+    workouts,
+    start: start,
+    end: ref.watch(localDateProvider),
   );
-  final weeklyCalories = energy.fold<double?>(0.0, (sum, workout) {
-    final calories = workout.displayCaloriesKcal;
-    return sum != null && calories != null ? sum + calories : null;
-  });
   return HomeWeeklyStats(
     startOfWeek: start,
     weeklyDistanceKm: distance.fold<double>(
       0,
       (sum, workout) => sum + workout.distanceKm,
     ),
-    weeklyCalories: weeklyCalories,
+    weeklyCalories: energy.kcal,
+    caloriesEstimated: energy.includesPartialEstimates,
     weeklyWorkoutsDurationSec: duration.fold<int>(
       0,
       (sum, workout) => sum + workout.durationSec,
@@ -241,6 +247,7 @@ final homeWeeklyHeroProvider = Provider<HomeWeeklyHeroData>((ref) {
         : kFallbackWeeklyDistanceTargetKm;
     return HomeWeeklyHeroData(
       current: current,
+      estimated: goalType == GoalType.calories && weekly.caloriesEstimated,
       target: target,
       unit: unit,
       distanceTargetKm: distanceTargetKm,

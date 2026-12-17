@@ -46,8 +46,8 @@ void main() {
             'accuracy': 3,
           }),
       ],
-      p01: false,
-      p02: false,
+      admission: false,
+      enableCorrection: false,
       course: false,
       timestampsInMicroseconds: true,
     );
@@ -129,10 +129,10 @@ void main() {
           if (fixes[i].$1 - fixes[i - 1].$1 > 5000000) gaps++;
         }
         final activity = (input['activity_type'] as String).toLowerCase();
-        for (final (name, algorithm, p01, p02) in [
-          ('P01-only', GpsFilterAlgorithm.acceptedGnss, true, false),
-          ('EKF', GpsFilterAlgorithm.ekf4State, false, false),
-          ('P01+EKF+P02', GpsFilterAlgorithm.ekf4State, true, true),
+        for (final (name, algorithm, admission, correction) in [
+          ('P01-only', GpsSmoothingMode.acceptedGnss, true, false),
+          ('EKF', GpsSmoothingMode.ekf4State, false, false),
+          ('P01+EKF+P02', GpsSmoothingMode.ekf4State, true, true),
           (
             'December',
             GpsSmoothingService.forActivity(
@@ -142,17 +142,17 @@ void main() {
             true,
             false,
           ),
-          ('Cartesian', GpsFilterAlgorithm.cartesianCv, true, false),
-          ('OneEuro', GpsFilterAlgorithm.oneEuro, true, false),
+          ('Cartesian', GpsSmoothingMode.cartesianCv, true, false),
+          ('OneEuro', GpsSmoothingMode.oneEuro, true, false),
         ]) {
           pipeline.Replay run() => pipeline.replay(
             fixes,
-            p01: p01,
-            p02: p02,
+            admission: admission,
+            enableCorrection: correction,
             course: false,
             activityType: activity,
             algorithm: algorithm,
-            bearingLedger: p02,
+            bearingLedger: correction,
             timestampsInMicroseconds: true,
             nativeFixMetadata: {
               for (final row in complete)
@@ -245,7 +245,7 @@ void main() {
                 : headings.reduce((a, b) => a + b) / headings.length,
             'accepted': result.accepted,
             'rejected': fixes.length - result.accepted - result.unordered,
-            'p02_rejected': result.p02Rejected,
+            'p02_rejected': result.correctionRejected,
             'unordered': result.unordered,
             'incomplete_input_rows': raw.length - fixes.length,
             'raw_gaps_over_5s': gaps,

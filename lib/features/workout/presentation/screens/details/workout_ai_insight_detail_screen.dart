@@ -41,7 +41,9 @@ class WorkoutAiInsightDetailScreen extends ConsumerWidget {
           return activity;
       }
     }
-    return activity.isEmpty ? '' : '${activity[0].toUpperCase()}${activity.substring(1)}';
+    return activity.isEmpty
+        ? ''
+        : '${activity[0].toUpperCase()}${activity.substring(1)}';
   }
 
   String _formatIntensityLabel(String intensity, AppLanguage lang) {
@@ -59,7 +61,9 @@ class WorkoutAiInsightDetailScreen extends ConsumerWidget {
           return intensity;
       }
     }
-    return intensity.isEmpty ? '' : '${intensity[0].toUpperCase()}${intensity.substring(1)}';
+    return intensity.isEmpty
+        ? ''
+        : '${intensity[0].toUpperCase()}${intensity.substring(1)}';
   }
 
   String _formatSignalName(String signalKey, AppLanguage lang) {
@@ -491,8 +495,8 @@ class WorkoutAiInsightDetailScreen extends ConsumerWidget {
                               const SizedBox(width: 8),
                               Text(
                                 isVi
-                                    ? 'Cơ sở tín hiệu toán học đã phân tích'
-                                    : 'Telemetry signals analyzed',
+                                    ? 'Chỉ số đã phân tích'
+                                    : 'Workout stats analyzed',
                                 style: KineticTypography.unitLabel.copyWith(
                                   color: colors.primary,
                                   fontSize: 11,

@@ -66,11 +66,11 @@ final class _AlternativeGpsFilter implements RecordGpsFilterPort {
   int applied = 0;
 
   @override
-  GpsFilterAlgorithm get algorithm => GpsFilterAlgorithm.acceptedGnss;
+  GpsSmoothingMode get algorithm => GpsSmoothingMode.acceptedGnss;
   @override
   String get algorithmName => 'test_accepted_gnss';
   @override
-  bool get usesP02BearingLedger => false;
+  bool get usesBearingLedger => false;
   @override
   bool get usesSelectedDistance => false;
   @override
@@ -507,7 +507,6 @@ void main() {
       current: gps,
       canonicalDistanceMeters: 30,
       creditedMotionMeters: 3,
-      isAutoPaused: false,
       lapSplits: const [],
       caloriesKcal: 3,
       caloriesAvailable: true,

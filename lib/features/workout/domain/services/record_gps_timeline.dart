@@ -9,6 +9,7 @@ final class RecordGpsTimeline {
   DateTime? _lastRecoveryAttempt;
   LatLng? _distanceAnchor;
   bool _needsAnchorReset = false;
+  bool _rejectedEdge = false;
   bool _recovering = false;
   bool _awaitingFreshEvidence = false;
   String? _recoveryReason;
@@ -19,9 +20,15 @@ final class RecordGpsTimeline {
   DateTime? get lastRecoveryAttempt => _lastRecoveryAttempt;
   LatLng? get distanceAnchor => _distanceAnchor;
   bool get needsAnchorReset => _needsAnchorReset;
+  bool get hasRejectedEdge => _rejectedEdge;
   bool get recovering => _recovering;
 
-  void accepted(DateTime? capture) => _lastAcceptedCapture = capture;
+  void accepted(DateTime? capture) {
+    _lastAcceptedCapture = capture;
+    _rejectedEdge = false;
+  }
+
+  void rejectEdge() => _rejectedEdge = true;
   void stationary(DateTime? capture) => _stationaryCapture = capture;
   void setDistanceAnchor(LatLng? point) => _distanceAnchor = point;
   void receivedAt(DateTime receipt) => _lastReceivedAt = receipt;
@@ -64,6 +71,7 @@ final class RecordGpsTimeline {
     _lastRecoveryAttempt = null;
     _distanceAnchor = null;
     _needsAnchorReset = false;
+    _rejectedEdge = false;
     _recovering = false;
     _awaitingFreshEvidence = false;
     _recoveryReason = null;

@@ -4,15 +4,9 @@ import 'package:latlong2/latlong.dart';
 import 'kinematic_limits.dart';
 import 'trajectory_sample.dart';
 
-/// Trajectory outlier detection engine reproducing published literature:
-///
-/// 1. Zheng (2015). "Trajectory Data Mining: An Overview." ACM TIST, 6(3), 29.
-///    DOI: 10.1145/2743025 (Section 3.1: Noise Filtering by Mean/Median & Heuristic Thresholds).
-/// 2. Li, Tian, Yang & Lin (2025). "Trajectory Data Preprocessing: Methods and Models."
-///    Electronics, 14(23), 4694. DOI: 10.3390/electronics14234694 (Section 3.1: Data Cleaning & Outlier Detection).
-///
-/// Under the academic requirement, algorithms are faithful to the cited primary literature,
-/// and neither delete nor overwrite raw GPS data. Anomalies are labeled via quality flags.
+/// Causal quality flags; raw observations remain immutable.
+/// Kinematic/median checks: Zheng (2015), doi:10.1145/2743025.
+/// Position uncertainty handling is an application engineering adaptation.
 class TrajectoryOutlierDetector {
   final KinematicLimits limits;
   static const Distance _distance = Distance(roundResult: false);
@@ -68,6 +62,11 @@ class TrajectoryOutlierDetector {
         candidate.accuracyMeters > limits.maxAccuracyMeters) {
       flags.add(TrajectoryQualityFlag.lowAccuracy);
     }
+    if (candidate.sensorSpeedMs != null &&
+        (!candidate.sensorSpeedMs!.isFinite ||
+            candidate.sensorSpeedMs! > limits.maxSpeedMs)) {
+      flags.add(TrajectoryQualityFlag.speedSpike);
+    }
 
     // First point of trajectory
     if (previousAcceptedPoint == null) {
@@ -82,7 +81,7 @@ class TrajectoryOutlierDetector {
         impliedSpeedMs: safeSensorSpeedMs,
         impliedAccelerationMs2: 0.0,
         forwardBearingDeg: safeSensorHeadingDeg,
-        isAccepted: !flags.contains(TrajectoryQualityFlag.lowAccuracy),
+        isAccepted: flags.contains(TrajectoryQualityFlag.clean),
         isGapRecovery: false,
       );
     }
@@ -91,8 +90,8 @@ class TrajectoryOutlierDetector {
     final dtSec =
         candidate.timestamp
             .difference(previousAcceptedPoint.timestamp)
-            .inMilliseconds /
-        1000.0;
+            .inMicroseconds /
+        Duration.microsecondsPerSecond;
 
     if (!hasValidCoords || !hasValidAccuracy || dtSec <= 0.0) {
       if (dtSec <= 0.0 && flags.isEmpty) {
@@ -135,17 +134,21 @@ class TrajectoryOutlierDetector {
 
     // 4. Implied Speed Check (only within continuous tracking, not across outages)
     var impliedSpeedMs = safeSensorSpeedMs;
-    if (!isOutageGap && dtSec > 0.05) {
+    // One reported horizontal uncertainty per endpoint. RSS is an engineering
+    // noise budget, not a guarantee of independent GNSS errors.
+    // Android Location.getAccuracy(): https://developer.android.com/reference/android/location/Location#getAccuracy()
+    final displacementUncertainty = math.sqrt(
+      math.pow(previousAcceptedPoint.accuracyMeters, 2) +
+          math.pow(candidate.accuracyMeters, 2),
+    );
+    if (!isOutageGap) {
       impliedSpeedMs = segmentDistanceMeters / dtSec;
-      if (impliedSpeedMs > limits.maxSpeedMs) {
+      final minimumSpeedMs =
+          math.max(0.0, segmentDistanceMeters - displacementUncertainty) /
+          dtSec;
+      if (minimumSpeedMs > limits.maxSpeedMs) {
         flags.add(TrajectoryQualityFlag.speedSpike);
       }
-    } else if (!isOutageGap &&
-        dtSec > 0.0 &&
-        segmentDistanceMeters > limits.maxSpeedMs) {
-      // Catch instantaneous teleports when samples burst within <= 50ms.
-      impliedSpeedMs = segmentDistanceMeters / math.max(dtSec, 0.05);
-      flags.add(TrajectoryQualityFlag.speedSpike);
     }
 
     // 5. Implied Acceleration Check (only within continuous tracking, not across outages)
@@ -158,7 +161,22 @@ class TrajectoryOutlierDetector {
 
     if (canCheckAcceleration) {
       final prevSpeed = previousAcceptedPoint.impliedSpeedMs;
-      impliedAccMs2 = (impliedSpeedMs - prevSpeed).abs() / dtSec;
+      final previousDt = previousAcceptedPoint.timeDeltaSec;
+      final previousUncertainty = twoPointsAgoAccepted != null && previousDt > 0
+          ? math.sqrt(
+                  math.pow(twoPointsAgoAccepted.accuracyMeters, 2) +
+                      math.pow(previousAcceptedPoint.accuracyMeters, 2),
+                ) /
+                previousDt
+          : 0.0;
+      final speedChangeUncertainty =
+          displacementUncertainty / dtSec + previousUncertainty;
+      impliedAccMs2 =
+          math.max(
+            0.0,
+            (impliedSpeedMs - prevSpeed).abs() - speedChangeUncertainty,
+          ) /
+          dtSec;
       if (impliedAccMs2 > limits.maxAccelerationMs2) {
         flags.add(TrajectoryQualityFlag.accelerationSpike);
       }
@@ -179,6 +197,10 @@ class TrajectoryOutlierDetector {
         );
         if (bearingChange >= limits.acuteHeadingReversalThresholdDeg &&
             segmentDistanceMeters > 10.0 &&
+            segmentDistanceMeters > displacementUncertainty &&
+            previousAcceptedPoint.segmentDistanceMeters >
+                previousAcceptedPoint.accuracyMeters +
+                    twoPointsAgoAccepted.accuracyMeters &&
             impliedSpeedMs > limits.maxSpeedMs * 0.75) {
           flags.add(TrajectoryQualityFlag.headingSpike);
         }

@@ -45,10 +45,8 @@ class HistoryWorkoutDetailPreview extends StatelessWidget {
     required TextStyle valueStyle,
   }) {
     final unavailable = formatHistoryUnavailableText(currentLang);
-    final calories = coverageCache.displayCalories(session);
-    final caloriesText = calories == null
-        ? '—'
-        : WorkoutFormatters.formatCalories(calories.round());
+    final calories = coverageCache.calorieMetric(session, currentLang);
+    final caloriesText = calories.available ? '${calories.value} kcal' : '—';
     final rateLabel = _resolveRateLabel(metrics.isCycling, isVi);
     final rateDisplay = metrics.paceSpeedLabel == '--'
         ? '—'
@@ -100,11 +98,8 @@ class HistoryWorkoutDetailPreview extends StatelessWidget {
                 icon: BladeIconName.flame,
                 iconColor: colors.tertiary,
                 label: caloriesLabel,
-                semanticLabel: _semanticMetric(
-                  caloriesLabel,
-                  caloriesText,
-                  unavailable,
-                ),
+                semanticLabel:
+                    '${_semanticMetric(caloriesLabel, caloriesText, unavailable)}. ${calories.subtitle}',
                 valueChild: Text(caloriesText, maxLines: 1, style: valueStyle),
               ),
             ),

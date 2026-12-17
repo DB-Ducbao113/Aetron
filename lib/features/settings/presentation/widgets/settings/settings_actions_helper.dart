@@ -106,8 +106,8 @@ Future<void> runSettingsSignOut({
   final navigator = Navigator.of(context);
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   final message = isVi
-      ? 'Bạn có chắc chắn muốn đăng xuất? Dữ liệu tập luyện của bạn đã được đồng bộ an toàn.'
-      : 'Are you sure you want to log out? Your workout data is safely synced.';
+      ? 'Bạn có chắc chắn muốn đăng xuất? Các buổi tập chưa đồng bộ vẫn được lưu trên thiết bị này cho đến khi bạn đăng nhập lại.'
+      : 'Are you sure you want to log out? Unsynced workouts remain stored on this device until you sign back in.';
   final confirmed = await showSettingsConfirmPrompt(
     context: context,
     icon: BladeIconName.logout,

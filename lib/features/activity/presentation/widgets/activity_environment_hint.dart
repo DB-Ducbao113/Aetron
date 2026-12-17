@@ -134,7 +134,9 @@ class ActivityEnvironmentHint extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  text,
+                  isVi
+                      ? 'Ngoài trời: GPS · Trong nhà: bước chân'
+                      : 'Outdoors: GPS · Indoors: steps',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: KineticTypography.caption.copyWith(

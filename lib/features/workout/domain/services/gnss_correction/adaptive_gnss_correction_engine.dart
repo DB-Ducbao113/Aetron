@@ -4,7 +4,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gn
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_models.dart';
 import 'package:latlong2/latlong.dart';
 
-/// P02: innovation gating, covariance adaptation, reanchor.
+/// Gates innovations, adapts covariance and reanchors consecutive outliers.
 class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
   static const double _earthRadiusMeters = 6378137.0;
   static const double _degToRad = math.pi / 180.0;
@@ -15,7 +15,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
   /// 2-DOF chi-square 99.9% rejection gate.
   final double gammaCritical;
 
-  /// Ablation feature flags (default true for production P02)
+  /// Ablation switches; enabled by default.
   final bool enableInnovationGating;
   final bool enableAdaptiveCovarianceInflation;
   final bool enableTurnRateNoiseScaling;

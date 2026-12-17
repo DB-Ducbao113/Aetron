@@ -31,7 +31,7 @@ double? _resolveCalories(
       workout.caloriesKcal < 0) {
     return null;
   }
-  return workout.caloriesKcal;
+  return workout.displayCaloriesKcal;
 }
 
 class WorkoutCoverageLruCache {
@@ -57,6 +57,7 @@ class WorkoutCoverageLruCache {
       metricCoverage?.metricAvailability.calories,
     );
     final entry = CachedWorkoutCoverage(
+      sessionId: workout.id,
       userId: workout.userId,
       rawJson: workout.routeMatchMetricsJson,
       endedAtMicros: workout.endedAt.microsecondsSinceEpoch,
@@ -64,6 +65,7 @@ class WorkoutCoverageLruCache {
       movingTimeSec: workout.movingTimeSec,
       activityType: workout.activityType,
       caloriesKcal: workout.caloriesKcal,
+      distanceKm: workout.distanceKm,
       isCoverageMalformed: resolution.isMalformed,
       distanceAvailability: metricCoverage?.metricAvailability.distance,
       elapsedActiveMs: elapsedActiveMs,

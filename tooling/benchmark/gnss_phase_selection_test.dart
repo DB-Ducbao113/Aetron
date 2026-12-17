@@ -84,9 +84,9 @@ void main() {
         final preds = <String, Map<int, LatLng>>{for (final k in keys) k: {}};
         final accepted = <String, int>{};
         for (final k in keys) {
-          final useP01 = k.startsWith('p01');
+          final usePreprocessing = k.startsWith('p01');
           final quality = k == 'p01_quality_ekf';
-          final useP02 = k.endsWith('aekf');
+          final useCorrection = k.endsWith('aekf');
           final pre = TrajectoryPreprocessor.forActivity('walking')
               .createStreamingSession(
                 enableQualityGate: quality,
@@ -96,15 +96,15 @@ void main() {
             processPosStd: .6,
             processSpeedStd: 1.2,
             processHeadingStd: .5,
-            enableGnssCorrection: useP02,
+            enableGnssCorrection: useCorrection,
             enableShadowMode: false,
-            gnssCorrectionEngine: useP02
+            gnssCorrectionEngine: useCorrection
                 ? AdaptiveGnssCorrectionEngine()
                 : null,
           );
           final service = GpsSmoothingService(
-            algorithm: GpsFilterAlgorithm.ekf4State,
-            enableGnssCorrection: useP02,
+            algorithm: GpsSmoothingMode.ekf4State,
+            enableGnssCorrection: useCorrection,
             enableShadowMode: false,
           );
           int? last;
@@ -117,7 +117,7 @@ void main() {
               count++;
               continue;
             }
-            final p = useP01 ? pre.processSample(sample(r, i)) : null;
+            final p = usePreprocessing ? pre.processSample(sample(r, i)) : null;
             if (p != null && !p.isAccepted) {
               if (prev != null) preds[k]![r.$1] = prev;
               continue;
@@ -237,7 +237,7 @@ void main() {
     }
     final result = {
       'scope':
-          'component replay, exact common phase RTK timestamps; P01 skipped samples hold previous output; P03 offline masked raw fixes, not full workout pipeline; accuracy proxy as source manifest',
+          'component replay, exact common phase RTK timestamps; preprocessing skips hold previous output; offline reconstruction of masked raw fixes, not full workout pipeline; accuracy proxy as source manifest',
       'raw_count': totalRaw,
       'common': common,
       'p01_accepted': retained,

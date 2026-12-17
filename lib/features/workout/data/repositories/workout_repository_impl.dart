@@ -1,8 +1,13 @@
+import 'package:fitness_exercise_application/core/services/session_revocation_guard.dart';
+import 'package:fitness_exercise_application/features/profile/data/datasources/local/user_profile_local_datasource.dart';
+import 'package:fitness_exercise_application/features/profile/data/datasources/remote/user_profile_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/profile/data/repositories/user_profile_repository_impl.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/workout_evidence_window.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:fitness_exercise_application/core/storage/database_helper.dart';
+import 'package:fitness_exercise_application/core/utils/async_serial_queue.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_processing_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
@@ -17,7 +22,11 @@ import 'package:fitness_exercise_application/features/workout/domain/services/sc
 
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 
-class WorkoutRepositoryImpl implements WorkoutRepository {
+class WorkoutRepositoryImpl
+    implements
+        WorkoutRepository,
+        PendingSyncScheduleReader,
+        RecordingCheckpointLocalStore {
   final WorkoutRemoteDataSource _remoteDataSource;
   final RawTrackingRemoteDataSource _rawTrackingRemoteDataSource;
   final WorkoutProcessingRemoteDataSource _processingRemoteDataSource;
@@ -28,7 +37,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   // Repository providers can be disposed and recreated while an earlier
   // background synchronization is still running. Serialize by the shared
   // client, and queue a new pass instead of dropping concurrent requests.
-  static final _syncBarriers = Expando<Future<void>>();
+  static final _syncQueues = Expando<AsyncSerialQueue>();
 
   WorkoutRepositoryImpl(
     this._remoteDataSource,
@@ -47,6 +56,18 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     if (!_isActive(userId)) {
       throw StateError('Workout operation requires the active account');
     }
+  }
+
+  Future<void> _handleSessionError(Object error, String userId) async {
+    if (error is AccountCleanupException) throw error;
+    await SessionRevocationGuard(
+      _supabase.auth,
+      onDeleted: (owner) => UserProfileRepositoryImpl(
+        UserProfileLocalDataSource(DatabaseHelper.instance),
+        UserProfileRemoteDataSource(_supabase),
+        pendingSyncStore: _pendingSyncStore,
+      ).clearDeletedUserLocal(owner),
+    ).rethrowIfRevoked(error, userId);
   }
 
   @override
@@ -72,8 +93,13 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         throw StateError('Workout has a pending deletion');
       }
     }
-    await _remoteDataSource.saveSession(session);
-    _requireActive(session.userId);
+    try {
+      await _remoteDataSource.saveSession(session);
+      _requireActive(session.userId);
+    } catch (error) {
+      await _handleSessionError(error, session.userId);
+      rethrow;
+    }
   }
 
   @override
@@ -84,6 +110,8 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     if (kIsWeb) return;
     // An offline finalization may belong to a signed-out guest.
     final owner = session.userId;
+    final epoch = LocalDB.ownerEpoch(owner);
+    if (LocalDB.isOwnerDeletionFenced(owner)) return;
     void requireCacheOwner() {
       if (owner == 'local_user' && _activeUserId == null && !isSynced) return;
       _requireActive(owner);
@@ -110,13 +138,35 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         !existing.sameSnapshot(localWorkout)) {
       return;
     }
-    await LocalDB.saveSession(localWorkout);
+    await LocalDB.saveSession(localWorkout, ownerEpoch: epoch);
+  }
+
+  @override
+  Future<void> cacheRecordingCheckpointLocal(
+    WorkoutSession session, {
+    required String ownerUserId,
+  }) async {
+    if (ownerUserId.trim().isEmpty || session.userId != ownerUserId) {
+      throw ArgumentError('Recording checkpoint requires its original owner');
+    }
+    if (kIsWeb || LocalDB.isOwnerDeletionFenced(ownerUserId)) return;
+    final epoch = LocalDB.ownerEpoch(ownerUserId);
+    await LocalDB.saveSession(
+      LocalWorkout.fromEntity(session, isSynced: false),
+      ownerEpoch: epoch,
+    );
   }
 
   @override
   Future<List<WorkoutSession>> fetchSessionsRemote(String userId) async {
     _requireActive(userId);
-    final remoteWorkouts = await _remoteDataSource.getSessionsByUser(userId);
+    late final List<WorkoutSession> remoteWorkouts;
+    try {
+      remoteWorkouts = await _remoteDataSource.getSessionsByUser(userId);
+    } catch (error) {
+      await _handleSessionError(error, userId);
+      rethrow;
+    }
     _requireActive(userId);
     if (remoteWorkouts.any((session) => session.userId != userId)) {
       throw StateError('Remote workout owner mismatch');
@@ -149,6 +199,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     List<WorkoutSession> sessions,
   ) async {
     if (kIsWeb) return;
+    final epoch = LocalDB.ownerEpoch(userId);
     _requireActive(userId);
     // The history query deliberately hides shells and zero-metric rows.
     // A paginated history response is not a deletion manifest or snapshot.
@@ -157,7 +208,11 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     }
     final filtered = await _withoutPendingDeletions(userId, sessions);
     _requireActive(userId);
-    await LocalDB.syncRemoteSessions(filtered, forUserId: userId);
+    await LocalDB.syncRemoteSessions(
+      filtered,
+      forUserId: userId,
+      ownerEpoch: epoch,
+    );
   }
 
   @override
@@ -174,7 +229,9 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
           .toList();
       if (!_isActive(userId)) return [];
       if (filtered.isNotEmpty) return filtered;
-    } catch (_) {}
+    } catch (error) {
+      await _handleSessionError(error, userId);
+    }
 
     if (kIsWeb || !_isActive(userId)) return [];
 
@@ -237,6 +294,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       }
       return remote;
     } catch (e) {
+      await _handleSessionError(e, userId);
       debugPrint('[WorkoutRepository] Failed to fetch remote session: $e');
       return null;
     }
@@ -294,17 +352,12 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   Future<void> _serializeSync(Future<void> Function() operation) {
-    final previous = _syncBarriers[_supabase] ?? Future<void>.value();
-    final next = previous.then((_) => operation());
-    _syncBarriers[_supabase] = next.then<void>(
-      (_) {},
-      onError: (Object error, StackTrace stack) {},
-    );
-    return next;
+    final queue = _syncQueues[_supabase] ??= AsyncSerialQueue();
+    return queue.run(operation);
   }
 
   static bool hasUploadableMetrics(WorkoutSession session) =>
-      session.durationSec > 0 || session.distanceKm > 0 || session.steps > 0;
+      WorkoutRepository.hasUploadableMetrics(session);
 
   static bool isUploadEligible(LocalWorkout workout) =>
       !workout.isSynced &&
@@ -313,6 +366,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       hasUploadableMetrics(workout.toEntity());
 
   /// Earliest durable delete deadline, with a bounded retry for failed uploads.
+  @override
   Future<DateTime?> nextPendingSyncAttempt(String userId) async {
     if (kIsWeb || !_isActive(userId)) return null;
     final operations = await _pendingSyncStore.listForUser(userId);
@@ -378,6 +432,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       _requireActive(currentUserId);
       await _uploadPendingWorkouts(currentUserId, unsyncedWorkouts);
     } catch (e) {
+      await _handleSessionError(e, currentUserId);
       debugPrint('[Sync] syncPendingData error: $e');
     }
   }
@@ -419,6 +474,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
           await LocalDB.saveSession(latest);
         }
       } catch (e) {
+        await _handleSessionError(e, currentUserId);
         debugPrint(
           '[WorkoutRepository] Failed to sync pending session ${workout.sessionId}: $e',
         );
@@ -456,6 +512,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         _requireActive(userId);
         await _pendingSyncStore.complete(operation.key);
       } catch (error) {
+        await _handleSessionError(error, userId);
         if (!_isActive(userId)) return;
         await _pendingSyncStore.recordFailure(operation, error);
       }
@@ -623,6 +680,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       try {
         await _syncRawTrackingForSession(userId, sessionId);
       } catch (e) {
+        await _handleSessionError(e, userId);
         debugPrint(
           '[WorkoutRepository] Failed to sync raw tracking for $sessionId: $e',
         );
@@ -722,7 +780,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       final metadata = ScientificResultMetadata.fromRemote(payload);
       if (ScientificResultMetadata.hasResearchSummary(metadata) &&
           !ScientificResultMetadata.hasFinalServerVerdict(metadata)) {
-        // Keep local P03 until the server finishes auditing the raw evidence.
+        // Keep local reconstruction until the server finishes auditing the raw evidence.
         return false;
       }
 
@@ -743,6 +801,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       await LocalDB.updateRouteMatchResult(normalized);
       return _isActive(userId);
     } catch (e) {
+      await _handleSessionError(e, userId);
       debugPrint('[WorkoutRepository] syncRouteMatchResult error: $e');
       return false;
     }
@@ -759,6 +818,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       final remoteWorkouts = await fetchSessionsRemote(userId);
       await replaceLocalCache(userId, remoteWorkouts);
     } catch (e) {
+      await _handleSessionError(e, userId);
       debugPrint('[Sync] syncFromCloud error: $e');
     }
   }

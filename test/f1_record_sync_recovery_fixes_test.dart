@@ -271,17 +271,78 @@ class _SeededRecord extends WorkoutSessionNotifier {
 }
 
 class _FixedWatch extends Fake implements Stopwatch {
-  _FixedWatch(this.elapsed);
   @override
-  final Duration elapsed;
+  Duration elapsed = Duration.zero;
+  bool _running = false;
   @override
   int get elapsedMicroseconds => elapsed.inMicroseconds;
   @override
   int get elapsedMilliseconds => elapsed.inMilliseconds;
   @override
-  void stop() {}
+  bool get isRunning => _running;
+  @override
+  void stop() {
+    _running = false;
+  }
+
+  @override
+  void start() {
+    _running = true;
+  }
+
+  @override
+  void reset() {
+    elapsed = Duration.zero;
+  }
+}
+
+class _ClockTestCoordinator extends _Coordinator {
+  @override
+  void reset() {}
+  @override
+  Future<void> createRemoteWorkoutShell({
+    required String? sessionId,
+    required DateTime? startedAt,
+    required String activityType,
+    required String mode,
+  }) async {}
+}
+
+class _ClockTestGps implements LocationTrackingService {
+  @override
+  Stream<Position> get positionStream => Stream<Position>.multi((_) {});
+  @override
+  Future<void> startTracking(String activityType) async {}
+  @override
+  Future<Position?> getLastKnownPosition() async => null;
+  @override
+  void stopTracking() {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _ClockTestSteps implements StepTrackingService {
+  @override
+  Stream<WorkoutStepUpdate> get updateStream =>
+      Stream<WorkoutStepUpdate>.multi((_) {});
+  @override
+  Future<void> startTracking({
+    String? activityType,
+    bool useResearchImu = false,
+  }) async {}
+  @override
+  Future<void>? flushPendingWalkingSteps() => null;
+  @override
+  void stopTracking() {}
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _ClockTestAcquisition extends IodSensorAcquisitionService {
   @override
   void start() {}
+  @override
+  void stop() {}
 }
 
 class _MutableRecord extends _SeededRecord {
@@ -1330,21 +1391,27 @@ print("Live Activity disclosure 5/5 PASS")
             MockClient((request) async => _rows(request, [])),
           );
           final repo = _RetryRepo(client, retry);
-          var watch = 0;
+          final watch = _FixedWatch();
+          var wall = start;
+          final acquisition = _ClockTestAcquisition();
+          addTearDown(acquisition.dispose);
           final container = ProviderContainer(
             overrides: [
               currentUserIdProvider.overrideWithValue(_a),
               workoutRepositoryProvider.overrideWithValue(repo),
               workoutListProvider.overrideWith(_EmptyList.new),
               workoutRecordingCoordinatorProvider.overrideWithValue(
-                _Coordinator(),
+                _ClockTestCoordinator(),
               ),
               userProfileProvider(_a).overrideWith((_) async => null),
+              iodAcquisitionServiceProvider.overrideWithValue(acquisition),
+              locationTrackingServiceProvider.overrideWithValue(
+                _ClockTestGps(),
+              ),
+              stepTrackingServiceProvider.overrideWithValue(_ClockTestSteps()),
               workoutRecordingClockProvider.overrideWithValue((
-                now: () => start.add(const Duration(minutes: 4, seconds: 3)),
-                stopwatch: () => _FixedWatch(
-                  watch++ == 0 ? const Duration(seconds: 303) : Duration.zero,
-                ),
+                now: () => wall,
+                stopwatch: () => watch,
               )),
               workoutSessionProvider.overrideWith((ref) => _MutableRecord(ref)),
             ],
@@ -1352,6 +1419,17 @@ print("Live Activity disclosure 5/5 PASS")
           final keep = container.listen(workoutSessionProvider, (_, _) {});
           final record =
               container.read(workoutSessionProvider.notifier) as _MutableRecord;
+          record.publish(
+            WorkoutSessionState(
+              status: RecordingState.idle,
+              activityType: 'walking',
+              trackingMode: 'indoor',
+            ),
+          );
+          record.startWorkout('walking');
+          await pumpEventQueue();
+          watch.elapsed = const Duration(seconds: 303);
+          wall = start.add(const Duration(minutes: 4, seconds: 3));
           record.publish(
             WorkoutSessionState(
               status: RecordingState.active,

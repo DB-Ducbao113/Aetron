@@ -31,7 +31,6 @@ class KineticLiveTopBar extends StatefulWidget {
     required this.isOutdoor,
     required this.isGpsWeak,
     this.distanceSource,
-    required this.isAutoPaused,
     required this.isPaused,
     this.pausedCountdownSeconds,
     required this.isLargeMetricsMode,
@@ -46,7 +45,6 @@ class KineticLiveTopBar extends StatefulWidget {
   final bool isOutdoor;
   final bool isGpsWeak;
   final String? distanceSource;
-  final bool isAutoPaused;
   final bool isPaused;
   final int? pausedCountdownSeconds;
   final bool isLargeMetricsMode;
@@ -113,8 +111,7 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
         _appForeground &&
         !_reduceMotion &&
         (!isFlutterTest || widget.animateInTests) &&
-        !widget.isPaused &&
-        !widget.isAutoPaused;
+        !widget.isPaused;
     if (shouldPulse && !_pulseController.isAnimating) {
       _pulseController.repeat(reverse: true);
       return;
@@ -166,7 +163,7 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
       isGpsWeak: widget.isGpsWeak,
       isVi: widget.isVi,
     );
-    final isAlertState = widget.isPaused || widget.isAutoPaused;
+    final isAlertState = widget.isPaused;
     final pulseColor = isAlertState
         ? resolveRecordWarningInk(colors, highContrast: highContrast)
         : colors.primary;
@@ -175,7 +172,6 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
       source: source,
       environmentHint: widget.environmentHint,
       isPaused: widget.isPaused,
-      isAutoPaused: widget.isAutoPaused,
       isGpsWeak: widget.isGpsWeak,
       isVi: widget.isVi,
       pausedCountdownSeconds: widget.pausedCountdownSeconds,
@@ -190,7 +186,6 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
     final environmentIcon = resolveRecordEnvironmentIcon(
       environmentHint: widget.environmentHint,
       isPaused: widget.isPaused,
-      isAutoPaused: widget.isAutoPaused,
     );
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 

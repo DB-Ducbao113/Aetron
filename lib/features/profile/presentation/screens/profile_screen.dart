@@ -37,6 +37,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   late final ScrollController _scrollController =
       widget.scrollController ?? ScrollController();
   bool _scrolled = false;
+  bool _isAccountActionBusy = false;
+
+  Future<void> _runAccountAction(Future<void> Function() action) async {
+    if (_isAccountActionBusy) return;
+    _isAccountActionBusy = true;
+    try {
+      await action();
+    } finally {
+      _isAccountActionBusy = false;
+    }
+  }
 
   @override
   void initState() {
@@ -64,6 +75,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _handleRefresh(String? userId) async {
     try {
       if (userId != null) {
+        final repository = ref.read(userProfileRepositoryProvider);
+        final remote = await repository.fetchRemote(userId);
+        if (remote != null) await repository.cacheLocal(remote);
+        if (!mounted) return;
         ref.invalidate(userProfileProvider(userId));
         await ref.read(userProfileProvider(userId).future);
         if (!mounted) {
@@ -170,12 +185,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           context,
           accountUsername: resolveProfileAccountUsername(user),
           currentLang: currentLang,
-          onDeleteAccount: () =>
-              confirmProfileDeleteAccount(context, ref, lang: currentLang),
+          onDeleteAccount: () => _runAccountAction(
+            () => confirmProfileDeleteAccount(context, ref, lang: currentLang),
+          ),
         ),
       ),
-      onLogout: () =>
-          unawaited(confirmProfileLogout(context, ref, lang: currentLang)),
+      onLogout: () => unawaited(
+        _runAccountAction(
+          () => confirmProfileLogout(context, ref, lang: currentLang),
+        ),
+      ),
     );
 
     return SingleChildScrollView(

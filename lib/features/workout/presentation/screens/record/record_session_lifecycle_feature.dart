@@ -1,3 +1,6 @@
+import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
+import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/guided_run_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_field_trial_feature.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -21,6 +24,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/re
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_preprocessor_interface.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_tracking_engine.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_metrics_calculator.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_startup_gps_policy.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_remote_session_sync.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_session_finalization_composer.dart';
@@ -56,6 +60,7 @@ final class RecordSessionLifecycleFeature {
     required DateTime Function() now,
     required Stopwatch stopwatch,
     required Stopwatch pauseStopwatch,
+    RecordSessionTimeline? timeline,
     required double Function() weightKg,
     required double? Function() heightCm,
     required String? Function() gender,
@@ -129,6 +134,7 @@ final class RecordSessionLifecycleFeature {
        _now = now,
        _stopwatch = stopwatch,
        _pauseStopwatch = pauseStopwatch,
+       _timeline = timeline,
        _weightKg = weightKg,
        _heightCm = heightCm,
        _gender = gender,
@@ -189,6 +195,7 @@ final class RecordSessionLifecycleFeature {
   final DateTime Function() _now;
   final Stopwatch _stopwatch;
   final Stopwatch _pauseStopwatch;
+  final RecordSessionTimeline? _timeline;
   final double Function() _weightKg;
   final double? Function() _heightCm;
   final String? Function() _gender;
@@ -255,7 +262,11 @@ final class RecordSessionLifecycleFeature {
   WorkoutSessionState get _processingState => _readState();
   set _processingState(WorkoutSessionState next) => _publish(next);
 
-  void startWorkout(String activityType, {Position? startupGpsLock}) {
+  void startWorkout(
+    String activityType, {
+    Position? startupGpsLock,
+    StructuredRunningProgram? guidedProgram,
+  }) {
     if (_processingState.status == RecordingState.active ||
         _processingState.status == RecordingState.paused ||
         _processingState.status == RecordingState.stopping ||
@@ -282,6 +293,11 @@ final class RecordSessionLifecycleFeature {
           : 'step_fallback',
     );
     _prepareStartRuntime(startPlan, activityType);
+    if (guidedProgram != null &&
+        activityType.toLowerCase() == 'running' &&
+        guidedProgram.steps.isNotEmpty) {
+      _lifecycleRuntime.guidedRun = GuidedRunTimeline(guidedProgram);
+    }
     startupGpsLock = _admitStartupGpsLock(
       startupGpsLock,
       startPlan,
@@ -361,7 +377,7 @@ final class RecordSessionLifecycleFeature {
     startedAt: startPlan.startedAt,
     activityType: activityType,
     usesSpeedDistance:
-        _gpsFilter().algorithm == GpsFilterAlgorithm.adaptiveIirSpeed,
+        _gpsFilter().algorithm == GpsSmoothingMode.adaptiveIirSpeed,
     trackingEngine: _trackingEngine,
   );
 
@@ -402,6 +418,10 @@ final class RecordSessionLifecycleFeature {
   }
 
   void _startRecordingClocks() {
+    if (_timeline != null) {
+      _timeline.start(_processingState.startedAt!);
+      return;
+    }
     // 1. Immediately start stopwatch, UI ticker, calorie and checkpoint timers synchronously
     // so the duration and HUD live metrics are guaranteed to run right away from second 0.
     _stopwatch.reset();
@@ -441,7 +461,7 @@ final class RecordSessionLifecycleFeature {
         startupGpsLock,
         workoutId: startPlan.sessionId,
         deviceSource: 'startup_gps_lock',
-        receivedAt: startPlan.startedAt,
+        receivedAt: startupGpsReceipt(startupGpsLock) ?? startPlan.startedAt,
       );
       _gpsEvidence.append(startupGpsLock);
       _acquisition.observePosition(startupGpsLock);
@@ -502,8 +522,12 @@ final class RecordSessionLifecycleFeature {
     _refreshExperimentalMotion(finish: true);
     _lifecycleRuntime.allowOfflineReconstruction = false;
     _flushRouteBufferToState(force: true);
-    _stopwatch.stop();
-    _pauseStopwatch.start();
+    if (_timeline != null) {
+      _ledger()?.pause(_timeline.pause());
+    } else {
+      _stopwatch.stop();
+      _pauseStopwatch.start();
+    }
     _nativeDistanceAuthority.changeLane(null, _now());
     _stepMotionGate.clearObservationWindow();
     _motionTimeline.clearMotionCapture();
@@ -517,17 +541,12 @@ final class RecordSessionLifecycleFeature {
 
     _processingState = _sessionLifecycle
         .pause(
-          current: _processingState.copyWith(
-            elapsedActiveMs: _stopwatch.elapsedMilliseconds,
-            durationSeconds: math.max(
-              _processingState.durationSeconds,
-              _stopwatch.elapsed.inSeconds,
-            ),
-          ),
+          current: _freezeMetrics(),
           pauseAutoStopRemainingSeconds:
               RecordTimingFeature.pauseAutoStopDelay.inSeconds,
         )
         .copyWith(currentCadenceSpm: 0);
+    _timeline?.controlBoundaryUs = null;
     // Capture the pause boundary before any asynchronous sensor shutdown.
     _lifecycleRuntime.pauseCheckpointSaved = false;
     final checkpoint = _persistCheckpoint(force: true);
@@ -577,13 +596,17 @@ final class RecordSessionLifecycleFeature {
     _gpsTimeline.receivedAt(_now());
     _motionTimeline.markResumed(_now());
     _oakTimeline.clear();
+    if (_timeline != null) _ledger()?.resume(_timeline.resume());
     _processingState = _sessionLifecycle.resume(_processingState);
+    _timeline?.controlBoundaryUs = null;
     if (requiresGpsTracking(_processingState.activityType)) {
       unawaited(_acquisition.startGps(_processingState.activityType));
     }
     // The ledger must open the active epoch before its duration clock runs.
-    _pauseStopwatch.stop();
-    _stopwatch.start();
+    if (_timeline == null) {
+      _pauseStopwatch.stop();
+      _stopwatch.start();
+    }
     _startTicker();
     _startCalorieTimer();
     _startCheckpointTimer();
@@ -603,8 +626,12 @@ final class RecordSessionLifecycleFeature {
     }
     _lifecycleRuntime.persistence.seal();
     if (_lifecycleRuntime.frozenStopState == null) {
-      _stopwatch.stop();
-      _pauseStopwatch.stop();
+      if (_timeline != null) {
+        _timeline.freeze();
+      } else {
+        _stopwatch.stop();
+        _pauseStopwatch.stop();
+      }
       _motionAccounting.clearStationaryAnchor();
       _timers.cancel(RecordTimerKind.checkpoint);
       _timers.cancel(RecordTimerKind.uiTicker);
@@ -623,18 +650,15 @@ final class RecordSessionLifecycleFeature {
         provenance: _weightProvenance(),
       );
       _processingState = _sessionLifecycle.stopping(
-        _processingState.copyWith(
-          elapsedActiveMs: _stopwatch.elapsedMilliseconds,
-          durationSeconds: finalDurationSec,
-          lapSplits: finalSplits,
-        ),
+        _freezeMetrics().copyWith(lapSplits: finalSplits),
       );
       final wallTime = _now();
       final monotonicEnd = _processingState.startedAt?.add(
         _stopwatch.elapsed + _pauseStopwatch.elapsed,
       );
-      _lifecycleRuntime.stopRequestedAt =
-          monotonicEnd != null && wallTime.isBefore(monotonicEnd)
+      _lifecycleRuntime.stopRequestedAt = _timeline?.origin != null
+          ? _timeline!.origin!.add(Duration(microseconds: _timeline.totalUs))
+          : monotonicEnd != null && wallTime.isBefore(monotonicEnd)
           ? monotonicEnd
           : wallTime;
       _lifecycleRuntime.frozenCoverageSnapshot = _motionAccounting
@@ -661,6 +685,39 @@ final class RecordSessionLifecycleFeature {
         _lifecycleRuntime.frozenStopState!,
       );
     }
+  }
+
+  WorkoutSessionState _freezeMetrics() {
+    final elapsedUs = _stopwatch.elapsedMicroseconds;
+    final duration = math.max(
+      _processingState.durationSeconds,
+      elapsedUs ~/ Duration.microsecondsPerSecond,
+    );
+    final partition = _motionAccounting
+        .buildSnapshot(
+          elapsedActiveUs: elapsedUs,
+          manualPausedUs: _pauseStopwatch.elapsedMicroseconds,
+        )
+        .partition();
+    final calories = _computeCalories(
+      distanceMeters: _processingState.distanceMeters,
+      durationSec: duration,
+    );
+    return _processingState.copyWith(
+      elapsedActiveMs: elapsedUs ~/ Duration.microsecondsPerMillisecond,
+      durationSeconds: duration,
+      movingTimeSeconds: math.min(
+        duration,
+        partition.supportedMovingMs ~/ Duration.millisecondsPerSecond,
+      ),
+      avgSpeedKmh:
+          WorkoutMetricsCalculator.computeAverageSpeedKmhFromMilliseconds(
+            distanceKm: _processingState.distanceMeters / 1000,
+            durationMs: partition.elapsedActiveMs,
+          ),
+      caloriesBurned: calories.value,
+      liveCaloriesAvailable: calories.available,
+    );
   }
 
   void _requireRecordingOwner(String ownerId) {

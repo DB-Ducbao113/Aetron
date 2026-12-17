@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/guided_run_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_motion_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_oak_activity_timeline.dart';
@@ -24,7 +25,12 @@ typedef _StepAdmission = ({
   DateTime? capturedAt,
   DateTime receipt,
 });
-typedef _StepEvidence = ({int movingTime, MotionValidationResult validation});
+typedef _StepEvidence = ({
+  int movingTime,
+  MotionValidationResult validation,
+  bool nativeDistancePlausible,
+  DateTime? countIntervalStart,
+});
 
 /// Live step admission, canonical distance projection, and motion evidence.
 /// Session publication remains solely with the injected owner.
@@ -37,6 +43,8 @@ final class RecordMotionFeature {
     required int Function() elapsedSeconds,
     required AdaptiveDistanceLedger? Function() ledger,
     required double? Function() pedestrianStepMeters,
+    required GuidedRunTimeline? Function() guidedRun,
+    required double? Function() walkingStepMeters,
     required double? Function() personalRunningStepMeters,
     required void Function(int) onIodStepDelta,
     required void Function() reconcileDistanceSource,
@@ -45,6 +53,7 @@ final class RecordMotionFeature {
     required ({int value, bool available}) Function({
       double? distanceMeters,
       int? durationSec,
+      WorkoutSessionState? snapshot,
     })
     computeCalories,
     required List<WorkoutLapSplit> Function(double) captureLapSplits,
@@ -70,6 +79,8 @@ final class RecordMotionFeature {
        _elapsedSeconds = elapsedSeconds,
        _ledger = ledger,
        _pedestrianStepMeters = pedestrianStepMeters,
+       _guidedRun = guidedRun,
+       _walkingStepMeters = walkingStepMeters,
        _personalRunningStepMeters = personalRunningStepMeters,
        _onIodStepDelta = onIodStepDelta,
        _reconcileDistanceSource = reconcileDistanceSource,
@@ -100,6 +111,8 @@ final class RecordMotionFeature {
   final int Function() _elapsedSeconds;
   final AdaptiveDistanceLedger? Function() _ledger;
   final double? Function() _pedestrianStepMeters;
+  final GuidedRunTimeline? Function() _guidedRun;
+  final double? Function() _walkingStepMeters;
   final double? Function() _personalRunningStepMeters;
   final void Function(int) _onIodStepDelta;
   final void Function() _reconcileDistanceSource;
@@ -108,6 +121,7 @@ final class RecordMotionFeature {
   final ({int value, bool available}) Function({
     double? distanceMeters,
     int? durationSec,
+    WorkoutSessionState? snapshot,
   })
   _computeCalories;
   final List<WorkoutLapSplit> Function(double) _captureLapSplits;
@@ -129,6 +143,9 @@ final class RecordMotionFeature {
 
   DateTime? _pausedNativeSession;
   DateTime? _pausedNativeCapture;
+  DateTime? _pendingNativeSession;
+  final _pendingNativeMotion =
+      <DateTime, ({DateTime start, StepSensorSource source})>{};
 
   WorkoutSessionState get _processingState => _readState();
   set _processingState(WorkoutSessionState next) => _publish(next);
@@ -150,6 +167,7 @@ final class RecordMotionFeature {
     if (_stepMotionGate.experimentalPolicy != null) return;
     _stepMotionGate.clearObservationWindow();
     _motionTimeline.clearMotionCapture();
+    _pendingNativeMotion.clear();
   }
 
   void refreshDefaultMotion() {
@@ -169,11 +187,16 @@ final class RecordMotionFeature {
         ledger?.supportedMilliseconds,
       ),
     );
+    _drainNativeMotion();
     _drainNativeDistances();
     final delta = _stepMotionGate.acceptedSteps - previous;
     if (delta <= 0) return;
     _processingState = _processingState.copyWith(
       stepCount: _processingState.stepCount + delta,
+      movingTimeSeconds: math.min(
+        _motionAccounting.movingSeconds,
+        _elapsedSeconds(),
+      ),
     );
     final kcal = _computeCalories();
     _processingState = _processingState.copyWith(
@@ -185,8 +208,33 @@ final class RecordMotionFeature {
     _motionTimeline.recordSupportedStep(
       _stepMotionGate.lastAcceptedStepTime ?? now,
     );
+    _motionTimeline.recordNativeDisplayCapture(
+      _stepMotionGate.lastAcceptedStepTime,
+      receivedAt: now,
+    );
     _environmentController.addStepDelta(delta, now: now);
     _onIodStepDelta(delta);
+  }
+
+  void _drainNativeMotion() {
+    final receipt = _now();
+    final elapsedUs = _elapsedActiveUs();
+    _pendingNativeMotion.removeWhere((end, interval) {
+      final decision = _stepMotionGate.decisionAt(end);
+      if (decision?.decision == MotionDecision.accepted &&
+          decision?.reason == 'acceleration_rhythm') {
+        _motionAccounting.recordAcceptedNativeMotionInterval(
+          start: interval.start,
+          end: end,
+          receivedAt: receipt,
+          elapsedActiveUs: elapsedUs,
+          source: interval.source,
+        );
+      }
+      return decision == null ||
+          decision.terminal ||
+          receipt.difference(end) > StepMotionGate.observationHistory;
+    });
   }
 
   void _drainNativeDistances() {
@@ -200,9 +248,21 @@ final class RecordMotionFeature {
       receivedAt: _now(),
     )) {
       _motionTimeline.recordSupportedStep(credit.capture);
+      _motionTimeline.recordNativeDisplayCapture(
+        credit.capture,
+        receivedAt: _now(),
+      );
+      _motionAccounting.recordAdmittedNativeDistance(
+        start: credit.start,
+        end: credit.capture,
+        receivedAt: _now(),
+        elapsedActiveUs: _elapsedActiveUs(),
+        meters: credit.meters,
+      );
       applyIndoorNativeDistance(
         credit.meters,
         usedNativeDistance: credit.nativeDistance,
+        estimateSource: credit.estimateSource,
       );
     }
   }
@@ -222,6 +282,10 @@ final class RecordMotionFeature {
     if (delta > 0) {
       _processingState = _processingState.copyWith(stepCount: accepted);
       _motionTimeline.recordSupportedStep(_now());
+      _motionTimeline.recordNativeDisplayCapture(
+        _stepMotionGate.lastAcceptedStepTime,
+        receivedAt: _now(),
+      );
       _environmentController.addStepDelta(delta, now: _now());
       _onIodStepDelta(delta);
     }
@@ -235,10 +299,17 @@ final class RecordMotionFeature {
       receivedAt: _now(),
     );
     for (final credit in credits) {
-      if (credit.meters > 0) _motionTimeline.recordSupportedStep(_now());
+      if (credit.meters > 0) {
+        _motionTimeline.recordSupportedStep(_now());
+        _motionTimeline.recordNativeDisplayCapture(
+          credit.capture,
+          receivedAt: _now(),
+        );
+      }
       applyIndoorNativeDistance(
         credit.meters,
         usedNativeDistance: credit.nativeDistance,
+        estimateSource: credit.estimateSource,
       );
     }
   }
@@ -409,7 +480,7 @@ final class RecordMotionFeature {
         sessionId: _processingState.sessionId,
         currentMovingTimeSeconds: _processingState.movingTimeSeconds,
         stationaryGpsLock: stationaryLock,
-        isOutdoor: _processingState.environmentHint == 'outdoor',
+        isOutdoor: _processingState.sensorEnvironmentHint == 'outdoor',
         pedestrianStepMeters: _pedestrianStepMeters(),
       ),
       elapsedActiveUs: () => _elapsedActiveUs(),
@@ -419,23 +490,52 @@ final class RecordMotionFeature {
       _onExperimentalNativeUpdate(update, result.validation);
       return null;
     }
-    if (result.validation.decision != MotionDecision.accepted ||
-        result.excessiveDistance) {
+    if (_pendingNativeSession != _processingState.startedAt) {
+      _pendingNativeSession = _processingState.startedAt;
+      _pendingNativeMotion.clear();
+    }
+    _pendingNativeMotion.removeWhere(
+      (end, _) =>
+          admission.receipt.difference(end) > StepMotionGate.observationHistory,
+    );
+    if (result.validation.decision != MotionDecision.accepted) {
       final recoverable =
-          !result.excessiveDistance &&
           result.validation.decision == MotionDecision.uncertain &&
           result.validation.reason == 'insufficient_aligned_motion';
-      if (recoverable || (admission.rawDelta == 0 && capturedAt != null)) {
-        _deferNativeDistance(update);
-      } else {
-        _nativeDistanceAuthority.reset();
-      }
-      if (result.excessiveDistance &&
+      if (recoverable &&
+          admission.rawDelta > 0 &&
+          result.countIntervalStart != null &&
           capturedAt != null &&
-          _processingState.startedAt != null) {
-        _ledger()?.rejectThrough(
-          capturedAt.difference(_processingState.startedAt!).inMicroseconds,
-          offered: DistanceSource.motion,
+          (update.source == StepSensorSource.iosCoreMotion ||
+              update.source == StepSensorSource.androidStepCounter)) {
+        _pendingNativeMotion[capturedAt] = (
+          start: result.countIntervalStart!,
+          source: update.source,
+        );
+        while (_pendingNativeMotion.length >
+            StepMotionGate.maxPendingIntervals) {
+          _pendingNativeMotion.remove(_pendingNativeMotion.keys.first);
+        }
+      }
+      if (recoverable || (admission.rawDelta == 0 && capturedAt != null)) {
+        // Establish ownership while evidence waits; no metric is credited yet.
+        _reconcileDistanceSource();
+        _deferNativeDistance(
+          update,
+          nativeDistancePlausible: result.nativeDistancePlausible,
+          acceptedSteps: admission.rawDelta,
+          countIntervalStart: result.countIntervalStart,
+        );
+      } else {
+        // Consume the rejected count baseline without resurrecting its metres.
+        _nativeDistanceAuthority.accept(
+          update,
+          lane: _processingState.recordingSource,
+          activityType: _processingState.activityType,
+          active: true,
+          receivedAt: admission.receipt,
+          acceptedSteps: 0,
+          nativeDistancePlausible: false,
         );
       }
       _processingState = _processingState.copyWith(
@@ -444,10 +544,20 @@ final class RecordMotionFeature {
       );
       return null;
     }
-    return (movingTime: result.movingTime, validation: result.validation);
+    return (
+      movingTime: result.movingTime,
+      validation: result.validation,
+      nativeDistancePlausible: result.nativeDistancePlausible,
+      countIntervalStart: result.countIntervalStart,
+    );
   }
 
-  void _deferNativeDistance(WorkoutStepUpdate update) {
+  void _deferNativeDistance(
+    WorkoutStepUpdate update, {
+    bool nativeDistancePlausible = true,
+    int? acceptedSteps,
+    DateTime? countIntervalStart,
+  }) {
     final distance = _nativeDistanceAuthority.accept(
       update,
       lane: _processingState.recordingSource,
@@ -455,6 +565,10 @@ final class RecordMotionFeature {
       active: _processingState.status == RecordingState.active,
       receivedAt: _now(),
       metersPerStep: _pedestrianStepMeters(),
+      resolveStepLength: _guidedRun() == null ? null : _resolveGuidedLength,
+      nativeDistancePlausible: nativeDistancePlausible,
+      acceptedSteps: acceptedSteps,
+      countIntervalStart: countIntervalStart,
     );
     final start = _nativeDistanceAuthority.acceptedStart;
     final ledger = _ledger();
@@ -468,6 +582,8 @@ final class RecordMotionFeature {
         end: update.capturedAt!,
         meters: distance,
         generation: ledger.generation,
+        estimateSource:
+            _nativeDistanceAuthority.estimateSource ?? _estimateSource(),
       );
     }
   }
@@ -533,26 +649,47 @@ final class RecordMotionFeature {
     }
 
     if (requiresGps &&
-        _processingState.environmentHint == 'outdoor' &&
+        _processingState.sensorEnvironmentHint == 'outdoor' &&
         _hasFreshStationaryDistanceEvidence(update.timestamp)) {
       _nativeDistanceAuthority.reset();
       return;
     }
 
+    if (delta > 0) {
+      _motionTimeline.recordNativeDisplayCapture(
+        admission.capturedAt,
+        receivedAt: receipt,
+      );
+    }
     _reconcileDistanceSource();
 
     // State listeners above may advance the ledger's source-control clock.
     // Admit distance after those controls, preserving their causal ordering.
     final distanceReceipt = _now();
-    if (!requiresGps || _processingState.gpsFallbackActive) {
+    final gapLedger = _ledger();
+    final gapCapture = update.capturedAt;
+    final gapOrigin = _processingState.startedAt;
+    // Resolve the native device/model span first; only the ledger can decide
+    // whether the complete capture window is still unmeasured.
+    final nativeGap =
+        requiresGps &&
+        delta > 0 &&
+        gapLedger != null &&
+        gapOrigin != null &&
+        gapCapture != null;
+    if (!requiresGps || _processingState.gpsFallbackActive || nativeGap) {
       if (delta > 0) _motionTimeline.recordSupportedStep(receipt);
       final nativeDistanceMeters = _nativeDistanceAuthority.accept(
         update,
-        lane: _processingState.recordingSource,
+        lane: nativeGap ? 'step_fallback' : _processingState.recordingSource,
         activityType: _processingState.activityType,
         active: true,
         receivedAt: distanceReceipt,
         metersPerStep: _pedestrianStepMeters(),
+        resolveStepLength: _guidedRun() == null ? null : _resolveGuidedLength,
+        nativeDistancePlausible: evidence.nativeDistancePlausible,
+        acceptedSteps: rawDelta,
+        countIntervalStart: evidence.countIntervalStart,
       );
       if (nativeDistanceMeters != null) {
         final ledger = _ledger();
@@ -561,21 +698,62 @@ final class RecordMotionFeature {
         if (ledger == null ||
             (start != null &&
                 origin != null &&
-                ledger.credit(
-                  DistanceSource.motion,
-                  startUs: start.difference(origin).inMicroseconds,
-                  endUs: update.capturedAt!.difference(origin).inMicroseconds,
-                  meters: nativeDistanceMeters,
-                  supported: motionResult.decision == MotionDecision.accepted,
-                  receivedAtUs: distanceReceipt
-                      .difference(origin)
-                      .inMicroseconds,
-                ))) {
+                (nativeGap && nativeDistanceMeters > 0
+                    ? ledger.creditMotionGap(
+                        startUs: start.difference(origin).inMicroseconds,
+                        endUs: update.capturedAt!
+                            .difference(origin)
+                            .inMicroseconds,
+                        meters: nativeDistanceMeters,
+                        supported:
+                            motionResult.decision == MotionDecision.accepted,
+                        receivedAtUs: distanceReceipt
+                            .difference(origin)
+                            .inMicroseconds,
+                      )
+                    : ledger.credit(
+                        DistanceSource.motion,
+                        startUs: start.difference(origin).inMicroseconds,
+                        endUs: update.capturedAt!
+                            .difference(origin)
+                            .inMicroseconds,
+                        meters: nativeDistanceMeters,
+                        supported:
+                            motionResult.decision == MotionDecision.accepted,
+                        receivedAtUs: distanceReceipt
+                            .difference(origin)
+                            .inMicroseconds,
+                      )))) {
           if (nativeDistanceMeters > 0) {
             _motionTimeline.recordSupportedStep(receipt);
           }
-          applyIndoorNativeDistance(nativeDistanceMeters);
+          if (start != null && ledger != null) {
+            _motionAccounting.recordAdmittedNativeDistance(
+              start: start,
+              end: update.capturedAt!,
+              receivedAt: distanceReceipt,
+              elapsedActiveUs: _elapsedActiveUs(),
+              meters: nativeDistanceMeters,
+            );
+          }
+          applyIndoorNativeDistance(
+            nativeDistanceMeters,
+            estimateSource: _nativeDistanceAuthority.estimateSource,
+          );
+          if (nativeGap &&
+              _processingState.recordingSource == 'gps' &&
+              !ledger!.hasGpsMeasurementAfter(
+                update.capturedAt!.difference(origin!).inMicroseconds,
+              )) {
+            _gpsTimeline.requestAnchorReset();
+          }
         }
+      }
+      if (nativeGap) {
+        _nativeDistanceAuthority.changeLane(
+          _processingState.recordingSource,
+          distanceReceipt,
+        );
       }
     } else {
       _nativeDistanceAuthority.accept(
@@ -617,6 +795,7 @@ final class RecordMotionFeature {
       active: true,
       receivedAt: _now(),
       metersPerStep: _pedestrianStepMeters(),
+      resolveStepLength: _guidedRun() == null ? null : _resolveGuidedLength,
     );
     final start = _nativeDistanceAuthority.acceptedStart;
     final ledger = _ledger();
@@ -630,6 +809,8 @@ final class RecordMotionFeature {
         end: update.capturedAt!,
         meters: distance,
         generation: ledger.generation,
+        estimateSource:
+            _nativeDistanceAuthority.estimateSource ?? _estimateSource(),
       );
     }
     refreshExperimentalMotion();
@@ -665,23 +846,53 @@ final class RecordMotionFeature {
     );
   }
 
+  StepLengthEstimate? _resolveGuidedLength(DateTime start, DateTime end) {
+    final plan = _guidedRun();
+    final resumedAt = _motionTimeline.resumedAt;
+    if (plan == null || (resumedAt != null && start.isBefore(resumedAt))) {
+      return null;
+    }
+    final span = _motionAccounting.activeStepInterval(
+      start,
+      end,
+      receivedAt: _now(),
+      elapsedActiveUs: _elapsedActiveUs(),
+    );
+    if (span == null) return null;
+    final gait = plan.gaitFor(span.startUs, span.endUs);
+    if (gait == GuidedGait.mixed) return null;
+    final walking = gait == GuidedGait.walk;
+    final metres = walking ? _walkingStepMeters() : _pedestrianStepMeters();
+    if (metres == null) return null;
+    return (metres: metres, source: _estimateSource(guidedWalk: walking));
+  }
+
+  String _estimateSource({bool guidedWalk = false}) {
+    final platform = _motionTimeline.source == StepSensorSource.iosCoreMotion
+        ? 'ios'
+        : 'android';
+    if (guidedWalk) {
+      return '${platform}_guided_walk_pratama_population_estimate';
+    }
+    if (_processingState.activityType.toLowerCase() == 'walking') {
+      return '${platform}_pratama_population_estimate';
+    }
+    return _personalRunningStepMeters() != null
+        ? '${platform}_personally_calibrated_running_estimate'
+        : '${platform}_rbds_height_cadence_running_development_estimate';
+  }
+
   void applyIndoorNativeDistance(
     double nativeDistanceMeters, {
     bool? usedNativeDistance,
+    String? estimateSource,
   }) {
     _disableOfflineReconstruction();
     if (nativeDistanceMeters > 0) {
-      final platform = _motionTimeline.source == StepSensorSource.iosCoreMotion
-          ? 'ios'
-          : 'android';
       final source =
           (usedNativeDistance ?? _nativeDistanceAuthority.usedNativeDistance)
           ? 'ios_core_motion_device_estimate'
-          : _processingState.activityType.toLowerCase() == 'walking'
-          ? '${platform}_pratama_population_estimate'
-          : _personalRunningStepMeters() != null
-          ? '${platform}_personally_calibrated_running_estimate'
-          : '${platform}_rbds_height_cadence_running_development_estimate';
+          : estimateSource ?? _estimateSource();
       _motionDistanceSources.update(
         source,
         (m) => m + nativeDistanceMeters,
@@ -693,22 +904,18 @@ final class RecordMotionFeature {
     final newDistanceM =
         _ledger()?.distanceMeters ??
         (_processingState.distanceMeters + nativeDistanceMeters);
-    final autoPaused = nativeDistanceMeters == 0
-        ? _processingState.isAutoPaused
-        : _usesOakTiming && _processingState.isAutoPaused;
-    final newCalories = _computeCalories(
-      distanceMeters: newDistanceM,
-      durationSec: _processingState.durationSeconds,
-    );
-
-    _processingState = _distanceStateReducer.acceptMotion(
+    final candidate = _distanceStateReducer.acceptMotion(
       current: _processingState,
       canonicalDistanceMeters: newDistanceM,
       creditedMotionMeters: nativeDistanceMeters,
-      isAutoPaused: autoPaused,
       lapSplits: _captureLapSplits(newDistanceM),
-      caloriesKcal: newCalories.value,
-      caloriesAvailable: newCalories.available,
+      caloriesKcal: _processingState.caloriesBurned,
+      caloriesAvailable: _processingState.liveCaloriesAvailable ?? false,
+    );
+    final calories = _computeCalories(snapshot: candidate);
+    _processingState = candidate.copyWith(
+      caloriesBurned: calories.value,
+      liveCaloriesAvailable: calories.available,
     );
     // A step length has no measured geographic direction. Keep the last
     // genuine GNSS route and do not invent a geographic indoor path.

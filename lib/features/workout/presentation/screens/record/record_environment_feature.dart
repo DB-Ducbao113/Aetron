@@ -53,7 +53,7 @@ final class RecordEnvironmentPolicy {
     required bool motionAvailable,
   }) => arbiter.resolve(
     now: now,
-    environment: switch (session.environmentHint) {
+    environment: switch (session.sensorEnvironmentHint) {
       'indoor' => MeasurementEnvironment.indoor,
       'outdoor' => MeasurementEnvironment.outdoor,
       _ => MeasurementEnvironment.uncertain,
@@ -169,12 +169,18 @@ final class RecordEnvironmentFeature {
       now: _now(),
       motionAvailable: _motionAvailable(),
     );
+    final confirmed = _arbiter().confirmsOutdoorTravel(_now());
     final next = _policy.transition(session: current, source: source);
-    if (identical(current, next)) return;
+    if (identical(current, next)) {
+      if (confirmed != current.gpsTravelConfirmed) {
+        _publish(current.copyWith(gpsTravelConfirmed: confirmed));
+      }
+      return;
+    }
     _requestGpsAnchorReset();
     _gpsFilter().reset();
     _speedWindow.clear();
-    _publish(next);
+    _publish(next.copyWith(gpsTravelConfirmed: confirmed));
     _refreshIndoorWatchdog();
   }
 }

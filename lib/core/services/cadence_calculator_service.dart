@@ -14,7 +14,7 @@ class _StepTimestampEntry {
 /// Service that computes instantaneous and average cadence according to
 /// standard biomechanical definition (`steps/min = steps * 60 / duration_sec`).
 ///
-/// Provenance (WP-10 audit):
+/// Provenance:
 /// - Formula `steps * 60 / dt` is a standard mathematical definition.
 /// - [windowDuration] (6 s), [kMinWindowDurationSec] (1.5 s), and
 ///   [inactivityTimeout] (4 s) are measurement-affecting interim observation

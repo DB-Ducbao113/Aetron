@@ -137,7 +137,6 @@ class MapRouteCache {
       isDark: isDark,
       coreWidth: useLitePolyline ? 4.4 : 5.4,
       lite: useLitePolyline,
-      alreadyPrepared: true,
     );
     return _cachedPolylines;
   }

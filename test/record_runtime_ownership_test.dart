@@ -5,7 +5,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/re
 import 'package:fitness_exercise_application/features/workout/domain/services/record_motion_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evidence.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_distance_proposal.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/gps_filter_algorithm.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_mode.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_timer_registry.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:latlong2/latlong.dart';
@@ -20,7 +20,7 @@ void main() {
     final suppressed = proposal.metres(
       shouldAddDistance: false,
       usesSelectedDistance: true,
-      algorithm: GpsFilterAlgorithm.ekf4State,
+      algorithm: GpsSmoothingMode.ekf4State,
       previousFilteredPoint: oldPoint,
       displayRoutePoint: newPoint,
       legacySegmentMeters: 500,
@@ -30,7 +30,7 @@ void main() {
     final selected = proposal.metres(
       shouldAddDistance: true,
       usesSelectedDistance: true,
-      algorithm: GpsFilterAlgorithm.ekf4State,
+      algorithm: GpsSmoothingMode.ekf4State,
       previousFilteredPoint: oldPoint,
       displayRoutePoint: newPoint,
       legacySegmentMeters: 500,
@@ -42,7 +42,7 @@ void main() {
       proposal.metres(
         shouldAddDistance: true,
         usesSelectedDistance: false,
-        algorithm: GpsFilterAlgorithm.acceptedGnss,
+        algorithm: GpsSmoothingMode.acceptedGnss,
         previousFilteredPoint: oldPoint,
         displayRoutePoint: newPoint,
         legacySegmentMeters: 4,
@@ -54,7 +54,7 @@ void main() {
       proposal.metres(
         shouldAddDistance: true,
         usesSelectedDistance: true,
-        algorithm: GpsFilterAlgorithm.adaptiveIirSpeed,
+        algorithm: GpsSmoothingMode.adaptiveIirSpeed,
         previousFilteredPoint: oldPoint,
         displayRoutePoint: newPoint,
         legacySegmentMeters: 4,
@@ -277,7 +277,7 @@ void main() {
     final origin = DateTime.utc(2026, 12, 11);
     DateTime at(int seconds) => origin.add(Duration(seconds: seconds));
 
-    test('continuous quiet windows support the existing 3s pause rule', () {
+    test('continuous quiet windows support the existing 3s speed expiry', () {
       final timeline = RecordOakActivityTimeline();
       for (var second = 1; second <= 4; second++) {
         timeline.observe(
@@ -289,9 +289,8 @@ void main() {
         );
       }
       expect(
-        timeline.isAutoPaused(
+        timeline.speedIsExpired(
           now: at(4),
-          previousAutoPaused: false,
           threshold: const Duration(seconds: 3),
         ),
         true,
@@ -304,9 +303,8 @@ void main() {
         enabled: true,
       );
       expect(
-        timeline.isAutoPaused(
+        timeline.speedIsExpired(
           now: at(5),
-          previousAutoPaused: false,
           threshold: const Duration(seconds: 3),
         ),
         false,
@@ -314,7 +312,7 @@ void main() {
     });
 
     test(
-      'missing, future, pre-resume and stale windows never establish pause',
+      'missing, future, pre-resume and stale windows never expire speed',
       () {
         final timeline = RecordOakActivityTimeline();
         timeline.observe(
@@ -339,9 +337,8 @@ void main() {
           enabled: false,
         );
         expect(
-          timeline.isAutoPaused(
+          timeline.speedIsExpired(
             now: at(3),
-            previousAutoPaused: false,
             threshold: const Duration(seconds: 3),
           ),
           false,
@@ -354,18 +351,16 @@ void main() {
           enabled: true,
         );
         expect(
-          timeline.isAutoPaused(
+          timeline.speedIsExpired(
             now: at(7),
-            previousAutoPaused: false,
             threshold: const Duration(seconds: 3),
           ),
           false,
         );
         timeline.clear();
         expect(
-          timeline.isAutoPaused(
+          timeline.speedIsExpired(
             now: at(4),
-            previousAutoPaused: true,
             threshold: const Duration(seconds: 3),
           ),
           false,

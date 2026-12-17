@@ -149,11 +149,13 @@ class WorkoutSummaryBody extends StatelessWidget {
         distanceAvailability: measurement.coverage?.metricAvailability.distance,
         isCoverageMalformed: measurement.isMalformed,
         trackingMode: trackingMode,
+        embedded: true,
       ),
     );
     final grid = KineticEntrance(
       index: 2,
       child: KineticSummaryTelemetryGrid(
+        heroHeader: hero,
         activityType: activityType,
         durationSeconds: durationSeconds,
         movingTimeSeconds: movingTimeSeconds,
@@ -199,6 +201,7 @@ class WorkoutSummaryBody extends StatelessWidget {
             children: [
               identity,
               WorkoutEligibilityNotice(
+                currentLang: currentLang,
                 metadata: routeMatchMetricsJson,
                 recordedDistanceKm: distanceKm,
               ),
@@ -229,8 +232,6 @@ class WorkoutSummaryBody extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                hero,
-                const SizedBox(height: 14),
                 grid,
                 if (splits != null) ...[const SizedBox(height: 14), splits],
               ],
@@ -254,20 +255,19 @@ class WorkoutSummaryBody extends StatelessWidget {
         children: [
           identity,
           WorkoutEligibilityNotice(
+            currentLang: currentLang,
             metadata: routeMatchMetricsJson,
             recordedDistanceKm: distanceKm,
           ),
           if (kFieldBenchmarkMode) FieldTrialExportButton(workoutId: sessionId),
           const SizedBox(height: 14),
           if (routeSlot != null) ...[routeSlot, const SizedBox(height: 14)],
-          hero,
-          const SizedBox(height: 14),
           grid,
           if (splits != null) ...[const SizedBox(height: 14), splits],
           const SizedBox(height: 10),
           Center(
             child: KineticTextAction(
-              label: isVi ? 'Xem chi tiết kỹ thuật' : 'View full telemetry',
+              label: isVi ? 'Xem chi tiết buổi tập' : 'View workout details',
               leadingIcon: BladeIconName.pulse,
               color: colors.primary,
               fontSize: 14,

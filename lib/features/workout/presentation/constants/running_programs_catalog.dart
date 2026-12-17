@@ -29,6 +29,7 @@ final List<StructuredRunningProgram> kRunningProgramsCatalog = [
     steps: [
       const ProgramStep(
         id: 'c25k_warmup',
+        isWalking: true,
         titleEn: 'Warm up walk',
         titleVi: 'Khởi động đi bộ',
         durationSeconds: 300,
@@ -70,6 +71,7 @@ final List<StructuredRunningProgram> kRunningProgramsCatalog = [
       ],
       const ProgramStep(
         id: 'c25k_cooldown',
+        isWalking: true,
         titleEn: 'Cool down & stretch',
         titleVi: 'Thả lỏng & giãn cơ',
         durationSeconds: 300,
@@ -137,6 +139,7 @@ final List<StructuredRunningProgram> kRunningProgramsCatalog = [
       ),
       ProgramStep(
         id: 'easy_cooldown',
+        isWalking: true,
         titleEn: 'Cool down walk',
         titleVi: 'Đi bộ thả lỏng',
         durationSeconds: 180,

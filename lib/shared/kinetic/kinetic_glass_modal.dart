@@ -14,7 +14,11 @@ export 'kinetic_glass_option_tile.dart';
 
 double _resolveSheetMaxWidth(Size size) {
   if (isKineticDuoInnerViewport(size)) {
-    return resolveKineticDuoRightPaneMaxWidth(size, outerMargin: 12.0, maxWidth: KineticTokens.sheetMaxWidthDuoPane);
+    return resolveKineticDuoRightPaneMaxWidth(
+      size,
+      outerMargin: 12.0,
+      maxWidth: KineticTokens.sheetMaxWidthDuoPane,
+    );
   }
   if (size.width >= 600) {
     return KineticTokens.sheetMaxWidthTablet;

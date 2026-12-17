@@ -1,0 +1,378 @@
+\documentclass[12pt,a4paper,twoside]{report}
+
+% =========================================================
+% INSTRUCTIONS FOR OVERLEAF COMPILATION:
+% 1. Go to Overleaf -> Menu (top-left) -> Settings
+% 2. Set 'Compiler' to 'XeLaTeX' (for native Unicode & Vietnamese fonts)
+% =========================================================
+
+% ---------------------------------------------------------
+% Core Academic Packages & Engine Configuration
+% ---------------------------------------------------------
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T5,T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  % Latin Modern is the scalable Computer Modern family used for consistent template typography.
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  % The bundled Latin Modern default works without a system-installed font.
+\fi
+
+% HCMIU Overleaf template (hkwcgswxgfth): mirrored body margins and binding allowance.
+\usepackage[a4paper,top=2.5cm,bottom=2cm,left=3cm,right=2cm,bindingoffset=5mm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\usepackage{multirow}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{cite}
+\usepackage{listings}
+\input{preamble/algorithms}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{needspace}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\setlist[enumerate]{topsep=4pt,itemsep=2pt,parsep=0pt,partopsep=0pt}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, backgrounds, fit}
+\usepackage{flafter}
+\usepackage{longtable}
+\usepackage{tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{pdflscape}
+\usepackage{threeparttable}
+\usetikzlibrary{shapes.multipart, decorations.pathreplacing, matrix, fit, shadows}
+\input{preamble/aetron_macros}
+\usepackage[hidelinks,breaklinks=true,pdfencoding=auto]{hyperref}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\_\do\-\do\.\do\/}
+
+% Typography & Spacing
+% Use uniform sentence and word spacing; justified lines must not stretch sentence gaps preferentially.
+\frenchspacing
+\singlespacing
+\raggedbottom
+% Avoid isolated paragraph lines and hyphenated words across page breaks.
+\clubpenalty=3000
+\widowpenalty=3000
+\displaywidowpenalty=3000
+\brokenpenalty=500
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\footskip}{28pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 1pt}
+\setlength{\intextsep}{6pt plus 1pt minus 1pt}
+\setlength{\floatsep}{8pt plus 2pt minus 1pt}
+% Do not distribute extra vertical whitespace between floats on float-only pages.
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{10pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\captionsetup{font=small,skip=5pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+% Template uses normal line spacing; compact separate display-math spacing for readability.
+\AtBeginDocument{%
+  \setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}%
+  \setlength{\abovedisplayshortskip}{4pt plus 2pt minus 1pt}%
+  \setlength{\belowdisplayshortskip}{5pt plus 2pt minus 1pt}%
+}
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.75}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.78}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\emergencystretch=3em
+
+% Custom Colors
+\definecolor{aetronblue}{RGB}{20, 55, 94}
+\definecolor{aetroncyan}{RGB}{47, 138, 175}
+\definecolor{codegreen}{RGB}{40, 140, 70}
+\definecolor{codegray}{RGB}{110, 110, 110}
+\definecolor{codebg}{RGB}{247, 248, 250}
+
+% Dart Listings Style (matching pre-thesis readability)
+\lstdefinelanguage{Dart}{
+  morekeywords={abstract,as,assert,async,await,break,case,catch,class,const,continue,default,deferred,do,dynamic,else,enum,export,extends,external,factory,false,final,finally,for,Function,get,hide,if,implements,import,in,interface,is,late,library,mixin,new,null,on,operator,part,required,rethrow,return,set,show,static,super,switch,sync,this,throw,true,try,typedef,var,void,while,with,yield,double,int,bool,String,DateTime,Position,LatLng,Float64List,Duration,List,Map},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+}
+
+% TypeScript / Deno Edge Function Listings Style
+\lstdefinelanguage{TypeScript}{
+  morekeywords={as,async,await,break,case,catch,class,const,continue,default,do,else,enum,export,extends,false,finally,for,from,function,if,implements,import,in,interface,let,new,null,number,of,private,protected,public,readonly,return,static,string,super,switch,this,throw,true,try,type,typeof,undefined,var,void,while,boolean},
+  sensitive=true,
+  morecomment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  morestring=[b]',
+  morestring=[b]",
+}
+
+\lstset{
+  language=Dart,
+  basicstyle=\ttfamily\footnotesize,
+  columns=flexible,
+  keepspaces=true,
+  backgroundcolor=\color{codebg},
+  keywordstyle=\color{aetronblue}\bfseries,
+  commentstyle=\color{codegreen}\itshape,
+  stringstyle=\color{aetroncyan},
+  numberstyle=\tiny\color{black},
+  numbers=left,
+  stepnumber=1,
+  numbersep=5pt,
+  frame=single,
+  framerule=0.5pt,
+  rulecolor=\color{codegray!40},
+  breaklines=true,
+  breakatwhitespace=false,
+  breakindent=12pt,
+  tabsize=2,
+  showstringspaces=false,
+  captionpos=b,
+  aboveskip=6pt,
+  belowskip=0pt,
+  xleftmargin=1.6em,
+  framexleftmargin=1.2em
+}
+
+% Template heading and page-number style.
+% Keep the footer centred on the physical sheet, not the mirrored text area.
+% The 1.5 cm inner/outer margin difference shifts the text centre by 0.75 cm.
+\makeatletter
+\def\ps@plain{%
+  \let\@oddhead\@empty
+  \let\@evenhead\@empty
+  \def\@oddfoot{\normalfont\hfil\kern-0.75cm\thepage\kern0.75cm\hfil}%
+  \def\@evenfoot{\normalfont\hfil\kern0.75cm\thepage\kern-0.75cm\hfil}%
+}
+\makeatother
+\pagestyle{plain}
+\titleformat{\chapter}[display]
+  {\normalfont\Huge\bfseries\centering}
+  {\chaptertitlename~\thechapter}
+  {0pt}
+  {\Huge\MakeUppercase}
+% Use a single heading block for unnumbered chapters; no empty label row.
+\titleformat{name=\chapter,numberless}[block]
+  {\normalfont\Huge\bfseries\centering}
+  {}
+  {0pt}
+  {\Huge}
+\titlespacing*{\chapter}{0pt}{*0}{1em}
+\renewcommand{\contentsname}{Table of Contents}
+\renewcommand{\bibname}{References}
+\renewcommand{\lstlistlistingname}{List of Listings}
+
+% ---------------------------------------------------------
+% Document Metadata
+% ---------------------------------------------------------
+\title{\textbf{A Mobile Fitness Tracking Application for Indoor and Outdoor Activities}}
+\author{Nguyen Duc Bao -- ITITIU22238}
+\date{December 2026}
+\hypersetup{pdftitle={A Mobile Fitness Tracking Application for Indoor and Outdoor Activities},pdfauthor={Nguyen Duc Bao}}
+
+\setcounter{tocdepth}{1}
+
+\begin{document}
+
+% ---------------------------------------------------------
+% Cover and signature pages adapted from the owner-selected HCMIU template.
+% Quang-Dieu Nguyen, CC BY 4.0:
+% https://www.overleaf.com/latex/templates/international-university-hcmiu-vnu-pre-thesis-and-thesis-latex-template/hkwcgswxgfth
+% The original student details and the five committee slots are retained.
+% ---------------------------------------------------------
+\hypersetup{pageanchor=false}
+\pagenumbering{roman}
+\newgeometry{top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm,bindingoffset=0mm}
+\begin{titlepage}
+    \thispagestyle{empty}
+    \begin{tikzpicture}[remember picture,overlay,inner sep=0,outer sep=0]
+      \draw[blue!70!black,line width=4pt]
+        ([xshift=-1.5cm,yshift=-2cm]current page.north east) coordinate (A)--
+        ([xshift=1.5cm,yshift=-2cm]current page.north west) coordinate (B)--
+        ([xshift=1.5cm,yshift=2cm]current page.south west) coordinate (C)--
+        ([xshift=-1.5cm,yshift=2cm]current page.south east) coordinate (D)--cycle;
+      \draw ([yshift=0.5cm,xshift=-0.5cm]A)--([yshift=0.5cm,xshift=0.5cm]B)--
+        ([yshift=-0.5cm,xshift=0.5cm]B)--([yshift=-0.5cm,xshift=-0.5cm]B)--
+        ([yshift=0.5cm,xshift=-0.5cm]C)--([yshift=0.5cm,xshift=0.5cm]C)--
+        ([yshift=-0.5cm,xshift=0.5cm]C)--([yshift=-0.5cm,xshift=-0.5cm]D)--
+        ([yshift=0.5cm,xshift=-0.5cm]D)--([yshift=0.5cm,xshift=0.5cm]D)--
+        ([yshift=-0.5cm,xshift=0.5cm]A)--([yshift=-0.5cm,xshift=-0.5cm]A)--
+        ([yshift=0.5cm,xshift=-0.5cm]A);
+      \draw ([yshift=-0.3cm,xshift=0.3cm]A)--([yshift=-0.3cm,xshift=-0.3cm]B)--
+        ([yshift=0.3cm,xshift=-0.3cm]B)--([yshift=0.3cm,xshift=0.3cm]B)--
+        ([yshift=-0.3cm,xshift=0.3cm]C)--([yshift=-0.3cm,xshift=-0.3cm]C)--
+        ([yshift=0.3cm,xshift=-0.3cm]C)--([yshift=0.3cm,xshift=0.3cm]D)--
+        ([yshift=-0.3cm,xshift=0.3cm]D)--([yshift=-0.3cm,xshift=-0.3cm]D)--
+        ([yshift=0.3cm,xshift=-0.3cm]A)--([yshift=0.3cm,xshift=0.3cm]A)--
+        ([yshift=-0.3cm,xshift=0.3cm]A);
+    \end{tikzpicture}
+    \centering
+    \vspace*{0.7cm}
+    \textbf{VIETNAM NATIONAL UNIVERSITY OF HO CHI MINH CITY}\par
+    \textbf{THE INTERNATIONAL UNIVERSITY}\par
+    \textbf{SCHOOL OF COMPUTER SCIENCE AND ENGINEERING}\par
+    \vspace{1.5cm}
+    \includegraphics[width=0.3\textwidth]{figures/iu_logo.png}\par
+    \vspace{1.5cm}
+    \textbf{\large A MOBILE FITNESS TRACKING APPLICATION FOR INDOOR AND OUTDOOR ACTIVITIES}\par
+    \vspace{1.5cm}
+    By\par
+    \textbf{Nguyen Duc Bao -- ITITIU22238}\par
+    \vfill
+    \textit{A thesis submitted to the School of Computer Science and Engineering\\
+      in partial fulfillment of the requirements for the degree of\\
+      Bachelor of Information Technology}\par
+    \vfill
+    Ho Chi Minh City, Vietnam\par
+    December 2026\par
+    \vspace{0.6cm}
+
+    \newpage
+    \thispagestyle{empty}
+    \centering
+    \textbf{\large A MOBILE FITNESS TRACKING APPLICATION FOR INDOOR AND OUTDOOR ACTIVITIES}\par
+    \vspace{3.4cm}
+    \noindent\hfill\begin{minipage}{7cm}
+      APPROVED BY:\par
+      \vspace{1.6cm}
+      \rule{\linewidth}{0.4pt}\par
+      \textit{Vo Thi Luu Phuong, Assoc.\ Prof.}\par
+      \textit{Supervisor}\par
+      \vspace{1.6cm}
+      \rule{\linewidth}{0.4pt}\par
+      \textit{Committee member}\\
+      \textit{(appointment pending)}\par
+      \vspace{1.6cm}
+      \rule{\linewidth}{0.4pt}\par
+      \textit{Committee member}\\
+      \textit{(appointment pending)}\par
+      \vspace{1.6cm}
+      \rule{\linewidth}{0.4pt}\par
+      \textit{Committee member}\\
+      \textit{(appointment pending)}\par
+      \vspace{1.6cm}
+      \rule{\linewidth}{0.4pt}\par
+      \textit{Committee member}\\
+      \textit{(appointment pending)}\par
+      \vspace{0.75cm}
+      \hfill THESIS COMMITTEE\par
+    \end{minipage}\par
+\end{titlepage}
+\restoregeometry
+\hypersetup{pageanchor=true}
+
+% ---------------------------------------------------------
+% Acknowledgements (verbatim text retained from Pre-Thesis)
+% ---------------------------------------------------------
+\chapter*{Acknowledgments}
+\thispagestyle{empty}
+
+I would like to express my sincere gratitude to my supervisor and lecturers at the School of Computer Science and Engineering, International University -- Vietnam National University Ho Chi Minh City, for their guidance, feedback, and academic support throughout the development of this project. Their comments helped me clarify the project scope, improve the system design, and complete this report in a more structured manner.
+
+I would also like to thank my family for their constant support and encouragement during my studies. Their support gave me the motivation to continue improving my knowledge and complete this project.
+
+Finally, I would like to thank my friends and classmates who provided feedback during the development and testing process. Their suggestions helped me identify practical problems in the application workflow, especially in workout tracking, data persistence, and user interface consistency.
+
+This report is the result of my effort to design and implement a smartphone-based fitness tracking application that combines mobile development, sensor-based tracking, local storage, cloud synchronization, and data visualization.
+
+The research is supported by the central Interdisciplinary Laboratory in Electronics and Information Technology (AI and Cooperation Robot), International University - VNU-HCM. We would like to thank for supporting machines in experiments.
+
+\clearpage
+
+% ---------------------------------------------------------
+% Template order: contents, tables, figures, algorithms (if present), listings.
+% ---------------------------------------------------------
+\begingroup
+\small
+% Compact only the TOC entries. Keep the heading at the same approved vertical
+% anchor as other unnumbered chapter headings and leave body text unchanged.
+\makeatletter
+\let\aetron@starttoc\@starttoc
+\renewcommand{\@starttoc}[1]{%
+  \begingroup\linespread{0.90}\selectfont
+  \aetron@starttoc{#1}%
+  \endgroup
+}
+\makeatother
+\tableofcontents
+\endgroup
+\clearpage
+\listoftables
+\addcontentsline{toc}{chapter}{List of Tables}
+\clearpage
+\listoffigures
+\addcontentsline{toc}{chapter}{List of Figures}
+\clearpage
+\listofalgorithms
+\addcontentsline{toc}{chapter}{List of Algorithms}
+\clearpage
+% Research implementation excerpts are indexed separately.
+\lstlistoflistings
+\addcontentsline{toc}{chapter}{List of Listings}
+\clearpage
+
+% ---------------------------------------------------------
+% Abstract and abbreviations
+% ---------------------------------------------------------
+\input{frontmatter/abstract}
+\input{frontmatter/abbreviations}
+
+% ---------------------------------------------------------
+% Chapters
+% ---------------------------------------------------------
+% Begin the Arabic numbering on a recto page for correct duplex binding.
+% When the front matter ends on a recto, insert a truly blank verso rather
+% than printing its otherwise orphaned Roman page number.
+\clearpage
+\ifodd\value{page}\else
+  \thispagestyle{empty}\null\newpage
+\fi
+\pagenumbering{arabic}
+\input{chapters/ch1_introduction}
+\input{chapters/ch2_literature_review}
+\input{chapters/ch3_system_design}
+\input{chapters/ch4_evaluation}
+\input{chapters/ch5_conclusion}
+
+% ---------------------------------------------------------
+% Bibliography
+% ---------------------------------------------------------
+\clearpage
+\phantomsection
+\addcontentsline{toc}{chapter}{References}
+\bibliographystyle{ieeetr}
+% Long URLs and API identifiers must not stretch bibliography word gaps.
+\begingroup
+\raggedright
+\bibliography{references}
+\endgroup
+
+% ---------------------------------------------------------
+% Appendices
+% ---------------------------------------------------------
+\appendix
+\input{appendices/appA_parameters}
+\input{appendices/appB_datasets}
+\input{appendices/appC_field}
+\input{appendices/appD_traceability}
+\input{appendices/appE_prethesis_history}
+\input{appendices/appF_implementation}
+
+\end{document}

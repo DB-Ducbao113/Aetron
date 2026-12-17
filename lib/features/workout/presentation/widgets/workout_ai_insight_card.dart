@@ -33,10 +33,8 @@ class WorkoutAiInsightCard extends ConsumerWidget {
           hasMargin: hasMargin,
         );
       },
-      loading: () => _AiInsightLoadingCard(
-        currentLang: currentLang,
-        hasMargin: hasMargin,
-      ),
+      loading: () =>
+          _AiInsightLoadingCard(currentLang: currentLang, hasMargin: hasMargin),
       error: (error, _) => _AiInsightErrorCard(
         currentLang: currentLang,
         hasMargin: hasMargin,
@@ -88,7 +86,9 @@ class _CompactAiInsightCard extends StatelessWidget {
           return activity;
       }
     }
-    return activity.isEmpty ? '' : '${activity[0].toUpperCase()}${activity.substring(1)}';
+    return activity.isEmpty
+        ? ''
+        : '${activity[0].toUpperCase()}${activity.substring(1)}';
   }
 
   String _formatIntensityLabel(String intensity, AppLanguage lang) {
@@ -106,7 +106,9 @@ class _CompactAiInsightCard extends StatelessWidget {
           return intensity;
       }
     }
-    return intensity.isEmpty ? '' : '${intensity[0].toUpperCase()}${intensity.substring(1)}';
+    return intensity.isEmpty
+        ? ''
+        : '${intensity[0].toUpperCase()}${intensity.substring(1)}';
   }
 
   @override
@@ -118,14 +120,14 @@ class _CompactAiInsightCard extends StatelessWidget {
 
     // V4: flat surface1 with a primary accent bar — no cyberpunk glow.
     return Container(
-      margin: hasMargin ? const EdgeInsets.symmetric(vertical: 6) : EdgeInsets.zero,
+      margin: hasMargin
+          ? const EdgeInsets.symmetric(vertical: 6)
+          : EdgeInsets.zero,
       decoration: BoxDecoration(
         color: colors.surface1,
         borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
         boxShadow: colors.isDark ? null : KineticTokens.shadowCardLight(),
-        border: colors.isDark
-            ? Border.all(color: colors.borderSubtle)
-            : null,
+        border: colors.isDark ? Border.all(color: colors.borderSubtle) : null,
       ),
       child: Material(
         color: Colors.transparent,
@@ -158,7 +160,9 @@ class _CompactAiInsightCard extends StatelessWidget {
                         ),
                       ),
                       child: Icon(
-                        isLlm ? Icons.auto_awesome_rounded : Icons.psychology_rounded,
+                        isLlm
+                            ? Icons.auto_awesome_rounded
+                            : Icons.psychology_rounded,
                         color: accentColor,
                         size: 18,
                       ),
@@ -173,7 +177,10 @@ class _CompactAiInsightCard extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3.5,
+                      ),
                       decoration: BoxDecoration(
                         color: accentColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(999),
@@ -220,7 +227,10 @@ class _CompactAiInsightCard extends StatelessWidget {
                   children: [
                     // Next session mini pill
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: colors.surface2,
                         borderRadius: BorderRadius.circular(10),
@@ -233,7 +243,9 @@ class _CompactAiInsightCard extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            _getActivityIcon(insight.nextSessionSuggestion.recommendedActivity),
+                            _getActivityIcon(
+                              insight.nextSessionSuggestion.recommendedActivity,
+                            ),
                             size: 13,
                             color: colors.primary,
                           ),
@@ -310,9 +322,10 @@ class _AiInsightLoadingCardState extends State<_AiInsightLoadingCard>
       duration: const Duration(milliseconds: 1400),
     )..repeat(reverse: true);
 
-    _pulseAnimation = Tween<double>(begin: 0.25, end: 0.85).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _pulseAnimation = Tween<double>(
+      begin: 0.25,
+      end: 0.85,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -378,7 +391,9 @@ class _AiInsightLoadingCardState extends State<_AiInsightLoadingCard>
                 height: 12,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: colors.surface2.withValues(alpha: _pulseAnimation.value),
+                  color: colors.surface2.withValues(
+                    alpha: _pulseAnimation.value,
+                  ),
                   borderRadius: BorderRadius.circular(6),
                 ),
               ),
@@ -387,7 +402,9 @@ class _AiInsightLoadingCardState extends State<_AiInsightLoadingCard>
                 height: 12,
                 width: 180,
                 decoration: BoxDecoration(
-                  color: colors.surface2.withValues(alpha: _pulseAnimation.value * 0.8),
+                  color: colors.surface2.withValues(
+                    alpha: _pulseAnimation.value * 0.8,
+                  ),
                   borderRadius: BorderRadius.circular(6),
                 ),
               ),
@@ -419,22 +436,18 @@ class _AiInsightErrorCard extends StatelessWidget {
     final isVi = currentLang == AppLanguage.vi;
 
     return Container(
-      margin: hasMargin ? const EdgeInsets.symmetric(vertical: 6) : EdgeInsets.zero,
+      margin: hasMargin
+          ? const EdgeInsets.symmetric(vertical: 6)
+          : EdgeInsets.zero,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: colors.surface1,
         borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
-        border: Border.all(
-          color: colors.error.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: colors.error.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.info_outline_rounded,
-            color: colors.error,
-            size: 18,
-          ),
+          Icon(Icons.info_outline_rounded, color: colors.error, size: 18),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

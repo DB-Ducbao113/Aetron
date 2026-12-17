@@ -124,10 +124,9 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
     @@OVERRIDES@@
   ]);
   final sources = <String>{};
-  var autoPauseEntries = 0;
+  const autoPauseEntries = 0;
   final subscription = container.listen(workoutSessionProvider, (before, after) {
     if (after.status == RecordingState.active) sources.add(after.recordingSource);
-    if (before?.isAutoPaused == false && after.isAutoPaused) autoPauseEntries++;
   });
   final notifier = container.read(workoutSessionProvider.notifier);
   try {
@@ -148,7 +147,7 @@ Future<Row> replay(Row track, FakeAsync clockZone, Zone storageZone, WorkoutRepo
           final hasStationaryObservation = freshGps && state.recordingSource == 'gps' &&
               !state.isGpsSignalWeak && state.smoothedCurrentLatLng != null;
           states.add([nowUs, hasStationaryObservation ? state.isStationaryByGps : null,
-            state.isAutoPaused, state.recordingSource, state.environmentHint, @@IOD_EPOCH@@]);
+            false, state.recordingSource, state.environmentHint, @@IOD_EPOCH@@]);
         }
         platformTurn += platformQuantum;
       }

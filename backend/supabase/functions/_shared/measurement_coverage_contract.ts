@@ -54,6 +54,7 @@ export type V1MovingAvailability = Exclude<
 
 export const MOVING_SUPPORT_SOURCE_VALUES = [
   "oak_estimated_positive_intervals",
+  "native_pedometer_gait",
   "gps_accepted_edge_ticks",
   "legacy_step_ticker_heuristic",
   "none",
@@ -792,6 +793,7 @@ export function parseMeasurementCoverage(
       if (movingSources !== null && supportedMovingMs !== null) {
         const hasGpsTicks = movingSources.includes("gps_accepted_edge_ticks");
         const hasStepSupport =
+          movingSources.includes("native_pedometer_gait") ||
           movingSources.includes("oak_estimated_positive_intervals") ||
           movingSources.includes("legacy_step_ticker_heuristic");
         if (

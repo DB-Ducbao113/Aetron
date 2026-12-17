@@ -18,7 +18,7 @@ const String kGpsFilterAlgoConfig = kReleaseMode
         defaultValue: 'ekf4State',
       );
 
-/// Enables research-based trajectory data preprocessing (Phase 1: Li et al., 2025 & Zheng, 2015).
+/// Enables activity-specific trajectory preprocessing.
 /// When enabled, incorporates modality-specific kinematic limits, sliding-window median filtering,
 /// Zheng (2009) stay point dwell detection, and blackout partitioning into live tracking and finalization.
 const bool kEnableTrajectoryPreprocessing =
@@ -36,14 +36,14 @@ const bool kEnableTrajectoryPreprocessingShadowMode =
       defaultValue: false,
     );
 
-/// Enables research-based GNSS error correction (Phase 2: Sukhenko et al., 2025; Groves, 2013).
+/// Enables innovation-based adaptive GNSS correction.
 /// When enabled, incorporates Normalized Innovation Squared (Mahalanobis) gating,
 /// adaptive measurement covariance inflation, and centripetal turn process noise scaling.
 const bool kEnableGnssCorrection =
     kReleaseMode ||
     bool.fromEnvironment('FLOWFIT_ENABLE_GNSS_CORRECTION', defaultValue: true);
 
-/// Enables shadow comparison logging for Phase 2 GNSS error correction diagnostics.
+/// Enables shadow comparison logging for GNSS error correction diagnostics.
 const bool kEnableGnssCorrectionShadowMode =
     !kReleaseMode &&
     bool.fromEnvironment('FLOWFIT_GNSS_CORRECTION_SHADOW', defaultValue: false);
@@ -67,7 +67,7 @@ const String kTrajectoryReconstructionMethod = kReleaseMode
         defaultValue: 'fritschCarlsonS2',
       );
 
-/// Enables shadow comparison logging for Phase 3 Trajectory Reconstruction diagnostics.
+/// Enables shadow comparison logging for Trajectory Reconstruction diagnostics.
 const bool kEnableTrajectoryReconstructionShadowMode =
     !kReleaseMode &&
     bool.fromEnvironment(
@@ -75,7 +75,7 @@ const bool kEnableTrajectoryReconstructionShadowMode =
       defaultValue: false,
     );
 
-/// Enables research-enhanced GPS Input Quality Gate (Phase 1 Enhancement).
+/// Enables robust GPS input weighting.
 /// When enabled, incorporates multi-tier quality evaluation (ACCEPT, DOWNWEIGHT,
 /// REJECT, SEGMENT_BREAK) using robust M-estimator weighting and adaptive covariance scaling.
 const bool kEnableGpsQualityGate =

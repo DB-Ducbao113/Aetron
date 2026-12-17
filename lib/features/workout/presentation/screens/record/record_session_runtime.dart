@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/domain/services/guided_run_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_finalizer.dart';
@@ -20,8 +21,10 @@ final class RecordSessionRuntime {
   MotionCoverageSnapshot? frozenCoverageSnapshot;
   ({double kg, WeightProvenance provenance})? frozenWeight;
   bool isStopping = false;
+  GuidedRunTimeline? guidedRun;
 
   void resetForStart() {
+    guidedRun = null;
     persistence = RecordingPersistence<WorkoutSessionFinalization>();
     stopRequestedAt = null;
     frozenStopState = null;

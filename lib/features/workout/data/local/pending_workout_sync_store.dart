@@ -168,6 +168,15 @@ class PendingWorkoutSyncStore {
     return rows.map(PendingWorkoutSyncOperation.fromMap).toList();
   }
 
+  Future<void> clearForUser(String userId) async {
+    final database = await _databaseHelper.database;
+    await database.delete(
+      'pending_workout_sync_operations',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
+  }
+
   Future<void> complete(String operationKey) async {
     final database = await _databaseHelper.database;
     await database.delete(

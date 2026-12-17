@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
-  group('Phase 2 (P02) GNSS Correction Runtime Integration Tests', () {
+  group('GNSS Correction Runtime Integration Tests', () {
     const startPoint = LatLng(10.776889, 106.700806);
 
     test(
@@ -48,7 +48,7 @@ void main() {
           gpsGapDurationSec: 0.0,
         );
 
-        // Baseline EKF without P02 moves towards the spike
+        // Baseline EKF without adaptive GNSS correction moves towards the spike
         expect(
           update2.smoothedPoint.latitude,
           greaterThan(startPoint.latitude),
@@ -59,15 +59,15 @@ void main() {
     test(
       'Feature Flag ON: GpsSmoothingService rejects severe multipath spike via Chi-square gating',
       () {
-        final p02Engine = AdaptiveGnssCorrectionEngine();
-        final p02Service = GpsSmoothingService(
+        final correctionEngine = AdaptiveGnssCorrectionEngine();
+        final correctionService = GpsSmoothingService(
           enableGnssCorrection: true,
           enableShadowMode: false,
-          gnssCorrectionEngine: p02Engine,
+          gnssCorrectionEngine: correctionEngine,
         );
 
         // Step 1: Initialize at startPoint
-        final u1 = p02Service.smoothAcceptedPoint(
+        final u1 = correctionService.smoothAcceptedPoint(
           activityType: 'running',
           acceptedPoint: startPoint,
           previousAcceptedPoint: null,
@@ -82,7 +82,7 @@ void main() {
 
         // Step 2: Athlete moves nominally North by 4m (at 4 m/s)
         const step2Point = LatLng(10.776925, 106.700806);
-        final u2 = p02Service.smoothAcceptedPoint(
+        final u2 = correctionService.smoothAcceptedPoint(
           activityType: 'running',
           acceptedPoint: step2Point,
           previousAcceptedPoint: startPoint,
@@ -97,7 +97,7 @@ void main() {
 
         // Step 3: Severe deceptive multipath spike (40m lateral jump)
         const spikePoint = LatLng(10.777285, 106.700806);
-        final u3 = p02Service.smoothAcceptedPoint(
+        final u3 = correctionService.smoothAcceptedPoint(
           activityType: 'running',
           acceptedPoint: spikePoint,
           previousAcceptedPoint: step2Point,
@@ -230,7 +230,7 @@ void main() {
     );
 
     test(
-      '2x2 Permutation Matrix (P01 ON/OFF x P02 ON/OFF) operates with complete state isolation',
+      '2x2 Permutation Matrix (trajectory admission ON/OFF x adaptive GNSS correction ON/OFF) operates with complete state isolation',
       () {
         // Test points: 3 nominal points moving North at 5 m/s, followed by a 25m East deceptive multipath spike
         const baseLat = 10.776889;
@@ -271,7 +271,7 @@ void main() {
           ),
         ];
 
-        // Permutation 1: P01 OFF, P02 OFF (Legacy Raw -> Baseline EKF)
+        // Permutation 1: trajectory admission OFF, adaptive GNSS correction OFF (Legacy Raw -> Baseline EKF)
         final ekfP1 = ExtendedKalmanFilter(
           enableGnssCorrection: false,
           enableShadowMode: false,
@@ -292,7 +292,7 @@ void main() {
         // Baseline EKF absorbs the multipath spike laterally
         expect(p1Smoothed!.longitude, greaterThan(baseLng + 0.00005));
 
-        // Permutation 2: P01 ON, P02 OFF (Streaming Preprocessed -> Baseline EKF)
+        // Permutation 2: trajectory admission ON, adaptive GNSS correction OFF (Streaming Preprocessed -> Baseline EKF)
         final preprocessorP2 = StreamingTrajectoryPreprocessor(
           limits: KinematicLimits.forActivity('cycling'),
         );
@@ -318,7 +318,7 @@ void main() {
         }
         expect(p2Smoothed, isNotNull);
 
-        // Permutation 3: P01 OFF, P02 ON (Raw Fixes -> EKF with P02 Adaptive Correction)
+        // Permutation 3: trajectory admission OFF, adaptive GNSS correction ON (Raw Fixes -> EKF with adaptive GNSS correction)
         final ekfP3 = ExtendedKalmanFilter(
           enableGnssCorrection: true,
           gnssCorrectionEngine: AdaptiveGnssCorrectionEngine(),
@@ -341,12 +341,12 @@ void main() {
             p3Rejected = true;
           }
         }
-        // P02 successfully rejects the deceptive multipath pulse at fix 3 even without P01!
+        // adaptive GNSS correction successfully rejects the deceptive multipath pulse at fix 3 even without trajectory admission!
         expect(p3Rejected, isTrue);
         // Smoothed longitude is preserved along meridian (~0.0 lateral distortion)
         expect((p3Smoothed!.longitude - baseLng).abs(), lessThan(0.00003));
 
-        // Permutation 4: P01 ON, P02 ON (Preprocessed -> EKF with P02 Adaptive Correction)
+        // Permutation 4: trajectory admission ON, adaptive GNSS correction ON (Preprocessed -> EKF with adaptive GNSS correction)
         final preprocessorP4 = StreamingTrajectoryPreprocessor(
           limits: KinematicLimits.forActivity('cycling'),
         );
@@ -376,7 +376,7 @@ void main() {
           }
         }
         expect(p4Smoothed, isNotNull);
-        // P01 preprocessor filtered the spike before EKF, so P02 inside EKF received only clean candidate fixes
+        // Preprocessing removes the spike before correction.
         expect(p4Rejected, isFalse);
         // Full stack preserves accuracy and demonstrates complete modularity
         expect((p4Smoothed!.longitude - baseLng).abs(), lessThan(0.00005));

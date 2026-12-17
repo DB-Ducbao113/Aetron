@@ -18,6 +18,7 @@ class KineticLiveMetricsHud extends StatelessWidget {
     required this.speedKmh,
     required this.avgSpeedKmh,
     required this.calories,
+    this.caloriesLessThanOne = false,
     required this.stepCount,
     this.cadenceSpm = 0,
     required this.activityType,
@@ -33,6 +34,7 @@ class KineticLiveMetricsHud extends StatelessWidget {
   final double speedKmh;
   final double avgSpeedKmh;
   final int? calories;
+  final bool caloriesLessThanOne;
   final int stepCount;
   final int cadenceSpm;
   final String activityType;
@@ -249,7 +251,10 @@ class KineticLiveMetricsHud extends StatelessWidget {
                   KineticLiveMetricTile(
                     label: isVi ? 'Calo' : 'Calories',
                     icon: BladeIconName.flame,
-                    value: safeCalories?.toString() ?? '—',
+                    value: formatLiveCalories(
+                      safeCalories,
+                      lessThanOne: caloriesLessThanOne,
+                    ),
                     unit: safeCalories == null ? '' : 'kcal',
                     isLarge: isLargeMetricsMode,
                   ),

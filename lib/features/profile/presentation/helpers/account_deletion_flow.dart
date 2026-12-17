@@ -86,9 +86,7 @@ Future<void> executeAccountDeletionWithDialog({
         SnackBar(
           backgroundColor: colors.error,
           content: Text(
-            isVi
-                ? 'Lỗi khi xóa tài khoản: $e'
-                : 'Error deleting account: $e',
+            isVi ? 'Lỗi khi xóa tài khoản: $e' : 'Error deleting account: $e',
             style: KineticTypography.bodySmall.copyWith(
               color: colors.onPrimary,
             ),

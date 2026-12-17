@@ -28,12 +28,12 @@ const TEST_GRAPH: RoadGraph = {
   ],
 };
 
-Deno.test("SDD-07 MAD estimators match Newson & Krumm (2009) Section 4", () => {
+Deno.test("MAD estimators match Newson & Krumm (2009) Section 4", () => {
   assertAlmostEquals(estimateSigmaZ([1.0, 2.0, 3.0, 4.0, 5.0]), 1.4826 * 3.0, 1e-9);
   assertAlmostEquals(estimateBeta([2.0, 4.0, 6.0]), 4.0 / Math.LN2, 1e-9);
 });
 
-Deno.test("SDD-07 Viterbi stays on main_st despite single noisy outlier closer to side_st", () => {
+Deno.test("Viterbi stays on main_st despite single noisy outlier closer to side_st", () => {
   // User walks north along main_st (lng=0), but epoch 2 has a 20m eastward GPS jump
   // closer to side_st (10m from side_st vs 20m from main_st). Because switching to
   // side_st requires backtracking ~100m via south_link, transition penalty keeps Viterbi on main_st!
@@ -63,7 +63,7 @@ Deno.test("SDD-07 Viterbi stays on main_st despite single noisy outlier closer t
   ]);
 });
 
-Deno.test("SDD-07 Temporal gap > maxGapSec splits segments without bridging", () => {
+Deno.test("Temporal gap > maxGapSec splits segments without bridging", () => {
   const obs: TimedGpsObs[] = [
     { lat: 0.1 * LAT_100M, lng: 0.0, timestampSec: 0 },
     { lat: 0.2 * LAT_100M, lng: 0.0, timestampSec: 5 },

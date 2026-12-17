@@ -31,8 +31,8 @@ class AppLanguageNotifier extends StateNotifier<AppLanguage> {
 
 final appLanguageProvider =
     StateNotifierProvider<AppLanguageNotifier, AppLanguage>((ref) {
-  return AppLanguageNotifier();
-});
+      return AppLanguageNotifier();
+    });
 
 class AppTranslations {
   static const Map<String, Map<AppLanguage, String>> _keys = {
@@ -45,15 +45,21 @@ class AppTranslations {
 
     // Greetings & Subtitles
     'daily_telemetry': {
-      AppLanguage.vi: 'Dữ liệu tập hàng ngày',
-      AppLanguage.en: 'Daily telemetry',
+      AppLanguage.vi: 'Hoạt động hôm nay',
+      AppLanguage.en: 'Today’s activity',
     },
-    'good_morning': {AppLanguage.vi: 'Chào buổi sáng', AppLanguage.en: 'Good morning'},
+    'good_morning': {
+      AppLanguage.vi: 'Chào buổi sáng',
+      AppLanguage.en: 'Good morning',
+    },
     'good_afternoon': {
       AppLanguage.vi: 'Chào buổi chiều',
       AppLanguage.en: 'Good afternoon',
     },
-    'good_evening': {AppLanguage.vi: 'Chào buổi tối', AppLanguage.en: 'Good evening'},
+    'good_evening': {
+      AppLanguage.vi: 'Chào buổi tối',
+      AppLanguage.en: 'Good evening',
+    },
 
     // Empty States & Standby Labels
     'ready': {AppLanguage.vi: 'Sẵn sàng', AppLanguage.en: 'Ready'},
@@ -62,14 +68,13 @@ class AppTranslations {
       AppLanguage.en: 'First session',
     },
     'dashboard_ready_title': {
-      AppLanguage.vi: 'Bảng dữ liệu đã sẵn sàng',
+      AppLanguage.vi: 'Sẵn sàng cho buổi tập đầu tiên',
       AppLanguage.en: 'Your dashboard is ready',
     },
     'dashboard_ready_sub': {
-      AppLanguage.vi:
-          'Hãy ghi lại một buổi tập để kích hoạt bản đồ lộ trình, phân tích hàng tuần và chuỗi tập luyện.',
+      AppLanguage.vi: 'Ghi lại buổi tập đầu tiên để theo dõi tiến bộ.',
       AppLanguage.en:
-          'Record a workout to activate route telemetry, weekly insights, and your streak signal.',
+          'Record your first workout to start tracking your progress.',
     },
     'sessions': {AppLanguage.vi: 'Buổi tập', AppLanguage.en: 'Sessions'},
     'minutes': {AppLanguage.vi: 'Phút', AppLanguage.en: 'Minutes'},
@@ -106,14 +111,13 @@ class AppTranslations {
       AppLanguage.en: 'Analysis standby',
     },
     'no_telemetry_yet': {
-      AppLanguage.vi: 'Chưa có dữ liệu thống kê',
-      AppLanguage.en: 'No telemetry yet',
+      AppLanguage.vi: 'Chưa có chỉ số tập luyện',
+      AppLanguage.en: 'No workout stats yet',
     },
     'no_telemetry_sub': {
-      AppLanguage.vi:
-          'Hoàn thành buổi tập đầu tiên để mở khóa phân tích tốc độ, khoảng cách, xu hướng và kỷ lục.',
+      AppLanguage.vi: 'Hoàn thành buổi tập đầu tiên để xem chỉ số và xu hướng.',
       AppLanguage.en:
-          'Complete your first workout to unlock pace, distance, trends, and records.',
+          'Complete your first workout to see your stats and trends.',
     },
     'all': {AppLanguage.vi: 'Tất cả', AppLanguage.en: 'All'},
     'overview': {AppLanguage.vi: 'Tổng quan', AppLanguage.en: 'Overview'},
@@ -156,12 +160,18 @@ class AppTranslations {
       AppLanguage.en: 'Account & preferences',
     },
     'security': {AppLanguage.vi: 'Bảo mật', AppLanguage.en: 'Security'},
-    'achievements': {AppLanguage.vi: 'Thành tựu', AppLanguage.en: 'Achievements'},
+    'achievements': {
+      AppLanguage.vi: 'Thành tựu',
+      AppLanguage.en: 'Achievements',
+    },
     'choose_from_gallery': {
       AppLanguage.vi: 'Chọn từ thư viện ảnh',
       AppLanguage.en: 'Choose from gallery',
     },
-    'take_a_photo': {AppLanguage.vi: 'Chụp ảnh mới', AppLanguage.en: 'Take a photo'},
+    'take_a_photo': {
+      AppLanguage.vi: 'Chụp ảnh mới',
+      AppLanguage.en: 'Take a photo',
+    },
     'remove_current_photo': {
       AppLanguage.vi: 'Xóa ảnh hiện tại',
       AppLanguage.en: 'Remove current photo',
@@ -201,7 +211,10 @@ class AppTranslations {
     'restricted': {AppLanguage.vi: 'Bị hạn chế', AppLanguage.en: 'Restricted'},
     'blocked': {AppLanguage.vi: 'Bị chặn', AppLanguage.en: 'Blocked'},
     'denied': {AppLanguage.vi: 'Từ chối', AppLanguage.en: 'Denied'},
-    'full_access': {AppLanguage.vi: 'Quyền đầy đủ', AppLanguage.en: 'Full Access'},
+    'full_access': {
+      AppLanguage.vi: 'Quyền đầy đủ',
+      AppLanguage.en: 'Full Access',
+    },
     'checking_access': {
       AppLanguage.vi: 'Đang kiểm tra quyền...',
       AppLanguage.en: 'Checking access...',
@@ -255,10 +268,8 @@ class AppTranslations {
       AppLanguage.en: 'Log out of Aetron',
     },
     'logout_sub': {
-      AppLanguage.vi:
-          'Bạn có chắc chắn muốn đăng xuất? Tất cả dữ liệu tập luyện của bạn đã được đồng bộ an toàn.',
-      AppLanguage.en:
-          'Are you sure you want to log out? All your workout telemetry has been safely synced.',
+      AppLanguage.vi: 'Bạn có chắc chắn muốn đăng xuất?',
+      AppLanguage.en: 'Are you sure you want to log out?',
     },
 
     // Auth & Onboarding
@@ -267,10 +278,13 @@ class AppTranslations {
       AppLanguage.en: 'Welcome to Aetron',
     },
     'welcome_subtitle': {
-      AppLanguage.vi: 'Theo dõi tập luyện thông minh & phân tích hiệu suất',
-      AppLanguage.en: 'Smart workout tracking & performance telemetry',
+      AppLanguage.vi: 'Ghi lại buổi tập, theo dõi tiến bộ',
+      AppLanguage.en: 'Track your workouts and progress',
     },
-    'get_started': {AppLanguage.vi: 'Bắt đầu ngay', AppLanguage.en: 'Get started'},
+    'get_started': {
+      AppLanguage.vi: 'Bắt đầu ngay',
+      AppLanguage.en: 'Get started',
+    },
     'login': {AppLanguage.vi: 'Đăng nhập', AppLanguage.en: 'Sign in'},
     'register': {AppLanguage.vi: 'Đăng ký', AppLanguage.en: 'Sign up'},
     'email': {AppLanguage.vi: 'Email', AppLanguage.en: 'Email'},
@@ -337,8 +351,8 @@ class AppTranslations {
       AppLanguage.en: 'Sign in to pick up where you left off.',
     },
     'register_subtitle': {
-      AppLanguage.vi: 'Tham gia Aetron để bắt đầu theo dõi tập luyện ngay.',
-      AppLanguage.en: 'Join Aetron to track your fitness telemetry.',
+      AppLanguage.vi: 'Theo dõi tập luyện cùng Aetron.',
+      AppLanguage.en: 'Track your fitness with Aetron.',
     },
     'reset_password': {
       AppLanguage.vi: 'Khôi phục mật khẩu',
@@ -347,26 +361,77 @@ class AppTranslations {
 
     // Home Dashboard
     'home_title': {AppLanguage.vi: 'Trang chủ', AppLanguage.en: 'Home'},
-    'running_series': {AppLanguage.vi: 'Chuỗi bài tập runner', AppLanguage.en: 'Running series'},
-    'aetron_streak': {AppLanguage.vi: 'Chuỗi tập Aetron', AppLanguage.en: 'Aetron streak'},
-    'days_streak': {AppLanguage.vi: 'Ngày chuỗi tập', AppLanguage.en: 'Days streak'},
-    'streak_active': {AppLanguage.vi: 'Chuỗi tập đang hoạt động', AppLanguage.en: 'Streak active'},
-    'start_your_streak': {AppLanguage.vi: 'Bắt đầu chuỗi tập ngay', AppLanguage.en: 'Start your streak'},
-    'milestone_unlocked': {AppLanguage.vi: 'Đã mở khóa cột mốc', AppLanguage.en: 'Milestone unlocked'},
+    'running_series': {
+      AppLanguage.vi: 'Chuỗi bài tập runner',
+      AppLanguage.en: 'Running series',
+    },
+    'aetron_streak': {
+      AppLanguage.vi: 'Chuỗi tập Aetron',
+      AppLanguage.en: 'Aetron streak',
+    },
+    'days_streak': {
+      AppLanguage.vi: 'Ngày chuỗi tập',
+      AppLanguage.en: 'Days streak',
+    },
+    'streak_active': {
+      AppLanguage.vi: 'Chuỗi tập đang hoạt động',
+      AppLanguage.en: 'Streak active',
+    },
+    'start_your_streak': {
+      AppLanguage.vi: 'Bắt đầu chuỗi tập ngay',
+      AppLanguage.en: 'Start your streak',
+    },
+    'milestone_unlocked': {
+      AppLanguage.vi: 'Đã mở khóa cột mốc',
+      AppLanguage.en: 'Milestone unlocked',
+    },
     'days_left': {AppLanguage.vi: 'Ngày nữa', AppLanguage.en: 'Days left'},
     'this_week': {AppLanguage.vi: 'Tuần này', AppLanguage.en: 'This week'},
-    'continue_workout': {AppLanguage.vi: 'Tiếp tục tập luyện →', AppLanguage.en: 'Continue workout →'},
-    'runner_programs': {AppLanguage.vi: 'Giáo án chạy bộ', AppLanguage.en: 'Running plans'},
-    'coaching_guide': {AppLanguage.vi: 'Hướng dẫn cách chạy', AppLanguage.en: 'Running & coaching guide'},
-    'start_program': {AppLanguage.vi: 'Bắt đầu chạy ngay →', AppLanguage.en: 'Start program now →'},
-    'how_to_execute': {AppLanguage.vi: 'Phương pháp thực hiện bài chạy', AppLanguage.en: 'How to execute this workout'},
-    'beginner_runner': {AppLanguage.vi: 'Người mới bắt đầu', AppLanguage.en: 'Beginner runner'},
-    'couch_to_5k': {AppLanguage.vi: 'Hành trình 5K cho người mới', AppLanguage.en: 'Couch to 5K program'},
-    'pace_builder_10k': {AppLanguage.vi: 'Xây dựng tốc độ 10K', AppLanguage.en: '10K pace builder'},
-    'easy_base_run': {AppLanguage.vi: 'Chạy thả lỏng & phục hồi', AppLanguage.en: 'Easy recovery base run'},
-    'speed_intervals': {AppLanguage.vi: 'Luyện tốc độ 5K Interval', AppLanguage.en: '5K speed intervals'},
+    'continue_workout': {
+      AppLanguage.vi: 'Tiếp tục tập luyện →',
+      AppLanguage.en: 'Continue workout →',
+    },
+    'runner_programs': {
+      AppLanguage.vi: 'Giáo án chạy bộ',
+      AppLanguage.en: 'Running plans',
+    },
+    'coaching_guide': {
+      AppLanguage.vi: 'Hướng dẫn cách chạy',
+      AppLanguage.en: 'Running & coaching guide',
+    },
+    'start_program': {
+      AppLanguage.vi: 'Bắt đầu chạy ngay →',
+      AppLanguage.en: 'Start program now →',
+    },
+    'how_to_execute': {
+      AppLanguage.vi: 'Phương pháp thực hiện bài chạy',
+      AppLanguage.en: 'How to execute this workout',
+    },
+    'beginner_runner': {
+      AppLanguage.vi: 'Người mới bắt đầu',
+      AppLanguage.en: 'Beginner runner',
+    },
+    'couch_to_5k': {
+      AppLanguage.vi: 'Hành trình 5K cho người mới',
+      AppLanguage.en: 'Couch to 5K program',
+    },
+    'pace_builder_10k': {
+      AppLanguage.vi: 'Xây dựng tốc độ 10K',
+      AppLanguage.en: '10K pace builder',
+    },
+    'easy_base_run': {
+      AppLanguage.vi: 'Chạy thả lỏng & phục hồi',
+      AppLanguage.en: 'Easy recovery base run',
+    },
+    'speed_intervals': {
+      AppLanguage.vi: 'Luyện tốc độ 5K Interval',
+      AppLanguage.en: '5K speed intervals',
+    },
     'spotlight': {AppLanguage.vi: 'Nổi bật', AppLanguage.en: 'Spotlight'},
-    'workout_modes': {AppLanguage.vi: 'Chế độ tập', AppLanguage.en: 'Workout modes'},
+    'workout_modes': {
+      AppLanguage.vi: 'Chế độ tập',
+      AppLanguage.en: 'Workout modes',
+    },
     'gym': {AppLanguage.vi: 'Gym', AppLanguage.en: 'Gym'},
     'cardio': {AppLanguage.vi: 'Cardio', AppLanguage.en: 'Cardio'},
     'yoga': {AppLanguage.vi: 'Yoga', AppLanguage.en: 'Yoga'},
@@ -374,43 +439,157 @@ class AppTranslations {
       AppLanguage.vi: 'Cùng đạt mục tiêu hôm nay nhé',
       AppLanguage.en: "Let's achieve your goals today",
     },
-    'set_goal_title': {AppLanguage.vi: 'Mục tiêu tập luyện', AppLanguage.en: 'Fitness target'},
-    'select_workout': {AppLanguage.vi: 'Chọn bài tập', AppLanguage.en: 'Select workout'},
-    'location_context': {AppLanguage.vi: 'Vị trí GPS hiện tại', AppLanguage.en: 'Location context'},
-    'start_activity': {AppLanguage.vi: 'Bắt đầu chạy ngay →', AppLanguage.en: 'Start workout now →'},
-    'what_achievement': {AppLanguage.vi: 'Bạn muốn đạt được mục tiêu nào?', AppLanguage.en: 'What do you want to achieve?'},
-    'your_target': {AppLanguage.vi: 'Mục tiêu của bạn', AppLanguage.en: 'Your target'},
-    'goal_period': {AppLanguage.vi: 'Thời gian mục tiêu', AppLanguage.en: 'Goal period'},
-    'your_goal_summary': {AppLanguage.vi: 'Tổng quan mục tiêu', AppLanguage.en: 'Your goal summary'},
-    'save_goal': {AppLanguage.vi: 'Lưu mục tiêu →', AppLanguage.en: 'Save goal →'},
-    'update_goal': {AppLanguage.vi: 'Cập nhật mục tiêu →', AppLanguage.en: 'Update goal →'},
-    'analytics_title': {AppLanguage.vi: 'Thống kê hiệu suất', AppLanguage.en: 'Performance analytics'},
-    'units_subtitle': {AppLanguage.vi: 'Sử dụng hệ mét (KM, KG) hoặc hệ Anh (MI, LB)', AppLanguage.en: 'Use Metric (KM, KG) or Imperial (MI, LB)'},
-    'biometric_stats': {AppLanguage.vi: 'Chỉ số sinh trắc', AppLanguage.en: 'Biometric stats'},
-    'select_activity_mode': {AppLanguage.vi: 'Chọn chế độ tập luyện', AppLanguage.en: 'Select your activity'},
-    'running_desc': {AppLanguage.vi: 'Theo dõi tốc độ, thời gian & khoảng cách chạy bộ', AppLanguage.en: 'Track speed, duration & running distance'},
-    'cycling_desc': {AppLanguage.vi: 'Đo lường vận tốc & hành trình đạp xe', AppLanguage.en: 'Measure outdoor velocity & cycling routes'},
-    'walking_desc': {AppLanguage.vi: 'Đếm bước chân & đi bộ hàng ngày', AppLanguage.en: 'Pedometer & daily active step tracking'},
-    'gps_required': {AppLanguage.vi: 'Yêu cầu GPS', AppLanguage.en: 'GPS required'},
-    'gps_optional': {AppLanguage.vi: 'GPS tùy chọn', AppLanguage.en: 'GPS optional'},
-    'start_mode': {AppLanguage.vi: 'Bắt đầu chế độ →', AppLanguage.en: 'Start mode →'},
-    'gps_ready_status': {AppLanguage.vi: 'GPS đã sẵn sàng', AppLanguage.en: 'GPS ready'},
-    'gps_disabled_status': {AppLanguage.vi: 'Vị trí / GPS chưa được bật', AppLanguage.en: 'Location / GPS is disabled'},
-    'enable_gps_action': {AppLanguage.vi: 'Bật GPS / Cấp quyền vị trí', AppLanguage.en: 'Enable GPS / Grant location'},
-    'security_upgrade_title': {AppLanguage.vi: 'Nâng cấp mật khẩu bảo mật', AppLanguage.en: 'Security password upgrade'},
-    'security_upgrade_desc': {AppLanguage.vi: 'Theo chính sách bảo mật mới, tài khoản cần cập nhật mật khẩu có chữ hoa, chữ thường, số & ký tự đặc biệt.', AppLanguage.en: 'According to new security policy, please update your password to include uppercase, lowercase, number & special char.'},
-    'update_password_action': {AppLanguage.vi: 'Cập nhật mật khẩu ngay →', AppLanguage.en: 'Update password now →'},
-    'new_password': {AppLanguage.vi: 'Mật khẩu mới', AppLanguage.en: 'New password'},
-    'password_updated_success': {AppLanguage.vi: 'Mật khẩu đã được nâng cấp bảo mật thành công!', AppLanguage.en: 'Password updated with strong security successfully!'},
-    'your_performance': {AppLanguage.vi: 'Phân tích kết quả tập luyện', AppLanguage.en: 'Your performance analytics'},
-    'personal_bests': {AppLanguage.vi: 'Kỷ lục cá nhân', AppLanguage.en: 'Personal bests'},
-    'goal_progress': {AppLanguage.vi: 'Tiến độ mục tiêu', AppLanguage.en: 'Goal progress'},
-    'workout_history': {AppLanguage.vi: 'Lịch sử tập luyện', AppLanguage.en: 'Workout history'},
-    'this_period': {AppLanguage.vi: 'Giai đoạn này', AppLanguage.en: 'This period'},
-    'no_workouts_yet': {AppLanguage.vi: 'Chưa có buổi tập nào', AppLanguage.en: 'No workouts recorded yet'},
-    'empty_history_desc': {AppLanguage.vi: 'Hoàn thành buổi tập đầu tiên để theo dõi lịch sử tại đây.', AppLanguage.en: 'Complete your first workout to track your history here.'},
-    'quick_start': {AppLanguage.vi: 'Tập luyện ngay', AppLanguage.en: 'Quick start'},
-    'ai_insights': {AppLanguage.vi: 'Gợi ý từ AI', AppLanguage.en: 'AI insights'},
+    'set_goal_title': {
+      AppLanguage.vi: 'Mục tiêu tập luyện',
+      AppLanguage.en: 'Fitness target',
+    },
+    'select_workout': {
+      AppLanguage.vi: 'Chọn bài tập',
+      AppLanguage.en: 'Select workout',
+    },
+    'location_context': {
+      AppLanguage.vi: 'Vị trí GPS hiện tại',
+      AppLanguage.en: 'Location context',
+    },
+    'start_activity': {
+      AppLanguage.vi: 'Bắt đầu chạy ngay →',
+      AppLanguage.en: 'Start workout now →',
+    },
+    'what_achievement': {
+      AppLanguage.vi: 'Bạn muốn đạt được mục tiêu nào?',
+      AppLanguage.en: 'What do you want to achieve?',
+    },
+    'your_target': {
+      AppLanguage.vi: 'Mục tiêu của bạn',
+      AppLanguage.en: 'Your target',
+    },
+    'goal_period': {
+      AppLanguage.vi: 'Thời gian mục tiêu',
+      AppLanguage.en: 'Goal period',
+    },
+    'your_goal_summary': {
+      AppLanguage.vi: 'Tổng quan mục tiêu',
+      AppLanguage.en: 'Your goal summary',
+    },
+    'save_goal': {
+      AppLanguage.vi: 'Lưu mục tiêu →',
+      AppLanguage.en: 'Save goal →',
+    },
+    'update_goal': {
+      AppLanguage.vi: 'Cập nhật mục tiêu →',
+      AppLanguage.en: 'Update goal →',
+    },
+    'analytics_title': {
+      AppLanguage.vi: 'Thống kê hiệu suất',
+      AppLanguage.en: 'Performance analytics',
+    },
+    'units_subtitle': {
+      AppLanguage.vi: 'Sử dụng hệ mét (KM, KG) hoặc hệ Anh (MI, LB)',
+      AppLanguage.en: 'Use Metric (KM, KG) or Imperial (MI, LB)',
+    },
+    'biometric_stats': {
+      AppLanguage.vi: 'Chỉ số sinh trắc',
+      AppLanguage.en: 'Biometric stats',
+    },
+    'select_activity_mode': {
+      AppLanguage.vi: 'Chọn chế độ tập luyện',
+      AppLanguage.en: 'Select your activity',
+    },
+    'running_desc': {
+      AppLanguage.vi: 'Theo dõi tốc độ, thời gian & khoảng cách chạy bộ',
+      AppLanguage.en: 'Track speed, duration & running distance',
+    },
+    'cycling_desc': {
+      AppLanguage.vi: 'Đo lường vận tốc & hành trình đạp xe',
+      AppLanguage.en: 'Measure outdoor velocity & cycling routes',
+    },
+    'walking_desc': {
+      AppLanguage.vi: 'Đếm bước chân & đi bộ hàng ngày',
+      AppLanguage.en: 'Pedometer & daily active step tracking',
+    },
+    'gps_required': {
+      AppLanguage.vi: 'Yêu cầu GPS',
+      AppLanguage.en: 'GPS required',
+    },
+    'gps_optional': {
+      AppLanguage.vi: 'GPS tùy chọn',
+      AppLanguage.en: 'GPS optional',
+    },
+    'start_mode': {
+      AppLanguage.vi: 'Bắt đầu chế độ →',
+      AppLanguage.en: 'Start mode →',
+    },
+    'gps_ready_status': {
+      AppLanguage.vi: 'GPS đã sẵn sàng',
+      AppLanguage.en: 'GPS ready',
+    },
+    'gps_disabled_status': {
+      AppLanguage.vi: 'Vị trí / GPS chưa được bật',
+      AppLanguage.en: 'Location / GPS is disabled',
+    },
+    'enable_gps_action': {
+      AppLanguage.vi: 'Bật GPS / Cấp quyền vị trí',
+      AppLanguage.en: 'Enable GPS / Grant location',
+    },
+    'security_upgrade_title': {
+      AppLanguage.vi: 'Nâng cấp mật khẩu bảo mật',
+      AppLanguage.en: 'Security password upgrade',
+    },
+    'security_upgrade_desc': {
+      AppLanguage.vi:
+          'Theo chính sách bảo mật mới, tài khoản cần cập nhật mật khẩu có chữ hoa, chữ thường, số & ký tự đặc biệt.',
+      AppLanguage.en:
+          'According to new security policy, please update your password to include uppercase, lowercase, number & special char.',
+    },
+    'update_password_action': {
+      AppLanguage.vi: 'Cập nhật mật khẩu ngay →',
+      AppLanguage.en: 'Update password now →',
+    },
+    'new_password': {
+      AppLanguage.vi: 'Mật khẩu mới',
+      AppLanguage.en: 'New password',
+    },
+    'password_updated_success': {
+      AppLanguage.vi: 'Mật khẩu đã được nâng cấp bảo mật thành công!',
+      AppLanguage.en: 'Password updated with strong security successfully!',
+    },
+    'your_performance': {
+      AppLanguage.vi: 'Phân tích kết quả tập luyện',
+      AppLanguage.en: 'Your performance analytics',
+    },
+    'personal_bests': {
+      AppLanguage.vi: 'Kỷ lục cá nhân',
+      AppLanguage.en: 'Personal bests',
+    },
+    'goal_progress': {
+      AppLanguage.vi: 'Tiến độ mục tiêu',
+      AppLanguage.en: 'Goal progress',
+    },
+    'workout_history': {
+      AppLanguage.vi: 'Lịch sử tập luyện',
+      AppLanguage.en: 'Workout history',
+    },
+    'this_period': {
+      AppLanguage.vi: 'Giai đoạn này',
+      AppLanguage.en: 'This period',
+    },
+    'no_workouts_yet': {
+      AppLanguage.vi: 'Chưa có buổi tập nào',
+      AppLanguage.en: 'No workouts recorded yet',
+    },
+    'empty_history_desc': {
+      AppLanguage.vi:
+          'Hoàn thành buổi tập đầu tiên để theo dõi lịch sử tại đây.',
+      AppLanguage.en: 'Complete your first workout to track your history here.',
+    },
+    'quick_start': {
+      AppLanguage.vi: 'Tập luyện ngay',
+      AppLanguage.en: 'Quick start',
+    },
+    'ai_insights': {
+      AppLanguage.vi: 'Gợi ý từ AI',
+      AppLanguage.en: 'AI insights',
+    },
     'recent_activities': {
       AppLanguage.vi: 'Hoạt động gần đây',
       AppLanguage.en: 'Recent activities',
@@ -420,9 +599,18 @@ class AppTranslations {
     'duration': {AppLanguage.vi: 'Thời gian', AppLanguage.en: 'Duration'},
     'calories': {AppLanguage.vi: 'Calo', AppLanguage.en: 'Calories'},
     'pace': {AppLanguage.vi: 'Nhịp độ', AppLanguage.en: 'Pace'},
-    'avg_pace': {AppLanguage.vi: 'Nhịp độ trung bình', AppLanguage.en: 'Avg pace'},
-    'avg_pace_short': {AppLanguage.vi: 'Nhịp độ TB', AppLanguage.en: 'Avg pace'},
-    'avg_pace_upper': {AppLanguage.vi: 'Nhịp độ trung bình', AppLanguage.en: 'Avg pace'},
+    'avg_pace': {
+      AppLanguage.vi: 'Nhịp độ trung bình',
+      AppLanguage.en: 'Avg pace',
+    },
+    'avg_pace_short': {
+      AppLanguage.vi: 'Nhịp độ TB',
+      AppLanguage.en: 'Avg pace',
+    },
+    'avg_pace_upper': {
+      AppLanguage.vi: 'Nhịp độ trung bình',
+      AppLanguage.en: 'Avg pace',
+    },
     'weekly_summary': {
       AppLanguage.vi: 'Tóm tắt tuần',
       AppLanguage.en: 'Weekly summary',
@@ -478,7 +666,10 @@ class AppTranslations {
     },
 
     // History & Calendar
-    'calendar': {AppLanguage.vi: 'Lịch tập luyện', AppLanguage.en: 'Workout calendar'},
+    'calendar': {
+      AppLanguage.vi: 'Lịch tập luyện',
+      AppLanguage.en: 'Workout calendar',
+    },
     'no_activities': {
       AppLanguage.vi: 'Chưa có hoạt động nào trong ngày này',
       AppLanguage.en: 'No activities recorded for this day',
@@ -497,7 +688,10 @@ class AppTranslations {
     'week': {AppLanguage.vi: 'Tuần', AppLanguage.en: 'Week'},
     'month': {AppLanguage.vi: 'Tháng', AppLanguage.en: 'Month'},
     'year': {AppLanguage.vi: 'Năm', AppLanguage.en: 'Year'},
-    'vo2_max': {AppLanguage.vi: 'Chỉ số VO2 Max', AppLanguage.en: 'VO2 Max indicator'},
+    'vo2_max': {
+      AppLanguage.vi: 'Chỉ số VO2 Max',
+      AppLanguage.en: 'VO2 Max indicator',
+    },
     'pace_distribution': {
       AppLanguage.vi: 'Phân bố nhịp độ',
       AppLanguage.en: 'Pace distribution',
@@ -571,12 +765,27 @@ class AppTranslations {
     },
     'gps_off': {AppLanguage.vi: 'Tắt GPS', AppLanguage.en: 'GPS off'},
     'gps_on': {AppLanguage.vi: 'Bật GPS', AppLanguage.en: 'GPS on'},
-    'gps_status': {AppLanguage.vi: 'Trạng thái GPS', AppLanguage.en: 'GPS status'},
-    'route_locked': {AppLanguage.vi: 'Đã khóa lộ trình', AppLanguage.en: 'Route locked'},
-    'route_pending': {AppLanguage.vi: 'Đang tìm lộ trình', AppLanguage.en: 'Route pending'},
-    'gps_settings': {AppLanguage.vi: 'Cài đặt GPS', AppLanguage.en: 'GPS settings'},
+    'gps_status': {
+      AppLanguage.vi: 'Trạng thái GPS',
+      AppLanguage.en: 'GPS status',
+    },
+    'route_locked': {
+      AppLanguage.vi: 'Đã khóa lộ trình',
+      AppLanguage.en: 'Route locked',
+    },
+    'route_pending': {
+      AppLanguage.vi: 'Đang tìm lộ trình',
+      AppLanguage.en: 'Route pending',
+    },
+    'gps_settings': {
+      AppLanguage.vi: 'Cài đặt GPS',
+      AppLanguage.en: 'GPS settings',
+    },
     'locating': {AppLanguage.vi: 'Đang định vị', AppLanguage.en: 'Locating'},
-    'live_map': {AppLanguage.vi: 'Bản đồ trực tiếp', AppLanguage.en: 'Live map'},
+    'live_map': {
+      AppLanguage.vi: 'Bản đồ trực tiếp',
+      AppLanguage.en: 'Live map',
+    },
     'checking': {AppLanguage.vi: 'Đang kiểm tra', AppLanguage.en: 'Checking'},
     'location_blocked': {
       AppLanguage.vi: 'Bị chặn vị trí',
@@ -642,10 +851,7 @@ class AppTranslations {
       AppLanguage.vi: 'Thời gian tập',
       AppLanguage.en: 'Session time',
     },
-    'saving': {
-      AppLanguage.vi: 'Đang lưu...',
-      AppLanguage.en: 'Saving...',
-    },
+    'saving': {AppLanguage.vi: 'Đang lưu...', AppLanguage.en: 'Saving...'},
     'recording_save_failed': {
       AppLanguage.vi: 'Chưa lưu được buổi tập',
       AppLanguage.en: 'Workout not saved',
@@ -661,25 +867,17 @@ class AppTranslations {
       AppLanguage.en: 'Retry save',
     },
     'recording_other_owner': {
-      AppLanguage.vi: 'Có buổi tập chưa lưu của tài khoản khác. Đăng nhập lại tài khoản đó để thử lưu.',
-      AppLanguage.en: 'An unsaved workout belongs to another account. Sign back into that account to retry.',
+      AppLanguage.vi:
+          'Có buổi tập chưa lưu của tài khoản khác. Đăng nhập lại tài khoản đó để thử lưu.',
+      AppLanguage.en:
+          'An unsaved workout belongs to another account. Sign back into that account to retry.',
     },
-    'auto_pause': {
-      AppLanguage.vi: 'Tự động tạm dừng',
-      AppLanguage.en: 'Auto pause',
-    },
-    'dist': {
-      AppLanguage.vi: 'K.cách',
-      AppLanguage.en: 'Dist',
-    },
+    'dist': {AppLanguage.vi: 'K.cách', AppLanguage.en: 'Dist'},
     'core_stats': {
       AppLanguage.vi: 'Chỉ số chính',
       AppLanguage.en: 'Core stats',
     },
-    'performance': {
-      AppLanguage.vi: 'Hiệu suất',
-      AppLanguage.en: 'Performance',
-    },
+    'performance': {AppLanguage.vi: 'Hiệu suất', AppLanguage.en: 'Performance'},
     'latest_split': {
       AppLanguage.vi: 'Tách vòng mới nhất',
       AppLanguage.en: 'Latest split',
@@ -688,10 +886,7 @@ class AppTranslations {
       AppLanguage.vi: 'Các mốc tách vòng',
       AppLanguage.en: 'Lap splits',
     },
-    'details': {
-      AppLanguage.vi: 'Chi tiết',
-      AppLanguage.en: 'Details',
-    },
+    'details': {AppLanguage.vi: 'Chi tiết', AppLanguage.en: 'Details'},
     'calorie_goal': {
       AppLanguage.vi: 'Mục tiêu calo',
       AppLanguage.en: 'Calorie goal',
@@ -704,10 +899,7 @@ class AppTranslations {
       AppLanguage.vi: 'Mục tiêu khoảng cách',
       AppLanguage.en: 'Distance goal',
     },
-    'completion': {
-      AppLanguage.vi: 'Hoàn thành',
-      AppLanguage.en: 'Completion',
-    },
+    'completion': {AppLanguage.vi: 'Hoàn thành', AppLanguage.en: 'Completion'},
 
     // Header & Settings
     'settings': {AppLanguage.vi: 'Cài đặt', AppLanguage.en: 'Settings'},
@@ -725,8 +917,7 @@ class AppTranslations {
       AppLanguage.en: 'Personalized reminders',
     },
     'personalized_subtitle': {
-      AppLanguage.vi:
-          'Tự động gợi ý dựa trên thói quen tập luyện của bạn.',
+      AppLanguage.vi: 'Tự động gợi ý dựa trên thói quen tập luyện của bạn.',
       AppLanguage.en:
           'We learn your routine and only send a nudge when it is useful.',
     },
@@ -755,7 +946,10 @@ class AppTranslations {
       AppLanguage.vi: 'Quyền truy cập Vị trí (GPS)',
       AppLanguage.en: 'Location access',
     },
-    'data': {AppLanguage.vi: 'Dữ liệu & bảo mật', AppLanguage.en: 'Data & security'},
+    'data': {
+      AppLanguage.vi: 'Dữ liệu & bảo mật',
+      AppLanguage.en: 'Data & security',
+    },
     'clear_cache': {
       AppLanguage.vi: 'Xóa bộ nhớ tạm (Cache)',
       AppLanguage.en: 'Clear cache',
@@ -765,8 +959,7 @@ class AppTranslations {
       AppLanguage.en: 'Delete account',
     },
     'delete_account_subtitle': {
-      AppLanguage.vi:
-          'Xóa vĩnh viễn tài khoản, mục tiêu và dữ liệu tập luyện.',
+      AppLanguage.vi: 'Xóa vĩnh viễn tài khoản, mục tiêu và dữ liệu tập luyện.',
       AppLanguage.en: 'Permanently remove your account and synced data',
     },
     'about_legal': {
@@ -834,41 +1027,81 @@ class AppTranslations {
       AppLanguage.vi: 'Xóa tài khoản thất bại. Vui lòng thử lại.',
       AppLanguage.en: 'Failed to delete account. Please try again.',
     },
-    'danger_zone': {AppLanguage.vi: 'Vùng nguy hiểm', AppLanguage.en: 'Danger zone'},
+    'danger_zone': {
+      AppLanguage.vi: 'Vùng nguy hiểm',
+      AppLanguage.en: 'Danger zone',
+    },
 
     // Segmented Filters & Goal Types
     'filter_all': {AppLanguage.vi: 'Tất cả', AppLanguage.en: 'All'},
     'filter_week': {AppLanguage.vi: 'Tuần', AppLanguage.en: 'Week'},
     'filter_month': {AppLanguage.vi: 'Tháng', AppLanguage.en: 'Month'},
     'filter_year': {AppLanguage.vi: 'Năm', AppLanguage.en: 'Year'},
-    'goal_type_distance': {AppLanguage.vi: 'Quãng đường', AppLanguage.en: 'Distance'},
-    'goal_type_workouts': {AppLanguage.vi: 'Bài tập', AppLanguage.en: 'Workouts'},
+    'goal_type_distance': {
+      AppLanguage.vi: 'Quãng đường',
+      AppLanguage.en: 'Distance',
+    },
+    'goal_type_workouts': {
+      AppLanguage.vi: 'Bài tập',
+      AppLanguage.en: 'Workouts',
+    },
     'goal_type_calories': {AppLanguage.vi: 'Calo', AppLanguage.en: 'Calories'},
 
     // Live Workout & Telemetry
-    'live_stats': {AppLanguage.vi: 'Dữ liệu trực tiếp', AppLanguage.en: 'Live telemetry'},
-    'hold_to_finish': {AppLanguage.vi: 'Giữ để hoàn thành', AppLanguage.en: 'Hold to finish'},
-    'discard_workout': {AppLanguage.vi: 'Hủy buổi tập', AppLanguage.en: 'Discard workout'},
+    'live_stats': {
+      AppLanguage.vi: 'Chỉ số hiện tại',
+      AppLanguage.en: 'Live stats',
+    },
+    'hold_to_finish': {
+      AppLanguage.vi: 'Giữ để hoàn thành',
+      AppLanguage.en: 'Hold to finish',
+    },
+    'discard_workout': {
+      AppLanguage.vi: 'Hủy buổi tập',
+      AppLanguage.en: 'Discard workout',
+    },
     'confirm_discard_title': {
       AppLanguage.vi: 'Hủy buổi tập này?',
       AppLanguage.en: 'Discard this workout?',
     },
     'confirm_discard_msg': {
       AppLanguage.vi: 'Dữ liệu buổi tập hiện tại chưa được lưu và sẽ bị xóa.',
-      AppLanguage.en: 'Current workout data has not been saved and will be lost.',
+      AppLanguage.en:
+          'Current workout data has not been saved and will be lost.',
     },
-    'keep_workout': {AppLanguage.vi: 'Tiếp tục tập', AppLanguage.en: 'Keep workout'},
+    'keep_workout': {
+      AppLanguage.vi: 'Tiếp tục tập',
+      AppLanguage.en: 'Keep workout',
+    },
     'yes_discard': {AppLanguage.vi: 'Đồng ý hủy', AppLanguage.en: 'Discard'},
 
     // Profile & Personal Records
-    'personal_best': {AppLanguage.vi: 'Thành tích tốt nhất', AppLanguage.en: 'Personal best'},
-    'total_duration': {AppLanguage.vi: 'Tổng thời lượng', AppLanguage.en: 'Total duration'},
-    'total_calories': {AppLanguage.vi: 'Tổng calo', AppLanguage.en: 'Total calories'},
-    'current_pace': {AppLanguage.vi: 'Nhịp độ hiện tại', AppLanguage.en: 'Current pace'},
-    'gps_accuracy': {AppLanguage.vi: 'Độ chính xác GPS', AppLanguage.en: 'GPS accuracy'},
+    'personal_best': {
+      AppLanguage.vi: 'Thành tích tốt nhất',
+      AppLanguage.en: 'Personal best',
+    },
+    'total_duration': {
+      AppLanguage.vi: 'Tổng thời lượng',
+      AppLanguage.en: 'Total duration',
+    },
+    'total_calories': {
+      AppLanguage.vi: 'Tổng calo',
+      AppLanguage.en: 'Total calories',
+    },
+    'current_pace': {
+      AppLanguage.vi: 'Nhịp độ hiện tại',
+      AppLanguage.en: 'Current pace',
+    },
+    'gps_accuracy': {
+      AppLanguage.vi: 'Độ chính xác GPS',
+      AppLanguage.en: 'GPS accuracy',
+    },
 
     // Settings & Legal Subtitles
-    'legal_and_support': {AppLanguage.vi: 'Pháp lý & hỗ trợ', AppLanguage.en: 'Legal & support'},
+    'legal_and_support': {
+      AppLanguage.vi: 'Pháp lý & hỗ trợ',
+      AppLanguage.en: 'Legal & support',
+    },
     'daily_notifications': {
       AppLanguage.vi: 'Bật/Tắt nhắc nhở tập luyện & mục tiêu',
       AppLanguage.en: 'Receive workout reminders & goal alerts',
@@ -898,7 +1131,23 @@ class AppTranslations {
       AppLanguage.en: 'Rules and conditions for using Aetron',
     },
 
-    // Truthful telemetry & measurement availability labels (WP-15 P6-M2 / D3)
+    // Truthful telemetry & measurement availability labels
+    'history_calories_partial_total': {
+      AppLanguage.vi: 'Tổng một phần',
+      AppLanguage.en: 'Partial total',
+    },
+    'calories_supported_gps': {
+      AppLanguage.vi: 'Chỉ phần GPS đủ dữ liệu',
+      AppLanguage.en: 'Supported GPS portion only',
+    },
+    'calories_supported_steps': {
+      AppLanguage.vi: 'Chỉ tính phần có bước chân hợp lệ',
+      AppLanguage.en: 'Supported step portion only',
+    },
+    'calories_supported_active': {
+      AppLanguage.vi: 'Chỉ tính phần vận động hợp lệ',
+      AppLanguage.en: 'Supported active portion only',
+    },
     'est_calories_gross': {
       AppLanguage.vi: 'Calo ước tính (tổng)',
       AppLanguage.en: 'Est. calories (gross)',
@@ -923,7 +1172,9 @@ class AppTranslations {
     return key
         .replaceAll('_', ' ')
         .split(' ')
-        .map((w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '')
+        .map(
+          (w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '',
+        )
         .join(' ');
   }
 }

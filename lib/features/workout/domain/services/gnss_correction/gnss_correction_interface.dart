@@ -1,7 +1,7 @@
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_models.dart';
 import 'package:latlong2/latlong.dart';
 
-/// Abstract contract for Phase 2 (P02) — GNSS Correction Techniques.
+/// Abstract contract for GNSS Correction Techniques.
 ///
 /// Responsible for:
 /// 1. Statistical innovation testing (Normalized Innovation Squared / Mahalanobis gating).
@@ -28,4 +28,3 @@ abstract class IGnssCorrectionEngine {
   /// Resets internal temporal and heading states.
   void reset();
 }
-

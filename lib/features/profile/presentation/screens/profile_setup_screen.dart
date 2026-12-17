@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
+import 'package:fitness_exercise_application/core/services/session_revocation_guard.dart';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
@@ -164,6 +166,24 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
       );
       didPop = completeProfileSetupNavigation(navigator, route);
     } catch (error) {
+      if (error is SessionRevokedException ||
+          error is AccountCleanupException) {
+        if (navigator.mounted) {
+          navigator.pushNamedAndRemoveUntil<void>(
+            AppRouteNames.auth,
+            (_) => false,
+          );
+          didPop = true;
+        }
+        showSetupOverlayToast(
+          overlay,
+          isVi
+              ? 'Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.'
+              : 'Your session has ended. Please sign in again.',
+          KineticToastVariant.error,
+        );
+        return;
+      }
       final message = isVi
           ? 'Chưa thể lưu hồ sơ. Vui lòng thử lại.'
           : 'Could not save your profile. Please try again.';

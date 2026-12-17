@@ -1,0 +1,42 @@
+\chapter{Research Traceability and Reproducibility}
+\label{app:D-traceability}
+\begin{longtable}{@{}L{.17\textwidth}L{.38\textwidth}L{.36\textwidth}@{}}
+\caption{Objectives and questions mapped to evidence and unresolved conclusions.}\label{tab:traceability}\\
+\toprule Objective / question & Method and evidence & Conclusion boundary \\
+\midrule\endfirsthead
+\toprule Objective / question & Method and evidence & Conclusion boundary \\
+\midrule\endhead\bottomrule\endfoot
+1 / Q1 & Chapter~\ref{ch3:design}, Algorithms~\ref{alg:gps}--\ref{alg:ownership}, numerical and branch checks in Section~\ref{ch4:math-verification}. & Selected equations/decisions; product and research callers remain distinct. \\
+2 / Q2 & Section~\ref{ch4:open-comparison}, matched open-data replay; native-count retention, satellite replay and archived pilot observations. & Position/length trade-offs on five Walking and three Cycling route groups; no complete-workout superiority. \\
+3 / Q3 & Section~\ref{ch4:responsiveness}, nine controlled simulator journeys, 126/126 per-field checks and 58,287 engine frames; Tables~\ref{tab:frame-timing}--\ref{tab:frame-overruns}. & Debug simulator costs and elapsed spans measured separately; no presentation count or physical-phone smoothness claim. \\
+4 / Q4 & Section~\ref{ch4:field} and Appendix~\ref{app:C-field}. & Nine saved workouts, one device; no performed outcomes or independent accuracy reference. \\
+\end{longtable}
+
+\section{Implementation Identity}
+The application build was inspected from \code{integration/final-system-rc} at base revision \code{ab5882dd}; the research revision uses \code{research/final-refinement} at base \code{7c660d68}. Both had local changes, so these commits alone do not identify the tested bytes. The retained source manifests pin per-file hashes. For a compact visible identity, the application extended Kalman filter has SHA-256 prefix \code{72e9fc96ebddba8f}; the research filter has \code{f8da6cc023009e03}. Their observation, inflation, heading-noise and Record rejection differences appear in Table~\ref{tab:version-differences}. The research correction-engine prefix is \code{e9ec17bdeb6f834e}. These source identities support the specified explanations, not claims of device execution.
+
+Appendix~\ref{app:F-implementation} retains 17 contiguous, checked research excerpts with actual starting lines. The source-selection and ledger excerpts were updated to their inspected 16 December research bytes; the original manuscript preserves their prior versions. The research code now permits whole accepted native windows in completely unmeasured active gaps, without claiming positive already-owned spans or changing live satellite generations. This is distinct from geometric path length and requires source-specific kinematic checks.
+
+\section{Evidence Revisions}
+The eleven archived mathematical tests use revision \code{b30d0fa2}, Flutter 3.47.1 and Dart 3.13.1. The earlier integration checks, native-count/satellite replays and signed iOS build use the refined research working tree based on \code{7c660d68} and server-side deterministic finalisation revision v20. Their original test and replay receipts remain preserved. They are reported prior evidence, not fresh executions during this manuscript revision.
+
+The research verification of 15 December separately reported 199 Flutter tests in twelve files and eight controlled observation cases checked against scalar reference calculations. It covered speed-only and heading-only observations, the 1.5 m accuracy-inflation floor and distinct rejection/re-anchor paths. That verification does not establish the same behaviours in the inspected application build. The retained controlled application journey instead matches a 467-file product input manifest with aggregate SHA-256 prefix \code{a2167ca54a555405}; it used debug iOS Simulator app 1.0.1(2), controlled sensor inputs and loopback service/map fixtures. No raw frame timing was collected in that earlier packet. The final separate acquisition uses in-memory fixtures and completes three repetitions per activity, nine diagnostic journeys in one warm process. All 126 recorded per-field checks agree. Frame attribution uses engine vsync and monotonic stage markers, with nearest-rank p50/p95 and per-frame observed refresh budgets. Its 58,287 frames include captures, warm-up and paused intervals retained outside the primary tables. The instrumented debug simulator workload does not populate the planned owner-phone nine-workout table or establish release frame pacing.
+
+\section{Equation, Algorithm, Caller and Test Correspondence}
+\begin{longtable}{@{}L{.22\textwidth}L{.39\textwidth}L{.30\textwidth}@{}}
+\caption{Implementation correspondence; identifiers denote functions/classes, not a claim that every path was rerun.}\label{tab:equation-trace}\\
+\toprule Mathematical decision & Actual implementation boundary & Focused evidence \\
+\midrule\endfirsthead
+\toprule Mathematical decision & Actual implementation boundary & Focused evidence \\
+\midrule\endhead\bottomrule\endfoot
+Prediction/update, Equations~\eqref{eq:ch3-kalman}--\eqref{eq:ch3-joseph} & Research \code{ExtendedKalmanFilter.update}, prediction and selected measurement update; Algorithm~\ref{alg:gps}. & Archived numerical references; eight research observation probes, distinct from application two-/four-component branch. \\
+Innovation and inflation, Equations~\eqref{eq:ch3-nis}--\eqref{eq:ch3-accuracy-inflation} & Research adaptive satellite correction via \code{correctMeasurement}, called after prediction; transient refusal inspected through Record and timeline. & Nominal, inflated and rejected probes; independent 0.5 m input / $q=9$ source distinction; no guaranteed fourth live fix. \\
+Pedestrian model, Equation~\eqref{eq:ch3-fallback-model} & Walking/Running step-length modules and native \code{StepMotionGate}; Algorithm~\ref{alg:motion}. & Height/cadence boundary references; archived native-count replay with synthetic inertial limits. \\
+Magnetic variance, Equation~\eqref{eq:ch3-magnetic-variance} & temporal environmental classifier; Algorithm~\ref{alg:environment}. & Ten-epoch synthetic windows, abstention and expected labels; no physical scene accuracy. \\
+Source and total, Equations~\eqref{eq:ch3-arbiter}, \eqref{eq:ch3-unified-distance} & \code{AdaptiveSourceArbiter.resolve}, \code{AdaptiveDistanceLedger}; Algorithm~\ref{alg:ownership}. & Archived expiry/recovery and overlap checks; current native-gap source inspected, no new whole-session result inferred. \\
+\end{longtable}
+
+Reproduction requires the corresponding source, configuration and input data, not just a matching class name. Private raw trajectories and operational test receipts are retained separately from the manuscript source package. The functional study records its installed app/device version once and needs no reference equipment.
+
+
+The replay input SHA-256 prefixes are \code{ce3e35660d7d9f55} for Android Fix observations and \code{589794425627c8e2} for rover reference coordinates. The separate frozen-source manifest begins \code{a6c8bbd47515285a}. The rover September civil-time interpretation remains an explicit unresolved assumption because the publisher states CET. GPS-provider/phase-reference/500 ms pairing is the primary panel; fused-provider, mixed-reference and 100 ms pairing outputs remain separate sensitivities. The harness scores prediction-only emissions and leaves recorded workout distance unavailable. The product and research arms run their matching frozen code rather than sharing whichever implementation gives a better result.

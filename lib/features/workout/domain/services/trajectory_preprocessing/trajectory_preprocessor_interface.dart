@@ -36,7 +36,7 @@ class TrajectoryPreprocessor implements ITrajectoryPreprocessor {
   final BatchTrajectoryPreprocessor _batchPreprocessor;
 
   TrajectoryPreprocessor({required this.limits})
-      : _batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
+    : _batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
 
   /// Factory constructor for a specific activity mode ('walking', 'running', 'cycling').
   factory TrajectoryPreprocessor.forActivity(
@@ -64,7 +64,9 @@ class TrajectoryPreprocessor implements ITrajectoryPreprocessor {
   }
 
   @override
-  TrajectoryPreprocessingResult processBatch(List<TrajectoryRawSample> samples) {
+  TrajectoryPreprocessingResult processBatch(
+    List<TrajectoryRawSample> samples,
+  ) {
     return _batchPreprocessor.process(samples);
   }
 }

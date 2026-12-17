@@ -15,8 +15,8 @@ class WorkoutAiRepository {
   WorkoutAiRepository({
     WorkoutAiRemoteDatasource? remoteDatasource,
     WorkoutSignalExtractor? signalExtractor,
-  })  : _remoteDatasource = remoteDatasource ?? WorkoutAiRemoteDatasource(),
-        _signalExtractor = signalExtractor ?? const WorkoutSignalExtractor();
+  }) : _remoteDatasource = remoteDatasource ?? WorkoutAiRemoteDatasource(),
+       _signalExtractor = signalExtractor ?? const WorkoutSignalExtractor();
 
   /// Gets AI Insight for a workout. Extracts signals, invokes backend, and falls back gracefully.
   Future<WorkoutAiInsight> getWorkoutInsight({
@@ -41,9 +41,16 @@ class WorkoutAiRepository {
       );
       return insight;
     } catch (e) {
-      debugPrint('[WorkoutAiRepository] Edge Function unavailable, generating local fallback: $e');
+      debugPrint(
+        '[WorkoutAiRepository] Edge Function unavailable, generating local fallback: $e',
+      );
       // 3. Fallback locally if network or Edge Function fails
-      return _generateLocalFallbackInsight(workout, signals, e.toString(), language: language);
+      return _generateLocalFallbackInsight(
+        workout,
+        signals,
+        e.toString(),
+        language: language,
+      );
     }
   }
 
@@ -65,7 +72,9 @@ class WorkoutAiRepository {
       if (signals.paceFatigueSlope > 0.08) {
         watchouts.add('Tốc độ có xu hướng chậm lại ở chặng cuối.');
       } else if (signals.paceFatigueSlope < -0.02) {
-        strengths.add('Tăng tốc tốt ở đoạn kết thúc buổi tập (Negative split).');
+        strengths.add(
+          'Tăng tốc tốt ở đoạn kết thúc buổi tập (Negative split).',
+        );
       }
 
       if (strengths.isEmpty) {
@@ -77,16 +86,24 @@ class WorkoutAiRepository {
     } else {
       // English
       if (signals.paceConsistencyCv < 0.10 && signals.paceConsistencyCv > 0) {
-        strengths.add('Maintained a highly consistent pace throughout the workout.');
+        strengths.add(
+          'Maintained a highly consistent pace throughout the workout.',
+        );
       }
       if (signals.paceFatigueSlope > 0.08) {
-        watchouts.add('Pace showed a slight drop in the final split (fatigue indicator).');
+        watchouts.add(
+          'Pace showed a slight drop in the final split (fatigue indicator).',
+        );
       } else if (signals.paceFatigueSlope < -0.02) {
-        strengths.add('Strong acceleration towards the finish (Negative split).');
+        strengths.add(
+          'Strong acceleration towards the finish (Negative split).',
+        );
       }
 
       if (strengths.isEmpty) {
-        strengths.add('Completed the session within the expected target duration.');
+        strengths.add(
+          'Completed the session within the expected target duration.',
+        );
       }
       if (watchouts.isEmpty) {
         watchouts.add('Remember to rehydrate and stretch post-workout.');
@@ -108,11 +125,11 @@ class WorkoutAiRepository {
 
     final mainInsight = isVi
         ? (isRunning
-            ? 'Buổi chạy duy trì tốc độ tốt. Các chỉ số về thời gian di chuyển và calo tiêu thụ hoàn toàn khớp với mục tiêu thể lực.'
-            : 'Hoàn thành buổi tập thành công với nhịp độ vận động hợp lý.')
+              ? 'Buổi chạy duy trì tốc độ tốt. Các chỉ số về thời gian di chuyển và calo tiêu thụ hoàn toàn khớp với mục tiêu thể lực.'
+              : 'Hoàn thành buổi tập thành công với nhịp độ vận động hợp lý.')
         : (isRunning
-            ? 'Solid running session with steady pacing. Your active time and calorie expenditure aligned well with your endurance baseline.'
-            : 'Workout completed successfully with a well-balanced exertion rhythm.');
+              ? 'Solid running session with steady pacing. Your active time and calorie expenditure aligned well with your endurance baseline.'
+              : 'Workout completed successfully with a well-balanced exertion rhythm.');
 
     final nextReason = isVi
         ? 'Buổi tập nhẹ nhàng giúp thả lỏng cơ bắp và phục hồi.'

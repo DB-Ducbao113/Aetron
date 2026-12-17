@@ -31,6 +31,7 @@ class HomeWeeklyGoalSection extends ConsumerWidget {
       useMetricUnits: useMetricUnits,
       activeWeekdays: weekly.activeWeekdays,
       goalCurrent: hero.current,
+      goalEstimated: hero.estimated,
       goalUnavailable: hero.current == null,
       goalTarget: hero.target,
       goalUnit: hero.unit,

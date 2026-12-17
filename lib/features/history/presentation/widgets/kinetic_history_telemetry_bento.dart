@@ -11,7 +11,11 @@ class HistorySummaryData {
   final int workouts;
   final double distanceKm;
   final int durationSec;
-  final int? calories;
+  final double? calories;
+  final bool caloriesEstimated;
+  final int missingCalorieWorkouts;
+  final int subOneCalorieWorkouts;
+  final bool singleWorkoutLessThanOne;
   final int? elapsedActiveMs;
   final bool hasPace;
   final bool hasSpeed;
@@ -23,12 +27,31 @@ class HistorySummaryData {
     required this.distanceKm,
     required this.durationSec,
     required this.calories,
+    this.caloriesEstimated = false,
+    this.missingCalorieWorkouts = 0,
+    this.subOneCalorieWorkouts = 0,
+    this.singleWorkoutLessThanOne = false,
     this.elapsedActiveMs,
     this.hasPace = true,
     this.hasSpeed = true,
     this.hasDistance,
     required this.steps,
   });
+
+  bool get caloriesPartial =>
+      calories != null && (caloriesEstimated || missingCalorieWorkouts > 0);
+
+  String get caloriesText {
+    final value = calories;
+    if (value == null) return '—';
+    if (workouts == 1 && singleWorkoutLessThanOne) return '<1 kcal';
+    if (value < 1 && subOneCalorieWorkouts > 0) {
+      // Stored rounded values cannot establish a multi-workout upper bound.
+      return value == 0 && workouts == 1 ? '<1 kcal' : '>0 kcal';
+    }
+    if (value > 0 && value < 1) return '<1 kcal';
+    return '${caloriesEstimated ? '~' : ''}${WorkoutFormatters.formatCalories(value.round())}';
+  }
 }
 
 class KineticHistoryTelemetryBento extends StatelessWidget {
@@ -98,7 +121,13 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
     if (calories == null) {
       return '$title: $unavailable';
     }
-    return '$title: ${WorkoutFormatters.formatCalories(calories)}';
+    final estimate = summary.caloriesEstimated
+        ? (isVi ? ' · ước tính' : ' · estimate')
+        : '';
+    final partial = summary.caloriesPartial
+        ? ' · ${AppTranslations.get('history_calories_partial_total', currentLang)}'
+        : '';
+    return '$title: ${summary.caloriesText}$estimate$partial';
   }
 
   String _formatDistanceSemantics({
@@ -174,7 +203,6 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
   ) {
     final durationLabel = isVi ? 'Thời lượng' : 'Duration';
     final durationStr = formatHistoryDuration(summary.durationSec);
-    final caloriesValue = summary.calories;
     return Column(
       children: [
         HistoryCompactMetricCell(
@@ -190,12 +218,22 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
           iconColor: colors.tertiary,
           label: isVi ? 'Calo' : 'Calories',
           semanticLabel: _formatCaloriesSemantics(isVi, unavailable),
-          valueChild: KineticCountUp(
-            value: caloriesValue ?? 0,
-            formatter: (val) => caloriesValue == null
-                ? '—'
-                : WorkoutFormatters.formatCalories(val.round()),
-            style: valueStyle,
+          valueChild: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(summary.caloriesText, maxLines: 1, style: valueStyle),
+              if (summary.caloriesPartial)
+                Text(
+                  AppTranslations.get(
+                    'history_calories_partial_total',
+                    currentLang,
+                  ),
+                  maxLines: 1,
+                  style: KineticTypography.caption.copyWith(
+                    color: colors.textSecondary,
+                  ),
+                ),
+            ],
           ),
         ),
       ],

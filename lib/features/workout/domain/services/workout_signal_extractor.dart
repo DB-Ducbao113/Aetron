@@ -23,7 +23,10 @@ class WorkoutSignalExtractor {
     final gpsReliability = computeGpsReliabilityScore(workout);
 
     final paceZScore = computeBaselinePaceZScore(workout, last30DaysWorkouts);
-    final distanceZScore = computeBaselineDistanceZScore(workout, last30DaysWorkouts);
+    final distanceZScore = computeBaselineDistanceZScore(
+      workout,
+      last30DaysWorkouts,
+    );
     final goalAlign = evaluateGoalAlignment(workout, userGoalTargetDistanceKm);
     final volume7d = computeRecent7DayVolumeKm(last30DaysWorkouts);
 
@@ -74,7 +77,10 @@ class WorkoutSignalExtractor {
   double computePaceConsistencyCv(List<WorkoutLapSplit> splits) {
     if (splits.isEmpty) return 0.0;
 
-    final paces = splits.map((s) => s.paceMinPerKm).where((p) => p > 0).toList();
+    final paces = splits
+        .map((s) => s.paceMinPerKm)
+        .where((p) => p > 0)
+        .toList();
     if (paces.isEmpty) return 0.0;
 
     final mean = paces.reduce((a, b) => a + b) / paces.length;
@@ -98,7 +104,10 @@ class WorkoutSignalExtractor {
   }) {
     if (totalDurationSec <= 0) return 0.0;
     final ratio = restDurationSec / totalDurationSec;
-    return math.min(1.0, math.max(0.0, (ratio * 10000).roundToDouble() / 10000));
+    return math.min(
+      1.0,
+      math.max(0.0, (ratio * 10000).roundToDouble() / 10000),
+    );
   }
 
   /// Calculates GPS Reliability Score based on valid distance vs display distance ratio
@@ -109,9 +118,12 @@ class WorkoutSignalExtractor {
     final validDist = workout.gpsAnalysis.validDistanceKm;
     final displayDist = workout.distanceKm;
 
-    if (validDist <= 0) return 0.95; // Default fallback if no detailed GPS breakdown
+    if (validDist <= 0) {
+      return 0.95; // Default fallback if no detailed GPS breakdown
+    }
 
-    final distRatio = math.min(validDist, displayDist) / math.max(validDist, displayDist);
+    final distRatio =
+        math.min(validDist, displayDist) / math.max(validDist, displayDist);
     return (distRatio * 100).roundToDouble() / 100;
   }
 
@@ -122,7 +134,11 @@ class WorkoutSignalExtractor {
     List<WorkoutSession> history,
   ) {
     final sameActivity = history
-        .where((w) => w.activityType.toLowerCase() == current.activityType.toLowerCase())
+        .where(
+          (w) =>
+              w.activityType.toLowerCase() ==
+              current.activityType.toLowerCase(),
+        )
         .where((w) => w.distanceKm > 0 && w.durationSec > 0)
         .toList();
 
@@ -151,14 +167,19 @@ class WorkoutSignalExtractor {
     List<WorkoutSession> history,
   ) {
     final sameActivity = history
-        .where((w) => w.activityType.toLowerCase() == current.activityType.toLowerCase())
+        .where(
+          (w) =>
+              w.activityType.toLowerCase() ==
+              current.activityType.toLowerCase(),
+        )
         .where((w) => w.distanceKm > 0)
         .toList();
 
     if (sameActivity.length < 3) return 0.0;
 
     final historyDistances = sameActivity.map((w) => w.distanceKm).toList();
-    final mean = historyDistances.reduce((a, b) => a + b) / historyDistances.length;
+    final mean =
+        historyDistances.reduce((a, b) => a + b) / historyDistances.length;
     double varSum = 0.0;
     for (final d in historyDistances) {
       varSum += (d - mean) * (d - mean);
@@ -171,7 +192,10 @@ class WorkoutSignalExtractor {
   }
 
   /// Evaluates goal alignment relative to target distance
-  String evaluateGoalAlignment(WorkoutSession workout, double? targetDistanceKm) {
+  String evaluateGoalAlignment(
+    WorkoutSession workout,
+    double? targetDistanceKm,
+  ) {
     if (targetDistanceKm == null || targetDistanceKm <= 0) return 'none';
 
     final ratio = workout.distanceKm / targetDistanceKm;

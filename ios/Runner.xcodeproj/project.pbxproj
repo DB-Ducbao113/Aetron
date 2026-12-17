@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A3E720261215000000000001 /* AetronCompassHeadingPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3E720261215000000000002 /* AetronCompassHeadingPlugin.swift */; };
 		F3A320261214000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F3A320261214000000000002 /* InfoPlist.strings */; };
 		B031AC002026112100000002 /* AetronLiquidGlassPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026112100000001 /* AetronLiquidGlassPlugin.swift */; };
 		B031AC002026120900000201 /* GlassPlatformControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000101 /* GlassPlatformControl.swift */; };
@@ -79,6 +80,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A3E720261215000000000002 /* AetronCompassHeadingPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AetronCompassHeadingPlugin.swift; sourceTree = "<group>"; };
 		F3A320261214000000000003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F3A320261214000000000004 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B031AC002026112100000001 /* AetronLiquidGlassPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AetronLiquidGlassPlugin.swift; sourceTree = "<group>"; };
@@ -264,6 +266,7 @@
 				B031AC002026120900000106 /* GlassControlUpdaters.swift */,
 				B031AC002026120900000107 /* GlassControlLayout.swift */,
 				B031AC002026120900000108 /* GlassControlGestures.swift */,
+				A3E720261215000000000002 /* AetronCompassHeadingPlugin.swift */,
 				A3E720261120000000000002 /* AetronStepSensorPlugin.swift */,
 				A3E720261120000000000004 /* AetronPedometerDriver.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
@@ -556,6 +559,7 @@
 				B031AC002026120900000206 /* GlassControlUpdaters.swift in Sources */,
 				B031AC002026120900000207 /* GlassControlLayout.swift in Sources */,
 				B031AC002026120900000208 /* GlassControlGestures.swift in Sources */,
+				A3E720261215000000000001 /* AetronCompassHeadingPlugin.swift in Sources */,
 				A3E720261120000000000001 /* AetronStepSensorPlugin.swift in Sources */,
 				A3E720261120000000000003 /* AetronPedometerDriver.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,

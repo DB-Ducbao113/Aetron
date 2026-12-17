@@ -3,18 +3,15 @@ import 'dart:async';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
+import 'package:fitness_exercise_application/core/utils/async_serial_queue.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_sensor_controller.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// Serializes native starts/stops across Record provider generations.
 final class _SourceQueue {
-  Future<void> _tail = Future<void>.value();
+  final AsyncSerialQueue _queue = AsyncSerialQueue();
   Object? owner;
-  Future<void> run(Future<void> Function() operation) {
-    final next = _tail.then((_) => operation());
-    _tail = next.then<void>((_) {}, onError: (Object e, StackTrace s) {});
-    return next;
-  }
+  Future<void> run(Future<void> Function() operation) => _queue.run(operation);
 }
 
 final class RecordSensorSubscriptions {
@@ -25,6 +22,7 @@ final class RecordSensorSubscriptions {
   LocationTrackingService? _locationService;
   StepTrackingService? _stepService;
   StreamSubscription<Position>? _gps;
+  Object? _startupGpsToken;
   StreamSubscription<dynamic>? _steps;
   StreamSubscription<MotionSensorObservation>? _motion;
   int _gpsEpoch = 0;
@@ -36,6 +34,15 @@ final class RecordSensorSubscriptions {
   bool get hasGps => _gps != null;
   bool get hasSteps => _steps != null;
   void invalidateAcquisition() => _acquisitionGeneration++;
+
+  void claimStartupGps(LocationTrackingService locationService) {
+    if (_disposed) return;
+    _locationService = locationService;
+    _startupGpsToken = handedOffStartupGpsToken(locationService);
+    if (_startupGpsToken != null) {
+      (_gpsQueues[locationService] ??= _SourceQueue()).owner = this;
+    }
+  }
 
   Future<void> cancelGpsStream() async {
     _gpsEpoch++;
@@ -73,11 +80,16 @@ final class RecordSensorSubscriptions {
         },
       );
       if (!active()) {
-        await _sensor.stopGpsTracking(
-          locationService: locationService,
-          subscription: subscription,
-        );
-        queue.owner = null;
+        if (identical(queue.owner, this) &&
+            startupGpsToken(locationService) == null) {
+          await _sensor.stopGpsTracking(
+            locationService: locationService,
+            subscription: subscription,
+          );
+        } else {
+          await subscription.cancel();
+        }
+        if (identical(queue.owner, this)) queue.owner = null;
         return;
       }
       final previous = _gps;
@@ -112,15 +124,25 @@ final class RecordSensorSubscriptions {
     _gps = null;
     final queue = _gpsQueues[locationService] ??= _SourceQueue();
     return queue.run(() async {
-      if (identical(queue.owner, this)) {
+      final pendingToken = startupGpsToken(locationService);
+      if (identical(queue.owner, this) &&
+          (pendingToken == null || identical(pendingToken, _startupGpsToken))) {
         await _sensor.stopGpsTracking(
           locationService: locationService,
           subscription: previous,
         );
         queue.owner = null;
       } else {
+        final token = _startupGpsToken;
+        if (token != null) {
+          locationService.cancelStartupLock(
+            acquisitionToken: token,
+            includeHandoff: true,
+          );
+        }
         await previous?.cancel();
       }
+      _startupGpsToken = null;
     });
   }
 

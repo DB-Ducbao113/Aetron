@@ -100,7 +100,7 @@ void main() {
   SessionReplayResult runPipelineReplay({
     required String workoutId,
     required List<RawCsvRecord> rawRecords,
-    required GpsFilterAlgorithm algorithm,
+    required GpsSmoothingMode algorithm,
   }) {
     final continuity = GpsRawSignalContinuity(gapThresholdSec: 5.0);
     final smoother = GpsSmoothingService(
@@ -265,7 +265,7 @@ void main() {
       }
     }
 
-    final algoStr = algorithm == GpsFilterAlgorithm.ekf4State
+    final algoStr = algorithm == GpsSmoothingMode.ekf4State
         ? 'EKF 4-State'
         : 'Fixed-Alpha';
 
@@ -314,12 +314,12 @@ void main() {
         final fixedRes = runPipelineReplay(
           workoutId: 'fixture-synth-001',
           rawRecords: syntheticRecords,
-          algorithm: GpsFilterAlgorithm.fixedAlpha,
+          algorithm: GpsSmoothingMode.fixedAlpha,
         );
         final ekfRes = runPipelineReplay(
           workoutId: 'fixture-synth-001',
           rawRecords: syntheticRecords,
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
         );
 
         expect(fixedRes.acceptedCount, equals(ekfRes.acceptedCount));
@@ -403,12 +403,12 @@ void main() {
           final fixed = runPipelineReplay(
             workoutId: wid,
             rawRecords: recs,
-            algorithm: GpsFilterAlgorithm.fixedAlpha,
+            algorithm: GpsSmoothingMode.fixedAlpha,
           );
           final ekf = runPipelineReplay(
             workoutId: wid,
             rawRecords: recs,
-            algorithm: GpsFilterAlgorithm.ekf4State,
+            algorithm: GpsSmoothingMode.ekf4State,
           );
 
           // Assert 100% parity across validation and distance accumulation

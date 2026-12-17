@@ -108,6 +108,21 @@ class NotificationService {
     _onNavigate?.call('open_notification_settings');
   }
 
+  Future<void> _consumePendingNotificationSettingsLaunch() async {
+    try {
+      final pending = await _nativeChannel.invokeMethod<bool>(
+        'consumePendingOpenNotificationSettings',
+      );
+      if (pending == true) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _openInAppNotificationSettings();
+        });
+      }
+    } catch (_) {
+      // Platform channel is optional on non-iOS hosts and unit-test bindings.
+    }
+  }
+
   // App composition supplies navigation; native delivery and permissions stay
   // independent of feature screens. Reinitialization retains the last handler.
   ValueChanged<String>? _onNavigate;
@@ -133,16 +148,7 @@ class NotificationService {
       if (Platform.environment.containsKey('FLUTTER_TEST')) {
         _available = false;
       }
-      try {
-        final pending = await _nativeChannel.invokeMethod<bool>(
-          'consumePendingOpenNotificationSettings',
-        );
-        if (pending == true) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _openInAppNotificationSettings();
-          });
-        }
-      } catch (_) {}
+      await _consumePendingNotificationSettingsLaunch();
       return;
     }
 
@@ -168,16 +174,7 @@ class NotificationService {
       _initialized = true;
       await _captureLaunchDestination();
       if (Platform.isIOS) {
-        try {
-          final pending = await _nativeChannel.invokeMethod<bool>(
-            'consumePendingOpenNotificationSettings',
-          );
-          if (pending == true) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              _openInAppNotificationSettings();
-            });
-          }
-        } catch (_) {}
+        await _consumePendingNotificationSettingsLaunch();
       }
     } catch (error) {
       _readingLaunchDetails = false;

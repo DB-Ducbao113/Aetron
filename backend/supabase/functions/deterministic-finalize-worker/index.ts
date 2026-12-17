@@ -13,6 +13,7 @@ import { validateAdaptiveCanonical } from "./adaptive_canonical_contract.ts";
 import { AdaptiveCanonicalInvalid } from "./adaptive_canonical_invalid.ts";
 import { assessAchievementEligibility } from "./achievement_eligibility_policy.ts";
 import { type ReplayEvidence, utcMicroseconds } from "./eligibility_evidence_alignment.ts";
+import { GPS_LEDGER_ALGORITHM, replayGpsEligibilityModes } from "./gnss_eligibility_replay.ts";
 import { collectRawPages } from "./raw_pages.ts";
 import { checkpointEvidence, scopeCheckpointEvidence } from "./checkpoint_evidence.ts";
 export { scopeCheckpointEvidence } from "./checkpoint_evidence.ts";
@@ -63,6 +64,7 @@ type RawGpsPoint = {
   has_future_recovery_at_receipt?: boolean;
   received_at?: string | null;
   is_mocked?: boolean | null;
+  speed_accuracy?: number | null;
 };
 
 type RawStepInterval = {
@@ -333,7 +335,7 @@ async function fetchRawGpsPoints(
     const { data, error } = await supabase
       .from("raw_gps_points_for_audit")
       .select(
-        "id, timestamp, latitude, longitude, altitude, speed, accuracy, heading, device_source, has_future_at_receipt, has_future_recovery_at_receipt, received_at, is_mocked",
+        "id, timestamp, latitude, longitude, altitude, speed, accuracy, heading, device_source, has_future_at_receipt, has_future_recovery_at_receipt, received_at, is_mocked, speed_accuracy",
       )
       .eq("workout_id", workoutId)
       .order("timestamp", { ascending: true })
@@ -467,7 +469,7 @@ function prepareMetrics(
     update.route_distance_source = metrics.routeDistanceSource;
     update.route_match_metrics_json = metrics.routeMatchMetricsJson;
     // A fresh deterministic audit invalidates an earlier matching verdict.
-    // Unreplayed P03 geometry remains exclusively in the client artifact.
+    // Unreplayed trajectory reconstruction geometry remains exclusively in the client artifact.
     update.matched_route_json = [];
     update.matched_distance_km = null;
     update.route_match_confidence = null;
@@ -889,10 +891,10 @@ export function computeCanonicalMetrics(input: {
 }
 
 /**
- * Engineering reconciliation, NOT a server reproduction of P01/P02.
+ * Engineering reconciliation, NOT a server reproduction of trajectory admission/adaptive GNSS correction.
  * The client's claim is archived independently. Bounded AEKF and segmented
  * client-reported totals may be retained, with explicit non-replay
- * provenance. The raw audit is separate; P03 is archive only.
+ * provenance. The raw audit is separate; trajectory reconstruction is archive only.
  */
 function reconcileClientResearch(
   input: Parameters<typeof computeCanonicalMetrics>[0],
@@ -1693,7 +1695,7 @@ function isFutureAtReceiptSource(
     source.includes("future_at_receipt");
 }
 
-function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
+function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string, eligibilityOnly = false) {
   // D2 Option 2B ordering:
   // 1. Classify and count _future_at_receipt rows before coordinate
   //    normalization and equal-instant deduplication. Raw archive count
@@ -1939,6 +1941,17 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   }
 
   const segmentAudits = buildSegmentAudits(rawLegs, activityType);
+  if (eligibilityOnly) {
+    // Pace bands classify intensity, not authenticity. Eligibility uses the
+    // existing physical speed screen while canonical measurement is unchanged.
+    for (const audit of segmentAudits) {
+      if (["pace_too_slow", "pace_too_fast", "speed_too_fast", "suspicious_fast_for_cycling"].includes(audit.reason) &&
+          audit.distanceM > 0 && audit.maxSpeedKmh <= maxSpeedMs * 3.6) {
+        audit.status = "valid";
+        audit.reason = "valid";
+      }
+    }
+  }
   for (const audit of segmentAudits) {
     const isIdleAudit = audit.avgSpeedKmh < 1 ||
       audit.reason === "stationary_or_too_short" ||
@@ -2095,7 +2108,7 @@ export function evaluateWorkoutCredit(
     metrics.routeMatchMetricsJson.client_scientific_reconciliation,
   );
   const independent = rawGpsPoints.length >= 2 && workout.mode === "outdoor"
-    ? processRawGpsPoints(rawGpsPoints, workout.activity_type)
+    ? processRawGpsPoints(rawGpsPoints, workout.activity_type, true)
     : null;
   // A retained client snapshot is not itself evidence of physical movement.
   // Only the already-validated adaptive canonical branch exposes this ledger;
@@ -2110,7 +2123,7 @@ export function evaluateWorkoutCredit(
   const recorded = claim?.distance_km;
   const sameRecorded = typeof recorded === "number" &&
     matchesPostgresFloat8RoundTrip(recorded, metrics.distanceKm);
-  return assessAchievementEligibility({
+  const eligibilityInput: Parameters<typeof assessAchievementEligibility>[0] = {
     activityType: workout.activity_type,
     mode: workout.mode,
     startedAt: workout.started_at,
@@ -2118,6 +2131,7 @@ export function evaluateWorkoutCredit(
     recordedDistanceKm: metrics.distanceKm,
     recordedDurationSec: metrics.durationSec,
     recordedSteps: metrics.steps,
+    canonicalCaloriesKcal: metrics.caloriesKcal,
     rawGpsCount: rawGpsPoints.length,
     rawSteps: rawStepIntervals,
     segments: independent?.segmentAudits ?? [],
@@ -2127,9 +2141,32 @@ export function evaluateWorkoutCredit(
     rawStepExpectedCount: typeof claim?.steps === "number" ? claim.steps : null,
     scientificReconciliation: reconciliation,
     adaptiveSnapshot: complete && sameRecorded ? snapshot : null,
+  };
+  if (independent && claimAudit?.gps_algorithm === GPS_LEDGER_ALGORITHM) {
+    const attempts = [];
+    let lastDecision;
+    let discrepancyDecision;
+    for (const candidate of replayGpsEligibilityModes(rawGpsPoints,
+      workout.activity_type, workout.started_at, workout.ended_at)) {
+      const decision = assessAchievementEligibility({ ...eligibilityInput, replay: candidate.replay });
+      if (decision.status === "valid") {
+        decision.evidence.replay_mode = candidate.mode;
+        return decision;
+      }
+      attempts.push({ mode: candidate.mode, reasons: decision.reasons });
+      if (decision.reasons.includes("aligned_gps_distance_discrepancy")) discrepancyDecision ??= decision;
+      lastDecision = decision;
+    }
+    // Prefer a complete-identity distance forgery diagnostic over a different
+    // build's missing edges. This affects rejection reasons only, never credit.
+    lastDecision = discrepancyDecision ?? lastDecision;
+    lastDecision!.evidence.replay_mode = null;
+    lastDecision!.evidence.replay_attempts = attempts;
+    return lastDecision!;
+  }
+  return assessAchievementEligibility({ ...eligibilityInput,
     replay: independent ? eligibilityReplay(rawGpsPoints, independent.acceptedSegments,
-      independent.stationaryLegs) : undefined,
-  });
+      independent.stationaryLegs) : undefined });
 }
 
 function buildSegmentAudits(

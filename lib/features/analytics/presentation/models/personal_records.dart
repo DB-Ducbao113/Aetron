@@ -378,7 +378,7 @@ class DetailedPersonalRecords {
       }
 
       // Max Calories
-      final calories = w.displayCaloriesKcal;
+      final calories = w.displayCaloriesKcal == null ? null : w.caloriesKcal;
       if (canCreditCalories && calories != null && calories > maxCal) {
         maxCal = calories;
         maxCalories = SingleRecordItem(

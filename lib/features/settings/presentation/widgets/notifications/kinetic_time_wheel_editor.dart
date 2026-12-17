@@ -95,16 +95,21 @@ class KineticTimeWheelEditor extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Expanded(
-              child: KineticWheelPicker(
-                controller: hourController,
-                itemCount: 24,
-                initialItem: hour,
-                itemExtent: itemExtent,
-                looping: true,
-                showSelectionOverlay: false,
-                semanticsLabel: isVi ? 'Giờ' : 'Hour',
-                labelBuilder: formatTwoDigits,
-                onSelectedItemChanged: onHourSelected,
+              child: Semantics(
+                // Adjustable values must describe both neighboring selections.
+                increasedValue: formatTwoDigits(wrapTimeUnit(hour, 1, 24)),
+                decreasedValue: formatTwoDigits(wrapTimeUnit(hour, -1, 24)),
+                child: KineticWheelPicker(
+                  controller: hourController,
+                  itemCount: 24,
+                  initialItem: hour,
+                  itemExtent: itemExtent,
+                  looping: true,
+                  showSelectionOverlay: false,
+                  semanticsLabel: isVi ? 'Giờ' : 'Hour',
+                  labelBuilder: formatTwoDigits,
+                  onSelectedItemChanged: onHourSelected,
+                ),
               ),
             ),
             Padding(
@@ -121,16 +126,20 @@ class KineticTimeWheelEditor extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: KineticWheelPicker(
-                controller: minuteController,
-                itemCount: 60,
-                initialItem: minute,
-                itemExtent: itemExtent,
-                looping: true,
-                showSelectionOverlay: false,
-                semanticsLabel: isVi ? 'Phút' : 'Minute',
-                labelBuilder: formatTwoDigits,
-                onSelectedItemChanged: onMinuteSelected,
+              child: Semantics(
+                increasedValue: formatTwoDigits(wrapTimeUnit(minute, 1, 60)),
+                decreasedValue: formatTwoDigits(wrapTimeUnit(minute, -1, 60)),
+                child: KineticWheelPicker(
+                  controller: minuteController,
+                  itemCount: 60,
+                  initialItem: minute,
+                  itemExtent: itemExtent,
+                  looping: true,
+                  showSelectionOverlay: false,
+                  semanticsLabel: isVi ? 'Phút' : 'Minute',
+                  labelBuilder: formatTwoDigits,
+                  onSelectedItemChanged: onMinuteSelected,
+                ),
               ),
             ),
           ],

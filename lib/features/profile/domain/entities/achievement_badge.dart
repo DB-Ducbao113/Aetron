@@ -1,5 +1,4 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:flutter/material.dart';
 
 enum BadgeTier {
   bronze,
@@ -17,58 +16,6 @@ enum BadgeTier {
         return lang == AppLanguage.vi ? 'Vàng' : 'Gold';
       case BadgeTier.quantum:
         return lang == AppLanguage.vi ? 'Quantum' : 'Quantum';
-    }
-  }
-
-  Color get primaryColor {
-    switch (this) {
-      case BadgeTier.bronze:
-        return const Color(0xFFFF9F43);
-      case BadgeTier.silver:
-        return const Color(0xFFE0E6ED);
-      case BadgeTier.gold:
-        return const Color(0xFFFFBA20);
-      case BadgeTier.quantum:
-        return const Color(0xFFA8DCE7);
-    }
-  }
-
-  Color get secondaryColor {
-    switch (this) {
-      case BadgeTier.bronze:
-        return const Color(0xFFD35400);
-      case BadgeTier.silver:
-        return const Color(0xFF94A3B8);
-      case BadgeTier.gold:
-        return const Color(0xFFE67E22);
-      case BadgeTier.quantum:
-        return const Color(0xFFA55EEA);
-    }
-  }
-
-  Color get glowColor {
-    switch (this) {
-      case BadgeTier.bronze:
-        return const Color(0xFFFF9F43).withValues(alpha: 0.35);
-      case BadgeTier.silver:
-        return const Color(0xFFE0E6ED).withValues(alpha: 0.30);
-      case BadgeTier.gold:
-        return const Color(0xFFFFBA20).withValues(alpha: 0.40);
-      case BadgeTier.quantum:
-        return const Color(0xFFA8DCE7).withValues(alpha: 0.45);
-    }
-  }
-
-  IconData get tierIcon {
-    switch (this) {
-      case BadgeTier.bronze:
-        return Icons.military_tech_outlined;
-      case BadgeTier.silver:
-        return Icons.shield_outlined;
-      case BadgeTier.gold:
-        return Icons.emoji_events_rounded;
-      case BadgeTier.quantum:
-        return Icons.diamond_rounded;
     }
   }
 }
@@ -97,23 +44,6 @@ enum BadgeCategory {
         return lang == AppLanguage.vi ? 'Đặc biệt' : 'Special';
     }
   }
-
-  IconData get icon {
-    switch (this) {
-      case BadgeCategory.all:
-        return Icons.grid_view_rounded;
-      case BadgeCategory.milestone:
-        return Icons.flag_rounded;
-      case BadgeCategory.streak:
-        return Icons.local_fire_department_rounded;
-      case BadgeCategory.distance:
-        return Icons.route_rounded;
-      case BadgeCategory.speed:
-        return Icons.speed_rounded;
-      case BadgeCategory.special:
-        return Icons.auto_awesome_rounded;
-    }
-  }
 }
 
 class AchievementBadge {
@@ -126,7 +56,6 @@ class AchievementBadge {
   final String descriptionEn;
   final String quoteVi;
   final String quoteEn;
-  final IconData icon;
   final double currentValue;
   final double targetValue;
   final String unitVi;
@@ -144,7 +73,6 @@ class AchievementBadge {
     required this.descriptionEn,
     required this.quoteVi,
     required this.quoteEn,
-    required this.icon,
     required this.currentValue,
     required this.targetValue,
     required this.unitVi,

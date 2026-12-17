@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:fitness_exercise_application/core/services/compass_heading_service.dart';
 
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
 
@@ -34,6 +35,7 @@ class RecordMapLayer extends ConsumerStatefulWidget {
     this.bottomAttributionOffset = 0.0,
     required this.onTileErrorChanged,
     this.showControls = true,
+    this.showMapTiles = true,
   });
 
   final String activityType;
@@ -42,6 +44,7 @@ class RecordMapLayer extends ConsumerStatefulWidget {
   final double bottomAttributionOffset;
   final ValueChanged<bool> onTileErrorChanged;
   final bool showControls;
+  final bool showMapTiles;
 
   @override
   ConsumerState<RecordMapLayer> createState() => _RecordMapLayerState();
@@ -112,6 +115,7 @@ class _RecordMapLayerState extends ConsumerState<RecordMapLayer> {
     );
     final shouldShowRoute = slice.$2.length >= 2 || slice.$13 != kIndoorMode;
     final heading = resolveRecordMapHeading(
+      deviceHeadingDegrees: ref.watch(compassHeadingStreamProvider).valueOrNull,
       position: _position,
       status: slice.$14,
       recordingSource: slice.$15,
@@ -139,6 +143,7 @@ class _RecordMapLayerState extends ConsumerState<RecordMapLayer> {
         topControlOffset: widget.topControlOffset,
         bottomAttributionOffset: widget.bottomAttributionOffset,
         showControls: widget.showControls,
+        showMapTiles: widget.showMapTiles,
         onTileErrorChanged: widget.onTileErrorChanged,
         onUserGesturePan: () =>
             ref.read(workoutSessionProvider.notifier).onUserDraggedMap(),
@@ -202,6 +207,7 @@ double? resolveRecordMapHeading({
   required bool isGpsSignalWeak,
   required bool isStationary,
   required DateTime now,
+  double? deviceHeadingDegrees,
 }) {
   if (status != RecordingState.active ||
       recordingSource != 'gps' ||
@@ -211,12 +217,14 @@ double? resolveRecordMapHeading({
       !position.heading.isFinite ||
       position.heading < 0 ||
       !position.speed.isFinite ||
-      position.speed <= 0 ||
+      position.speed < 1.2 ||
       !position.headingAccuracy.isFinite ||
       position.headingAccuracy < 0 ||
       position.headingAccuracy > 45 ||
       now.difference(position.timestamp).abs() > const Duration(seconds: 6)) {
-    return null;
+    return deviceHeadingDegrees?.isFinite == true && deviceHeadingDegrees! >= 0
+        ? deviceHeadingDegrees % 360
+        : null;
   }
   return position.heading % 360;
 }

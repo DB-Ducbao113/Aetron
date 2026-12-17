@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/one_euro_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/selected_outdoor_filters.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/ekf/innovation_adaptive_filter.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/gps_filter_algorithm.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_mode.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/kalman/tracelet_position_kalman.dart';
 import 'package:latlong2/latlong.dart';
 
-/// Historical filters for explicit comparison; not the selected EKF/P02 path.
+/// Explicit comparison filters, separate from the default corrected EKF.
 class GpsReferenceComparators {
   final _walking = CaramaschiWalkingFilter();
   final _running = AdaptiveIirRunningSpeed();
@@ -30,34 +30,34 @@ class GpsReferenceComparators {
   void anchorRunningSpeed(double observation) => _running.anchor(observation);
 
   double? runningDistance({
-    required GpsFilterAlgorithm algorithm,
+    required GpsSmoothingMode algorithm,
     required bool resetAnchor,
     required double gpsGapDurationSec,
     required double speedMs,
     required double timeDeltaSec,
   }) =>
-      algorithm == GpsFilterAlgorithm.adaptiveIirSpeed &&
+      algorithm == GpsSmoothingMode.adaptiveIirSpeed &&
           !resetAnchor &&
           gpsGapDurationSec == 0
       ? _running.update(speedMs, timeDeltaSec)
       : null;
 
   /// True means the comparator reset is complete; no EKF reset is needed.
-  bool reset(GpsFilterAlgorithm algorithm) {
+  bool reset(GpsSmoothingMode algorithm) {
     _walking.reset();
     _running.reset();
-    if (algorithm == GpsFilterAlgorithm.oneEuro) {
+    if (algorithm == GpsSmoothingMode.oneEuro) {
       _oneEuro.reset();
       _oneEuroTime = _origin;
       _oneEuroAnchored = false;
       return true;
     }
-    if (algorithm == GpsFilterAlgorithm.traceletCv) {
+    if (algorithm == GpsSmoothingMode.traceletCv) {
       _traceletCv.reset();
       _traceletTimestampMs = 0;
       return true;
     }
-    if (algorithm == GpsFilterAlgorithm.cartesianCv) {
+    if (algorithm == GpsSmoothingMode.cartesianCv) {
       _cartesian.reset();
       _cartesianTime = _origin;
       return true;
@@ -66,41 +66,41 @@ class GpsReferenceComparators {
   }
 
   void seedAnchor({
-    required GpsFilterAlgorithm algorithm,
+    required GpsSmoothingMode algorithm,
     required LatLng point,
     required double accuracyMeters,
     required double speedMs,
   }) {
     switch (algorithm) {
-      case GpsFilterAlgorithm.caramaschi1d:
+      case GpsSmoothingMode.caramaschi1d:
         _walking.update(point, accuracyMeters, 0);
-      case GpsFilterAlgorithm.adaptiveIirSpeed:
-      case GpsFilterAlgorithm.bicycleCausal:
+      case GpsSmoothingMode.adaptiveIirSpeed:
+      case GpsSmoothingMode.bicycleCausal:
         _running.anchor(speedMs);
-      case GpsFilterAlgorithm.oneEuro:
+      case GpsSmoothingMode.oneEuro:
         _oneEuro.update(point, _oneEuroTime);
         _oneEuroAnchored = true;
-      case GpsFilterAlgorithm.traceletCv:
+      case GpsSmoothingMode.traceletCv:
         _traceletCv.update(
           point: point,
           accuracyMeters: accuracyMeters,
           timestampMs: _traceletTimestampMs,
         );
-      case GpsFilterAlgorithm.cartesianCv:
+      case GpsSmoothingMode.cartesianCv:
         _cartesian.update(
           point: point,
           timestamp: _cartesianTime,
           accuracyMeters: accuracyMeters,
         );
-      case GpsFilterAlgorithm.ekf4State:
-      case GpsFilterAlgorithm.fixedAlpha:
-      case GpsFilterAlgorithm.acceptedGnss:
+      case GpsSmoothingMode.ekf4State:
+      case GpsSmoothingMode.fixedAlpha:
+      case GpsSmoothingMode.acceptedGnss:
         break;
     }
   }
 
   ({LatLng point, bool isMeasurementApplied}) smooth({
-    required GpsFilterAlgorithm algorithm,
+    required GpsSmoothingMode algorithm,
     required LatLng acceptedPoint,
     required LatLng? previousAcceptedPoint,
     required LatLng? previousSmoothedPoint,
@@ -116,7 +116,7 @@ class GpsReferenceComparators {
     required double stationaryFreezeMeters,
     required double gpsGapThresholdSec,
   }) {
-    if (algorithm == GpsFilterAlgorithm.caramaschi1d) {
+    if (algorithm == GpsSmoothingMode.caramaschi1d) {
       if (resetAnchor ||
           previousSmoothedPoint == null ||
           gpsGapDurationSec > 0) {
@@ -134,8 +134,8 @@ class GpsReferenceComparators {
         isMeasurementApplied: true,
       );
     }
-    if (algorithm == GpsFilterAlgorithm.adaptiveIirSpeed ||
-        algorithm == GpsFilterAlgorithm.bicycleCausal) {
+    if (algorithm == GpsSmoothingMode.adaptiveIirSpeed ||
+        algorithm == GpsSmoothingMode.bicycleCausal) {
       if (resetAnchor || gpsGapDurationSec > 0) _running.anchor(speedMs);
       return (point: acceptedPoint, isMeasurementApplied: true);
     }
@@ -151,7 +151,7 @@ class GpsReferenceComparators {
       );
       return (point: acceptedPoint, isMeasurementApplied: true);
     }
-    if (algorithm == GpsFilterAlgorithm.oneEuro) {
+    if (algorithm == GpsSmoothingMode.oneEuro) {
       if (!timeDeltaSec.isFinite || timeDeltaSec <= 0) {
         return (point: previousSmoothedPoint, isMeasurementApplied: true);
       }
@@ -172,7 +172,7 @@ class GpsReferenceComparators {
         isMeasurementApplied: true,
       );
     }
-    if (algorithm == GpsFilterAlgorithm.traceletCv) {
+    if (algorithm == GpsSmoothingMode.traceletCv) {
       _traceletTimestampMs += (timeDeltaSec * 1000).round();
       return (
         point: _traceletCv.update(
@@ -188,13 +188,13 @@ class GpsReferenceComparators {
     if (freezeMarker && !researchMotion) {
       return (point: previousSmoothedPoint, isMeasurementApplied: true);
     }
-    if (algorithm == GpsFilterAlgorithm.acceptedGnss) {
+    if (algorithm == GpsSmoothingMode.acceptedGnss) {
       return (
         point: freezeMarker ? previousSmoothedPoint : acceptedPoint,
         isMeasurementApplied: true,
       );
     }
-    if (algorithm == GpsFilterAlgorithm.cartesianCv) {
+    if (algorithm == GpsSmoothingMode.cartesianCv) {
       _cartesianTime = _cartesianTime.add(
         Duration(microseconds: (timeDeltaSec * 1e6).round()),
       );
@@ -208,7 +208,7 @@ class GpsReferenceComparators {
         isMeasurementApplied: true,
       );
     }
-    if (algorithm == GpsFilterAlgorithm.fixedAlpha) {
+    if (algorithm == GpsSmoothingMode.fixedAlpha) {
       return (
         point: _smoothFixedAlpha(
           acceptedPoint: acceptedPoint,

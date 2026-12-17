@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
+
+import 'package:fitness_exercise_application/core/services/notification_service.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
+
 import 'package:fitness_exercise_application/app/bootstrap.dart';
 import 'package:fitness_exercise_application/core/services/notification_scheduler.dart';
 import 'package:fitness_exercise_application/core/navigation/app_route_names.dart';
@@ -27,6 +32,9 @@ void logAuthWrapperError(String label, Object error) {
 }
 
 void invalidateAuthAccountProviders(WidgetRef ref, {String? previousUserId}) {
+  ref.read(workoutSessionProvider.notifier).terminateForAuthChange();
+  ref.invalidate(workoutSessionProvider);
+  ref.invalidate(workoutRecordingCoordinatorProvider);
   ref.invalidate(workoutListProvider);
   ref.invalidate(userGoalProvider);
   ref.invalidate(avatarUploadProvider);
@@ -39,6 +47,12 @@ void invalidateAuthAccountProviders(WidgetRef ref, {String? previousUserId}) {
       (Object error) => logAuthWrapperError('cancelAll error', error),
     ),
   );
+}
+
+void closeAuthPrivateRoutes() {
+  final navigator = aetronNavigatorKey.currentState;
+  if (navigator == null || !navigator.mounted) return;
+  navigator.popUntil((route) => route.isFirst);
 }
 
 void showAuthSignOutErrorToast(OverlayState? overlay, bool isVi) {

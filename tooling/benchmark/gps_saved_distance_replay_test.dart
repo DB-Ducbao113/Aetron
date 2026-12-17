@@ -98,28 +98,28 @@ void main() {
         }
         final aekf = active.replay(
           input,
-          p01: true,
-          p02: true,
+          admission: true,
+          enableCorrection: true,
           course: false,
           activityType: activity,
           nativeFixMetadata: native,
         );
         final fixedAlpha = active.replay(
           input,
-          p01: true,
-          p02: false,
+          admission: true,
+          enableCorrection: false,
           course: false,
           activityType: activity,
           nativeFixMetadata: native,
-          algorithm: GpsFilterAlgorithm.fixedAlpha,
+          algorithm: GpsSmoothingMode.fixedAlpha,
         );
         final runtimeVariants = {
           if (compareRuntime)
             for (final entry in _cartesianVariants.entries)
               entry.key: active.replay(
                 input,
-                p01: true,
-                p02: true,
+                admission: true,
+                enableCorrection: true,
                 course: false,
                 activityType: activity,
                 nativeFixMetadata: native,
@@ -293,8 +293,9 @@ Map<String, Map<int, LatLng>> replayPositionVariants(
       previous = estimate.position;
       output[time] = previous;
     }
-    if (shared != null)
+    if (shared != null) {
       expect(output.keys, orderedEquals(shared.positions.keys));
+    }
     return MapEntry(shared == null ? name : 'p01_$name', output);
   });
 }
@@ -327,6 +328,7 @@ class _CartesianReplayFilter extends ExtendedKalmanFilter {
     double initialAccuracyMeters = 5,
     double initialSpeedMs = 0,
     double? initialHeadingDeg,
+    bool resetCorrectionEngine = true,
   }) {
     _time = DateTime.utc(2026);
     _filter.update(

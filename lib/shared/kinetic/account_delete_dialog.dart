@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:fitness_exercise_application/core/services/session_revocation_guard.dart';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
@@ -253,6 +254,7 @@ Future<bool> runAccountDeleteFlow({
   VoidCallback? onDeleted,
   String? successMessage,
   String? errorMessage,
+  Duration deleteTimeout = const Duration(seconds: 30),
 }) async {
   final rootNavigator = Navigator.of(context, rootNavigator: true);
   final confirmed = await showAccountDeleteDialog(context, language: language);
@@ -274,10 +276,14 @@ Future<bool> runAccountDeleteFlow({
   final overlayRoute = _buildDeletingOverlayRoute(isDark, language);
   unawaited(rootNavigator.push(overlayRoute));
   var deleted = false;
+  var timedOut = false;
+  var partialCleanup = false;
   try {
-    await onDelete();
+    await onDelete().timeout(deleteTimeout);
     deleted = true;
   } catch (error) {
+    timedOut = error is TimeoutException;
+    partialCleanup = error is AccountCleanupException;
     if (kDebugMode) {
       debugPrint('deleteAccount failed: ${error.runtimeType}');
     }
@@ -285,6 +291,27 @@ Future<bool> runAccountDeleteFlow({
     if (overlayRoute.isActive && rootNavigator.mounted) {
       rootNavigator.removeRoute(overlayRoute);
     }
+  }
+  if (timedOut) {
+    _showRootToast(
+      rootNavigator,
+      isVi
+          ? 'Yêu cầu đã hết thời gian chờ. Tài khoản có thể đã được xử lý; hãy kiểm tra bằng cách đăng nhập hoặc thử lại.'
+          : 'The request timed out. Your account may already have been processed; please verify by signing in or retrying.',
+      KineticToastVariant.error,
+    );
+    return false;
+  }
+  if (partialCleanup) {
+    onDeleted?.call();
+    _showRootToast(
+      rootNavigator,
+      isVi
+          ? 'Tài khoản đã xóa, nhưng chưa thể dọn hết dữ liệu trên thiết bị. Vui lòng thử dọn lại.'
+          : 'Account deleted, but some device data could not be cleared. Please retry cleanup.',
+      KineticToastVariant.error,
+    );
+    return false;
   }
   if (deleted) {
     onDeleted?.call();

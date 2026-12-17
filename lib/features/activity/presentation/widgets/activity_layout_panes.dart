@@ -25,6 +25,9 @@ class ActivityCompactLayout extends StatelessWidget {
     required this.onRecenter,
     required this.onOpenPrograms,
     required this.onStartWorkout,
+    this.headingDegrees,
+    this.mapRotationDegrees = 0,
+    this.onResetNorth,
   });
 
   final Widget mapLayer;
@@ -42,6 +45,9 @@ class ActivityCompactLayout extends StatelessWidget {
   final VoidCallback onRecenter;
   final VoidCallback onOpenPrograms;
   final VoidCallback onStartWorkout;
+  final double? headingDegrees;
+  final double mapRotationDegrees;
+  final VoidCallback? onResetNorth;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +95,9 @@ class ActivityCompactLayout extends StatelessWidget {
                       bottom: isCompactHeight ? 6 : KineticTokens.spaceSM,
                     ),
                     child: ActivityMapControls(
+                      headingDegrees: headingDegrees,
+                      mapRotationDegrees: mapRotationDegrees,
+                      onResetNorth: onResetNorth,
                       currentLang: currentLang,
                       onRecenter: onRecenter,
                     ),
@@ -126,6 +135,9 @@ class ActivitySplitMapPane extends StatelessWidget {
     required this.bottomInset,
     required this.onGpsTap,
     required this.onRecenter,
+    this.headingDegrees,
+    this.mapRotationDegrees = 0,
+    this.onResetNorth,
   });
 
   final Widget mapLayer;
@@ -137,6 +149,9 @@ class ActivitySplitMapPane extends StatelessWidget {
   final double bottomInset;
   final VoidCallback onGpsTap;
   final VoidCallback onRecenter;
+  final double? headingDegrees;
+  final double mapRotationDegrees;
+  final VoidCallback? onResetNorth;
 
   @override
   Widget build(BuildContext context) {
@@ -183,6 +198,9 @@ class ActivitySplitMapPane extends StatelessWidget {
             right: 12,
             bottom: bottomInset + KineticTokens.spaceMD,
             child: ActivityMapControls(
+              headingDegrees: headingDegrees,
+              mapRotationDegrees: mapRotationDegrees,
+              onResetNorth: onResetNorth,
               currentLang: currentLang,
               onRecenter: onRecenter,
             ),

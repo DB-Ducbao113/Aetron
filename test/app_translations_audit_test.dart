@@ -8,6 +8,41 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AppTranslations Comprehensive Bilingual Audit', () {
+    test('partial calorie source labels are translated without internal codes', () {
+      for (final key in ['calories_supported_gps', 'calories_supported_steps', 'calories_supported_active']) {
+        final vi = AppTranslations.get(key, AppLanguage.vi);
+        final en = AppTranslations.get(key, AppLanguage.en);
+        expect(vi, isNot(en));
+        for (final copy in [vi, en]) {
+          expect(copy, isNot(key));
+          expect(copy, isNot(contains('_')));
+          expect(copy, isNot(contains('native_pedometer')));
+        }
+      }
+    });
+
+    test('fitness captions use bilingual consumer language without telemetry jargon', () {
+      for (final key in [
+        'daily_telemetry',
+        'dashboard_ready_sub',
+        'no_telemetry_yet',
+        'no_telemetry_sub',
+        'logout_sub',
+        'welcome_subtitle',
+        'register_subtitle',
+        'live_stats',
+      ]) {
+        final vi = AppTranslations.get(key, AppLanguage.vi);
+        final en = AppTranslations.get(key, AppLanguage.en);
+        expect(vi, isNot(en), reason: key);
+        for (final copy in [vi, en]) {
+          expect(copy, isNotEmpty, reason: key);
+          expect(copy.toLowerCase(), isNot(contains('telemetry')), reason: key);
+          expect(copy, isNot(contains('_')), reason: key);
+        }
+      }
+    });
+
     test('password_mismatch and mandatory_password_upgrade_title exist and differ by language', () {
       final viMismatch = AppTranslations.get('password_mismatch', AppLanguage.vi);
       final enMismatch = AppTranslations.get('password_mismatch', AppLanguage.en);

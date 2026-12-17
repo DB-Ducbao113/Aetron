@@ -298,9 +298,9 @@ void main() {
     'Fixed-Alpha and EKF use identical prevalidation and route boundaries',
     () {
       final fixed = GpsSmoothingService(
-        algorithm: GpsFilterAlgorithm.fixedAlpha,
+        algorithm: GpsSmoothingMode.fixedAlpha,
       );
-      final ekf = GpsSmoothingService(algorithm: GpsFilterAlgorithm.ekf4State);
+      final ekf = GpsSmoothingService(algorithm: GpsSmoothingMode.ekf4State);
       final fixedPipeline = GpsPipeline()..seedRoute(base);
       final ekfPipeline = GpsPipeline()..seedRoute(base);
       final variants = [

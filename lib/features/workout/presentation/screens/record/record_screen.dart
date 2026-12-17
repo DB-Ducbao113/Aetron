@@ -37,6 +37,7 @@ class RecordScreen extends ConsumerStatefulWidget {
 
 class _RecordScreenState extends ConsumerState<RecordScreen> {
   late final RecordStartupPreflight _preflight;
+  late final StructuredRunningProgram? _program;
   String? _navigatedSessionId;
   bool _isLargeMetricsMode = false;
   bool _isScreenLocked = false;
@@ -54,6 +55,17 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   @override
   void initState() {
     super.initState();
+    final recorder = ref.read(workoutSessionProvider.notifier);
+    _program = recorder.programForScreen(widget.guidedProgram);
+    final progress = recorder.guidedProgress;
+    if (_program != null &&
+        progress != null &&
+        (ref.read(workoutSessionProvider).status == RecordingState.active ||
+            ref.read(workoutSessionProvider).status == RecordingState.paused)) {
+      _guidedStepIndex = progress.index;
+      _stepElapsedSeconds = progress.elapsedSeconds;
+      _isGuidedProgramCompleted = progress.completed;
+    }
     _isLargeMetricsMode = !widget.requireGps;
     _preflight = RecordStartupPreflight(
       ref: ref,
@@ -61,6 +73,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       contextOf: () => context,
       activityType: widget.activityType,
       requireGps: widget.requireGps,
+      guidedProgram: _program,
       onChanged: () => setState(() {}),
       onError: _showStartError,
     );
@@ -174,7 +187,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     WorkoutSessionState next,
   ) {
     final nextDuration = next.durationSeconds;
-    final program = widget.guidedProgram;
+    final program = _program;
     final active =
         nextDuration > _lastHandledDuration &&
         canAdvanceGuidedStep(
@@ -184,25 +197,35 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           previousStatus: previous?.status,
           isPreparing: _preflight.isPreparing,
         );
-    if (!active) {
+    if (!active || program == null) {
       _lastHandledDuration = nextDuration;
       return;
     }
-    final update = computeGuidedStepAdvance(
-      program: program!,
-      currentStepIndex: _guidedStepIndex,
-      currentElapsedSeconds: _stepElapsedSeconds,
-      deltaSeconds: nextDuration - _lastHandledDuration,
-    );
+    final progress = ref.read(workoutSessionProvider.notifier).guidedProgress;
+    final update = progress != null
+        ? GuidedStepProgressUpdate(
+            stepIndex: progress.index,
+            stepElapsedSeconds: progress.elapsedSeconds,
+            completed: progress.completed,
+            advanced: progress.index != _guidedStepIndex,
+          )
+        : computeGuidedStepAdvance(
+            program: program,
+            currentStepIndex: _guidedStepIndex,
+            currentElapsedSeconds: _stepElapsedSeconds,
+            deltaSeconds: nextDuration - _lastHandledDuration,
+          );
     _lastHandledDuration = nextDuration;
     _applyGuidedUpdate(program, update);
   }
 
   void _skipGuidedStep() {
-    final program = widget.guidedProgram;
+    final program = _program;
     if (program == null || _isGuidedProgramCompleted) {
       return;
     }
+    final recorder = ref.read(workoutSessionProvider.notifier);
+    if (!recorder.skipGuidedStep(_guidedStepIndex)) return;
     _applyGuidedUpdate(
       program,
       computeSkipGuidedStep(program, _guidedStepIndex),
@@ -249,7 +272,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         hasTileError: _hasTileError,
         activeToastSplit: _activeToastSplit,
         activeToastPrevSplit: _activeToastPrevSplit,
-        guidedProgram: widget.guidedProgram,
+        guidedProgram: _program,
         guidedStepIndex: _guidedStepIndex,
         stepElapsedSeconds: _stepElapsedSeconds,
         isGuidedProgramCompleted: _isGuidedProgramCompleted,

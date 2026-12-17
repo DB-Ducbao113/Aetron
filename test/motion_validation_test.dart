@@ -11,6 +11,7 @@ import 'package:fitness_exercise_application/core/services/sensor/step_sensor_ty
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
 
+// Owner 2026-12-15: hardware counts need no Dart rhythm; flatness/GPS/rate still veto.
 // Synthetic observations, not phone captures or measured anti-shake accuracy.
 List<MotionSensorObservation> observations(String kind, double hz) {
   final random = math.Random(42);
@@ -50,17 +51,16 @@ void main() {
   final start = DateTime.utc(2026);
   final end = start.add(const Duration(seconds: 7));
   for (final scenario in [
-    ('stationary shaking', 'irregular', 1.8, false, MotionDecision.rejected),
+    ('stationary shaking', 'irregular', 1.8, false, MotionDecision.accepted),
     (
       'rhythmic shaking with stationary GPS',
       'gait',
       1.8,
       true,
-      MotionDecision
-          .uncertain, // Rhythmic shake and gait are indistinguishable.
+      MotionDecision.rejected, // Confirmed stationary GPS veto.
     ),
     ('phone rotation', 'rotation', 1.8, false, MotionDecision.rejected),
-    ('screen tapping', 'tap', 1.8, false, MotionDecision.rejected),
+    ('screen tapping', 'tap', 1.8, false, MotionDecision.accepted),
     ('slow walking', 'gait', 0.65, false, MotionDecision.accepted),
     ('normal walking', 'gait', 1.8, false, MotionDecision.accepted),
     ('running', 'gait', 3.0, false, MotionDecision.accepted),
@@ -118,16 +118,16 @@ void main() {
     });
   }
   test(
-    'missing sensors are uncertain; a new capture cannot flush rejected steps',
+    'missing IMU trusts native counts; a later capture never revives GPS rejects',
     () {
       final gate = StepMotionGate();
       expect(
         gate
             .validateInterval(steps: 8, start: start, end: end, receivedAt: end)
             .decision,
-        MotionDecision.uncertain,
+        MotionDecision.accepted,
       );
-      expect(gate.uncertainSteps, 8);
+      expect(gate.uncertainSteps, 0);
       for (final sample in observations('gait', 1.8)) {
         gate.observe(sample);
       }
@@ -141,7 +141,7 @@ void main() {
               stationaryGps: true,
             )
             .decision,
-        MotionDecision.uncertain,
+        MotionDecision.rejected,
       );
       expect(
         gate
@@ -154,10 +154,10 @@ void main() {
             .decision,
         MotionDecision.accepted,
       );
-      expect(gate.acceptedSteps, 12);
-      expect(gate.rejectedSteps, 0);
-      expect(gate.uncertainSteps, 20);
-      expect(gate.supportedCadenceSpm, closeTo(12 * 60 / 7, 1e-9));
+      expect(gate.acceptedSteps, 20);
+      expect(gate.rejectedSteps, 12);
+      expect(gate.uncertainSteps, 0);
+      expect(gate.supportedCadenceSpm, closeTo(20 * 60 / 14, 1e-9));
       gate.clearObservationWindow(); // pause/resume or source switch
       expect(
         gate
@@ -168,12 +168,12 @@ void main() {
               receivedAt: end.add(const Duration(seconds: 1)),
             )
             .decision,
-        MotionDecision.uncertain,
+        MotionDecision.accepted,
       );
     },
   );
   test(
-    'delayed batch uses capture support, not receipt motion; missing part is uncertain',
+    'delayed batch uses capture support, not receipt motion; missing IMU does not withhold native counts',
     () {
       final gate = StepMotionGate();
       for (final sample in observations('gait', 1.8)) {
@@ -199,7 +199,7 @@ void main() {
               receivedAt: end,
             )
             .decision,
-        MotionDecision.uncertain,
+        MotionDecision.accepted,
       );
     },
   );
@@ -395,7 +395,7 @@ void main() {
     expect(ledger.rejectedIntervals, 0);
   });
   test(
-    'later GPS supports the whole uncertain interval; rejected steps cannot return',
+    'later GPS never duplicates accepted native steps or revives rejected steps',
     () {
       final gate = StepMotionGate();
       final ledger = AdaptiveDistanceLedger(activityType: 'walking');
@@ -426,7 +426,7 @@ void main() {
         receivedAtUs: 1000000,
       );
       gate.reconcileGpsSupport(supports);
-      expect(gate.acceptedSteps, 0);
+      expect(gate.acceptedSteps, 3);
       ledger.credit(
         DistanceSource.gps,
         startUs: 1000000,

@@ -27,6 +27,7 @@ class KineticMiniMetricsCard extends StatelessWidget {
     required this.speedKmh,
     required this.avgSpeedKmh,
     required this.calories,
+    this.caloriesLessThanOne = false,
     required this.activityType,
     required this.useMetricUnits,
     required this.isVi,
@@ -43,6 +44,7 @@ class KineticMiniMetricsCard extends StatelessWidget {
   final double speedKmh;
   final double avgSpeedKmh;
   final int? calories;
+  final bool caloriesLessThanOne;
   final String activityType;
   final bool useMetricUnits;
   final bool isVi;
@@ -135,7 +137,10 @@ class KineticMiniMetricsCard extends StatelessWidget {
         Expanded(
           child: KineticMiniMetricColumn(
             label: isNarrow ? 'Cal' : fullCalories,
-            value: safeCalories?.toString() ?? '—',
+            value: formatLiveCalories(
+              safeCalories,
+              lessThanOne: caloriesLessThanOne,
+            ),
             unit: safeCalories == null ? '' : 'kcal',
             valueColor: colors.textPrimary,
             compact: compact,

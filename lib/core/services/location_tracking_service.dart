@@ -6,6 +6,18 @@ import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+final _startupGpsReceipts = Expando<DateTime>();
+final _startupAcquisitions = Expando<_StartupGpsAcquisition>();
+Object? startupGpsToken(LocationTrackingService service) =>
+    _startupAcquisitions[service];
+
+/// Preserves UTC receipt for fixes delayed by the startup handoff queue.
+DateTime? startupGpsReceipt(Position position) => _startupGpsReceipts[position];
+Object? handedOffStartupGpsToken(LocationTrackingService service) {
+  final acquisition = _startupAcquisitions[service];
+  return acquisition?.handedOff == true ? acquisition : null;
+}
+
 final locationTrackingServiceProvider = Provider(
   (ref) => LocationTrackingService(
     debugLocationMode: kDebugLocationMode,
@@ -23,6 +35,11 @@ class LocationTrackingService {
   });
 
   StreamSubscription<Position>? _positionStream;
+  _StartupGpsAcquisition? get _startup => _startupAcquisitions[this];
+  set _startup(_StartupGpsAcquisition? value) =>
+      _startupAcquisitions[this] = value;
+  Object? get startupLockToken => _startup;
+  int _sourceEpoch = 0;
   final _positionController = StreamController<Position>.broadcast();
 
   Stream<Position> get positionStream => _positionController.stream;
@@ -91,96 +108,157 @@ class LocationTrackingService {
     }
   }
 
+  /// Starts a preflight source owned until cancel or recording handoff.
   Future<Position?> acquireStartupLock({
     required String activityType,
     Position? fallback,
     Duration? maxWait = const Duration(seconds: 15),
   }) async {
-    await ensurePermissionsOrThrow();
-
-    final desiredAccuracy = kIsWeb ? 100.0 : _startupLockAccuracy(activityType);
-    final stableRadiusMeters = math.max(6.0, desiredAccuracy * 0.7);
-    final completer = Completer<Position?>();
-    Position? bestFix =
-        isFreshStartupLock(
-          fallback,
-          activityType: activityType,
-          now: DateTime.now(),
-        )
-        ? fallback
-        : null;
-    Position? stableCandidate;
-    StreamSubscription<Position>? subscription;
-    Timer? timeoutTimer;
-
-    void finish(Position? result) {
-      if (completer.isCompleted) return;
-      timeoutTimer?.cancel();
-      unawaited(subscription?.cancel());
-      completer.complete(result);
-    }
-
+    cancelStartupLock();
+    final epoch = ++_sourceEpoch;
+    final acquisition = _StartupGpsAcquisition(activityType, epoch);
+    _startup = acquisition;
     try {
-      subscription =
+      await ensurePermissionsOrThrow();
+      if (!identical(_startup, acquisition) || epoch != _sourceEpoch) {
+        return null;
+      }
+      acquisition.best =
+          isFreshStartupLock(fallback, activityType: activityType)
+          ? fallback
+          : null;
+      final previous = _positionStream;
+      _positionStream = null;
+      await previous?.cancel();
+      if (!identical(_startup, acquisition) || epoch != _sourceEpoch) {
+        return null;
+      }
+      final desiredAccuracy = kIsWeb
+          ? 100.0
+          : _startupLockAccuracy(activityType);
+      final stableRadiusMeters = math.max(6.0, desiredAccuracy * 0.7);
+      _positionStream =
           Geolocator.getPositionStream(
             locationSettings: _buildLocationSettings(),
-          ).listen((position) {
-            if (!isFreshStartupLock(
-              position,
-              activityType: activityType,
-              now: DateTime.now(),
-            )) {
-              return;
-            }
-            final currentBestAccuracy = bestFix?.accuracy ?? double.infinity;
-            if (position.accuracy < currentBestAccuracy) {
-              bestFix = position;
-            }
-
-            if (kIsWeb) {
-              finish(position);
-              return;
-            }
-
-            if (position.accuracy > desiredAccuracy) return;
-
-            final candidate = stableCandidate;
-            if (candidate == null) {
-              stableCandidate = position;
-              if (position.accuracy <= desiredAccuracy * 0.65) {
-                finish(position);
+          ).listen(
+            (position) {
+              if (acquisition.sourceEpoch != _sourceEpoch) return;
+              if (!acquisition.transferred) {
+                _startupGpsReceipts[position] ??= DateTime.now();
               }
-              return;
-            }
-
-            final delta = Geolocator.distanceBetween(
-              candidate.latitude,
-              candidate.longitude,
-              position.latitude,
-              position.longitude,
-            );
-            final preferredFix = position.accuracy <= candidate.accuracy
-                ? position
-                : candidate;
-            if (delta <= stableRadiusMeters ||
-                position.accuracy <= desiredAccuracy * 0.65) {
-              finish(preferredFix);
-              return;
-            }
-
-            stableCandidate = preferredFix;
-          }, onError: (_) => finish(bestFix));
-
-      final effectiveWait =
-          maxWait ??
-          (kIsWeb ? const Duration(seconds: 8) : const Duration(seconds: 15));
-      timeoutTimer = Timer(effectiveWait, () => finish(bestFix));
-
-      return await completer.future;
-    } catch (e) {
-      debugPrint('[GPS] acquireStartupLock error: $e');
-      return bestFix;
+              if (acquisition.transferred) {
+                _positionController.add(position);
+                return;
+              }
+              if (!identical(_startup, acquisition)) return;
+              if (acquisition.handedOff) {
+                acquisition.enqueue(position);
+                return;
+              }
+              if (!isFreshStartupLock(position, activityType: activityType)) {
+                return;
+              }
+              final best = acquisition.best;
+              if (best == null ||
+                  !isFreshStartupLock(best, activityType: activityType) ||
+                  position.accuracy <= best.accuracy) {
+                acquisition.best = position;
+              }
+              if (kIsWeb) {
+                acquisition.finish(position);
+                return;
+              }
+              if (position.accuracy > desiredAccuracy) return;
+              final candidate = acquisition.stableCandidate;
+              if (candidate == null) {
+                acquisition.stableCandidate = position;
+                if (position.accuracy <= desiredAccuracy * 0.65) {
+                  acquisition.finish(position);
+                }
+                return;
+              }
+              final delta = Geolocator.distanceBetween(
+                candidate.latitude,
+                candidate.longitude,
+                position.latitude,
+                position.longitude,
+              );
+              final preferred = position.accuracy <= candidate.accuracy
+                  ? position
+                  : candidate;
+              if (delta <= stableRadiusMeters ||
+                  position.accuracy <= desiredAccuracy * 0.65) {
+                acquisition.finish(preferred);
+              } else {
+                acquisition.stableCandidate = preferred;
+              }
+            },
+            onError: (Object error) {
+              if (acquisition.sourceEpoch != _sourceEpoch) return;
+              acquisition.sourceEnded = true;
+              acquisition.finish(acquisition.best);
+              if (acquisition.transferred) _positionController.addError(error);
+            },
+            onDone: () {
+              if (acquisition.sourceEpoch != _sourceEpoch) return;
+              acquisition.sourceEnded = true;
+              acquisition.finish(acquisition.best);
+              if (acquisition.transferred) {
+                _positionController.addError(StateError('gps_stream_ended'));
+              }
+            },
+          );
+      acquisition.timeout = Timer(
+        maxWait ?? const Duration(seconds: 15),
+        () => acquisition.finish(acquisition.best),
+      );
+      return await acquisition.result.future;
+    } catch (_) {
+      if (identical(_startup, acquisition)) cancelStartupLock();
+      rethrow;
     }
+  }
+
+  /// Snapshot at Start; no extra wait and no preflight interval is replayed.
+  Position? takeStartupLock({
+    required String activityType,
+    Object? acquisitionToken,
+  }) {
+    final acquisition = _startup;
+    if (acquisition == null ||
+        (acquisitionToken != null &&
+            !identical(acquisitionToken, acquisition)) ||
+        acquisition.activityType.toLowerCase() != activityType.toLowerCase()) {
+      return null;
+    }
+    acquisition.handedOff = true;
+    acquisition.pending.clear();
+    final best = acquisition.best;
+    final selected = isFreshStartupLock(best, activityType: activityType)
+        ? best
+        : null;
+    acquisition.finish(selected);
+    return selected;
+  }
+
+  /// A disposed countdown cannot cancel a source already handed to Record.
+  void cancelStartupLock({
+    Object? acquisitionToken,
+    bool includeHandoff = false,
+  }) {
+    final acquisition = _startup;
+    if (acquisition == null ||
+        (acquisitionToken != null &&
+            !identical(acquisitionToken, acquisition)) ||
+        (acquisition.handedOff && !includeHandoff)) {
+      return;
+    }
+    _sourceEpoch++;
+    _startup = null;
+    acquisition.finish(null);
+    final previous = _positionStream;
+    _positionStream = null;
+    unawaited(previous?.cancel());
   }
 
   bool isFreshStartupLock(
@@ -199,16 +277,50 @@ class LocationTrackingService {
     }
     final capturedAt = position.timestamp;
     final referenceTime = now ?? DateTime.now();
-    final age = referenceTime.difference(capturedAt).abs();
+    final age = referenceTime.difference(capturedAt);
     final accuracyLimit = kIsWeb
         ? 200.0
         : (_startupLockAccuracy(activityType) * 1.35);
-    return age <= const Duration(seconds: 10) &&
+    return age >= const Duration(seconds: -1) &&
+        age <= const Duration(seconds: 10) &&
         position.accuracy <= accuracyLimit;
   }
 
+  static bool isAccessFailure(Object error) =>
+      error is PermissionDeniedException ||
+      error is LocationServiceDisabledException ||
+      const {
+        'permission_denied',
+        'permission_denied_forever',
+        'location_disabled',
+      }.contains(error.toString().replaceFirst('Exception: ', ''));
+
   Future<void> startTracking(String activityType) async {
+    final epoch = ++_sourceEpoch;
+    final acquisition = _startup;
+    if (acquisition != null &&
+        acquisition.handedOff &&
+        acquisition.activityType.toLowerCase() == activityType.toLowerCase()) {
+      _startup = null;
+      acquisition.transferred = true;
+      acquisition.sourceEpoch = epoch;
+      acquisition.trimPending();
+      if (acquisition.truncated) {
+        _positionController.addError(
+          StateError('gps_startup_handoff_truncated'),
+        );
+      }
+      for (final position in acquisition.pending) {
+        _positionController.add(position.position);
+      }
+      acquisition.pending.clear();
+      if (!acquisition.sourceEnded && _positionStream != null) return;
+    }
+    // Invalidate any pending preflight permission callback before a restart.
+    _startup = null;
+    acquisition?.finish(null);
     await ensurePermissionsOrThrow();
+    if (epoch != _sourceEpoch) return;
 
     final settings = _buildLocationSettings();
 
@@ -216,12 +328,14 @@ class LocationTrackingService {
       '[GPS] startTracking activity=$activityType debug=$debugLocationMode mockPlayback=$debugMockPlaybackMode distanceFilter=0 forceLocationManager=$debugLocationMode',
     );
 
-    if (_positionStream != null) {
-      await _positionStream!.cancel();
-    }
+    final previous = _positionStream;
+    _positionStream = null;
+    await previous?.cancel();
+    if (epoch != _sourceEpoch) return;
     _positionStream = Geolocator.getPositionStream(locationSettings: settings)
         .listen(
           (raw) {
+            if (epoch != _sourceEpoch) return;
             if (debugLocationMode) {
               debugPrint(
                 '[GPS-RAW] lat=${raw.latitude}, lng=${raw.longitude}, acc=${raw.accuracy}, speed=${raw.speed}',
@@ -230,8 +344,14 @@ class LocationTrackingService {
             _positionController.add(raw);
           },
           onError: (e) {
+            if (epoch != _sourceEpoch) return;
             debugPrint('[GPS] stream error: $e');
             _positionController.addError(e);
+          },
+          onDone: () {
+            if (epoch != _sourceEpoch) return;
+            // The shared broadcast controller must survive a native restart.
+            _positionController.addError(StateError('gps_stream_ended'));
           },
         );
 
@@ -285,7 +405,54 @@ class LocationTrackingService {
 
   void stopTracking() {
     debugPrint('[GPS] stopTracking');
+    _sourceEpoch++;
+    final acquisition = _startup;
+    _startup = null;
+    acquisition?.finish(null);
+    acquisition?.pending.clear();
     _positionStream?.cancel();
     _positionStream = null;
+  }
+}
+
+/// Private ownership and bounded preflight result; pending contains only
+/// callbacks received after Start requested handoff, in receipt order.
+final class _StartupGpsAcquisition {
+  _StartupGpsAcquisition(this.activityType, this.sourceEpoch);
+  int sourceEpoch;
+  final String activityType;
+  final result = Completer<Position?>();
+  // Existing live admission expires after 5 s. 64 fixes exceeds the requested
+  // 4 Hz debug cadence across that window; the cap is a memory policy.
+  static const handoffWindow = Duration(seconds: 5);
+  static const handoffCapacity = 64;
+  final pending = <({Position position, Duration receivedAt})>[];
+  final handoffClock = Stopwatch()..start();
+  bool truncated = false;
+  void enqueue(Position position) {
+    trimPending();
+    if (pending.length == handoffCapacity) {
+      pending.removeAt(0);
+      truncated = true;
+    }
+    pending.add((position: position, receivedAt: handoffClock.elapsed));
+  }
+
+  void trimPending() {
+    final cutoff = handoffClock.elapsed - handoffWindow;
+    final count = pending.length;
+    pending.removeWhere((entry) => entry.receivedAt < cutoff);
+    if (pending.length != count) truncated = true;
+  }
+
+  Position? best;
+  Position? stableCandidate;
+  Timer? timeout;
+  bool handedOff = false;
+  bool transferred = false;
+  bool sourceEnded = false;
+  void finish(Position? position) {
+    timeout?.cancel();
+    if (!result.isCompleted) result.complete(position);
   }
 }

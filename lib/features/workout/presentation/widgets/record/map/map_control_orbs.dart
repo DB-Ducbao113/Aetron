@@ -16,6 +16,8 @@ class MapControlOrbs extends StatelessWidget {
     super.key,
     required this.enableTilt,
     this.headingDegrees,
+    this.mapRotationDegrees = 0,
+    this.onResetNorth,
     required this.is3D,
     required this.selectedType,
     required this.isVi,
@@ -26,6 +28,8 @@ class MapControlOrbs extends StatelessWidget {
 
   final bool enableTilt;
   final double? headingDegrees;
+  final double mapRotationDegrees;
+  final VoidCallback? onResetNorth;
   final bool is3D;
   final AppMapType selectedType;
   final bool isVi;
@@ -36,14 +40,16 @@ class MapControlOrbs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final children = <Widget>[
-      if (headingDegrees case final heading?
-          when heading.isFinite && heading >= 0) ...[
-        MapDirectionCompass(headingDegrees: heading, isVi: isVi),
-        SizedBox(
-          width: useHorizontalLayout ? _kMapOrbGap : 0,
-          height: useHorizontalLayout ? 0 : _kMapOrbGap,
-        ),
-      ],
+      MapDirectionCompass(
+        headingDegrees: headingDegrees,
+        mapRotationDegrees: mapRotationDegrees,
+        onTap: onResetNorth,
+        isVi: isVi,
+      ),
+      SizedBox(
+        width: useHorizontalLayout ? _kMapOrbGap : 0,
+        height: useHorizontalLayout ? 0 : _kMapOrbGap,
+      ),
       if (enableTilt) ...[
         Map3DPerspectiveOrb(is3D: is3D, isVi: isVi, onTap: onToggle3D),
         SizedBox(
@@ -265,64 +271,90 @@ class MapLayerPickerOrb extends StatelessWidget {
 class MapDirectionCompass extends StatelessWidget {
   const MapDirectionCompass({
     super.key,
-    required this.headingDegrees,
+    this.headingDegrees,
+    this.mapRotationDegrees = 0,
+    this.onTap,
     required this.isVi,
   });
 
-  final double headingDegrees;
+  final double? headingDegrees;
+  final double mapRotationDegrees;
+  final VoidCallback? onTap;
   final bool isVi;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final label = isVi
-        ? 'Hướng di chuyển: ${headingDegrees.round()}°'
-        : 'Travel direction: ${headingDegrees.round()}°';
-
-    return Semantics(
-      label: label,
-      child: Tooltip(
-        message: label,
-        child: IgnorePointer(
-          child: SizedBox.square(
-            key: const Key('record-direction-compass'),
-            dimension: KineticTokens.minTouchTarget,
-            child: Center(
-              child: Container(
-                width: KineticTokens.iconControlVisualSize,
-                height: KineticTokens.iconControlVisualSize,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.surface1.withValues(alpha: 0.94),
-                  border: Border.all(color: colors.borderSubtle),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned(
-                      top: 2,
-                      child: Text(
-                        'N',
-                        style: TextStyle(
-                          color: colors.textSecondary,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 9,
-                        ),
+    final raw = headingDegrees;
+    final heading = raw != null && raw.isFinite && raw >= 0 ? raw % 360 : null;
+    final rotation = mapRotationDegrees.isFinite ? mapRotationDegrees : 0.0;
+    final label = heading == null
+        ? (isVi ? 'Hướng Bắc' : 'North')
+        : (isVi
+              ? 'Hướng di chuyển: ${heading.round()}°'
+              : 'Travel direction: ${heading.round()}°');
+    final resetLabel = isVi ? 'Đặt lại hướng Bắc' : 'Reset map to North';
+    final dial = SizedBox.square(
+      dimension: KineticTokens.minTouchTarget,
+      child: Center(
+        child: Container(
+          width: KineticTokens.iconControlVisualSize,
+          height: KineticTokens.iconControlVisualSize,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: colors.surface1.withValues(alpha: 0.94),
+            border: Border.all(color: colors.borderSubtle),
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Transform.rotate(
+                key: const Key('compass-north-dial'),
+                angle: rotation * math.pi / 180,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      'N',
+                      style: TextStyle(
+                        color: colors.textSecondary,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 9,
                       ),
                     ),
-                    Transform.rotate(
-                      angle: headingDegrees * math.pi / 180,
-                      child: Icon(
-                        Icons.navigation_rounded,
-                        size: 20,
-                        color: colors.primary,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+              Transform.rotate(
+                key: const Key('compass-direction-pointer'),
+                angle: ((heading ?? 0) + rotation) * math.pi / 180,
+                child: Icon(
+                  Icons.navigation_rounded,
+                  size: 20,
+                  color: colors.primary,
+                ),
+              ),
+            ],
           ),
+        ),
+      ),
+    );
+    return Semantics(
+      label: label,
+      hint: onTap == null ? null : resetLabel,
+      button: onTap != null,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Tooltip(
+        message: onTap == null ? label : '$label · $resetLabel',
+        child: KineticPressable(
+          key: const Key('record-direction-compass'),
+          onTap: onTap,
+          minWidth: KineticTokens.minTouchTarget,
+          minHeight: KineticTokens.minTouchTarget,
+          borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+          child: dial,
         ),
       ),
     );

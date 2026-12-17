@@ -40,12 +40,12 @@ String activityConsistencyWarningText(
       return isVi ? 'Buổi tập GPS đã xác minh.' : 'Verified GPS workout.';
     case WorkoutValidityFlag.partial:
       return isVi
-          ? 'Một số đoạn lộ trình bị gắn cờ và loại khỏi cự ly mục tiêu.'
-          : 'Some route segments were flagged and excluded from goal distance.';
+          ? 'Một số đoạn GPS không được tính vào mục tiêu.'
+          : 'Some GPS segments won’t count toward goals.';
     case WorkoutValidityFlag.unverified:
       return isVi
-          ? 'Phát hiện quá nhiều đoạn GPS bất thường. Buổi tập này không tính vào mục tiêu.'
-          : 'Too many abnormal GPS segments were detected. This workout is not counted toward goals.';
+          ? 'GPS chưa đủ tin cậy để tính buổi tập vào mục tiêu.'
+          : 'GPS data isn’t reliable enough to count this workout toward goals.';
   }
 }
 
@@ -76,18 +76,13 @@ String workoutRouteQualityExplanation(
 ) {
   final isVi = lang == AppLanguage.vi;
   return switch (flag) {
-    WorkoutValidityFlag.verified =>
-      isVi
-          ? 'Số đo đạt các kiểm tra nhất quán của ứng dụng; chưa xác thực hoạt động thực tế.'
-          : 'Measurements passed consistency checks; physical activity is unverified.',
+    WorkoutValidityFlag.verified => '',
     WorkoutValidityFlag.partial =>
-      isVi
-          ? 'Một phần số đo bị thiếu, bị loại hoặc chưa có đủ bằng chứng hỗ trợ.'
-          : 'Some measurements were missing, rejected or insufficiently supported.',
+      isVi ? 'Một số chỉ số chưa đầy đủ.' : 'Some measurements are incomplete.',
     WorkoutValidityFlag.unverified =>
       isVi
-          ? 'Chưa đủ bằng chứng để xác minh chất lượng số đo.'
-          : 'Insufficient evidence to validate measurements.',
+          ? 'Chưa thể xác nhận các chỉ số.'
+          : 'Measurements could not be confirmed.',
   };
 }
 

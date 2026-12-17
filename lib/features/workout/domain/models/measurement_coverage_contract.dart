@@ -78,6 +78,7 @@ enum MovingSupportSource {
   oakEstimatedPositiveIntervals('oak_estimated_positive_intervals'),
   gpsAcceptedEdgeTicks('gps_accepted_edge_ticks'),
   legacyStepTickerHeuristic('legacy_step_ticker_heuristic'),
+  nativePedometerGait('native_pedometer_gait'),
   none('none');
 
   const MovingSupportSource(this.wireValue);
@@ -339,11 +340,8 @@ class CoverageClockBasis {
       other.wallClockReversalObserved == wallClockReversalObserved;
 
   @override
-  int get hashCode => Object.hash(
-    elapsedClock,
-    captureClockMapping,
-    wallClockReversalObserved,
-  );
+  int get hashCode =>
+      Object.hash(elapsedClock, captureClockMapping, wallClockReversalObserved);
 }
 
 /// Per-metric availability map inside `coverage`.
@@ -833,7 +831,10 @@ class MeasurementCoveragePartitionBuilder {
     List<MicrosecondInterval> manualPausedIntervalsUs = const [],
   }) {
     final active = _unionIntervals(activeIntervalsUs);
-    final rawMoving = _intersectSets(_unionIntervals(movingIntervalsUs), active);
+    final rawMoving = _intersectSets(
+      _unionIntervals(movingIntervalsUs),
+      active,
+    );
     final rawStationary = _intersectSets(
       _unionIntervals(stationaryIntervalsUs),
       active,
@@ -895,14 +896,12 @@ class MeasurementCoveragePartitionBuilder {
     List<({int startMs, int endMs})> stationaryIntervalsMs = const [],
     List<({int startMs, int endMs})> manualPausedIntervalsMs = const [],
   }) {
-    List<MicrosecondInterval> toMicros(List<({int startMs, int endMs})> list) =>
-        [
-          for (final i in list)
-            MicrosecondInterval(
-              startUs: i.startMs * 1000,
-              endUs: i.endMs * 1000,
-            ),
-        ];
+    List<MicrosecondInterval> toMicros(
+      List<({int startMs, int endMs})> list,
+    ) => [
+      for (final i in list)
+        MicrosecondInterval(startUs: i.startMs * 1000, endUs: i.endMs * 1000),
+    ];
     return buildFromMicrosecondIntervals(
       activeIntervalsUs: toMicros(activeIntervalsMs),
       movingIntervalsUs: toMicros(movingIntervalsMs),
@@ -1223,7 +1222,8 @@ MeasurementCoverageResolution parseMeasurementCoverage(Object? raw) {
 
   // 1. Version check.
   final version = map['coverage_version'];
-  if (!_isNonNegativeSafeInt(version) || version != kMeasurementCoverageVersion) {
+  if (!_isNonNegativeSafeInt(version) ||
+      version != kMeasurementCoverageVersion) {
     errors.add(
       const CoverageValidationError(
         code: CoverageErrorCode.unsupportedCoverageVersion,
@@ -1560,6 +1560,7 @@ MeasurementCoverageResolution parseMeasurementCoverage(Object? raw) {
           MovingSupportSource.gpsAcceptedEdgeTicks,
         );
         final hasStepSupport =
+            movingSources.contains(MovingSupportSource.nativePedometerGait) ||
             movingSources.contains(
               MovingSupportSource.oakEstimatedPositiveIntervals,
             ) ||
@@ -1676,8 +1677,7 @@ MeasurementCoverageResolution parseMeasurementCoverage(Object? raw) {
             const CoverageValidationError(
               code: CoverageErrorCode.inconsistentWeightProvenance,
               field: 'weight_provenance',
-              message:
-                  'weight_provenance does not match weight_kg_used value.',
+              message: 'weight_provenance does not match weight_kg_used value.',
             ),
           );
         }

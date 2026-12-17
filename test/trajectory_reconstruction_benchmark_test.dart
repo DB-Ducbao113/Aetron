@@ -56,7 +56,7 @@ class RawCsvRecord {
 }
 
 void main() {
-  group('Aetron P03 Trajectory Reconstruction Benchmark Suite', () {
+  group('Aetron trajectory reconstruction benchmarks', () {
     const distanceCalculator = Distance();
     late List<GroundTruthPoint> groundTruth;
     late List<SimulatedGpsMeasurement> measurements;
@@ -90,7 +90,7 @@ void main() {
         sparseSamples.add(osmRawSamples[i]);
       }
 
-      const p03Engine = KinematicTrajectoryReconstructionEngine();
+      const reconstructionEngine = KinematicTrajectoryReconstructionEngine();
 
       // =========================================================================
       // PIPELINE A: Raw Linear Interpolation (Linear chord on raw 5s fixes)
@@ -147,7 +147,7 @@ void main() {
       )).toList(growable: false);
 
       final swB = Stopwatch()..start();
-      final resB = p03Engine.reconstructTrajectory(
+      final resB = reconstructionEngine.reconstructTrajectory(
         points: rawPoints,
         activityType: 'cycling',
         samplingStepSec: 1.0,
@@ -180,7 +180,7 @@ void main() {
       final latencyB = swB.elapsedMicroseconds / resB.reconstructedPointCount;
 
       // =========================================================================
-      // PIPELINE C: P01 + P02 + AEKF (Discrete AEKF fixes with linear chord)
+      // PIPELINE C: trajectory admission + adaptive GNSS correction + AEKF (Discrete AEKF fixes with linear chord)
       // =========================================================================
       final limits = KinematicLimits.forActivity('cycling');
       final batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
@@ -245,10 +245,10 @@ void main() {
       final latencyC = swC.elapsedMicroseconds / baselinePositions.length;
 
       // =========================================================================
-      // PIPELINE D: P01 Preprocessing + P03 Kinematic PCHIP Reconstruction
+      // PIPELINE D: trajectory preprocessing + kinematic PCHIP reconstruction
       // =========================================================================
       final swD = Stopwatch()..start();
-      final resD = p03Engine.reconstructTrajectory(
+      final resD = reconstructionEngine.reconstructTrajectory(
         points: prepResult.processedPoints,
         activityType: 'cycling',
         samplingStepSec: 1.0,
@@ -281,7 +281,7 @@ void main() {
       final latencyD = swD.elapsedMicroseconds / resD.reconstructedPointCount;
 
       // =========================================================================
-      // PIPELINE E: P01 + P03 Reconstruction + P02 + AEKF (1Hz Filtered Stream)
+      // PIPELINE E: trajectory admission + trajectory reconstruction + adaptive GNSS correction + AEKF (1Hz Filtered Stream)
       // =========================================================================
       final ekfRecon = ExtendedKalmanFilter(
         enableGnssCorrection: true,
@@ -323,19 +323,19 @@ void main() {
       final latencyE = swE.elapsedMicroseconds / resD.points.length;
 
       print('\n========================================================================================================================');
-      print('AETRON RESEARCH P03 BENCHMARK 1: DOWNSAMPLED 5S SPARSE DROPOUTS ON OSM CIRCUIT (1,113.0 M REFERENCE - MULTI-PIPELINE)');
+      print('AETRON RESEARCH trajectory reconstruction BENCHMARK 1: DOWNSAMPLED 5S SPARSE DROPOUTS ON OSM CIRCUIT (1,113.0 M REFERENCE - MULTI-PIPELINE)');
       print('========================================================================================================================');
       print('| Pipeline Stack                           | 1Hz Trajectory RMSE | P95 Error | Reconstructed Dist | Turn Apex Lag | Latency |');
       print('|:-----------------------------------------|:-------------------:|:---------:|:------------------:|:-------------:|:-------:|');
       print('| A. Raw Linear Interpolation (5s chords)  | ${rmseA.toStringAsFixed(2).padLeft(17)} m | ${p95A.toStringAsFixed(1).padLeft(7)} m | ${distA.toStringAsFixed(1).padLeft(16)} m | ${apexA.toStringAsFixed(1).padLeft(11)} m | ${latencyA.toStringAsFixed(1).padLeft(5)} µs |');
       print('| B. Raw Monotone PCHIP (Fritsch-Carlson)  | ${rmseB.toStringAsFixed(2).padLeft(17)} m | ${p95B.toStringAsFixed(1).padLeft(7)} m | ${resB.totalReconstructedDistanceMeters.toStringAsFixed(1).padLeft(16)} m | ${apexB.toStringAsFixed(1).padLeft(11)} m | ${latencyB.toStringAsFixed(1).padLeft(5)} µs |');
-      print('| C. P01 + P02 + AEKF (5s sparse baseline) | ${rmseC.toStringAsFixed(2).padLeft(17)} m | ${p95C.toStringAsFixed(1).padLeft(7)} m | ${distC.toStringAsFixed(1).padLeft(16)} m | ${apexC.toStringAsFixed(1).padLeft(11)} m | ${latencyC.toStringAsFixed(1).padLeft(5)} µs |');
-      print('| D. P01 + P03 Kinematic PCHIP (Clean Rec) | ${rmseD.toStringAsFixed(2).padLeft(17)} m | ${p95D.toStringAsFixed(1).padLeft(7)} m | ${resD.totalReconstructedDistanceMeters.toStringAsFixed(1).padLeft(16)} m | ${apexD.toStringAsFixed(1).padLeft(11)} m | ${latencyD.toStringAsFixed(1).padLeft(5)} µs |');
-      print('| E. P01 + P03 + P02 + AEKF (1Hz Filtered) | ${rmseE.toStringAsFixed(2).padLeft(17)} m | ${p95E.toStringAsFixed(1).padLeft(7)} m | ${distE.toStringAsFixed(1).padLeft(16)} m | ${apexE.toStringAsFixed(1).padLeft(11)} m | ${latencyE.toStringAsFixed(1).padLeft(5)} µs |');
+      print('| C. trajectory preprocessing + adaptive GNSS correction + AEKF (5s sparse baseline) | ${rmseC.toStringAsFixed(2).padLeft(17)} m | ${p95C.toStringAsFixed(1).padLeft(7)} m | ${distC.toStringAsFixed(1).padLeft(16)} m | ${apexC.toStringAsFixed(1).padLeft(11)} m | ${latencyC.toStringAsFixed(1).padLeft(5)} µs |');
+      print('| D. trajectory preprocessing + trajectory reconstruction Kinematic PCHIP (Clean Rec) | ${rmseD.toStringAsFixed(2).padLeft(17)} m | ${p95D.toStringAsFixed(1).padLeft(7)} m | ${resD.totalReconstructedDistanceMeters.toStringAsFixed(1).padLeft(16)} m | ${apexD.toStringAsFixed(1).padLeft(11)} m | ${latencyD.toStringAsFixed(1).padLeft(5)} µs |');
+      print('| E. trajectory preprocessing + trajectory reconstruction + adaptive GNSS correction + AEKF (1Hz Filtered) | ${rmseE.toStringAsFixed(2).padLeft(17)} m | ${p95E.toStringAsFixed(1).padLeft(7)} m | ${distE.toStringAsFixed(1).padLeft(16)} m | ${apexE.toStringAsFixed(1).padLeft(11)} m | ${latencyE.toStringAsFixed(1).padLeft(5)} µs |');
       print('========================================================================================================================\n');
 
       final segments = ['straight', 'turn_90', 'stationary', 'urban_canyon', 'roundabout', 'outage'];
-      final segmentStats = <String, ({double linearRmse, double pchipRmse, double p01PchipRmse, int count})>{};
+      final segmentStats = <String, ({double linearRmse, double pchipRmse, double preprocessedPchipRmse, int count})>{};
       for (final seg in segments) {
         final errsA = <double>[];
         final errsB = <double>[];
@@ -351,19 +351,19 @@ void main() {
           final rA = math.sqrt(errsA.fold(0.0, (acc, e) => acc + e * e) / errsA.length);
           final rB = math.sqrt(errsB.fold(0.0, (acc, e) => acc + e * e) / errsB.length);
           final rD = math.sqrt(errsD.fold(0.0, (acc, e) => acc + e * e) / errsD.length);
-          segmentStats[seg] = (linearRmse: rA, pchipRmse: rB, p01PchipRmse: rD, count: errsA.length);
+          segmentStats[seg] = (linearRmse: rA, pchipRmse: rB, preprocessedPchipRmse: rD, count: errsA.length);
         }
       }
 
       print('========================================================================================================================');
-      print('AETRON RESEARCH P03: FAIR LINEAR VS PCHIP ERROR BREAKDOWN BY SEGMENT TYPE');
+      print('AETRON RESEARCH trajectory reconstruction: FAIR LINEAR VS PCHIP ERROR BREAKDOWN BY SEGMENT TYPE');
       print('========================================================================================================================');
-      print('| Segment Type            | Epoch Count | Linear RMSE (Pipe A) | PCHIP RMSE (Pipe B) | P01+PCHIP (Pipe D) | Best Method |');
+      print('| Segment Type            | Epoch Count | Linear RMSE (Pipe A) | PCHIP RMSE (Pipe B) | trajectory preprocessing+PCHIP (Pipe D) | Best Method |');
       print('|:------------------------|:-----------:|:--------------------:|:-------------------:|:------------------:|:-----------:|');
       for (final entry in segmentStats.entries) {
         final s = entry.value;
         final best = s.linearRmse < s.pchipRmse ? 'Linear' : (s.pchipRmse < s.linearRmse ? 'PCHIP' : 'Tie');
-        print('| ${entry.key.padRight(24)}| ${s.count.toString().padLeft(11)} | ${s.linearRmse.toStringAsFixed(2).padLeft(18)} m | ${s.pchipRmse.toStringAsFixed(2).padLeft(17)} m | ${s.p01PchipRmse.toStringAsFixed(2).padLeft(16)} m | ${best.padLeft(11)} |');
+        print('| ${entry.key.padRight(24)}| ${s.count.toString().padLeft(11)} | ${s.linearRmse.toStringAsFixed(2).padLeft(18)} m | ${s.pchipRmse.toStringAsFixed(2).padLeft(17)} m | ${s.preprocessedPchipRmse.toStringAsFixed(2).padLeft(16)} m | ${best.padLeft(11)} |');
       }
       print('========================================================================================================================\n');
 
@@ -404,7 +404,7 @@ void main() {
 
       final limits = KinematicLimits.forActivity('cycling');
       final batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
-      const p03Engine = KinematicTrajectoryReconstructionEngine();
+      const reconstructionEngine = KinematicTrajectoryReconstructionEngine();
 
       var totalInputPoints = 0;
       var totalReconstructedPoints = 0;
@@ -416,21 +416,21 @@ void main() {
         final samples = entry.value.asMap().entries.map((e) => e.value.toTrajectorySample(e.key)).toList();
         final prep = batchPreprocessor.process(samples);
 
-        final p03Res = p03Engine.reconstructTrajectory(
+        final reconstructionRes = reconstructionEngine.reconstructTrajectory(
           points: prep.processedPoints,
           activityType: 'cycling',
           samplingStepSec: 1.0,
         );
 
-        totalInputPoints += p03Res.originalPointCount;
-        totalReconstructedPoints += p03Res.reconstructedPointCount;
-        totalInterpolatedPoints += p03Res.interpolatedPointCount;
-        totalIndeterminateGaps += p03Res.indeterminateGapCount;
-        totalReconstructedDistKm += p03Res.totalReconstructedDistanceMeters / 1000.0;
+        totalInputPoints += reconstructionRes.originalPointCount;
+        totalReconstructedPoints += reconstructionRes.reconstructedPointCount;
+        totalInterpolatedPoints += reconstructionRes.interpolatedPointCount;
+        totalIndeterminateGaps += reconstructionRes.indeterminateGapCount;
+        totalReconstructedDistKm += reconstructionRes.totalReconstructedDistanceMeters / 1000.0;
       }
 
       print('====================================================================================================');
-      print('AETRON RESEARCH P03 BENCHMARK 2: AUTHENTIC 7 SMARTPHONE SESSIONS (595 RAW FIXES)');
+      print('AETRON RESEARCH trajectory reconstruction BENCHMARK 2: AUTHENTIC 7 SMARTPHONE SESSIONS (595 RAW FIXES)');
       print('====================================================================================================');
       print('| Metric                                   | Observed Value |');
       print('|:-----------------------------------------|:--------------:|');
@@ -477,7 +477,7 @@ void main() {
 
       final limits = KinematicLimits.forActivity('cycling');
       final batchPreprocessor = BatchTrajectoryPreprocessor(limits: limits);
-      const p03Engine = KinematicTrajectoryReconstructionEngine();
+      const reconstructionEngine = KinematicTrajectoryReconstructionEngine();
 
       var totalInputPoints = 0;
       var totalReconstructedPoints = 0;
@@ -490,24 +490,24 @@ void main() {
         final samples = entry.value.asMap().entries.map((e) => e.value.toTrajectorySample(e.key)).toList();
         final prep = batchPreprocessor.process(samples);
 
-        final p03Res = p03Engine.reconstructTrajectory(
+        final reconstructionRes = reconstructionEngine.reconstructTrajectory(
           points: prep.processedPoints,
           activityType: 'cycling',
           samplingStepSec: 1.0,
         );
 
-        totalInputPoints += p03Res.originalPointCount;
-        totalReconstructedPoints += p03Res.reconstructedPointCount;
-        totalInterpolatedPoints += p03Res.interpolatedPointCount;
-        totalIndeterminateGaps += p03Res.indeterminateGapCount;
-        totalReconstructedDistKm += p03Res.totalReconstructedDistanceMeters / 1000.0;
+        totalInputPoints += reconstructionRes.originalPointCount;
+        totalReconstructedPoints += reconstructionRes.reconstructedPointCount;
+        totalInterpolatedPoints += reconstructionRes.interpolatedPointCount;
+        totalIndeterminateGaps += reconstructionRes.indeterminateGapCount;
+        totalReconstructedDistKm += reconstructionRes.totalReconstructedDistanceMeters / 1000.0;
       }
       sw.stop();
       final totalElapsedMs = sw.elapsedMilliseconds;
       final throughput = (totalInputPoints / (math.max(1, totalElapsedMs) / 1000.0)).round();
 
       print('====================================================================================================');
-      print('AETRON RESEARCH P03 BENCHMARK 3: HISTORICAL CYCLING DATASET (10,779 RAW FIXES ACROSS 7 SESSIONS)');
+      print('AETRON RESEARCH trajectory reconstruction BENCHMARK 3: HISTORICAL CYCLING DATASET (10,779 RAW FIXES ACROSS 7 SESSIONS)');
       print('====================================================================================================');
       print('| Metric                                   | Observed Value |');
       print('|:-----------------------------------------|:--------------:|');
@@ -588,8 +588,8 @@ void main() {
         ));
       }
 
-      const p03Engine = KinematicTrajectoryReconstructionEngine();
-      final reconTrack = p03Engine.reconstructTrajectory(
+      const reconstructionEngine = KinematicTrajectoryReconstructionEngine();
+      final reconTrack = reconstructionEngine.reconstructTrajectory(
         points: trackPoints,
         activityType: 'running',
         samplingStepSec: 1.0,
@@ -622,7 +622,7 @@ void main() {
       final maxLateralDev = lateralErrors.reduce(math.max);
 
       print('====================================================================================================');
-      print('AETRON RESEARCH P03 BENCHMARK 4: NON-OSM STADIUM TRACK (400M OVAL, GEOMETRY INDEPENDENCE)');
+      print('AETRON RESEARCH trajectory reconstruction BENCHMARK 4: NON-OSM STADIUM TRACK (400M OVAL, GEOMETRY INDEPENDENCE)');
       print('====================================================================================================');
       print('| Metric                                   | Target Reference | Reconstructed Value |');
       print('|:-----------------------------------------|:----------------:|:-------------------:|');
@@ -674,14 +674,14 @@ void main() {
         ),
       ];
 
-      const p03Engine = KinematicTrajectoryReconstructionEngine();
-      final res = p03Engine.reconstructTrajectory(
+      const reconstructionEngine = KinematicTrajectoryReconstructionEngine();
+      final res = reconstructionEngine.reconstructTrajectory(
         points: blackoutPoints,
         activityType: 'cycling',
       );
 
       print('====================================================================================================');
-      print('AETRON RESEARCH P03 BENCHMARK 5: PROLONGED TUNNEL BLACKOUT (45S OUTAGE)');
+      print('AETRON RESEARCH trajectory reconstruction BENCHMARK 5: PROLONGED TUNNEL BLACKOUT (45S OUTAGE)');
       print('====================================================================================================');
       print('| Metric                                   | Observed Value |');
       print('|:-----------------------------------------|:--------------:|');
@@ -697,7 +697,7 @@ void main() {
       expect(res.points.last.gapType, equals(ReconstructionGapType.indeterminateOutage));
     });
 
-    test('BENCHMARK 6 / RUNTIME: WorkoutSessionFinalizer integration with P03 feature flag', () {
+    test('BENCHMARK 6 / RUNTIME: WorkoutSessionFinalizer integration with trajectory reconstruction feature flag', () {
       const finalizer = WorkoutSessionFinalizer();
       const trackingEngine = WorkoutTrackingEngine();
 
@@ -744,7 +744,7 @@ void main() {
         strideLengthMeters: 1.25,
       );
 
-      // 1. Production Default (P03 flag OFF)
+      // 1. Production Default (trajectory reconstruction flag OFF)
       final defaultResult = finalizer.finalize(
         state: state,
         userId: 'test_user_p03',
@@ -763,8 +763,8 @@ void main() {
       expect(defaultResult.session.routeMatchStatus, equals('pending'));
       expect(defaultResult.session.matchedRouteJson, equals('[]'));
 
-      // 2. Experimental P03 Enabled
-      final p03Result = finalizer.finalize(
+      // 2. Experimental trajectory reconstruction Enabled
+      final reconstructionResult = finalizer.finalize(
         state: state,
         userId: 'test_user_p03',
         finishedAt: t0.add(const Duration(seconds: 5)),
@@ -778,11 +778,11 @@ void main() {
         reconstructionMethod: ReconstructionMethod.monotonePchip,
       );
 
-      final p03Metrics = jsonDecode(p03Result.session.routeMatchMetricsJson);
-      expect(p03Metrics['reconstruction_enabled'], isTrue);
-      expect(p03Metrics['reconstruction_interpolated_points'], greaterThan(0));
-      expect(p03Result.session.routeMatchStatus, equals('reconstructed_pchip'));
-      expect(p03Result.session.matchedRouteJson, isNot(equals('[]')));
+      final reconstructionMetrics = jsonDecode(reconstructionResult.session.routeMatchMetricsJson);
+      expect(reconstructionMetrics['reconstruction_enabled'], isTrue);
+      expect(reconstructionMetrics['reconstruction_interpolated_points'], greaterThan(0));
+      expect(reconstructionResult.session.routeMatchStatus, equals('reconstructed_pchip'));
+      expect(reconstructionResult.session.matchedRouteJson, isNot(equals('[]')));
 
       final paperResult = finalizer.finalize(
         state: state,
@@ -801,7 +801,7 @@ void main() {
       expect(paperMetrics['reconstruction_interpolated_points'], 4);
       expect(paperResult.session.routeMatchStatus, 'reconstructed_pchip');
       expect(paperResult.session.routeDistanceSource, 'filtered');
-      expect(paperResult.session.distanceKm, p03Result.session.distanceKm);
+      expect(paperResult.session.distanceKm, reconstructionResult.session.distanceKm);
 
       // 3. Blackout splitting verification in Finalizer (Zero fake line across severe outage)
       final blackoutPositions = [

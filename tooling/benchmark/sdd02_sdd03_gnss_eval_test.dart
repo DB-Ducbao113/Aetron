@@ -126,7 +126,7 @@ void main() {
               }
             } else if (k == 'current_aekf_nis') {
               final svc = GpsSmoothingService(
-                algorithm: GpsFilterAlgorithm.ekf4State,
+                algorithm: GpsSmoothingMode.ekf4State,
                 enableGnssCorrection: true,
                 enableShadowMode: false,
               );

@@ -15,6 +15,105 @@ import 'package:fitness_exercise_application/features/workout/data/local/schema/
 import 'helpers/native_isar_library.dart';
 
 void main() {
+  test('iPhone epoch boundary survives finalization and remote custody', () {
+    final origin = DateTime.utc(2026, 12, 14);
+    final ledger = AdaptiveDistanceLedger(activityType: 'walking')
+      ..environment = MeasurementEnvironment.indoor;
+    const controls = [
+      (911, DistanceSource.gps),
+      (2002049, DistanceSource.unavailable),
+      (5367179, DistanceSource.motion),
+      (8274287, DistanceSource.gps),
+      (13698861, DistanceSource.motion),
+      (20285369, DistanceSource.gps),
+      (25698563, DistanceSource.motion),
+      (26291364, DistanceSource.gps),
+      (31701155, DistanceSource.motion),
+      (43763122, DistanceSource.gps),
+      (48820999, DistanceSource.motion),
+      (51445898, DistanceSource.unavailable),
+    ];
+    for (final (atUs, source) in controls) {
+      ledger.updateSources(
+        atUs: atUs,
+        gpsAvailable: source == DistanceSource.gps,
+        motionAvailable: source == DistanceSource.motion,
+      );
+      if (atUs == 5367179) {
+        expect(
+          ledger.credit(
+            DistanceSource.motion,
+            startUs: 5352972,
+            endUs: 7908972,
+            meters: 0,
+            receivedAtUs: 7914888,
+          ),
+          isTrue,
+        );
+      }
+    }
+    // Retain the archived rejection counter; individual rejected packets are
+    // absent from the sanitized export and are not reconstructed here.
+    ledger.rejectedIntervals = 4;
+    final frozen = WorkoutSessionState(
+      status: RecordingState.stopping,
+      sessionId: '9e6d1fb0-7ca9-42cc-83f2-3904ccc7b2f5',
+      startedAt: origin,
+      activityType: 'Walking',
+      trackingMode: 'indoor',
+      durationSeconds: 51,
+      elapsedActiveMs: 51446,
+      movingTimeSeconds: 0,
+      distanceMeters: ledger.distanceMeters,
+      stepCount: 14,
+    );
+    final finalized = const WorkoutSessionFinalizer().finalize(
+      state: frozen,
+      userId: 'synthetic-owner',
+      finishedAt: origin.add(const Duration(microseconds: 51446174)),
+      caloriesBurned: 0,
+      fallbackStrideLengthMeters: .7,
+      trackingEngine: WorkoutTrackingEngine(),
+      rawGpsPositions: const [],
+      filteredRouteSegments: const [],
+      enableTrajectoryPreprocessing: false,
+      enableTrajectoryReconstruction: false,
+      distanceLedger: ledger,
+      motionCoverage: WorkoutMotionAccounting().buildSnapshot(
+        elapsedActiveUs: 51446174,
+        manualPausedUs: 0,
+      ),
+    );
+    final restored = WorkoutSessionModel.fromJson(
+      WorkoutSessionModel.fromEntity(finalized.session).toJson(),
+    ).toEntity();
+    final claim = WorkoutRemoteDataSource.buildResearchResult(restored)!;
+    final snapshot = (claim['audit'] as Map)['adaptive_tracking'] as Map;
+    final intervals = snapshot['intervals'] as List;
+    final epochs = snapshot['epochs'] as List;
+    final interval = intervals.single as Map;
+    final target =
+        Platform.environment['AETRON_INDOOR_CANONICAL_FIXTURE_OUTPUT'];
+    if (target != null) {
+      File(target).writeAsStringSync(jsonEncode(snapshot));
+    }
+    expect(interval['start_us'], 5352972);
+    expect((epochs[3] as Map)['start_us'], interval['start_us']);
+    expect((epochs[2] as Map)['end_us'], interval['start_us']);
+    expect(interval['end_us'], 7908972);
+    expect(interval['received_at_us'], 7914888);
+    expect(interval['epoch'], 3);
+    expect(interval['end_us'], lessThanOrEqualTo((epochs[3] as Map)['end_us']));
+    expect(snapshot['measured_ms'], 2556);
+    expect(snapshot['supported_ms'], 2556);
+    expect(claim['steps'], frozen.stepCount);
+    expect(claim['distance_km'], 0);
+    expect(claim['moving_time_sec'], 0);
+    expect(claim['calories_kcal'], 0);
+    expect(restored.steps, frozen.stepCount);
+    expect(restored.distanceKm, 0);
+  });
+
   test('Dart finalizer and remote archive preserve the exclusive ledger', () {
     final cases = <Map<String, dynamic>>[];
     final origin = DateTime.utc(2026, 12, 5);

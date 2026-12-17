@@ -1,0 +1,82 @@
+\chapter{Archived Pilot Observations and Evidence Boundaries}
+\label{app:E-prethesis}
+This appendix preserves the author\textquotesingle s archived 2026 pilot observations. Their source is the earlier project report titled \emph{Design and Evaluation of a Dual-Mode Mobile Fitness Tracking Application with Rule-Based Environment Classification}, by Duc Bao Nguyen; it is identified here for data provenance rather than cited as an external methodological authority. The tables are a documented historical transcription, not a reproduction of the raw experiments. Their observations belong to the earlier prototype and do not constitute evaluated trials of the current application or independently verified performance of its revised estimator. Results are explicitly excluded from the nine planned saved-workout rows in Chapter~\ref{ch4:evaluation}.
+
+\section{Reported Outdoor Application Comparison}
+The preceding report compared six applications over the same outdoor urban walking route, described as approximately 510 m (Route B). Each application ran on a dedicated phone, with starts and stops coordinated manually. Table~\ref{tab:prethesis-peers} preserves the reported device summaries. The five peer distances are contextual comparators, not surveyed reference measurements; running different devices and manually triggering sessions also confounds algorithm-only comparisons.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Archived pilot outdoor walk: reported application summaries (not current-runtime results).}
+\label{tab:prethesis-peers}
+\begin{tabularx}{\textwidth}{@{}Ycccc@{}}
+\toprule
+Application & Duration & Distance (km) & kcal & Pace (min/km) \\
+\midrule
+FITAPP & 08:06 & 0.51 & 44 & 15:58 \\
+Goals-Fitness & 08:22 & 0.51 & 32 & 16:24 \\
+Running (Adidas) & 07:57 & 0.56 & 32 & 14:08 \\
+Nike Run Club & 08:09 & 0.51 & 28 & 15:47 \\
+Strava & 08:16 & 0.52 & -- & 15:54 \\
+Aetron (pilot) & 08:21 & 0.52 & 34 & 16:03 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The reported Aetron value of 0.52 km lies within the peers' 0.51--0.56 km range; this demonstrates overlap between those six reported app summaries, not absolute route accuracy. The dash for Strava calories indicates a value not visible in the captured summary, rather than zero calories.
+
+\Needspace{12\baselineskip}
+\section{Single-route Satellite Location Observation}
+The earlier report used Google Maps to estimate a route reference of 0.80 km and reported Aetron at 0.82 km. The absolute discrepancy is 0.02 km; the percentage for this \emph{single} observation is
+\begin{equation}
+\label{eq:prethesis-one-route}
+\frac{|0.82-0.80|}{0.80}\times 100\%=2.5\%\qquad (N=1).
+\end{equation}
+Here $N=1$ is the number of route observations; 0.82 and 0.80 are the reported estimate and mapped reference in kilometres, and $100\%$ converts their ratio to percent. The denominator is positive; this relative error would be unavailable for zero reference. The original report described this as a mean absolute percentage error. With only one observation, it is equally a single absolute percentage error; no repeatability, variation or independently wheel-measured distance is available. The map-derived reference must not be relabelled a survey-quality ground truth, and the figure cannot be carried forward as the accuracy of the newer adaptive extended Kalman filter.
+
+\section{Native Steps and Environment Transitions}
+Five 100-step corridor trials were manually counted in the Pre-Thesis. Table~\ref{tab:prethesis-steps} transcribes the reported counts, with error recomputed from each stated 100-step reference. The trial mean absolute percentage error is $(7+3+1+0+4)/5=3.0\%$; this is a small, one-setting prototype observation rather than a population estimate or the accuracy of the current native-pedometer fallback.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Historical indoor walking trials (100 manually counted steps per trial).}
+\label{tab:prethesis-steps}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Trial & Reported Aetron steps & Absolute error (\%) \\
+\midrule
+1 & 93 & 7.0 \\
+2 & 103 & 3.0 \\
+3 & 99 & 1.0 \\
+4 & 100 & 0.0 \\
+5 & 96 & 4.0 \\
+\midrule
+Mean & 98.2 & 3.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For the outdoor-to-interior corridor walk, the earlier prototype's environment hint was observed across three repetitions, with an approximately 14 s mean transition. The source provides no per-trial transition times, standard deviation, observer timestamps or labeled mixed-environment test corpus. The value cannot establish classification accuracy, uncertainty coverage or physical source-switch latency of the present design.
+
+\section{Reported Software and Interface Checks}
+The Pre-Thesis marked its four original objectives as fulfilled at the prototype stage, with backend post-processing still partial. Its summary reported live metric refresh no slower than one second (prototype objective 2), recovery of ten out of ten sessions after forced closure and a separately stated successful synchronisation outcome (prototype objective 3), and consistent workout views across History, Statistics and Calendar together with a modular architectural review (prototype objective 4). The source does not provide a per-session record proving that all ten recovered sessions were independently confirmed as synchronised. The prior developer walkthrough was a qualitative self-review, not a System Usability Scale study. It singled out indoor map presentation and permission-request action clarity for improvement.
+
+These are historical report claims with limited per-run provenance, not execution receipts for the present Flutter revision. Table~\ref{tab:prethesis-boundaries} shows how to interpret their relationship to the current research objectives.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Evidence transfer limits between Pre-Thesis objectives and the present research.}
+\label{tab:prethesis-boundaries}
+\begin{tabularx}{\textwidth}{@{}L{.16\textwidth}Y L{.32\textwidth}@{}}
+\toprule
+Pre-Thesis objective & Historical reported result & Required current verification \\
+\midrule
+1: adaptive tracking & 0.52 km peer comparison; 2.5\% single-route error; 3.0\% step error; approximately 14 s transition. & Independently referenced accuracy, environment coverage and current source-switch timing. \\
+2: live experience & Live metric refresh reportedly no slower than 1 s. & Timestamped current-build user-interface and recording lifecycle observations. \\
+3: persistence and sync & 10/10 recovery reported; upload success; backend proof-of-concept. & Device lifecycle, offline/online session-identifier integrity, hosted acknowledgement and snapshot parity tests. \\
+4: screen consistency & Qualitative consistency and architecture review. & Current History/Analytics/details reconciliation and usability assessment. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+No entry in this appendix is counted as a passed present-runtime field trial. The nine-workout check in Section~\ref{ch4:field} is a separate, unperformed functional check; it has no independent reference errors to report. The earlier prototype can be described as a development baseline, but an estimator-to-estimator superiority test requires a matched source revision, reference method and scoring contract.

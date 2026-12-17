@@ -36,12 +36,12 @@ void main() {
         expect(at(9, MeasurementEnvironment.indoor), DistanceSource.motion);
         gps(10);
         gps(11);
-        expect(at(11, MeasurementEnvironment.indoor), DistanceSource.gps);
+        expect(at(11, MeasurementEnvironment.indoor), DistanceSource.motion);
         gps(12, strong: false);
-        expect(at(12, MeasurementEnvironment.indoor), DistanceSource.gps);
+        expect(at(12, MeasurementEnvironment.indoor), DistanceSource.motion);
         expect(
           at(13, MeasurementEnvironment.uncertain, motion: false),
-          DistanceSource.gps,
+          DistanceSource.unavailable,
         );
         gps(14);
         gps(15);

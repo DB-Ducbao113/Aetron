@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_raw_signal_continuity.dart';
@@ -14,6 +15,109 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_lifecycle.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 import 'package:flutter/foundation.dart';
+
+/// One monotonic axis owns active time, pauses and lifecycle boundaries.
+/// Stopwatch views preserve sensor/timer callers without independent sampling.
+final class RecordSessionTimeline {
+  RecordSessionTimeline(this._clock, this._now);
+  final Stopwatch _clock;
+  final DateTime Function() _now;
+  late final Stopwatch active = _TimelineWatch(this, false);
+  late final Stopwatch paused = _TimelineWatch(this, true);
+  DateTime? origin;
+  int _offsetUs = 0;
+  int _pausedUs = 0;
+  int? _pauseAtUs;
+  int? _endUs;
+  bool get running => origin != null && _endUs == null;
+  int get totalUs =>
+      origin == null ? 0 : _endUs ?? _offsetUs + _clock.elapsedMicroseconds;
+  int _pausedAt(int total) =>
+      _pausedUs + (_pauseAtUs == null ? 0 : total - _pauseAtUs!);
+  int get pausedUs => _pausedAt(totalUs);
+  int get activeUs {
+    final total = totalUs;
+    return total - _pausedAt(total);
+  }
+
+  int? controlBoundaryUs;
+
+  void start(DateTime at) {
+    _clock
+      ..stop()
+      ..reset()
+      ..start();
+    origin = at;
+    final wall = _now();
+    _offsetUs = math.max(
+      0,
+      wall.difference(at).inMicroseconds - _clock.elapsedMicroseconds,
+    );
+    _pausedUs = 0;
+    _pauseAtUs = null;
+    _endUs = null;
+    controlBoundaryUs = null;
+  }
+
+  int pause() {
+    final boundary = totalUs;
+    _pauseAtUs ??= boundary;
+    return controlBoundaryUs = boundary;
+  }
+
+  int resume() {
+    final boundary = totalUs;
+    if (_pauseAtUs != null) _pausedUs += boundary - _pauseAtUs!;
+    _pauseAtUs = null;
+    return controlBoundaryUs = boundary;
+  }
+
+  int freeze() {
+    _endUs ??= totalUs;
+    _clock.stop();
+    return controlBoundaryUs = _endUs!;
+  }
+
+  void reset() {
+    _clock
+      ..stop()
+      ..reset();
+    origin = null;
+    _endUs = null;
+    _pausedUs = 0;
+    _pauseAtUs = null;
+    controlBoundaryUs = null;
+  }
+}
+
+final class _TimelineWatch implements Stopwatch {
+  _TimelineWatch(this.timeline, this.isPause);
+  final RecordSessionTimeline timeline;
+  final bool isPause;
+  @override
+  Duration get elapsed => Duration(microseconds: elapsedMicroseconds);
+  @override
+  int get elapsedMicroseconds =>
+      isPause ? timeline.pausedUs : timeline.activeUs;
+  @override
+  int get elapsedMilliseconds => elapsedMicroseconds ~/ 1000;
+  @override
+  bool get isRunning =>
+      timeline.running && (isPause == (timeline._pauseAtUs != null));
+  @override
+  int get elapsedTicks => elapsedMicroseconds;
+  @override
+  int get frequency => 1000000;
+  @override
+  void start() {}
+  @override
+  void stop() {
+    if (isRunning) timeline.freeze();
+  }
+
+  @override
+  void reset() {}
+}
 
 /// Live timers and metrics own their publication inputs explicitly, without
 /// inheriting private fields from WorkoutSessionNotifier via Dart parts.
@@ -64,8 +168,8 @@ final class RecordTimingFeature {
 
   static const pauseAutoStopDelay = Duration(minutes: 15);
   static const indoorWatchdogTick = Duration(seconds: 2);
-  static const stepAutoPause = Duration(seconds: 3);
-  static const indoorStallAutoPause = Duration(seconds: 8);
+  static const motionSpeedExpiry = Duration(seconds: 3);
+  static const indoorSpeedExpiry = Duration(seconds: 8);
   static const pauseCountdownUiThrottleSec = 10;
 
   final RecordTimerRegistry _timers;
@@ -98,11 +202,19 @@ final class RecordTimingFeature {
       (_motionTimeline.source == StepSensorSource.forestOak ||
           _motionTimeline.source == StepSensorSource.unknown);
 
-  bool _resolveOakAutoPause(DateTime now) => _oakTimeline.isAutoPaused(
-    now: now,
-    previousAutoPaused: _processingState.isAutoPaused,
-    threshold: stepAutoPause,
-  );
+  bool _motionSpeedIsExpired(DateTime now) {
+    if (_usesOakTiming) {
+      return _oakTimeline.speedIsExpired(
+        now: now,
+        threshold: motionSpeedExpiry,
+      );
+    }
+    if (_motionTimeline.hasNativeSource) {
+      return !_motionTimeline.nativeDisplayIsFresh(now);
+    }
+    final lastStep = _motionTimeline.lastSupportedStepAt;
+    return lastStep != null && now.difference(lastStep) >= motionSpeedExpiry;
+  }
 
   static bool _requiresGps(String activityType) => const {
     'running',
@@ -192,12 +304,8 @@ final class RecordTimingFeature {
       final secondsSinceStep = _motionTimeline.lastSupportedStepAt == null
           ? 999
           : now.difference(_motionTimeline.lastSupportedStepAt!).inSeconds;
-      if (!_usesOakTiming &&
-          secondsSinceStep >= indoorStallAutoPause.inSeconds) {
-        _processingState = _processingState.copyWith(
-          speedKmh: 0,
-          isAutoPaused: true,
-        );
+      if (!_usesOakTiming && secondsSinceStep >= indoorSpeedExpiry.inSeconds) {
+        _processingState = _processingState.copyWith(speedKmh: 0);
         debugPrint(
           '[Workout][FALLBACK] indoor watchdog stall '
           '(steps=${secondsSinceStep}s)',
@@ -234,7 +342,6 @@ final class RecordTimingFeature {
       _refreshExperimentalMotion();
       final elapsedSec = _stopwatch.elapsed.inSeconds;
       var liveSpeedKmh = _processingState.speedKmh;
-      var isAutoPaused = _processingState.isAutoPaused;
 
       final tickNow = _now();
       if (_processingState.status == RecordingState.active) {
@@ -242,14 +349,7 @@ final class RecordTimingFeature {
         _reconcileDistanceSource();
       }
       if (_processingState.recordingSource == 'step_fallback') {
-        if (_usesOakTiming) {
-          isAutoPaused = _resolveOakAutoPause(tickNow);
-        } else if (_motionTimeline.lastSupportedStepAt != null &&
-            tickNow.difference(_motionTimeline.lastSupportedStepAt!) >=
-                stepAutoPause) {
-          isAutoPaused = true;
-        }
-        if (isAutoPaused) liveSpeedKmh = 0;
+        if (_motionSpeedIsExpired(tickNow)) liveSpeedKmh = 0;
       }
 
       if (_processingState.recordingSource == 'gps') {
@@ -271,21 +371,24 @@ final class RecordTimingFeature {
           } else {
             liveSpeedKmh = _processingState.speedKmh;
           }
-          isAutoPaused = false;
         } else if (_gpsTimeline.lastAcceptedCapture != null &&
             _now().difference(_gpsTimeline.lastAcceptedCapture!).inSeconds >=
                 5) {
           // Raw stream is healthy, but fixes are filtered (stationary).
           // Do NOT mark GPS signal weak; user is stationary.
           liveSpeedKmh = 0;
-          isAutoPaused = false;
         }
       }
 
       final elapsedUs = _stopwatch.elapsedMicroseconds;
-      _motionAccounting.observeWallClock(tickNow, elapsedActiveUs: elapsedUs);
+      // Reconciliation may publish a lane and observe a later wall stamp.
+      final evidenceNow = _now();
+      _motionAccounting.observeWallClock(
+        evidenceNow,
+        elapsedActiveUs: elapsedUs,
+      );
       _motionAccounting.observeGpsTimerEvent(
-        tickNow,
+        evidenceNow,
         elapsedActiveUs: elapsedUs,
         generation: timerGeneration,
         ordinal: timer.tick,
@@ -303,11 +406,10 @@ final class RecordTimingFeature {
       )) {
         if (_processingState.recordingSource == 'gps') {
           _motionAccounting.addGpsMovementTick(
-            tickNow,
+            evidenceNow,
             elapsedActiveUs: elapsedUs,
           );
         }
-        isAutoPaused = false;
       }
       final movingTimeSec = math.min(
         elapsedSec,
@@ -333,7 +435,6 @@ final class RecordTimingFeature {
         currentCadenceSpm: cadenceAvailable
             ? _processingState.currentCadenceSpm
             : 0,
-        isAutoPaused: isAutoPaused,
       );
       _syncLiveActivityState();
     });

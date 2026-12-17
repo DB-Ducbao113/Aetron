@@ -18,7 +18,7 @@ enum GnssCorrectionQuality {
   turnAdapted,
 }
 
-/// Result of evaluating a GNSS measurement through the P02 GNSS Correction Layer.
+/// Innovation decision and uncertainty for a GNSS measurement.
 class GnssCorrectionResult {
   /// The input or corrected geographic position.
   final LatLng position;

@@ -1,5 +1,5 @@
 /**
- * SDD-07: Hidden Markov Model Map Matching
+ * Hidden Markov Model Map Matching
  *
  * Implements the probabilistic formulation of:
  *   Newson, P., & Krumm, J. (2009). "Hidden Markov Map Matching Through Noise

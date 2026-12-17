@@ -17,7 +17,7 @@ class StopDetectionUpdate {
   });
 }
 
-/// Common causal interface for SDD-01 stop/auto-pause detectors.
+/// Common causal interface for stop/auto-pause detectors.
 abstract class StopDetector {
   StopDetectionUpdate update({
     required LatLng point,

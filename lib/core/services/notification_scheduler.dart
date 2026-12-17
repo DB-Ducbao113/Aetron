@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
-import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/services/notification_message_builder.dart';
+import 'package:fitness_exercise_application/core/services/notification_schedule_planner.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:fitness_exercise_application/core/services/notification_state_store.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
+import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:flutter/foundation.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -29,6 +29,9 @@ typedef ShowNotification =
       required String payload,
     });
 
+typedef _CheckedExecutor =
+    Future<void> Function(Future<void> Function() action, {bool achievement});
+
 /// Delivery boundary keeps schedule decisions testable without an OS bridge.
 class NotificationDelivery {
   NotificationDelivery({
@@ -48,34 +51,33 @@ class NotificationDelivery {
   final Future<void> Function() cancelAll;
 }
 
-class NotificationScheduler {
-  const NotificationScheduler._();
+/// Stateful, epoch-serialized notification scheduling engine.
+/// Instantiable for isolated testing and dependency injection.
+class NotificationSchedulerEngine {
+  int _epoch = 0;
+  Completer<void> _epochChanged = Completer<void>();
+  Future<void> _queue = Future<void>.value();
+  Future<void> Function(bool repair)? _latestWork;
+  int _scheduleRepairVersion = 0;
+  int _scheduleRepairedVersion = 0;
+  int _achievementRepairVersion = 0;
+  int _achievementRepairedVersion = 0;
 
-  static int _epoch = 0;
-  static Completer<void> _epochChanged = Completer<void>();
-  static Future<void> _queue = Future<void>.value();
-  static Future<void> Function(bool repair)? _latestWork;
-  static int _scheduleRepairVersion = 0;
-  static int _scheduleRepairedVersion = 0;
-  static int _achievementRepairVersion = 0;
-  static int _achievementRepairedVersion = 0;
-
-  static bool get _needsScheduleRepair =>
+  bool get _needsScheduleRepair =>
       _scheduleRepairedVersion < _scheduleRepairVersion;
-  static bool get _needsAchievementRepair =>
+  bool get _needsAchievementRepair =>
       _achievementRepairedVersion < _achievementRepairVersion;
-  static String? _owner;
-  static bool _hasOwner = false;
-  static String? _deliveredAchievementOwner;
-  static ({String title, String body, String payload})?
-  _deliveredAchievementContent;
+  String? _owner;
+  bool _hasOwner = false;
+  String? _deliveredAchievementOwner;
+  ({String title, String body, String payload})? _deliveredAchievementContent;
 
-  static void _clearDeliveredAchievement() {
+  void _clearDeliveredAchievement() {
     _deliveredAchievementOwner = null;
     _deliveredAchievementContent = null;
   }
 
-  static int _nextEpoch() {
+  int _nextEpoch() {
     _epochChanged.complete();
     _epochChanged = Completer<void>();
     return ++_epoch;
@@ -83,7 +85,7 @@ class NotificationScheduler {
 
   // A superseded OS call cannot be interrupted. Release its queue turn, then
   // reconcile the current owner's schedules when that call eventually settles.
-  static Future<bool> _enqueue(int epoch, Future<void> Function() work) {
+  Future<bool> _enqueue(int epoch, Future<void> Function() work) {
     final invalidated = _epochChanged.future;
     final result = Completer<bool>();
     _queue = _queue.then((_) async {
@@ -101,9 +103,7 @@ class NotificationScheduler {
     return result.future;
   }
 
-  static Future<void> _submit(
-    Future<void> Function(int, bool repair) evaluate,
-  ) async {
+  Future<void> _submit(Future<void> Function(int, bool repair) evaluate) async {
     final epoch = _nextEpoch();
     Future<void> work(bool repair) => evaluate(epoch, repair);
     _latestWork = work;
@@ -127,7 +127,7 @@ class NotificationScheduler {
     }
   }
 
-  static Future<void> invalidateAndCancelForAuthChange({
+  Future<void> invalidateAndCancelForAuthChange({
     NotificationDelivery? delivery,
   }) => _submit((epoch, _) async {
     final service = delivery ?? NotificationDelivery();
@@ -138,10 +138,7 @@ class NotificationScheduler {
     await _cancelAll(epoch, service);
   });
 
-  static Future<void> _cancelAll(
-    int epoch,
-    NotificationDelivery service,
-  ) async {
+  Future<void> _cancelAll(int epoch, NotificationDelivery service) async {
     final targetS = _scheduleRepairVersion;
     final targetA = _achievementRepairVersion;
     await _checked(epoch, service.cancelAll, clearsAll: true);
@@ -156,11 +153,11 @@ class NotificationScheduler {
     }
   }
 
-  static void _checkEpoch(int epoch) {
+  void _checkEpoch(int epoch) {
     if (epoch != _epoch) throw const _StaleNotificationRequest();
   }
 
-  static Future<void> _checked(
+  Future<void> _checked(
     int epoch,
     Future<void> Function() action, {
     bool affectsSchedules = false,
@@ -179,26 +176,19 @@ class NotificationScheduler {
     }
   }
 
-  static const idWorkoutReminder = 101;
-  static const idGoalProgress = 102;
-  static const idEveningCheckIn = 103;
-  static const idInactivityReminder = 104;
-  static const idAchievement = 105;
-
-  /// Main state-aware scheduler evaluator called on app launch, resume, or state change.
-  static Future<void> refreshSchedules({
+  Future<void> refreshSchedules({
     required bool notificationsEnabled,
     required bool workoutRemindersEnabled,
-    required String morningReminderTime, // '08:00'
+    required String morningReminderTime,
     required bool goalProgressEnabled,
     required bool eveningCheckInEnabled,
-    required String eveningCheckInTime, // '20:00'
+    required String eveningCheckInTime,
     required bool achievementEnabled,
     required bool streakRemindersEnabled,
     required bool inactivityRemindersEnabled,
     required bool quietHoursEnabled,
-    required String quietHoursStart, // '22:00'
-    required String quietHoursEnd, // '07:00'
+    required String quietHoursStart,
+    required String quietHoursEnd,
     required AppLanguage lang,
     required List<WorkoutSession> workouts,
     required UserGoal? activeGoal,
@@ -220,6 +210,7 @@ class NotificationScheduler {
       affectsSchedules: !achievement,
       affectsAchievement: achievement,
     );
+
     final service = delivery ?? NotificationDelivery();
     if (!isAuthenticated) {
       _clearDeliveredAchievement();
@@ -252,37 +243,130 @@ class NotificationScheduler {
     }
 
     final now = (referenceTime ?? DateTime.now()).toLocal();
-    final todayWorkouts = WorkoutEligibility.credited(workouts, ownerId: userId)
-        .where((w) {
+    final completedWorkoutToday =
+        WorkoutEligibility.credited(workouts, ownerId: userId).any((w) {
           final date = w.startedAt.toLocal();
           return date.year == now.year &&
               date.month == now.month &&
               date.day == now.day;
-        })
-        .toList();
-    final completedWorkoutToday = todayWorkouts.isNotEmpty;
+        });
 
     final targetScheduleVersion = _scheduleRepairVersion;
-    // --- 1. MORNING WORKOUT REMINDER ---
-    if (workoutRemindersEnabled &&
+    await _syncWorkoutReminder(
+      enabled: workoutRemindersEnabled,
+      completedWorkoutToday: completedWorkoutToday,
+      morningReminderTime: morningReminderTime,
+      quietHoursEnabled: quietHoursEnabled,
+      quietHoursStart: quietHoursStart,
+      quietHoursEnd: quietHoursEnd,
+      lang: lang,
+      now: now,
+      userId: userId,
+      store: store,
+      service: service,
+      checked: checked,
+    );
+    await _syncGoalProgress(
+      enabled: goalProgressEnabled,
+      activeGoal: activeGoal,
+      workouts: workouts,
+      useMetricUnits: useMetricUnits,
+      quietHoursEnabled: quietHoursEnabled,
+      quietHoursStart: quietHoursStart,
+      quietHoursEnd: quietHoursEnd,
+      lang: lang,
+      now: now,
+      userId: userId,
+      store: store,
+      service: service,
+      checked: checked,
+    );
+    await _syncEveningCheckIn(
+      enabled: eveningCheckInEnabled,
+      streakRemindersEnabled: streakRemindersEnabled,
+      currentStreak: currentStreak,
+      completedWorkoutToday: completedWorkoutToday,
+      eveningCheckInTime: eveningCheckInTime,
+      activeGoal: activeGoal,
+      workouts: workouts,
+      quietHoursEnabled: quietHoursEnabled,
+      quietHoursStart: quietHoursStart,
+      quietHoursEnd: quietHoursEnd,
+      lang: lang,
+      now: now,
+      userId: userId,
+      store: store,
+      service: service,
+      checked: checked,
+    );
+    await _syncInactivityReminder(
+      hasLoadedWorkouts: hasLoadedWorkouts,
+      enabled: inactivityRemindersEnabled,
+      workouts: workouts,
+      quietHoursEnabled: quietHoursEnabled,
+      quietHoursStart: quietHoursStart,
+      quietHoursEnd: quietHoursEnd,
+      lang: lang,
+      now: now,
+      userId: userId,
+      store: store,
+      service: service,
+      checked: checked,
+    );
+
+    _checkEpoch(epoch);
+    if (_scheduleRepairedVersion < targetScheduleVersion) {
+      _scheduleRepairedVersion = targetScheduleVersion;
+    }
+
+    await _syncAchievement(
+      epoch: epoch,
+      repair: repair,
+      enabled: achievementEnabled,
+      activeGoal: activeGoal,
+      workouts: workouts,
+      lang: lang,
+      now: now,
+      userId: userId,
+      store: store,
+      service: service,
+      checked: checked,
+    );
+  });
+
+  Future<void> _syncWorkoutReminder({
+    required bool enabled,
+    required bool completedWorkoutToday,
+    required String morningReminderTime,
+    required bool quietHoursEnabled,
+    required String quietHoursStart,
+    required String quietHoursEnd,
+    required AppLanguage lang,
+    required DateTime now,
+    required String? userId,
+    required NotificationStateStore store,
+    required NotificationDelivery service,
+    required _CheckedExecutor checked,
+  }) async {
+    if (enabled &&
         !completedWorkoutToday &&
         !store.isWorkoutReminderSentToday(userId: userId)) {
-      final morningParts = morningReminderTime.split(':');
-      final hour = int.tryParse(morningParts[0]) ?? 8;
-      final minute = int.tryParse(morningParts[1]) ?? 0;
-      final targetDate = _computeNextDate(
-        hour,
-        minute,
-        quietHoursEnabled,
-        quietHoursStart,
-        quietHoursEnd,
-        now,
+      final morning = NotificationSchedulePlanner.parseHourMinute(
+        morningReminderTime,
+        fallbackHour: 8,
+      );
+      final targetDate = NotificationSchedulePlanner.computeNextDate(
+        hour: morning.hour,
+        minute: morning.minute,
+        quietHoursEnabled: quietHoursEnabled,
+        quietStart: quietHoursStart,
+        quietEnd: quietHoursEnd,
+        now: now,
       );
       final content = NotificationMessageBuilder.buildWorkoutReminder(lang);
-
       await checked(
         () => service.scheduleZoned(
-          id: idWorkoutReminder,
+          id: NotificationScheduler.idWorkoutReminder,
           title: content.title,
           body: content.body,
           scheduledDate: targetDate,
@@ -290,14 +374,34 @@ class NotificationScheduler {
         ),
       );
     } else {
-      await checked(() => service.cancel(idWorkoutReminder));
+      await checked(
+        () => service.cancel(NotificationScheduler.idWorkoutReminder),
+      );
     }
+  }
 
-    // --- 2. GOAL PROGRESS NOTIFICATION (Evaluated at scheduled afternoon time) ---
-    if (goalProgressEnabled &&
+  Future<void> _syncGoalProgress({
+    required bool enabled,
+    required UserGoal? activeGoal,
+    required List<WorkoutSession> workouts,
+    required bool useMetricUnits,
+    required bool quietHoursEnabled,
+    required String quietHoursStart,
+    required String quietHoursEnd,
+    required AppLanguage lang,
+    required DateTime now,
+    required String? userId,
+    required NotificationStateStore store,
+    required NotificationDelivery service,
+    required _CheckedExecutor checked,
+  }) async {
+    if (enabled &&
         activeGoal != null &&
         !store.isGoalProgressSentToday(userId: userId)) {
-      final (totalValue, targetValue) = _calculateGoalProgress(
+      final (
+        totalValue,
+        targetValue,
+      ) = NotificationSchedulePlanner.calculateGoalProgress(
         activeGoal,
         workouts,
         now,
@@ -310,15 +414,18 @@ class NotificationScheduler {
           totalValue != null && totalValue >= targetValue && targetValue > 0;
 
       if (!isGoalHit && remaining > 0) {
-        final targetDate = _computeNextDate(
-          14,
-          0,
-          quietHoursEnabled,
-          quietHoursStart,
-          quietHoursEnd,
-          now,
+        final targetDate = NotificationSchedulePlanner.computeNextDate(
+          hour: 14,
+          minute: 0,
+          quietHoursEnabled: quietHoursEnabled,
+          quietStart: quietHoursStart,
+          quietEnd: quietHoursEnd,
+          now: now,
         );
-        final unitLabel = _goalUnitLabel(activeGoal.goalType, useMetricUnits);
+        final unitLabel = NotificationSchedulePlanner.goalUnitLabel(
+          activeGoal.goalType,
+          useMetricUnits,
+        );
         final content = NotificationMessageBuilder.buildGoalProgress(
           lang: lang,
           remainingValue:
@@ -330,7 +437,7 @@ class NotificationScheduler {
 
         await checked(
           () => service.scheduleZoned(
-            id: idGoalProgress,
+            id: NotificationScheduler.idGoalProgress,
             title: content.title,
             body: content.body,
             scheduledDate: targetDate,
@@ -338,27 +445,44 @@ class NotificationScheduler {
             isAchievement: true,
           ),
         );
-      } else {
-        await checked(() => service.cancel(idGoalProgress));
+        return;
       }
-    } else {
-      await checked(() => service.cancel(idGoalProgress));
     }
+    await checked(() => service.cancel(NotificationScheduler.idGoalProgress));
+  }
 
-    // --- 3. EVENING CHECK-IN & STREAK REMINDER ---
-    if (eveningCheckInEnabled &&
+  Future<void> _syncEveningCheckIn({
+    required bool enabled,
+    required bool streakRemindersEnabled,
+    required int currentStreak,
+    required bool completedWorkoutToday,
+    required String eveningCheckInTime,
+    required UserGoal? activeGoal,
+    required List<WorkoutSession> workouts,
+    required bool quietHoursEnabled,
+    required String quietHoursStart,
+    required String quietHoursEnd,
+    required AppLanguage lang,
+    required DateTime now,
+    required String? userId,
+    required NotificationStateStore store,
+    required NotificationDelivery service,
+    required _CheckedExecutor checked,
+  }) async {
+    if (enabled &&
         !completedWorkoutToday &&
         !store.isEveningNotificationSentToday(userId: userId)) {
-      final eveningParts = eveningCheckInTime.split(':');
-      final hour = int.tryParse(eveningParts[0]) ?? 20;
-      final minute = int.tryParse(eveningParts[1]) ?? 0;
-      final targetDate = _computeNextDate(
-        hour,
-        minute,
-        quietHoursEnabled,
-        quietHoursStart,
-        quietHoursEnd,
-        now,
+      final evening = NotificationSchedulePlanner.parseHourMinute(
+        eveningCheckInTime,
+        fallbackHour: 20,
+      );
+      final targetDate = NotificationSchedulePlanner.computeNextDate(
+        hour: evening.hour,
+        minute: evening.minute,
+        quietHoursEnabled: quietHoursEnabled,
+        quietStart: quietHoursStart,
+        quietEnd: quietHoursEnd,
+        now: now,
       );
 
       if (streakRemindersEnabled &&
@@ -370,15 +494,20 @@ class NotificationScheduler {
         );
         await checked(
           () => service.scheduleZoned(
-            id: idEveningCheckIn,
+            id: NotificationScheduler.idEveningCheckIn,
             title: content.title,
             body: content.body,
             scheduledDate: targetDate,
             payload: content.payload,
           ),
         );
-      } else if (activeGoal != null) {
-        final (totalVal, targetVal) = _calculateGoalProgress(
+        return;
+      }
+      if (activeGoal != null) {
+        final (
+          totalVal,
+          targetVal,
+        ) = NotificationSchedulePlanner.calculateGoalProgress(
           activeGoal,
           workouts,
           now,
@@ -394,26 +523,36 @@ class NotificationScheduler {
           );
           await checked(
             () => service.scheduleZoned(
-              id: idEveningCheckIn,
+              id: NotificationScheduler.idEveningCheckIn,
               title: content.title,
               body: content.body,
               scheduledDate: targetDate,
               payload: content.payload,
             ),
           );
-        } else {
-          await checked(() => service.cancel(idEveningCheckIn));
+          return;
         }
-      } else {
-        await checked(() => service.cancel(idEveningCheckIn));
       }
-    } else {
-      await checked(() => service.cancel(idEveningCheckIn));
     }
+    await checked(() => service.cancel(NotificationScheduler.idEveningCheckIn));
+  }
 
-    // --- 4. INACTIVITY REMINDER (12H Cooldown + 48H Inactivity Threshold) ---
+  Future<void> _syncInactivityReminder({
+    required bool hasLoadedWorkouts,
+    required bool enabled,
+    required List<WorkoutSession> workouts,
+    required bool quietHoursEnabled,
+    required String quietHoursStart,
+    required String quietHoursEnd,
+    required AppLanguage lang,
+    required DateTime now,
+    required String? userId,
+    required NotificationStateStore store,
+    required NotificationDelivery service,
+    required _CheckedExecutor checked,
+  }) async {
     if (hasLoadedWorkouts &&
-        inactivityRemindersEnabled &&
+        enabled &&
         !store.isInactivityCooldownActive(cooldownHours: 12, userId: userId)) {
       final lastWorkoutDate = workouts.fold<DateTime?>(null, (latest, workout) {
         final date = workout.startedAt;
@@ -424,13 +563,13 @@ class NotificationScheduler {
           : now.difference(lastWorkoutDate).inHours;
 
       if (hoursInactive >= 48) {
-        final targetDate = _computeNextDate(
-          10,
-          0,
-          quietHoursEnabled,
-          quietHoursStart,
-          quietHoursEnd,
-          now,
+        final targetDate = NotificationSchedulePlanner.computeNextDate(
+          hour: 10,
+          minute: 0,
+          quietHoursEnabled: quietHoursEnabled,
+          quietStart: quietHoursStart,
+          quietEnd: quietHoursEnd,
+          now: now,
         );
         final content = NotificationMessageBuilder.buildInactivityReminder(
           lang,
@@ -438,32 +577,43 @@ class NotificationScheduler {
 
         await checked(
           () => service.scheduleZoned(
-            id: idInactivityReminder,
+            id: NotificationScheduler.idInactivityReminder,
             title: content.title,
             body: content.body,
             scheduledDate: targetDate,
             payload: content.payload,
           ),
         );
-      } else {
-        await checked(() => service.cancel(idInactivityReminder));
+        return;
       }
-    } else {
-      await checked(() => service.cancel(idInactivityReminder));
     }
+    await checked(
+      () => service.cancel(NotificationScheduler.idInactivityReminder),
+    );
+  }
 
-    _checkEpoch(epoch);
-    if (_scheduleRepairedVersion < targetScheduleVersion) {
-      _scheduleRepairedVersion = targetScheduleVersion;
-    }
-
+  Future<void> _syncAchievement({
+    required int epoch,
+    required bool repair,
+    required bool enabled,
+    required UserGoal? activeGoal,
+    required List<WorkoutSession> workouts,
+    required AppLanguage lang,
+    required DateTime now,
+    required String? userId,
+    required NotificationStateStore store,
+    required NotificationDelivery service,
+    required _CheckedExecutor checked,
+  }) async {
     final targetAchievementVersion = _achievementRepairVersion;
-    // --- 5. INSTANT ACHIEVEMENT CHECK ---
     if (!repair &&
-        achievementEnabled &&
+        enabled &&
         activeGoal != null &&
         !store.isAchievementSentToday(userId: userId)) {
-      final (totalVal, targetVal) = _calculateGoalProgress(
+      final (
+        totalVal,
+        targetVal,
+      ) = NotificationSchedulePlanner.calculateGoalProgress(
         activeGoal,
         workouts,
         now,
@@ -473,7 +623,7 @@ class NotificationScheduler {
         final content = NotificationMessageBuilder.buildAchievement(lang);
         await checked(
           () => service.showInstant(
-            id: idAchievement,
+            id: NotificationScheduler.idAchievement,
             title: content.title,
             body: content.body,
             payload: content.payload,
@@ -502,12 +652,12 @@ class NotificationScheduler {
     if (_needsAchievementRepair) {
       final delivered = _deliveredAchievementContent;
       if (_deliveredAchievementOwner == userId &&
-          achievementEnabled &&
+          enabled &&
           delivered != null) {
         // Restore delivery without marking the current owner sent a second time.
         await checked(
           () => service.showInstant(
-            id: idAchievement,
+            id: NotificationScheduler.idAchievement,
             title: delivered.title,
             body: delivered.body,
             payload: delivered.payload,
@@ -515,154 +665,89 @@ class NotificationScheduler {
           achievement: true,
         );
       } else {
-        await checked(() => service.cancel(idAchievement), achievement: true);
+        await checked(
+          () => service.cancel(NotificationScheduler.idAchievement),
+          achievement: true,
+        );
       }
       _checkEpoch(epoch);
       if (_achievementRepairedVersion < targetAchievementVersion) {
         _achievementRepairedVersion = targetAchievementVersion;
       }
     }
-  });
+  }
+}
 
-  static (double?, double) _calculateGoalProgress(
-    UserGoal goal,
-    List<WorkoutSession> workouts,
-    DateTime now,
+class NotificationScheduler {
+  const NotificationScheduler._();
+
+  static NotificationSchedulerEngine _engine = NotificationSchedulerEngine();
+
+  @visibleForTesting
+  static void resetForTest() {
+    _engine = NotificationSchedulerEngine();
+  }
+
+  static const idWorkoutReminder = 101;
+  static const idGoalProgress = 102;
+  static const idEveningCheckIn = 103;
+  static const idInactivityReminder = 104;
+  static const idAchievement = 105;
+
+  static Future<void> invalidateAndCancelForAuthChange({
+    NotificationDelivery? delivery,
+  }) => _engine.invalidateAndCancelForAuthChange(delivery: delivery);
+
+  /// Main state-aware scheduler evaluator called on app launch, resume, or state change.
+  static Future<void> refreshSchedules({
+    required bool notificationsEnabled,
+    required bool workoutRemindersEnabled,
+    required String morningReminderTime, // '08:00'
+    required bool goalProgressEnabled,
+    required bool eveningCheckInEnabled,
+    required String eveningCheckInTime, // '20:00'
+    required bool achievementEnabled,
+    required bool streakRemindersEnabled,
+    required bool inactivityRemindersEnabled,
+    required bool quietHoursEnabled,
+    required String quietHoursStart, // '22:00'
+    required String quietHoursEnd, // '07:00'
+    required AppLanguage lang,
+    required List<WorkoutSession> workouts,
+    required UserGoal? activeGoal,
+    required int currentStreak,
+    required bool useMetricUnits,
     String? userId,
-  ) {
-    final local = now.toLocal();
-    final start = goal.period == GoalPeriod.weekly
-        ? DateTime(local.year, local.month, local.day - local.weekday + 1)
-        : DateTime(local.year, local.month, 1);
-    final metric = switch (goal.goalType) {
-      GoalType.distance => FitnessCreditMetric.distance,
-      GoalType.workouts => FitnessCreditMetric.workout,
-      GoalType.calories => FitnessCreditMetric.calories,
-    };
-    final filtered = WorkoutEligibility.credited(
-      workouts,
-      metric: metric,
-      ownerId: userId,
-    ).where((w) => !w.startedAt.toLocal().isBefore(start)).toList();
-    switch (goal.goalType) {
-      case GoalType.distance:
-        return (
-          filtered.fold<double>(0, (sum, w) => sum + w.distanceKm),
-          goal.targetValue,
-        );
-      case GoalType.workouts:
-        return (filtered.length.toDouble(), goal.targetValue);
-      case GoalType.calories:
-        final calories = filtered.fold<double?>(0, (sum, w) {
-          final value = w.displayCaloriesKcal;
-          return sum != null && value != null ? sum + value : null;
-        });
-        return (calories, goal.targetValue);
-    }
-  }
-
-  static String _goalUnitLabel(GoalType type, bool useMetric) {
-    switch (type) {
-      case GoalType.distance:
-        return useMetric ? 'km' : 'mi';
-      case GoalType.workouts:
-        return 'workouts';
-      case GoalType.calories:
-        return 'kcal';
-    }
-  }
-
-  static tz.TZDateTime _computeNextDate(
-    int hour,
-    int minute,
-    bool quietHoursEnabled,
-    String quietStart,
-    String quietEnd,
-    DateTime now,
-  ) {
-    final localNow = tz.TZDateTime.from(now, tz.local);
-    var scheduled = tz.TZDateTime(
-      tz.local,
-      localNow.year,
-      localNow.month,
-      localNow.day,
-      hour,
-      minute,
-    );
-
-    if (scheduled.isBefore(localNow)) {
-      scheduled = tz.TZDateTime(
-        tz.local,
-        scheduled.year,
-        scheduled.month,
-        scheduled.day + 1,
-        hour,
-        minute,
-      );
-    }
-
-    if (quietHoursEnabled) {
-      final startParts = quietStart.split(':');
-      final endParts = quietEnd.split(':');
-      final startH = int.tryParse(startParts[0]) ?? 22;
-      final startM = startParts.length > 1
-          ? (int.tryParse(startParts[1]) ?? 0)
-          : 0;
-      final endH = int.tryParse(endParts[0]) ?? 7;
-      final endM = endParts.length > 1 ? (int.tryParse(endParts[1]) ?? 0) : 0;
-
-      final schedMinutes = scheduled.hour * 60 + scheduled.minute;
-      final startMinutes = startH * 60 + startM;
-      final endMinutes = endH * 60 + endM;
-
-      bool inQuietHours;
-      if (startMinutes <= endMinutes) {
-        // Same-day window: e.g. 12:00 -> 13:00
-        inQuietHours =
-            schedMinutes >= startMinutes && schedMinutes < endMinutes;
-      } else {
-        // Overnight window: e.g. 22:00 -> 07:00
-        inQuietHours =
-            schedMinutes >= startMinutes || schedMinutes < endMinutes;
-      }
-
-      if (inQuietHours) {
-        // Postpone notification to exactly when quiet hours end
-        var shifted = tz.TZDateTime(
-          tz.local,
-          scheduled.year,
-          scheduled.month,
-          scheduled.day,
-          endH,
-          endM,
-        );
-        // If scheduled time was already >= startMinutes on an overnight window,
-        // quiet end is on the NEXT calendar day.
-        if (startMinutes > endMinutes && schedMinutes >= startMinutes) {
-          shifted = tz.TZDateTime(
-            tz.local,
-            shifted.year,
-            shifted.month,
-            shifted.day + 1,
-            endH,
-            endM,
-          );
-        } else if (shifted.isBefore(localNow)) {
-          shifted = tz.TZDateTime(
-            tz.local,
-            shifted.year,
-            shifted.month,
-            shifted.day + 1,
-            endH,
-            endM,
-          );
-        }
-        scheduled = shifted;
-      }
-    }
-
-    return scheduled;
-  }
+    bool isAuthenticated = true,
+    bool hasLoadedWorkouts = true,
+    DateTime? referenceTime,
+    NotificationDelivery? delivery,
+    NotificationStateStore? stateStore,
+  }) => _engine.refreshSchedules(
+    notificationsEnabled: notificationsEnabled,
+    workoutRemindersEnabled: workoutRemindersEnabled,
+    morningReminderTime: morningReminderTime,
+    goalProgressEnabled: goalProgressEnabled,
+    eveningCheckInEnabled: eveningCheckInEnabled,
+    eveningCheckInTime: eveningCheckInTime,
+    achievementEnabled: achievementEnabled,
+    streakRemindersEnabled: streakRemindersEnabled,
+    inactivityRemindersEnabled: inactivityRemindersEnabled,
+    quietHoursEnabled: quietHoursEnabled,
+    quietHoursStart: quietHoursStart,
+    quietHoursEnd: quietHoursEnd,
+    lang: lang,
+    workouts: workouts,
+    activeGoal: activeGoal,
+    currentStreak: currentStreak,
+    useMetricUnits: useMetricUnits,
+    userId: userId,
+    isAuthenticated: isAuthenticated,
+    hasLoadedWorkouts: hasLoadedWorkouts,
+    referenceTime: referenceTime,
+    delivery: delivery,
+    stateStore: stateStore,
+  );
 }
 
 class _StaleNotificationRequest implements Exception {

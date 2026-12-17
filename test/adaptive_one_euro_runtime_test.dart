@@ -9,7 +9,7 @@ void main() {
     () {
       for (final mode in ['Walking', 'Running', 'Cycling']) {
         final service = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.oneEuro,
+          algorithm: GpsSmoothingMode.oneEuro,
           enableGnssCorrection: false,
           enableShadowMode: false,
         );

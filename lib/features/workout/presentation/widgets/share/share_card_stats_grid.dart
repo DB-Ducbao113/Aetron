@@ -61,11 +61,7 @@ class ShareCardStatsGrid extends StatelessWidget {
               child: _ShareMetricCell(
                 icon: BladeIconName.flame,
                 label: isVi ? 'Calo đốt' : 'Calories',
-                subtitle: metrics.hasPartialCalories
-                    ? (isVi
-                          ? 'Chỉ phần GPS đủ dữ liệu'
-                          : 'Supported GPS portion only')
-                    : null,
+                subtitle: metrics.partialCaloriesSubtitle,
                 value: metrics.caloriesDisplay,
                 palette: palette,
                 platform: platform,

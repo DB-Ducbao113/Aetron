@@ -39,6 +39,8 @@ typedef RecordMotionEvidenceResult = ({
   int movingTime,
   MotionValidationResult validation,
   bool excessiveDistance,
+  bool nativeDistancePlausible,
+  DateTime? countIntervalStart,
 });
 
 abstract interface class RecordMotionEvidencePort {
@@ -90,7 +92,7 @@ final class RecordMotionEvidenceValidator implements RecordMotionEvidencePort {
         deviceSource: '${update.source.name}_observational',
       );
     }
-    var motionStart = _timeline.lastMotionCapture;
+    var motionStart = _timeline.lastPositiveCountCapture;
     final resumedAt = _timeline.resumedAt;
     // A paused observation cannot anchor steps after Resume.
     if (resumedAt != null &&
@@ -103,15 +105,20 @@ final class RecordMotionEvidenceValidator implements RecordMotionEvidencePort {
       final nativeStart = update.nativeDistanceStartedAt;
       final hasResumeSupport =
           _timeline.resumedAt == null ||
+          (_timeline.lastMotionCapture != null &&
+              !_timeline.lastMotionCapture!.isBefore(segmentStart!) &&
+              !_timeline.lastMotionCapture!.isAfter(capture)) ||
           (nativeStart != null &&
               !nativeStart.isBefore(segmentStart!) &&
               nativeStart.isBefore(capture));
       if (segmentStart != null &&
           segmentStart.isBefore(capture) &&
           hasResumeSupport) {
-        final nativeStart = update.nativeDistanceStartedAt;
+        // Distance heartbeats may carry a much shorter native metre span.
         motionStart =
-            nativeStart != null &&
+            resumedAt != null &&
+                _timeline.lastMotionCapture == null &&
+                nativeStart != null &&
                 !nativeStart.isBefore(segmentStart) &&
                 nativeStart.isBefore(capture)
             ? nativeStart
@@ -119,37 +126,30 @@ final class RecordMotionEvidenceValidator implements RecordMotionEvidencePort {
       }
     }
     if (capture == null) motionStart = null;
-    if (resumedAt != null &&
-        update.nativeDistanceStartedAt != null &&
-        update.nativeDistanceStartedAt!.isBefore(resumedAt)) {
-      motionStart = null;
-    }
     if (capture != null &&
         !capture.isAfter(receipt) &&
         (resumedAt == null || !capture.isBefore(resumedAt)) &&
         (motionStart == null || capture.isAfter(motionStart))) {
-      _timeline.recordMotionCapture(capture);
+      _timeline.recordMotionCapture(capture, positiveCount: rawDelta > 0);
     }
     final limits = KinematicLimits.forActivity(input.activityType);
     final intervalStart = update.nativeDistanceStartedAt ?? motionStart;
     final intervalSeconds = intervalStart != null && capture != null
         ? capture.difference(intervalStart).inMicroseconds / 1000000
         : 0.0;
-    final metres =
-        update.nativeDistanceDeltaMeters ??
-        (rawDelta * (input.pedestrianStepMeters ?? 0));
+    final metres = update.nativeDistanceDeltaMeters;
     final excessiveDistance =
-        intervalSeconds > 0 &&
+        metres != null &&
         (!metres.isFinite ||
             metres < 0 ||
+            intervalSeconds <= 0 ||
             metres / intervalSeconds > limits.maxSpeedMs);
     final result = _gate.validateInterval(
       steps: math.max(0, rawDelta),
-      implausibleInterval: excessiveDistance,
       start: motionStart,
       end: capture ?? update.timestamp,
       receivedAt: receipt,
-      stationaryGps: input.stationaryGpsLock,
+      stationaryGps: input.isOutdoor && input.stationaryGpsLock,
       gpsMovement:
           motionStart != null &&
           capture != null &&
@@ -157,6 +157,20 @@ final class RecordMotionEvidenceValidator implements RecordMotionEvidencePort {
     );
     if (_gate.experimentalPolicy != null ||
         result.decision == MotionDecision.accepted) {
+      if (rawDelta > 0 &&
+          motionStart != null &&
+          capture != null &&
+          result.decision == MotionDecision.accepted &&
+          result.reason == 'acceleration_rhythm') {
+        _accounting.recordAcceptedNativeMotionInterval(
+          start: motionStart,
+          end: capture,
+          receivedAt: receipt,
+          elapsedActiveUs: elapsedActiveUs(),
+          source: update.source,
+        );
+        movingTime = math.min(_accounting.movingSeconds, elapsedSeconds());
+      }
       if (update.source == StepSensorSource.forestOak &&
           !input.stationaryGpsLock &&
           update.motionIntervals.isNotEmpty) {
@@ -189,6 +203,8 @@ final class RecordMotionEvidenceValidator implements RecordMotionEvidencePort {
       movingTime: movingTime,
       validation: result,
       excessiveDistance: excessiveDistance,
+      nativeDistancePlausible: !excessiveDistance,
+      countIntervalStart: motionStart,
     );
   }
 }

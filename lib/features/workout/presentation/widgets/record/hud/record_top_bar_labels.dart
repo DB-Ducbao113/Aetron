@@ -39,9 +39,8 @@ String _environmentPrefix(String hint, {required bool isVi}) =>
 BladeIconName? resolveRecordEnvironmentIcon({
   required String? environmentHint,
   required bool isPaused,
-  required bool isAutoPaused,
 }) {
-  if (environmentHint == null || isPaused || isAutoPaused) {
+  if (environmentHint == null || isPaused) {
     return null;
   }
   return switch (environmentHint.trim().toLowerCase()) {
@@ -67,14 +66,10 @@ String resolveRecordTopStatusText({
   required String source,
   required String? environmentHint,
   required bool isPaused,
-  required bool isAutoPaused,
   required bool isGpsWeak,
   required bool isVi,
   required int? pausedCountdownSeconds,
 }) {
-  if (isAutoPaused) {
-    return isVi ? 'Tự động dừng' : 'Auto-paused';
-  }
   if (isPaused) {
     return _pausedStatusText(
       isVi: isVi,

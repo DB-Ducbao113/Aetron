@@ -24,12 +24,14 @@ class KineticDetailsTelemetryListCard extends StatefulWidget {
     required this.useMetricUnits,
     required this.currentLang,
     this.initiallyExpanded = false,
+    this.heroHeader,
   });
 
   final WorkoutSession workout;
   final bool useMetricUnits;
   final AppLanguage currentLang;
   final bool initiallyExpanded;
+  final Widget? heroHeader;
 
   @override
   State<KineticDetailsTelemetryListCard> createState() =>
@@ -254,6 +256,7 @@ class _KineticDetailsTelemetryListCardState
       mainAxisSize: MainAxisSize.min,
       children: [
         KineticSummaryTelemetryGrid(
+          heroHeader: widget.heroHeader,
           activityType: workout.activityType,
           durationSeconds: workout.durationSec,
           movingTimeSeconds: workout.movingTimeSec,

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/features/auth/presentation/helpers/auth_wrapper_helpers.dart';
+
 import 'package:fitness_exercise_application/app/notification_navigation.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
@@ -64,7 +66,9 @@ class MyApp extends ConsumerWidget {
               systemNavigationBarContrastEnforced: false,
             ),
             child: NotificationLifecycleObserver(
-              child: child ?? const SizedBox.shrink(),
+              child: AuthNavigatorBoundary(
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         );
@@ -74,17 +78,45 @@ class MyApp extends ConsumerWidget {
         AppRouteNames.auth: (_) => const AuthWrapper(),
         AppRouteNames.login: (_) => const LoginScreen(),
         AppRouteNames.register: (_) => const RegisterScreen(),
-        AppRouteNames.main: (_) => const MainShell(),
-        AppRouteNames.activity: (_) =>
-            const MainShell(initialIndex: activityTabIndex),
-        AppRouteNames.analytics: (_) =>
-            const MainShell(initialIndex: analyticsTabIndex),
+        AppRouteNames.main: (_) => const AuthWrapper(),
+        AppRouteNames.activity: (_) => const AuthenticatedAppRoute(
+          child: MainShell(initialIndex: activityTabIndex),
+        ),
+        AppRouteNames.analytics: (_) => const AuthenticatedAppRoute(
+          child: MainShell(initialIndex: analyticsTabIndex),
+        ),
         AppRouteNames.notificationSettings: (_) =>
-            const NotificationSettingsScreen(),
-        AppRouteNames.goal: (_) => const GoalScreen(),
+            const AuthenticatedAppRoute(child: NotificationSettingsScreen()),
+        AppRouteNames.goal: (_) =>
+            const AuthenticatedAppRoute(child: GoalScreen()),
       },
     );
   }
+}
+
+/// Applies to the root navigator even when AuthWrapper is below a pushed route.
+class AuthNavigatorBoundary extends ConsumerWidget {
+  const AuthNavigatorBoundary({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<String?>(currentUserIdProvider, (previous, next) {
+      if (previous != null && previous != next) {
+        closeAuthPrivateRoutes();
+      }
+    });
+    return child;
+  }
+}
+
+class AuthenticatedAppRoute extends ConsumerWidget {
+  const AuthenticatedAppRoute({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      ref.watch(currentUserIdProvider) == null ? const AuthWrapper() : child;
 }
 
 class NotificationLifecycleObserver extends ConsumerStatefulWidget {

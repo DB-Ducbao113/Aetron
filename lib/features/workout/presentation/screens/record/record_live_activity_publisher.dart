@@ -35,12 +35,11 @@ class RecordLiveActivityPublisher {
     _service = liveActivity;
     _useMetricUnits = useMetricUnits;
     _languageCode = lang.name;
-    final effectiveStatus = state.isAutoPaused ? 'paused' : state.status.name;
     unawaited(
       liveActivity.syncWorkout(
         activityType: state.activityType,
         trackingMode: state.trackingMode,
-        status: effectiveStatus,
+        status: state.status.name,
         durationSeconds: state.durationSeconds,
         distanceMeters: state.distanceMeters,
         avgSpeedKmh: state.avgSpeedKmh,

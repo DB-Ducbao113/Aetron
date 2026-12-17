@@ -19,6 +19,7 @@ class KineticYourWeekBento extends StatelessWidget {
   final Set<int> activeWeekdays;
   final double? goalCurrent;
   final bool goalUnavailable;
+  final bool goalEstimated;
   final double? goalTarget;
   final String? goalUnit;
 
@@ -36,12 +37,18 @@ class KineticYourWeekBento extends StatelessWidget {
     this.activeWeekdays = const <int>{},
     this.goalCurrent,
     this.goalUnavailable = false,
+    this.goalEstimated = false,
     this.goalTarget,
     this.goalUnit,
   });
 
   String _goalSubtitle(String unit) => switch (unit.trim().toLowerCase()) {
-    'kcal' => isVi ? 'Calo tuần này' : "This week's calories",
+    'kcal' =>
+      goalEstimated
+          ? (isVi
+                ? 'Calo tuần này · ước tính một phần'
+                : "This week's calories · partial estimate")
+          : (isVi ? 'Calo tuần này' : "This week's calories"),
     'buổi' ||
     'sessions' ||
     'session' => isVi ? 'Số buổi tuần này' : "This week's workouts",

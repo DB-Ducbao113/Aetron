@@ -68,7 +68,16 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
       ref.read(welcomePreferenceStoreProvider).wasSeen();
 
   void _handleAuthEvent(AuthState authState) {
+    if (!mounted) return;
     final event = authState.event;
+    final previousOwner = _latestSession?.user.id ?? _activeUserId;
+    final nextOwner = event == AuthChangeEvent.signedOut
+        ? null
+        : authState.session?.user.id;
+    if (previousOwner != null && previousOwner != nextOwner) {
+      closeAuthPrivateRoutes();
+      invalidateAuthAccountProviders(ref, previousUserId: previousOwner);
+    }
     _latestAuthError = null;
     if (event == AuthChangeEvent.passwordRecovery &&
         !_passwordRecoveryCompleted) {
@@ -348,11 +357,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
     if (_isPasswordRecovery) {
       return ResetPasswordScreen(onPasswordUpdated: _handlePasswordUpdated);
     }
-    return _buildSignedIn(
-      session,
-      isVi,
-      preloadedHasProfile: hasProfileAsync,
-    );
+    return _buildSignedIn(session, isVi, preloadedHasProfile: hasProfileAsync);
   }
 
   @override

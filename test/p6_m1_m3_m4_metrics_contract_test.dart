@@ -604,7 +604,7 @@ void main() {
             expect(cov.manualPausedMs, equals(0));
             // The first admitted seed is at 50 ms and the final input
             // capture at 9,000 ms. The start and silence at stop lack support.
-            // P02's first measured positive edge starts at the 50 ms seed
+            // adaptive GNSS correction's first measured positive edge starts at the 50 ms seed
             // for all three activities. The old Walking-only 1 Hz delay
             // belonged to the December comparator, not the selected runtime.
             const movingMs = 8950;

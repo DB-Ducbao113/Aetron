@@ -12,6 +12,12 @@ double safeNonNegativeFinite(double value) =>
 
 int safeNonNegativeInt(int value) => value < 0 ? 0 : value;
 
+String formatLiveCalories(int? calories, {bool lessThanOne = false}) {
+  if (calories == null) return '—';
+  // Only the unrounded energy disclosure can establish a sub-one estimate.
+  return lessThanOne ? '<1' : '${safeNonNegativeInt(calories)}';
+}
+
 double safeUnitProgress(num current, num total) {
   final c = current.toDouble();
   final t = total.toDouble();

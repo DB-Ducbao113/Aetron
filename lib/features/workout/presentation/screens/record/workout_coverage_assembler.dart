@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_calorie_calculator.dart';
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
@@ -16,6 +17,7 @@ class WorkoutCoverageAssembler {
     MeasurementCoverage? coverage,
     int calories,
     ({double distanceMeters, int movingMs})? selectedPartial,
+    ({double distanceMeters, int movingMs})? selectedNative,
     ({
       double distanceMeters,
       int movingMs,
@@ -52,6 +54,7 @@ class WorkoutCoverageAssembler {
       int selectedEdgeCount,
     })?
     selectedCaptureEvidence;
+    ({double distanceMeters, int movingMs})? selectedNative;
     var resolvedCalories = caloriesBurned;
     if (motionCoverage != null && partition != null) {
       final movingSupportSources = partition.supportedMovingMs == 0
@@ -61,125 +64,32 @@ class WorkoutCoverageAssembler {
                   in motionCoverage.movingIntervalsBySource.entries)
                 if (entry.value.isNotEmpty) entry.key,
             ];
-      final alignment =
-          partition.elapsedActiveMs == 0 ||
-              (distanceKm <= 0 && partition.supportedMovingMs == 0)
-          ? DistanceTimeAlignment.notApplicable
-          : partition.supportedMovingMs > 0 &&
-                partition.conflictingOverlapUs == 0 &&
-                !motionCoverage.wallClockReversalObserved &&
-                state.stepDistanceMeters == 0 &&
-                movingSupportSources.length == 1 &&
-                movingSupportSources.first ==
-                    MovingSupportSource.gpsAcceptedEdgeTicks &&
-                (distanceSelectionPolicy == kRecordedGpsDistancePolicy ||
-                    distanceSelectionPolicy ==
-                        'adaptive_exclusive_intervals_v1') &&
-                motionCoverage.matchesGpsDistanceKm(distanceKm)
-          ? DistanceTimeAlignment.alignedGpsEdges
-          : DistanceTimeAlignment.unalignedPartialOrAggregate;
-
       final (weightKgUsed, resolvedWeightProvenance) = _resolveWeightProvenance(
         userProfile: userProfile,
         weightProvenance: weightProvenance,
       );
-      CalorieComputationResult? calorieCalc;
-      var partialGpsCalories = false;
+      final energy = resolveRecordEnergy(
+        profile: userProfile,
+        activityType: state.activityType,
+        distanceMeters: distanceKm * 1000,
+        durationSec: durationSec,
+        movingDurationSec: movingTimeSec,
+        coverage: motionCoverage,
+        hasDistanceLedger: distanceLedger != null,
+        weightProvenance: resolvedWeightProvenance,
+        stepDistanceMeters: state.stepDistanceMeters,
+        gpsDistanceMeters: state.gpsDistanceMeters,
+      );
+      final alignment = energy.alignment;
+      final calorieCalc = energy.calculation;
+      final partialGpsCalories = energy.available && energy.partial;
+      selectedPartial = energy.selectedGps;
+      selectedNative = energy.selectedNative;
+      selectedCaptureEvidence = energy.capture;
       if (isCompendiumDistance) {
-        resolvedCalories = 0;
-        if (userProfile != null &&
-            weightKgUsed != null &&
-            alignment == DistanceTimeAlignment.alignedGpsEdges) {
-          calorieCalc = WorkoutMetricsCalculator.computeCaloriesWithProvenance(
-            profile: userProfile,
-            activityType: state.activityType,
-            distanceMeters: distanceKm * 1000,
-            durationSec: durationSec,
-            elapsedActiveMs: partition.elapsedActiveMs,
-            supportedMovingMs: partition.supportedMovingMs,
-          );
-          resolvedCalories = calorieCalc.kcal;
-        } else {
-          final capture =
-              distanceLedger == null ||
-                  resolvedWeightProvenance != WeightProvenance.userProfile
-              ? null
-              : motionCoverage.captureGpsEnergySupport;
-          final supported =
-              motionCoverage.partialGpsEnergySupport ??
-              (capture == null
-                  ? null
-                  : (
-                      distanceMeters: capture.distanceMeters,
-                      movingMs: capture.movingMs,
-                    ));
-          // A partially supported workout may report only its independently
-          // covered GPS edges. Never pair the whole route with partial time.
-          if (userProfile != null &&
-              weightKgUsed != null &&
-              supported != null &&
-              state.stepDistanceMeters == 0 &&
-              movingSupportSources.length == 1 &&
-              movingSupportSources.single ==
-                  MovingSupportSource.gpsAcceptedEdgeTicks &&
-              partition.conflictingOverlapUs == 0 &&
-              (distanceSelectionPolicy == kRecordedGpsDistancePolicy ||
-                  distanceSelectionPolicy ==
-                      'adaptive_exclusive_intervals_v1') &&
-              supported.movingMs <= partition.supportedMovingMs &&
-              (motionCoverage.partialGpsEnergySupport != null ||
-                  (capture != null &&
-                      !motionCoverage.wallClockReversalObserved &&
-                      capture.captureDurationUs >= 1000 &&
-                      capture.captureDurationUs <= kMeasurementMaxSafeInteger &&
-                      capture.selectedEdgeCount > 0 &&
-                      capture.selectedEdgeCount <= kMeasurementMaxSafeInteger &&
-                      capture.movingMs > 0 &&
-                      capture.captureDurationUs ~/ 1000 == capture.movingMs &&
-                      capture.captureDurationUs <=
-                          partition.supportedMovingMs * 1000 &&
-                      capture.distanceMeters.isFinite &&
-                      capture.distanceMeters > 0 &&
-                      distanceKm.isFinite &&
-                      distanceKm > 0 &&
-                      capture.distanceMeters <=
-                          distanceKm * 1000 +
-                              5e-14 *
-                                  math.max(
-                                    capture.distanceMeters,
-                                    distanceKm * 1000,
-                                  )))) {
-            final estimate =
-                WorkoutMetricsCalculator.computeCaloriesWithProvenance(
-                  profile: userProfile,
-                  activityType: state.activityType,
-                  distanceMeters: supported.distanceMeters,
-                  durationSec: durationSec,
-                  elapsedActiveMs: partition.elapsedActiveMs,
-                  supportedMovingMs: supported.movingMs,
-                );
-            if (estimate.metCode != null && estimate.metValue != null) {
-              calorieCalc = estimate;
-              resolvedCalories = estimate.kcal;
-              partialGpsCalories = true;
-              selectedPartial = supported;
-              if (motionCoverage.partialGpsEnergySupport == null) {
-                selectedCaptureEvidence = capture;
-              }
-            }
-          }
-        }
+        resolvedCalories = energy.available ? calorieCalc.kcal : 0;
       } else if (userProfile != null) {
-        resolvedCalories = math.max(
-          caloriesBurned,
-          WorkoutMetricsCalculator.computeCaloriesKcal(
-            profile: userProfile,
-            activityType: state.activityType,
-            distanceMeters: distanceKm * 1000,
-            durationSec: durationSec,
-            movingDurationSec: movingTimeSec,
-          ),
-        );
+        resolvedCalories = math.max(caloriesBurned, calorieCalc.kcal);
       }
 
       final (
@@ -195,6 +105,7 @@ class WorkoutCoverageAssembler {
         distanceKm: distanceKm,
         calorieCalc: calorieCalc,
         partialGpsCalories: partialGpsCalories,
+        energyAvailable: energy.available,
       );
       final wallReversal = motionCoverage.wallClockReversalObserved;
       coverage = MeasurementCoverage(
@@ -271,6 +182,7 @@ class WorkoutCoverageAssembler {
       coverage: coverage,
       calories: resolvedCalories,
       selectedPartial: selectedPartial,
+      selectedNative: selectedNative,
       selectedCaptureEvidence: selectedCaptureEvidence,
     );
   }
@@ -305,6 +217,7 @@ _resolveEnergyProvenance({
   required double distanceKm,
   required CalorieComputationResult? calorieCalc,
   bool partialGpsCalories = false,
+  bool energyAvailable = false,
 }) {
   if (partition.elapsedActiveMs == 0) {
     return (
@@ -322,7 +235,8 @@ _resolveEnergyProvenance({
       MetricAvailabilityStatus.legacyUnspecified,
     );
   }
-  if (partition.movingAvailability == MovingAvailability.unavailable ||
+  if (!energyAvailable ||
+      partition.movingAvailability == MovingAvailability.unavailable ||
       weightKgUsed == null) {
     return (
       EnergyBasis.unavailable,

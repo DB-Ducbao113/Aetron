@@ -1,7 +1,9 @@
+import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/history/presentation/widgets/kinetic_history_telemetry_bento.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_telemetry_helpers.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 
 class _CoverageCacheEntry {
@@ -10,6 +12,7 @@ class _CoverageCacheEntry {
   final int durationSec;
   final int movingTimeSec;
   final String activityType;
+  final double distanceKm;
   final String routeMatchMetricsJson;
   final MeasurementCoverageResolution resolution;
 
@@ -19,6 +22,7 @@ class _CoverageCacheEntry {
     required this.durationSec,
     required this.movingTimeSec,
     required this.activityType,
+    required this.distanceKm,
     required this.routeMatchMetricsJson,
     required this.resolution,
   });
@@ -29,6 +33,8 @@ class _CoverageCacheEntry {
       durationSec == workout.durationSec &&
       movingTimeSec == workout.movingTimeSec &&
       activityType == workout.activityType &&
+      (distanceKm == workout.distanceKm ||
+          (distanceKm.isNaN && workout.distanceKm.isNaN)) &&
       routeMatchMetricsJson == workout.routeMatchMetricsJson;
 }
 
@@ -40,15 +46,22 @@ class _SummaryAccumulator {
   bool hasSpeed = true;
   bool hasValidDistance = false;
   bool hasConfirmedZero = false;
-  int? totalCalories = 0;
+  double totalCalories = 0;
+  int knownCalorieWorkouts = 0;
+  int missingCalorieWorkouts = 0;
+  bool caloriesEstimated = false;
+  int subOneCalorieWorkouts = 0;
+  bool singleWorkoutLessThanOne = false;
   int totalSteps = 0;
 
   void add(
     WorkoutSession workout,
     MeasurementCoverageResolution resolved,
     double? calories,
+    bool? measuredLessThanOne,
   ) {
     count++;
+    singleWorkoutLessThanOne = count == 1 && measuredLessThanOne == true;
     final availability = resolved.coverage?.metricAvailability;
     final canDisplayDist = WorkoutFormatters.canDisplayDistance(
       distanceKm: workout.distanceKm,
@@ -65,7 +78,10 @@ class _SummaryAccumulator {
     }
     final fallbackMs = workout.durationSec * Duration.millisecondsPerSecond;
     totalDurationMs += resolved.coverage?.elapsedActiveMs ?? fallbackMs;
-    _accumulateCalories(calories);
+    _accumulateCalories(
+      calories,
+      availability?.calories == MetricAvailabilityStatus.partialEstimate,
+    );
     final validCoverage = canDisplayDist && !resolved.isMalformed;
     hasPace =
         hasPace &&
@@ -78,13 +94,17 @@ class _SummaryAccumulator {
     totalSteps += workout.steps;
   }
 
-  void _accumulateCalories(double? calories) {
-    final current = totalCalories;
-    if (calories == null || current == null) {
-      totalCalories = null;
+  void _accumulateCalories(double? calories, bool partial) {
+    if (calories == null) {
+      missingCalorieWorkouts++;
       return;
     }
-    totalCalories = current + calories.round();
+    knownCalorieWorkouts++;
+    totalCalories += calories;
+    caloriesEstimated = caloriesEstimated || partial;
+    if (partial && calories == 0) {
+      subOneCalorieWorkouts++;
+    }
   }
 
   HistorySummaryData build() {
@@ -100,7 +120,11 @@ class _SummaryAccumulator {
       hasPace: hasPace,
       hasSpeed: hasSpeed,
       hasDistance: showDistance,
-      calories: totalCalories,
+      calories: knownCalorieWorkouts > 0 ? totalCalories : null,
+      caloriesEstimated: caloriesEstimated,
+      missingCalorieWorkouts: missingCalorieWorkouts,
+      subOneCalorieWorkouts: subOneCalorieWorkouts,
+      singleWorkoutLessThanOne: singleWorkoutLessThanOne,
       steps: totalSteps,
     );
   }
@@ -138,6 +162,7 @@ class HistoryCoverageCache {
       durationSec: workout.durationSec,
       movingTimeSec: workout.movingTimeSec,
       activityType: workout.activityType,
+      distanceKm: workout.distanceKm,
       routeMatchMetricsJson: workout.routeMatchMetricsJson,
       resolution: resolved,
     );
@@ -153,23 +178,24 @@ class HistoryCoverageCache {
     );
   }
 
-  double? _displayCaloriesFrom(
-    WorkoutSession workout,
-    MeasurementCoverageResolution resolved,
-  ) {
-    final availability = resolved.coverage?.metricAvailability.calories;
-    if (resolved.isMalformed ||
-        availability == MetricAvailabilityStatus.unavailable ||
-        availability == MetricAvailabilityStatus.notApplicable ||
-        !workout.caloriesKcal.isFinite ||
-        workout.caloriesKcal < 0) {
-      return null;
-    }
-    return workout.caloriesKcal;
-  }
-
   double? displayCalories(WorkoutSession workout) =>
-      _displayCaloriesFrom(workout, resolve(workout));
+      workout.displayCaloriesKcal;
+
+  CaloriesMetricResult calorieMetric(WorkoutSession workout, AppLanguage lang) {
+    final resolved = resolve(workout);
+    final projected = workout.savedCalorieProjection;
+    return resolveCaloriesMetric(
+      caloriesKcal: projected.kcal ?? -1,
+      measuredLessThanOne: projected.lessThanOne,
+      distanceKm: workout.distanceKm,
+      coverage: resolved.coverage,
+      isMalformed: resolved.isMalformed,
+      usesRecordedGps: ScientificResultMetadata.usesRecordedGpsDistance(
+        workout.routeMatchMetricsJson,
+      ),
+      lang: lang,
+    );
+  }
 
   HistorySummaryData computeSummary(List<WorkoutSession> workouts) {
     if (workouts.isEmpty) {
@@ -178,10 +204,12 @@ class HistoryCoverageCache {
     final accumulator = _SummaryAccumulator();
     for (final workout in workouts) {
       final measurement = resolve(workout);
+      final projected = workout.savedCalorieProjection;
       accumulator.add(
         workout,
         measurement,
-        _displayCaloriesFrom(workout, measurement),
+        projected.kcal,
+        projected.lessThanOne,
       );
     }
     return accumulator.build();

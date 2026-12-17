@@ -173,7 +173,7 @@ class KineticSummaryActionDock extends StatelessWidget {
         ),
         const SizedBox(height: KineticTokens.spaceXS),
         KineticButton(
-          label: isVi ? 'Xem chi tiết kỹ thuật' : 'View full telemetry',
+          label: isVi ? 'Xem chi tiết buổi tập' : 'View workout details',
           icon: BladeIcon.iconDataFor(BladeIconName.pulse),
           variant: KineticButtonVariant.ghost,
           height: KineticTokens.buttonHeight,

@@ -95,16 +95,26 @@ class CapAlstmIodClassifier {
   IodPrediction classify(IodSensorSnapshot snapshot) {
     final sw = Stopwatch()..start();
     final availability = <String, bool>{
-      'light': snapshot.hasLightSensor && (snapshot.ambientLux?.isFinite ?? false),
-      'mag': snapshot.hasImuData && (snapshot.magneticMagnitudeMean?.isFinite ?? false),
-      'acc': snapshot.hasImuData && (snapshot.accelMagnitudeMean?.isFinite ?? false),
-      'lte': snapshot.hasTelephonyLte && (snapshot.lteRsrpDbm?.isFinite ?? false),
-      'proximity': snapshot.hasProximitySensor && (snapshot.proximityCm?.isFinite ?? false),
+      'light':
+          snapshot.hasLightSensor && (snapshot.ambientLux?.isFinite ?? false),
+      'mag':
+          snapshot.hasImuData &&
+          (snapshot.magneticMagnitudeMean?.isFinite ?? false),
+      'acc':
+          snapshot.hasImuData &&
+          (snapshot.accelMagnitudeMean?.isFinite ?? false),
+      'lte':
+          snapshot.hasTelephonyLte && (snapshot.lteRsrpDbm?.isFinite ?? false),
+      'proximity':
+          snapshot.hasProximitySensor &&
+          (snapshot.proximityCm?.isFinite ?? false),
       'daytime': true,
     };
 
     if (_lastTimestamp != null) {
-      final dtMs = snapshot.timestamp.difference(_lastTimestamp!).inMilliseconds;
+      final dtMs = snapshot.timestamp
+          .difference(_lastTimestamp!)
+          .inMilliseconds;
       if (dtMs <= 0 || dtMs > 2500) {
         reset();
       }
@@ -166,8 +176,9 @@ class CapAlstmIodClassifier {
     }
 
     final isOutdoor = finalPOut >= threshold;
-    final state =
-        isOutdoor ? IndoorOutdoorState.outdoor : IndoorOutdoorState.indoor;
+    final state = isOutdoor
+        ? IndoorOutdoorState.outdoor
+        : IndoorOutdoorState.indoor;
     final conf = isOutdoor ? finalPOut : (1.0 - finalPOut);
     sw.stop();
 

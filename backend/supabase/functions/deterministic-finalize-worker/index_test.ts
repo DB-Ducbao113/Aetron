@@ -886,7 +886,7 @@ Deno.test("recorded GPS kcal are carried through sync even when the profile weig
   assertEquals(result.caloriesKcal, 7);
 });
 
-Deno.test("clean bounded client AEKF distance is retained; P03 is archived only", () => {
+Deno.test("clean bounded client AEKF distance is retained; trajectory reconstruction is archived only", () => {
   const result = replayScientific(scientificResult());
   assertEquals(result.distanceKm, clientDistance);
   assertEquals(result.routeMatchStatus, "not_requested");
@@ -902,7 +902,7 @@ Deno.test("clean bounded client AEKF distance is retained; P03 is archived only"
   assert(Number(audit.server_raw_distance_km) > result.distanceKm);
 });
 
-Deno.test("unverified remote P03 geometry is never promoted by a clean AEKF claim", () => {
+Deno.test("unverified remote trajectory reconstruction geometry is never promoted by a clean AEKF claim", () => {
   const result = replayScientific(scientificResult({
     reconstructed_route: [[{ lat: 80, lng: 150 }, { lat: 81, lng: 151 }]],
   }));

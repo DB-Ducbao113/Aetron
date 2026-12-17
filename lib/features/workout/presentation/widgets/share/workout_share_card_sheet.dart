@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:async';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
@@ -20,6 +22,7 @@ import 'package:flutter/material.dart';
 class WorkoutShareCardSheet extends StatefulWidget {
   const WorkoutShareCardSheet({
     super.key,
+    this.ownerUserId,
     required this.activityType,
     required this.distanceKm,
     required this.durationSeconds,
@@ -33,6 +36,7 @@ class WorkoutShareCardSheet extends StatefulWidget {
     this.startedAt,
   });
 
+  final String? ownerUserId;
   final String activityType;
   final double distanceKm;
   final int durationSeconds;
@@ -88,11 +92,59 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
 
   bool get _isVi => widget.currentLang == AppLanguage.vi;
   bool get _isBusy => _activeAction != ShareActionKind.none;
-  bool _checkMounted() => mounted;
+  bool _checkMounted() => mounted && _ownerIsCurrent;
+
+  String? _openingOwner;
+  bool _ownerInvalidated = false;
+  ProviderContainer? _ownerContainer;
+  ProviderSubscription<String?>? _ownerSubscription;
+  bool _ownerAvailable = true;
+
+  String? _readOwner() {
+    try {
+      final owner = _ownerContainer?.read(currentUserIdProvider);
+      _ownerAvailable = true;
+      return owner;
+    } catch (_) {
+      // A preview can have a scope without an initialized auth adapter.
+      _ownerAvailable = false;
+      return null;
+    }
+  }
+
+  bool get _ownerIsCurrent =>
+      !_ownerInvalidated && _readOwner() == _openingOwner && _ownerAvailable;
+
+  void _closeForOwnerChange() {
+    if (_ownerInvalidated) return;
+    setState(() => _ownerInvalidated = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final route = ModalRoute.of(context);
+      final navigator = Navigator.of(context);
+      if (route != null && route.isActive && !route.isFirst) {
+        navigator.removeRoute(route);
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
+    if (context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+        null) {
+      _ownerContainer = ProviderScope.containerOf(context, listen: false);
+    }
+    _openingOwner = widget.ownerUserId ?? _readOwner();
+    _ownerSubscription = _ownerContainer?.listen<String?>(
+      currentUserIdProvider,
+      (_, next) {
+        if (next != _openingOwner) _closeForOwnerChange();
+      },
+      onError: (_, _) {
+        if (_ownerAvailable) _closeForOwnerChange();
+      },
+    );
     _fallbackStartedAt = DateTime.now();
     _enterController = AnimationController(
       vsync: this,
@@ -126,6 +178,7 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
 
   @override
   void dispose() {
+    _ownerSubscription?.close();
     _enterController.dispose();
     super.dispose();
   }
@@ -174,7 +227,7 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
     GlobalKey anchorKey,
     Future<ShareToastSpec?> Function(String caption, Rect origin) runner,
   ) async {
-    if (_isBusy) {
+    if (_isBusy || !_checkMounted()) {
       return;
     }
     final overlay = captureShareToastOverlay(context);
@@ -186,7 +239,7 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
     setState(() => _activeAction = kind);
     try {
       final feedback = await runner(caption, origin);
-      if (mounted && feedback != null) {
+      if (_checkMounted() && feedback != null) {
         showShareToast(overlay, feedback);
       }
     } finally {
@@ -259,6 +312,11 @@ class _WorkoutShareCardSheetState extends State<WorkoutShareCardSheet>
 
   @override
   Widget build(BuildContext context) {
+    final owner = _readOwner();
+    if (_ownerInvalidated || owner != _openingOwner) {
+      if (!_ownerInvalidated) _closeForOwnerChange();
+      return const SizedBox.shrink();
+    }
     final metrics = _resolveMetrics();
     final layout = KineticAdaptiveLayout.of(context);
     final screenSize = MediaQuery.sizeOf(context);

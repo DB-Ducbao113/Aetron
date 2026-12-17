@@ -9,7 +9,8 @@ const kEveningCheckInPrefKey = 'settings.notifications.evening_checkin';
 const kEveningTimePrefKey = 'settings.notifications.evening_time';
 const kAchievementPrefKey = 'settings.notifications.achievement';
 const kStreakRemindersPrefKey = 'settings.notifications.streak_reminders';
-const kInactivityRemindersPrefKey = 'settings.notifications.inactivity_reminders';
+const kInactivityRemindersPrefKey =
+    'settings.notifications.inactivity_reminders';
 const kQuietHoursPrefKey = 'settings.notifications.quiet_hours';
 const kQuietHoursStartPrefKey = 'settings.notifications.quiet_hours_start';
 const kQuietHoursEndPrefKey = 'settings.notifications.quiet_hours_end';
@@ -44,8 +45,9 @@ class NotificationSettingsData {
   final String quietHoursEnd;
 }
 
-final notificationSettingsProvider =
-    FutureProvider<NotificationSettingsData>((ref) async {
+final notificationSettingsProvider = FutureProvider<NotificationSettingsData>((
+  ref,
+) async {
   final prefs = await SharedPreferences.getInstance();
   return NotificationSettingsData(
     notificationsEnabled: prefs.getBool(kNotificationsPrefKey) ?? true,
@@ -56,7 +58,8 @@ final notificationSettingsProvider =
     eveningTime: prefs.getString(kEveningTimePrefKey) ?? '20:00',
     achievementEnabled: prefs.getBool(kAchievementPrefKey) ?? true,
     streakRemindersEnabled: prefs.getBool(kStreakRemindersPrefKey) ?? true,
-    inactivityRemindersEnabled: prefs.getBool(kInactivityRemindersPrefKey) ?? true,
+    inactivityRemindersEnabled:
+        prefs.getBool(kInactivityRemindersPrefKey) ?? true,
     quietHoursEnabled: prefs.getBool(kQuietHoursPrefKey) ?? true,
     quietHoursStart: prefs.getString(kQuietHoursStartPrefKey) ?? '22:00',
     quietHoursEnd: prefs.getString(kQuietHoursEndPrefKey) ?? '07:00',

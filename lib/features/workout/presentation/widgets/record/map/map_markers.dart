@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-
-import 'package:flutter/material.dart' show Icons;
 import 'dart:ui' as ui;
 
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -9,6 +7,8 @@ import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.
 import 'package:flutter/widgets.dart';
 
 const Color _kWhite = Color(0xFFFFFFFF);
+const double _kUserMarkerExtent = 68;
+const double _kUserDotDiameter = 18;
 
 class MapUserAvatarMarker extends StatefulWidget {
   const MapUserAvatarMarker({
@@ -18,6 +18,7 @@ class MapUserAvatarMarker extends StatefulWidget {
     this.tiltAnimation,
     this.isVi = true,
     this.headingDegrees,
+    this.mapRotationDegrees = 0,
   });
 
   final ImageProvider? avatarImage;
@@ -25,6 +26,7 @@ class MapUserAvatarMarker extends StatefulWidget {
   final Animation<double>? tiltAnimation;
   final bool isVi;
   final double? headingDegrees;
+  final double mapRotationDegrees;
 
   @override
   State<MapUserAvatarMarker> createState() => _MapUserAvatarMarkerState();
@@ -66,74 +68,33 @@ class _MapUserAvatarMarkerState extends State<MapUserAvatarMarker>
     super.dispose();
   }
 
-  Widget _buildInitialsFallback(KineticColors colors) => ColoredBox(
-    color: colors.surface1,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            widget.initials,
-            maxLines: 1,
-            style: KineticTypography.headlineSmall.copyWith(
-              color: colors.primary,
-              fontWeight: FontWeight.w700,
-            ),
+  Widget _buildLocationDot(KineticColors colors) {
+    final dot = Container(
+      key: const Key('map-user-blue-dot'),
+      width: _kUserDotDiameter,
+      height: _kUserDotDiameter,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: colors.primary,
+        border: Border.all(color: _kWhite, width: 3.0),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: colors.primary.withValues(alpha: 0.45),
+            blurRadius: 8,
+            spreadRadius: 1,
           ),
-        ),
+          const BoxShadow(
+            color: Color(0x4D000000),
+            blurRadius: 6,
+            offset: Offset(0, 2),
+          ),
+        ],
       ),
-    ),
-  );
-
-  Widget _buildAvatarContent(KineticColors colors) {
-    final imageProvider = widget.avatarImage;
-    if (imageProvider == null) {
-      return _buildInitialsFallback(colors);
-    }
-    return Image(
-      image: imageProvider,
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) =>
-          _buildInitialsFallback(colors),
-    );
-  }
-
-  Widget _buildStandingPin(KineticColors colors) {
-    final pin = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: _kWhite, width: 2.5),
-            boxShadow: <BoxShadow>[
-              BoxShadow(
-                color: colors.primary.withValues(alpha: 0.55),
-                blurRadius: 12,
-                spreadRadius: 1.5,
-              ),
-              const BoxShadow(
-                color: Color(0x88000000),
-                blurRadius: 8,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: ClipOval(child: _buildAvatarContent(colors)),
-        ),
-        CustomPaint(
-          size: const Size(12, 7),
-          painter: _PinTipPainter(color: colors.primary),
-        ),
-      ],
     );
 
     final tiltAnimation = widget.tiltAnimation;
     if (tiltAnimation == null) {
-      return pin;
+      return dot;
     }
     return AnimatedBuilder(
       animation: tiltAnimation,
@@ -141,12 +102,12 @@ class _MapUserAvatarMarkerState extends State<MapUserAvatarMarker>
         final rawTilt = tiltAnimation.value;
         final safeTilt = rawTilt.isFinite ? rawTilt : 0.0;
         return Transform(
-          alignment: Alignment.bottomCenter,
+          alignment: Alignment.center,
           transform: Matrix4.identity()..rotateX(-safeTilt),
           child: child,
         );
       },
-      child: pin,
+      child: dot,
     );
   }
 
@@ -156,16 +117,21 @@ class _MapUserAvatarMarkerState extends State<MapUserAvatarMarker>
     final disablePulse =
         isFlutterTest || NativeLiquidGlass.reduceMotionOf(context);
     final label = widget.isVi ? 'Vị trí hiện tại' : 'Current location';
+    final rawHeading = widget.headingDegrees;
+    final hasHeading =
+        rawHeading != null && rawHeading.isFinite && rawHeading >= 0;
+    final rotation = widget.mapRotationDegrees.isFinite
+        ? widget.mapRotationDegrees
+        : 0.0;
 
     return Semantics(
       label: label,
       readOnly: true,
       excludeSemantics: true,
-      child: SizedBox(
-        width: 48,
-        height: 56,
+      child: SizedBox.square(
+        dimension: _kUserMarkerExtent,
         child: Stack(
-          alignment: Alignment.bottomCenter,
+          alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
             if (!disablePulse)
@@ -176,39 +142,33 @@ class _MapUserAvatarMarkerState extends State<MapUserAvatarMarker>
                   final val = raw.isFinite
                       ? raw.clamp(0.0, 1.0).toDouble()
                       : 0.0;
-                  final alpha = ((1.0 - val) * 0.7).clamp(0.0, 1.0).toDouble();
-                  return Positioned(
-                    bottom: -2,
-                    child: Container(
-                      width: 24.0 + (val * 24.0),
-                      height: 8.0 + (val * 8.0),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusPill,
-                        ),
-                        border: Border.all(
-                          color: colors.primary.withValues(alpha: alpha),
-                          width: 1.5,
-                        ),
+                  final alpha = ((1.0 - val) * 0.5).clamp(0.0, 1.0).toDouble();
+                  final diameter = _kUserDotDiameter + (val * 24.0);
+                  return Container(
+                    width: diameter,
+                    height: diameter,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: colors.primary.withValues(alpha: alpha * 0.22),
+                      border: Border.all(
+                        color: colors.primary.withValues(alpha: alpha),
+                        width: 1.4,
                       ),
                     ),
                   );
                 },
               ),
-            Positioned(bottom: 0, child: _buildStandingPin(colors)),
-            if (widget.headingDegrees case final heading?
-                when heading.isFinite && heading >= 0)
-              Positioned(
-                top: 0,
-                child: Transform.rotate(
-                  angle: heading * math.pi / 180,
-                  child: Icon(
-                    Icons.navigation_rounded,
-                    color: colors.primary,
-                    size: 22,
-                  ),
+            if (hasHeading)
+              Transform.rotate(
+                key: const Key('map-user-direction-pointer'),
+                // Marker.rotate counter-rotates the dot in flutter_map.
+                angle: (rawHeading + rotation) * math.pi / 180,
+                child: CustomPaint(
+                  size: const Size.square(_kUserMarkerExtent),
+                  painter: _UserHeadingBeamPainter(color: colors.primary),
                 ),
               ),
+            _buildLocationDot(colors),
           ],
         ),
       ),
@@ -216,25 +176,43 @@ class _MapUserAvatarMarkerState extends State<MapUserAvatarMarker>
   }
 }
 
-class _PinTipPainter extends CustomPainter {
-  const _PinTipPainter({required this.color});
+/// Soft directional heading cone radiating from the small blue location dot.
+class _UserHeadingBeamPainter extends CustomPainter {
+  const _UserHeadingBeamPainter({required this.color});
 
   final Color color;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.fill;
-    final path = ui.Path()
-      ..moveTo(0, 0)
-      ..lineTo(size.width / 2, size.height)
-      ..lineTo(size.width, 0)
+    final center = Offset(size.width / 2, size.height / 2);
+    final beamRadius = size.width / 2;
+
+    // Translucent directional cone pointing North (0° = -pi/2 in canvas).
+    const halfConeRad = 32 * math.pi / 180;
+    final conePath = ui.Path()
+      ..moveTo(center.dx, center.dy)
+      ..arcTo(
+        Rect.fromCircle(center: center, radius: beamRadius),
+        -math.pi / 2 - halfConeRad,
+        halfConeRad * 2,
+        false,
+      )
       ..close();
-    canvas.drawPath(path, paint);
+    final conePaint = Paint()
+      ..shader = ui.Gradient.radial(
+        center,
+        beamRadius,
+        <Color>[
+          color.withValues(alpha: 0.55),
+          color.withValues(alpha: 0.22),
+          color.withValues(alpha: 0.0),
+        ],
+        const <double>[0.22, 0.65, 1.0],
+      );
+    canvas.drawPath(conePath, conePaint);
   }
 
   @override
-  bool shouldRepaint(covariant _PinTipPainter oldDelegate) =>
+  bool shouldRepaint(covariant _UserHeadingBeamPainter oldDelegate) =>
       oldDelegate.color != color;
 }

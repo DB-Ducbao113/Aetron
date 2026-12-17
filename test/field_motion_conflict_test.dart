@@ -3,6 +3,7 @@ import 'motion_validation_test.dart' show observations;
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
 
+// Owner 2026-12-15: native trust; stationary GPS is a terminal veto.
 void main() {
   final t = DateTime.utc(2026);
   DateTime at(int ms) => t.add(Duration(milliseconds: ms));
@@ -30,7 +31,7 @@ void main() {
       receivedAt: at(7000),
       stationaryGps: true,
     );
-    expect(result.decision, MotionDecision.uncertain);
+    expect(result.decision, MotionDecision.rejected);
   });
   test('impossible interval stays rejected even with GPS movement', () {
     final gate = StepMotionGate();
@@ -133,20 +134,20 @@ void main() {
       gpsMovement: true,
     );
     Map totals() => gate.validationSnapshot['step_reason_totals'] as Map;
-    expect(totals()['uncertain']['insufficient_aligned_motion'], 3);
+    expect(totals()['accepted']['acceleration_rhythm'], 3);
     expect(totals()['rejected']['implausible_interval_speed'], 9);
     expect(totals()['accepted']['gps_displacement'], 2);
     gate.reconcileGpsSupport((start, end) => true);
     gate.reconcileGpsSupport((start, end) => true);
     expect(totals()['uncertain'], isEmpty);
-    expect(totals()['accepted']['gps_displacement'], 5);
+    expect(totals()['accepted']['gps_displacement'], 2);
     expect(gate.acceptedSteps + gate.rejectedSteps + gate.uncertainSteps, 14);
     gate.reset();
     expect(totals()['accepted'], isEmpty);
     expect(totals()['rejected'], isEmpty);
     expect(totals()['uncertain'], isEmpty);
   });
-  test('closed epoch cannot reconcile pending steps across a boundary', () {
+  test('closed epoch cannot duplicate already accepted native counts', () {
     final gate = StepMotionGate();
     gate.validateInterval(
       steps: 3,
@@ -156,7 +157,7 @@ void main() {
     );
     gate.clearObservationWindow();
     gate.reconcileGpsSupport((start, end) => true);
-    expect(gate.acceptedSteps, 0);
-    expect(gate.uncertainSteps, 3);
+    expect(gate.acceptedSteps, 3);
+    expect(gate.uncertainSteps, 0);
   });
 }

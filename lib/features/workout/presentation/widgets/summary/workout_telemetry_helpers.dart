@@ -167,8 +167,25 @@ String resolveMovingPaceMetric({
   return formatSafeSplitPace(paceMinPerKm, useMetric: useMetric);
 }
 
+String _partialCalorieSubtitle(MeasurementCoverage coverage, AppLanguage lang) {
+  final sources = coverage.movingSupportSources;
+  final hasGps = sources.contains(MovingSupportSource.gpsAcceptedEdgeTicks);
+  final hasSteps = sources.any(
+    (source) =>
+        source != MovingSupportSource.gpsAcceptedEdgeTicks &&
+        source != MovingSupportSource.none,
+  );
+  final key = hasGps && !hasSteps
+      ? 'calories_supported_gps'
+      : hasSteps && !hasGps
+      ? 'calories_supported_steps'
+      : 'calories_supported_active';
+  return AppTranslations.get(key, lang);
+}
+
 CaloriesMetricResult resolveCaloriesMetric({
   required double caloriesKcal,
+  bool? measuredLessThanOne,
   required double? distanceKm,
   required MeasurementCoverage? coverage,
   required bool isMalformed,
@@ -208,11 +225,13 @@ CaloriesMetricResult resolveCaloriesMetric({
   final rounded = caloriesKcal.round();
   return (
     available: true,
-    value: partial ? (rounded == 0 ? '<1' : '~$rounded') : '$rounded',
+    value: measuredLessThanOne == true
+        ? '<1'
+        : partial
+        ? (rounded == 0 ? '<1' : '~$rounded')
+        : '$rounded',
     subtitle: partial
-        ? (lang == AppLanguage.vi
-              ? 'Chỉ phần GPS đủ dữ liệu'
-              : 'Supported GPS portion only')
+        ? _partialCalorieSubtitle(coverage!, lang)
         : AppTranslations.get('est_calories_gross', lang),
   );
 }

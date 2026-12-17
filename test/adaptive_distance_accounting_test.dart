@@ -115,8 +115,9 @@ void main() {
       expect(accept(authority, 3, meters: 0.75, steps: 5), 0.75);
       expect(accept(authority, 3, meters: 0.75, steps: 5), isNull);
       expect(accept(authority, 4, meters: 1, steps: 7), 1);
-      expect(accept(authority, 5, meters: 0, steps: 7), 0);
-      expect(authority.acceptedStart, at(4));
+      expect(accept(authority, 5, meters: 0, steps: 7), isNull);
+      expect(accept(authority, 6, meters: 2, steps: 9), 2);
+      expect(authority.acceptedStart, at(5));
     });
 
     test(

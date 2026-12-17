@@ -1,8 +1,8 @@
 import 'dart:math' as math;
-import 'gps_filter_algorithm.dart';
+import 'gps_smoothing_mode.dart';
 import 'research/gps_reference_comparators.dart';
 
-export 'gps_filter_algorithm.dart';
+export 'gps_smoothing_mode.dart';
 import 'package:flutter/foundation.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_models.dart';
 
@@ -41,9 +41,9 @@ class GpsSmoothingUpdate {
 /// Causal filter contract used by Record; independent implementations must
 /// preserve the distinction between measured fixes and predict-only states.
 abstract interface class RecordGpsFilterPort {
-  GpsFilterAlgorithm get algorithm;
+  GpsSmoothingMode get algorithm;
   String get algorithmName;
-  bool get usesP02BearingLedger;
+  bool get usesBearingLedger;
   bool get usesSelectedDistance;
 
   void reset();
@@ -72,28 +72,28 @@ abstract interface class RecordGpsFilterPort {
 
 class GpsSmoothingService implements RecordGpsFilterPort {
   @override
-  final GpsFilterAlgorithm algorithm;
+  final GpsSmoothingMode algorithm;
   final ExtendedKalmanFilter _ekf;
   final IGnssCorrectionEngine? _gnssCorrectionEngine;
   final bool enableGnssCorrection;
   final bool enableShadowMode;
-  final bool _p02BearingLedger;
+  final bool _bearingLedger;
 
-  /// P02 uses the exclusive live-distance ledger.
+  /// Couples bearing-derived EKF heading to the exclusive distance ledger.
   @override
-  bool get usesP02BearingLedger =>
-      _p02BearingLedger &&
-      algorithm == GpsFilterAlgorithm.ekf4State &&
+  bool get usesBearingLedger =>
+      _bearingLedger &&
+      algorithm == GpsSmoothingMode.ekf4State &&
       enableGnssCorrection;
 
   final _comparators = GpsReferenceComparators();
   @override
   bool get usesSelectedDistance =>
-      usesP02BearingLedger ||
-      algorithm == GpsFilterAlgorithm.caramaschi1d ||
-      algorithm == GpsFilterAlgorithm.adaptiveIirSpeed ||
-      algorithm == GpsFilterAlgorithm.bicycleCausal ||
-      algorithm == GpsFilterAlgorithm.oneEuro;
+      usesBearingLedger ||
+      algorithm == GpsSmoothingMode.caramaschi1d ||
+      algorithm == GpsSmoothingMode.adaptiveIirSpeed ||
+      algorithm == GpsSmoothingMode.bicycleCausal ||
+      algorithm == GpsSmoothingMode.oneEuro;
   LatLng? _bearingAnchorPoint;
 
   /// Duration after which a GPS absence is treated as a major blackout gap.
@@ -101,17 +101,17 @@ class GpsSmoothingService implements RecordGpsFilterPort {
 
   factory GpsSmoothingService({
     ExtendedKalmanFilter? ekf,
-    GpsFilterAlgorithm? algorithm,
+    GpsSmoothingMode? algorithm,
     IGnssCorrectionEngine? gnssCorrectionEngine,
     bool? enableGnssCorrection,
     bool? enableShadowMode,
-    bool p02BearingLedger = false,
+    bool bearingLedger = false,
   }) {
     final resolvedAlgo =
         algorithm ??
         (kGpsFilterAlgoConfig.toLowerCase() == 'fixedalpha'
-            ? GpsFilterAlgorithm.fixedAlpha
-            : GpsFilterAlgorithm.ekf4State);
+            ? GpsSmoothingMode.fixedAlpha
+            : GpsSmoothingMode.ekf4State);
     final resolvedCorrection = enableGnssCorrection ?? kEnableGnssCorrection;
     final resolvedShadow = enableShadowMode ?? kEnableGnssCorrectionShadowMode;
     final sharedEngine =
@@ -134,7 +134,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
       algorithm: resolvedAlgo,
       enableGnssCorrection: resolvedCorrection,
       enableShadowMode: resolvedShadow,
-      p02BearingLedger: p02BearingLedger,
+      bearingLedger: bearingLedger,
       gnssCorrectionEngine: sharedEngine,
       ekf: resolvedEkf,
     );
@@ -144,14 +144,15 @@ class GpsSmoothingService implements RecordGpsFilterPort {
     required this.algorithm,
     required this.enableGnssCorrection,
     required this.enableShadowMode,
-    required bool p02BearingLedger,
+    required bool bearingLedger,
     required IGnssCorrectionEngine? gnssCorrectionEngine,
     required ExtendedKalmanFilter ekf,
-  }) : _p02BearingLedger = p02BearingLedger,
+  }) : _bearingLedger = bearingLedger,
        _gnssCorrectionEngine = gnssCorrectionEngine,
        _ekf = ekf;
 
-  /// Production: P01 + EKF/P02. Historical filters are explicit opt-ins.
+  /// Record default: four-state EKF with adaptive GNSS correction.
+  /// December baselines and debug comparators require explicit selection.
   factory GpsSmoothingService.forActivity(
     String activityType, {
     bool useDecemberBaseline = const bool.fromEnvironment(
@@ -170,41 +171,41 @@ class GpsSmoothingService implements RecordGpsFilterPort {
           'cycling',
         ].contains(activityType.toLowerCase())) {
       return GpsSmoothingService(
-        algorithm: GpsFilterAlgorithm.ekf4State,
+        algorithm: GpsSmoothingMode.ekf4State,
         enableGnssCorrection: true,
         enableShadowMode: false,
-        p02BearingLedger: true,
+        bearingLedger: true,
       );
     }
     return GpsSmoothingService(
       algorithm: switch (activityType.toLowerCase()) {
-        'walking' => GpsFilterAlgorithm.caramaschi1d,
-        'cycling' => GpsFilterAlgorithm.bicycleCausal,
-        _ => GpsFilterAlgorithm.adaptiveIirSpeed,
+        'walking' => GpsSmoothingMode.caramaschi1d,
+        'cycling' => GpsSmoothingMode.bicycleCausal,
+        _ => GpsSmoothingMode.adaptiveIirSpeed,
       },
       enableGnssCorrection: false,
       enableShadowMode: false,
     );
   }
 
-  /// Human-readable identifier of the active smoothing algorithm.
+  /// Stable identifier stored in workout audits; preserve existing values.
   @override
   String get algorithmName => switch (algorithm) {
-    GpsFilterAlgorithm.caramaschi1d => 'caramaschi_1d_causal_adaptation_v1',
-    GpsFilterAlgorithm.adaptiveIirSpeed => 'adaptive_iir_speed_butterworth_v1',
-    GpsFilterAlgorithm.bicycleCausal =>
+    GpsSmoothingMode.caramaschi1d => 'caramaschi_1d_causal_adaptation_v1',
+    GpsSmoothingMode.adaptiveIirSpeed => 'adaptive_iir_speed_butterworth_v1',
+    GpsSmoothingMode.bicycleCausal =>
       'lissner_huber_causal_quality_subset_v1',
-    GpsFilterAlgorithm.ekf4State =>
-      usesP02BearingLedger
+    GpsSmoothingMode.ekf4State =>
+      usesBearingLedger
           ? 'aekf_4state_p02_bearing_ledger_v1'
           : enableGnssCorrection
           ? 'aekf_4state'
           : 'ekf_4state',
-    GpsFilterAlgorithm.fixedAlpha => 'fixed_alpha',
-    GpsFilterAlgorithm.acceptedGnss => 'accepted_gnss',
-    GpsFilterAlgorithm.cartesianCv => 'cartesian_cv',
-    GpsFilterAlgorithm.traceletCv => 'tracelet_cv_kalman_0f392370',
-    GpsFilterAlgorithm.oneEuro => 'one_euro_m025_b0_d1',
+    GpsSmoothingMode.fixedAlpha => 'fixed_alpha',
+    GpsSmoothingMode.acceptedGnss => 'accepted_gnss',
+    GpsSmoothingMode.cartesianCv => 'cartesian_cv',
+    GpsSmoothingMode.traceletCv => 'tracelet_cv_kalman_0f392370',
+    GpsSmoothingMode.oneEuro => 'one_euro_m025_b0_d1',
   };
 
   void anchorRunningSpeed(double observation) =>
@@ -255,7 +256,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
     bool resetAnchor = false,
   }) {
     final researchMotion =
-        algorithm != GpsFilterAlgorithm.fixedAlpha && enableGnssCorrection;
+        algorithm != GpsSmoothingMode.fixedAlpha && enableGnssCorrection;
     final confidence = _confidenceFor(
       accuracyMeters: accuracyMeters,
       speedMs: speedMs,
@@ -268,14 +269,14 @@ class GpsSmoothingService implements RecordGpsFilterPort {
             previousAcceptedPoint,
             acceptedPoint,
           );
-    // The selected P02 path shares filtered geometry with the distance ledger.
+    // Share filtered geometry with the distance ledger.
     // Holding its marker despite a positive resolved speed accumulates several
     // short walking edges into one apparent acceleration spike on release.
     // Use the reported speed uncertainty, when available, to distinguish this
     // case from a drift-sized displacement with an unresolved speed. The
     // kinematic ledger still decides whether each resulting edge is admissible.
     final hasResolvedPositiveSpeed =
-        usesP02BearingLedger &&
+        usesBearingLedger &&
         speedAccuracyMs != null &&
         speedAccuracyMs.isFinite &&
         speedAccuracyMs > 0 &&
@@ -306,7 +307,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
       gpsGapDurationSec: gpsGapDurationSec,
       // Match the bearing-fallback arm rather than assuming native course
       // accuracy; preserve native heading in the raw recording.
-      sensorHeadingDeg: usesP02BearingLedger ? null : sensorHeadingDeg,
+      sensorHeadingDeg: usesBearingLedger ? null : sensorHeadingDeg,
       resetAnchor: resetAnchor,
       researchMotion: researchMotion,
     );
@@ -321,7 +322,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
         : _gpsDistance.distance(lastSmoothedRoutePoint, smoothedPoint);
     final shouldAppendRoutePoint =
         filtered.isMeasurementApplied &&
-        (usesP02BearingLedger
+        (usesBearingLedger
             ? (!isStationary ||
                   resetAnchor ||
                   gpsGapDurationSec > kGpsGapThresholdSec ||
@@ -342,7 +343,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
       timeDeltaSec: timeDeltaSec,
     );
     return GpsSmoothingUpdate(
-      filteredSpeedMs: algorithm == GpsFilterAlgorithm.adaptiveIirSpeed
+      filteredSpeedMs: algorithm == GpsSmoothingMode.adaptiveIirSpeed
           ? _comparators.runningSpeed
           : null,
       smoothedPoint: smoothedPoint,
@@ -387,7 +388,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
   }) {
     final freezeMarker =
         isStationary && acceptedDelta < _stationaryFreezeMeters(activityType);
-    if (algorithm != GpsFilterAlgorithm.ekf4State) {
+    if (algorithm != GpsSmoothingMode.ekf4State) {
       return _comparators.smooth(
         algorithm: algorithm,
         acceptedPoint: acceptedPoint,
@@ -433,7 +434,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
       acceptedPoint: acceptedPoint,
       previousAcceptedPoint: previousAcceptedPoint,
       accuracyMeters: accuracyMeters,
-      speedMs: (freezeMarker && usesP02BearingLedger) ? 0.0 : speedMs,
+      speedMs: (freezeMarker && usesBearingLedger) ? 0.0 : speedMs,
       timeDeltaSec: timeDeltaSec,
       activityType: activityType,
       sensorHeadingDeg: researchMotion ? validHeading : null,
@@ -465,7 +466,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
     // movement still supplies EKF heading updates without short-segment noise.
     double? headingDeg = sensorHeadingDeg;
     if (headingDeg == null) {
-      if (usesP02BearingLedger) {
+      if (usesBearingLedger) {
         if (isStationary || freezeMarker) {
           _bearingAnchorPoint = acceptedPoint;
         } else {
@@ -502,7 +503,7 @@ class GpsSmoothingService implements RecordGpsFilterPort {
         estimate.correctionQuality != null &&
         estimate.correctionQuality != GnssCorrectionQuality.nominal) {
       debugPrint(
-        '[GPS-P02-SHADOW] quality=${estimate.correctionQuality!.name} '
+        '[GPS-CORRECTION-SHADOW] quality=${estimate.correctionQuality!.name} '
         'NIS=${estimate.mahalanobisDistanceSq}',
       );
     }

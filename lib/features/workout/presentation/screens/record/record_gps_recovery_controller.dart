@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_recovery_policy.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_timeline.dart';
 import 'package:flutter/foundation.dart';
@@ -60,15 +62,19 @@ final class RecordGpsRecoveryController {
       debugPrint('[Workout] attempting GPS recovery reason=$reason');
       _onStart(reason);
       // Never use cached last-known fixes as a rescue point.
-      final rescue = await _readRescueFix();
-      if (rescue != null && _isMounted()) {
+      Position? rescue;
+      try {
+        rescue = await _readRescueFix();
+      } on TimeoutException {
+        // An optional one-shot read must not prevent stream replacement.
+      }
+      if (rescue != null && _isMounted() && _canRun()) {
         if (_policy.isEligibleRescue(
           fix: rescue,
           now: _now(),
           startedAt: _startedAt(),
           lastRawCapture: _lastRawCapture(),
         )) {
-          _timeline.receivedAt(_now());
           _onRescueFix(rescue);
         } else {
           debugPrint(

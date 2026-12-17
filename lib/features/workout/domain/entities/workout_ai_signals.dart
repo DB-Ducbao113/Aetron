@@ -9,7 +9,8 @@ class WorkoutAiSignals {
   final double restRatio; // restDurationSec / totalDurationSec
   final double gpsReliabilityScore; // 0.0 (unreliable) to 1.0 (perfect)
   final double baselinePaceZScore; // Z-score relative to 30-day average pace
-  final double baselineDistanceZScore; // Z-score relative to 30-day average distance
+  final double
+  baselineDistanceZScore; // Z-score relative to 30-day average distance
   final String goalAlignment; // 'on_track', 'behind', 'exceeded', 'none'
   final double recent7dVolumeKm;
 
@@ -40,13 +41,18 @@ class WorkoutAiSignals {
   factory WorkoutAiSignals.fromJson(Map<String, dynamic> json) {
     return WorkoutAiSignals(
       paceFatigueSlope: (json['pace_fatigue_slope'] as num?)?.toDouble() ?? 0.0,
-      paceConsistencyCv: (json['pace_consistency_cv'] as num?)?.toDouble() ?? 0.0,
+      paceConsistencyCv:
+          (json['pace_consistency_cv'] as num?)?.toDouble() ?? 0.0,
       restRatio: (json['rest_ratio'] as num?)?.toDouble() ?? 0.0,
-      gpsReliabilityScore: (json['gps_reliability_score'] as num?)?.toDouble() ?? 1.0,
-      baselinePaceZScore: (json['baseline_pace_zscore'] as num?)?.toDouble() ?? 0.0,
-      baselineDistanceZScore: (json['baseline_distance_zscore'] as num?)?.toDouble() ?? 0.0,
+      gpsReliabilityScore:
+          (json['gps_reliability_score'] as num?)?.toDouble() ?? 1.0,
+      baselinePaceZScore:
+          (json['baseline_pace_zscore'] as num?)?.toDouble() ?? 0.0,
+      baselineDistanceZScore:
+          (json['baseline_distance_zscore'] as num?)?.toDouble() ?? 0.0,
       goalAlignment: (json['goal_alignment'] ?? 'none').toString(),
-      recent7dVolumeKm: (json['recent_7d_volume_km'] as num?)?.toDouble() ?? 0.0,
+      recent7dVolumeKm:
+          (json['recent_7d_volume_km'] as num?)?.toDouble() ?? 0.0,
     );
   }
 

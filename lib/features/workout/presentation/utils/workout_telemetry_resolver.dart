@@ -96,6 +96,7 @@ abstract final class WorkoutTelemetryResolver {
     required AppLanguage currentLang,
   }) {
     final resolution = workout.measurementCoverage;
+    final projectedCalories = workout.savedCalorieProjection;
     return resolve(
       activityType: workout.activityType,
       durationSeconds: workout.durationSec,
@@ -109,7 +110,8 @@ abstract final class WorkoutTelemetryResolver {
         workout.routeMatchMetricsJson,
         'max_validated_speed_kmh',
       ),
-      caloriesKcal: workout.caloriesKcal,
+      caloriesKcal: projectedCalories.kcal ?? -1,
+      measuredLessThanOne: projectedCalories.lessThanOne,
       steps: workout.steps,
       sensorObservedSteps: kFieldBenchmarkMode
           ? ScientificResultMetadata.observedSensorSteps(
@@ -132,6 +134,7 @@ abstract final class WorkoutTelemetryResolver {
     required int movingTimeSeconds,
     required double avgSpeedKmh,
     required double caloriesKcal,
+    bool? measuredLessThanOne,
     required int steps,
     required bool useMetricUnits,
     required AppLanguage currentLang,
@@ -176,6 +179,7 @@ abstract final class WorkoutTelemetryResolver {
     );
     final calories = resolveCaloriesMetric(
       caloriesKcal: caloriesKcal,
+      measuredLessThanOne: measuredLessThanOne,
       distanceKm: distanceKm,
       coverage: coverage,
       isMalformed: isCoverageMalformed,

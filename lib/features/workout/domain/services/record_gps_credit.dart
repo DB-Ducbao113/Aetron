@@ -1,5 +1,5 @@
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/gps_filter_algorithm.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_mode.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/kinematic_limits.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -32,7 +32,7 @@ final class RecordGpsCreditRequest {
   final DateTime? lastAcceptedCapture;
   final double rawGapDurationSec;
   final String activityType;
-  final GpsFilterAlgorithm algorithm;
+  final GpsSmoothingMode algorithm;
   final bool usesSelectedDistance;
   final DateTime? startedAt;
   final DateTime receivedAt;
@@ -96,7 +96,7 @@ final class DefaultRecordGpsCredit implements RecordGpsCreditPort {
       final credited =
           !breakRoute &&
           request.gpsGapDurationSec == 0 &&
-          (request.algorithm != GpsFilterAlgorithm.adaptiveIirSpeed ||
+          (request.algorithm != GpsSmoothingMode.adaptiveIirSpeed ||
               request.speedDistanceMeters != null) &&
           previousCapture != null &&
           ledger.credit(
@@ -133,7 +133,9 @@ final class DefaultRecordGpsCredit implements RecordGpsCreditPort {
       }
       if (!credited) {
         distance = 0;
-        if (request.usesSelectedDistance) breakRoute = true;
+        if (request.usesSelectedDistance && request.proposedMeters > 0) {
+          breakRoute = true;
+        }
       }
     }
     return (

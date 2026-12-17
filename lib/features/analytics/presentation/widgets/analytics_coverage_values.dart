@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 @immutable
 class CachedWorkoutCoverage {
   const CachedWorkoutCoverage({
+    required this.sessionId,
     required this.userId,
     required this.rawJson,
     required this.endedAtMicros,
@@ -15,12 +16,14 @@ class CachedWorkoutCoverage {
     required this.movingTimeSec,
     required this.activityType,
     required this.caloriesKcal,
+    required this.distanceKm,
     required this.isCoverageMalformed,
     required this.distanceAvailability,
     required this.elapsedActiveMs,
     required this.displayCaloriesKcal,
   });
 
+  final String sessionId;
   final String userId;
   final String rawJson;
   final int endedAtMicros;
@@ -28,6 +31,7 @@ class CachedWorkoutCoverage {
   final int movingTimeSec;
   final String activityType;
   final double caloriesKcal;
+  final double distanceKm;
   final bool isCoverageMalformed;
   final MetricAvailabilityStatus? distanceAvailability;
   final int elapsedActiveMs;
@@ -40,11 +44,16 @@ class CachedWorkoutCoverage {
     final sameJson =
         identical(rawJson, workout.routeMatchMetricsJson) ||
         rawJson == workout.routeMatchMetricsJson;
-    return userId == workout.userId &&
+    final sameDistance =
+        distanceKm == workout.distanceKm ||
+        (distanceKm.isNaN && workout.distanceKm.isNaN);
+    return sessionId == workout.id &&
+        userId == workout.userId &&
         endedAtMicros == workout.endedAt.microsecondsSinceEpoch &&
         durationSec == workout.durationSec &&
         movingTimeSec == workout.movingTimeSec &&
         activityType == workout.activityType &&
+        sameDistance &&
         sameCalories &&
         sameJson;
   }

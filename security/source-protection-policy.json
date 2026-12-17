@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "project": "AETRON",
+  "repository_visibility": "private-only",
+  "max_text_scan_bytes": 10485760,
+  "protected_paths": [
+    "docs/defense/algorithm-lab/index.html",
+    "docs/defense/algorithm-lab/.*.html",
+    "docs/defense/algorithm-lab/lessons.json",
+    "docs/defense/algorithm-lab/source-landmarks.json",
+    "docs/defense/algorithm-lab/preview/**",
+    "docs/defense/algorithm-lab/qa/**",
+    "docs/defense/algorithm-lab/evidence/**",
+    "**/.env",
+    "**/.env.*",
+    ".env",
+    ".env.*",
+    "**/.ssh/**",
+    "**/id_rsa",
+    "**/id_ed25519",
+    "**/*.pem",
+    "**/*.p12",
+    "**/*.pfx",
+    "**/*.jks",
+    "**/*.keystore",
+    "**/*.map",
+    "**/*.map.json",
+    "exports/**",
+    "reports/**",
+    "tooling/data/**",
+    "**/*.db",
+    "**/*.sqlite",
+    "**/*.sqlite3",
+    "**/*.zip"
+  ],
+  "protected_extensions": [
+    ".env", ".pem", ".p12", ".pfx", ".jks", ".keystore", ".map", ".zip"
+  ],
+  "public_preview": "docs/defense/algorithm-lab/preview/public-preview.html",
+  "public_preview_distribution_authorized": false
+}

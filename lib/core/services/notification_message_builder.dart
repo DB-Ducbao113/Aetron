@@ -74,7 +74,8 @@ class NotificationMessageBuilder {
     if (lang == AppLanguage.vi) {
       return NotificationContent(
         title: 'Bạn đã rất gần mục tiêu rồi! 🔥',
-        body: 'Chỉ còn $formattedVal $unit nữa thôi là hoàn thành mục tiêu hôm nay.',
+        body:
+            'Chỉ còn $formattedVal $unit nữa thôi là hoàn thành mục tiêu hôm nay.',
         payload: NotificationPayload.openGoal,
       );
     } else {
@@ -94,13 +95,15 @@ class NotificationMessageBuilder {
     if (lang == AppLanguage.vi) {
       return NotificationContent(
         title: 'Kết thúc ngày thật mạnh mẽ! 💪',
-        body: 'Bạn đã đạt $progressPercentage% mục tiêu hôm nay. Hãy kiểm tra tiến độ của mình nhé!',
+        body:
+            'Bạn đã đạt $progressPercentage% mục tiêu hôm nay. Hãy kiểm tra tiến độ của mình nhé!',
         payload: NotificationPayload.openAnalytics,
       );
     } else {
       return NotificationContent(
         title: 'Finish your day strong 💪',
-        body: "You're $progressPercentage% toward today's target. Check out your summary!",
+        body:
+            "You're $progressPercentage% toward today's target. Check out your summary!",
         payload: NotificationPayload.openAnalytics,
       );
     }
@@ -111,13 +114,15 @@ class NotificationMessageBuilder {
     if (lang == AppLanguage.vi) {
       return NotificationContent(
         title: 'Đã đến lúc vận động rồi 🚶',
-        body: 'Một chuyến đi bộ ngắn sẽ giúp bạn duy trì thể lực và tinh thần thoải mái.',
+        body:
+            'Một chuyến đi bộ ngắn sẽ giúp bạn duy trì thể lực và tinh thần thoải mái.',
         payload: NotificationPayload.openActivity,
       );
     } else {
       return NotificationContent(
         title: 'Time to move? 🚶',
-        body: 'A short walk can help you stay on track and refresh your mind today.',
+        body:
+            'A short walk can help you stay on track and refresh your mind today.',
         payload: NotificationPayload.openActivity,
       );
     }
@@ -128,7 +133,8 @@ class NotificationMessageBuilder {
     if (lang == AppLanguage.vi) {
       return NotificationContent(
         title: 'Mục tiêu hoàn thành! 🎉',
-        body: 'Chúc mừng! Bạn đã chinh phục thành công chỉ số tiêu chuẩn hôm nay.',
+        body:
+            'Chúc mừng! Bạn đã chinh phục thành công chỉ số tiêu chuẩn hôm nay.',
         payload: NotificationPayload.openAnalytics,
       );
     } else {
@@ -148,7 +154,8 @@ class NotificationMessageBuilder {
     if (lang == AppLanguage.vi) {
       return NotificationContent(
         title: 'Giữ vững chuỗi $currentStreak ngày tập! 🔥',
-        body: 'Hoàn thành 1 bài tập hôm nay để duy trì chuỗi thành tích ấn tượng của bạn.',
+        body:
+            'Hoàn thành 1 bài tập hôm nay để duy trì chuỗi thành tích ấn tượng của bạn.',
         payload: NotificationPayload.openActivity,
       );
     } else {

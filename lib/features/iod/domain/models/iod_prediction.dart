@@ -75,19 +75,20 @@ class IodPrediction {
     return IodPrediction(
       state: IndoorOutdoorState.fromCode(json['state'] as String?),
       confidence: (json['confidence'] as num?)?.toDouble() ?? 0.0,
-      deepIodOutdoorProbability:
-          (json['deep_iod_outdoor_probability'] as num?)?.toDouble(),
-      transitionProbability:
-          (json['transition_probability'] as num?)?.toDouble(),
+      deepIodOutdoorProbability: (json['deep_iod_outdoor_probability'] as num?)
+          ?.toDouble(),
+      transitionProbability: (json['transition_probability'] as num?)
+          ?.toDouble(),
       nativeClass: json['native_class'] as String? ?? 'unknown',
       modelVersion: json['model_version'] as String? ?? 'deepiod-baseline-v1.0',
       inferenceLatencyMs: json['inference_latency_ms'] as int? ?? 0,
-      sensorAvailability: (json['sensor_availability'] as Map<String, dynamic>?)
-              ?.map((k, v) => MapEntry(k, v as bool)) ??
+      sensorAvailability:
+          (json['sensor_availability'] as Map<String, dynamic>?)?.map(
+            (k, v) => MapEntry(k, v as bool),
+          ) ??
           const {},
       reasoningSummary: json['reasoning_summary'] as String? ?? '',
       isObservationalOnly: json['is_observational_only'] as bool? ?? true,
     );
   }
 }
-

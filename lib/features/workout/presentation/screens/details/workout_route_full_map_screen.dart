@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
@@ -18,6 +20,7 @@ import 'package:latlong2/latlong.dart';
 class WorkoutRouteFullMapScreen extends StatefulWidget {
   const WorkoutRouteFullMapScreen({
     super.key,
+    this.ownerUserId,
     required this.routePoints,
     this.routeSegments = const [],
     required this.activityType,
@@ -27,6 +30,7 @@ class WorkoutRouteFullMapScreen extends StatefulWidget {
 
   final List<LatLng> routePoints;
   final List<List<LatLng>> routeSegments;
+  final String? ownerUserId;
   final String activityType;
   final AppLanguage currentLang;
   final bool showMapTiles;
@@ -45,8 +49,59 @@ class _WorkoutRouteFullMapScreenState extends State<WorkoutRouteFullMapScreen> {
   bool _mapReady = false;
   bool _showHint = true;
 
+  String? _openingOwner;
+  bool _ownerInvalidated = false;
+  ProviderContainer? _ownerContainer;
+  ProviderSubscription<String?>? _ownerSubscription;
+  bool _ownerAvailable = true;
+
+  String? _readOwner() {
+    try {
+      final owner = _ownerContainer?.read(currentUserIdProvider);
+      _ownerAvailable = true;
+      return owner;
+    } catch (_) {
+      // A preview can have a scope without an initialized auth adapter.
+      _ownerAvailable = false;
+      return null;
+    }
+  }
+
+  void _closeForOwnerChange() {
+    if (_ownerInvalidated) return;
+    setState(() => _ownerInvalidated = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final route = ModalRoute.of(context);
+      final navigator = Navigator.of(context);
+      if (route != null && route.isActive && !route.isFirst) {
+        navigator.removeRoute(route);
+      }
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+        null) {
+      _ownerContainer = ProviderScope.containerOf(context, listen: false);
+    }
+    _openingOwner = widget.ownerUserId ?? _readOwner();
+    _ownerSubscription = _ownerContainer?.listen<String?>(
+      currentUserIdProvider,
+      (_, next) {
+        if (next != _openingOwner) _closeForOwnerChange();
+      },
+      onError: (_, _) {
+        if (_ownerAvailable) _closeForOwnerChange();
+      },
+    );
+  }
+
   @override
   void dispose() {
+    _ownerSubscription?.close();
     _mapController.dispose();
     super.dispose();
   }
@@ -103,6 +158,11 @@ class _WorkoutRouteFullMapScreenState extends State<WorkoutRouteFullMapScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final owner = _readOwner();
+    if (_ownerInvalidated || owner != _openingOwner) {
+      if (!_ownerInvalidated) _closeForOwnerChange();
+      return const SizedBox.shrink();
+    }
     final colors = context.kinetic;
     final isVi = widget.currentLang == AppLanguage.vi;
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);

@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/field_trial_journal.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/field_trial_controls.dart';
@@ -23,6 +24,7 @@ class RecordStartupPreflight {
     required this.isMounted,
     required this.contextOf,
     required this.activityType,
+    this.guidedProgram,
     required this.requireGps,
     required this.onChanged,
     required this.onError,
@@ -34,6 +36,7 @@ class RecordStartupPreflight {
   final bool Function() isMounted;
   final BuildContext Function() contextOf;
   final String activityType;
+  final StructuredRunningProgram? guidedProgram;
   final bool requireGps;
   final VoidCallback onChanged;
   final ValueChanged<String> onError;
@@ -42,11 +45,11 @@ class RecordStartupPreflight {
   int _countdown = countdownSeconds;
   bool _isPreparing = true;
   bool _hasStarted = false;
-  bool _hasSkippedGpsLock = false;
   bool _preflightVerified = false;
   int _attemptId = 0;
   bool _fieldSetupCompleted = false;
-  Future<Position?>? _gpsLockFuture;
+  LocationTrackingService? _startupLocationService;
+  Object? _startupGpsToken;
 
   int get countdown => _countdown;
   bool get isPreparing => _isPreparing;
@@ -67,11 +70,20 @@ class RecordStartupPreflight {
     }
   }
 
+  void _cancelStartupGps() {
+    final token = _startupGpsToken;
+    if (token != null) {
+      _startupLocationService?.cancelStartupLock(acquisitionToken: token);
+    }
+    _startupGpsToken = null;
+  }
+
   void cancel() {
     _attemptId++;
     _preflightVerified = false;
     _countdownTimer?.cancel();
     _countdownTimer = null;
+    _cancelStartupGps();
   }
 
   void startWithStepsAfterGpsFailure() {
@@ -84,15 +96,15 @@ class RecordStartupPreflight {
     _emit();
     ref
         .read(workoutSessionProvider.notifier)
-        .startWorkout(activityType, startupGpsLock: null);
+        .startWorkout(activityType, guidedProgram: guidedProgram);
   }
 
   void _resetForAttempt() {
     _preflightVerified = false;
     _countdownTimer?.cancel();
     _countdownTimer = null;
-    _gpsLockFuture = null;
-    _hasSkippedGpsLock = false;
+    _cancelStartupGps();
+    _startupLocationService = null;
     _isPreparing = true;
     _hasStarted = false;
     _countdown = countdownSeconds;
@@ -100,6 +112,8 @@ class RecordStartupPreflight {
   }
 
   Future<bool> _runPermissionPreflight(int attempt) async {
+    LocationTrackingService? attemptService;
+    Object? attemptToken;
     try {
       if (requireGps) {
         final locationService = ref.read(locationTrackingServiceProvider);
@@ -107,23 +121,32 @@ class RecordStartupPreflight {
         if (_isStale(attempt)) {
           return false;
         }
-        _gpsLockFuture = locationService
-            .acquireStartupLock(
-              activityType: activityType,
-              maxWait: const Duration(seconds: 6),
-            )
-            .catchError((Object error) {
-              if (kDebugMode) {
-                debugPrint('[RecordGpsLock] ${error.runtimeType}');
-              }
-              return null;
-            });
+        _startupLocationService = locationService;
+        unawaited(
+          locationService
+              .acquireStartupLock(
+                activityType: activityType,
+                maxWait: const Duration(seconds: 6),
+              )
+              .catchError((Object error) {
+                if (kDebugMode) {
+                  debugPrint('[RecordGpsLock] ${error.runtimeType}');
+                }
+                return null;
+              }),
+        );
+        attemptService = locationService;
+        attemptToken = startupGpsToken(locationService);
+        _startupGpsToken = attemptToken;
       }
       await _ensureMotionPermissionOrThrow(attempt: attempt);
       return !_isStale(attempt);
     } catch (error) {
       if (kDebugMode) {
         debugPrint('[RecordStartup] preflight failed: ${error.runtimeType}');
+      }
+      if (attemptToken != null) {
+        attemptService?.cancelStartupLock(acquisitionToken: attemptToken);
       }
       if (!_isStale(attempt)) {
         onError(error.toString().replaceAll('Exception: ', ''));
@@ -231,49 +254,40 @@ class RecordStartupPreflight {
     if (_hasStarted || !_preflightVerified || _isStale(attempt)) {
       return;
     }
+    final service = _startupLocationService;
+    final currentToken = service == null ? null : startupGpsToken(service);
+    if (_startupGpsToken != null &&
+        currentToken != null &&
+        !identical(_startupGpsToken, currentToken)) {
+      cancel();
+      return;
+    }
     _countdown = 0;
     _isPreparing = false;
     _hasStarted = true;
     _emit();
-    final startupGpsLock = await _resolveStartupPosition();
+    final startupGpsLock = _resolveStartupPosition();
     if (!_preflightVerified || _isStale(attempt)) {
       return;
     }
-    notifier.startWorkout(activityType, startupGpsLock: startupGpsLock);
+    notifier.startWorkout(
+      activityType,
+      startupGpsLock: startupGpsLock,
+      guidedProgram: guidedProgram,
+    );
   }
 
-  Future<Position?> _resolveStartupPosition() async {
-    if (!requireGps) {
-      return null;
-    }
-    final future = _hasSkippedGpsLock
-        ? Geolocator.getLastKnownPosition()
-        : _gpsLockFuture?.timeout(
-            const Duration(milliseconds: 600),
-            onTimeout: () => null,
-          );
-    if (future == null) {
-      return null;
-    }
-    try {
-      final position = await future;
-      if (_hasSkippedGpsLock &&
-          !ref
-              .read(locationTrackingServiceProvider)
-              .isFreshStartupLock(position, activityType: activityType)) {
-        return null;
-      }
-      return position;
-    } catch (_) {
-      return null;
-    }
-  }
+  Position? _resolveStartupPosition() => requireGps
+      ? _startupLocationService?.takeStartupLock(
+          activityType: activityType,
+          acquisitionToken: _startupGpsToken,
+        )
+      : null;
 
   void skipCountdown() {
     if (!_preflightVerified || !isMounted() || _hasStarted) {
       return;
     }
-    _hasSkippedGpsLock = true;
     _countdownTimer?.cancel();
     _countdownTimer = null;
     final notifier = ref.read(workoutSessionProvider.notifier);

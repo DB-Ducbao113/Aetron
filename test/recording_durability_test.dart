@@ -1,7 +1,6 @@
-// ignore_for_file: invalid_use_of_protected_member
-
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/location_tracking_service.dart';
@@ -20,6 +19,24 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
+
+class _QuietAcquisition extends IodSensorAcquisitionService {
+  final events = StreamController<MotionSensorObservation>.broadcast();
+  @override
+  Stream<MotionSensorObservation> get motionStream => events.stream;
+  @override
+  void dispose() {
+    unawaited(events.close());
+    super.dispose();
+  }
+
+  @override
+  void start() {}
+  @override
+  void stop() {}
+}
 
 class _RecordingRepository implements WorkoutRepository {
   final attempts = <WorkoutSession>[];
@@ -48,6 +65,14 @@ class _RecordingRepository implements WorkoutRepository {
 
 class _NoStorageCoordinator implements WorkoutRecordingCoordinator {
   @override
+  void bufferRawStepInterval(
+    int stepsCount, {
+    required DateTime? startedAt,
+    required String? workoutId,
+    DateTime? observationTime,
+    String deviceSource = 'pedometer_step_count_stream',
+  }) {}
+  @override
   Future<void> drainLocalWrites() async {}
 
   @override
@@ -63,10 +88,27 @@ class _NoStorageCoordinator implements WorkoutRecordingCoordinator {
   void dispose() {}
 
   @override
+  void reset() {}
+
+  @override
+  Future<void> createRemoteWorkoutShell({
+    required String? sessionId,
+    required DateTime? startedAt,
+    required String activityType,
+    required String mode,
+  }) async {}
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 class _LocationService implements LocationTrackingService {
+  @override
+  Stream<Position> get positionStream => Stream<Position>.multi((_) {});
+  @override
+  Future<void> startTracking(String activityType) async {}
+  @override
+  Future<Position?> getLastKnownPosition() async => null;
   @override
   void stopTracking() {}
 
@@ -75,6 +117,16 @@ class _LocationService implements LocationTrackingService {
 }
 
 class _StepService implements StepTrackingService {
+  @override
+  bool get isCadenceAvailable => true;
+  final events = StreamController<WorkoutStepUpdate>.broadcast();
+  @override
+  Stream<WorkoutStepUpdate> get updateStream => events.stream;
+  @override
+  Future<void> startTracking({
+    String? activityType,
+    bool useResearchImu = false,
+  }) async {}
   @override
   Future<void>? flushPendingWalkingSteps() => null;
 
@@ -88,13 +140,19 @@ class _StepService implements StepTrackingService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-// The test injects active Record state directly. Supply the independently
-// authored monotonic duration instead of deriving it from the display scalar.
+// Start the real timeline, then advance the independent monotonic clock.
 class _FixedStopwatch extends Fake implements Stopwatch {
-  _FixedStopwatch(this.elapsed);
+  @override
+  Duration elapsed = Duration.zero;
+  bool _running = false;
 
   @override
-  final Duration elapsed;
+  bool get isRunning => _running;
+
+  @override
+  void reset() {
+    elapsed = Duration.zero;
+  }
 
   @override
   int get elapsedMicroseconds => elapsed.inMicroseconds;
@@ -103,10 +161,14 @@ class _FixedStopwatch extends Fake implements Stopwatch {
   int get elapsedMilliseconds => elapsed.inMilliseconds;
 
   @override
-  void start() {}
+  void start() {
+    _running = true;
+  }
 
   @override
-  void stop() {}
+  void stop() {
+    _running = false;
+  }
 }
 
 void main() {
@@ -199,25 +261,23 @@ void main() {
       final repo = _RecordingRepository()
         ..checkpointBlocker = Completer<void>()
         ..rejectFinalSave = true;
-      final acquisition = IodSensorAcquisitionService();
+      final acquisition = _QuietAcquisition();
+      final steps = _StepService();
+      addTearDown(steps.events.close);
       final controller = IodController(
         acquisitionService: acquisition,
         storage: IodExperimentStorage(),
         classifier: IodCompositeClassifier.liveMobile(),
       );
-      var activeClockRequested = false;
+      final watch = _FixedStopwatch();
+      final start = DateTime.utc(2026);
+      var wall = start;
       var unitPreferenceReads = 0;
       final container = ProviderContainer(
         overrides: [
           workoutRecordingClockProvider.overrideWithValue((
-            now: DateTime.now,
-            stopwatch: () {
-              final elapsed = activeClockRequested
-                  ? Duration.zero
-                  : const Duration(seconds: 4);
-              activeClockRequested = true;
-              return _FixedStopwatch(elapsed);
-            },
+            now: () => wall,
+            stopwatch: () => watch,
           )),
           currentUserIdProvider.overrideWith((ref) => null),
           metricUnitsPreferenceProvider.overrideWith((ref) async {
@@ -229,8 +289,9 @@ void main() {
             _NoStorageCoordinator(),
           ),
           iodControllerProvider.overrideWith((ref) => controller),
+          iodAcquisitionServiceProvider.overrideWithValue(acquisition),
           locationTrackingServiceProvider.overrideWithValue(_LocationService()),
-          stepTrackingServiceProvider.overrideWithValue(_StepService()),
+          stepTrackingServiceProvider.overrideWithValue(steps),
         ],
       );
       addTearDown(acquisition.dispose);
@@ -241,21 +302,49 @@ void main() {
       });
       addTearDown(listener.close);
       final notifier = container.read(workoutSessionProvider.notifier);
-      const sessionId = 'a6e3e2f7-2bd1-4a23-873b-1c9fe8ff649d';
-      notifier.state = WorkoutSessionState(
-        status: RecordingState.active,
-        sessionId: sessionId,
-        activityType: 'Walking',
-        trackingMode: 'indoor',
-        recordingSource: 'step_fallback',
-        durationSeconds: 4,
-        movingTimeSeconds: 4,
-        distanceMeters: 8,
-        stepCount: 10,
-        startedAt: DateTime.now().subtract(const Duration(seconds: 4)),
+      notifier.setUserProfile(heightCm: 174, weightKg: 74, gender: 'male');
+      notifier.startWorkout('Walking');
+      await pumpEventQueue();
+      final sessionId = container.read(workoutSessionProvider).sessionId!;
+      for (var ms = 0; ms <= 4000; ms += 50) {
+        final capture = start.add(Duration(milliseconds: ms));
+        acquisition.events.add((
+          kind: MotionSensorKind.acceleration,
+          timestamp: capture,
+          magnitude: 2 + math.sin(2 * math.pi * 1.8 * ms / 1000),
+        ));
+        acquisition.events.add((
+          kind: MotionSensorKind.rotation,
+          timestamp: capture,
+          magnitude: 0,
+        ));
+      }
+      watch.elapsed = const Duration(seconds: 4);
+      wall = start.add(const Duration(seconds: 4));
+      await pumpEventQueue();
+      steps.events.add(
+        WorkoutStepUpdate(
+          totalSessionSteps: 10,
+          activeSessionSteps: 10,
+          deltaSteps: 10,
+          currentCadenceSpm: 150,
+          avgCadenceSpm: 150,
+          timestamp: wall,
+          capturedAt: wall,
+          isPaused: false,
+          source: StepSensorSource.iosCoreMotion,
+          nativeDistanceStartedAt: start,
+          nativeDistanceDeltaMeters: 8,
+        ),
+      );
+      await pumpEventQueue();
+      expect(container.read(workoutSessionProvider).stepCount, 10);
+      expect(
+        container.read(workoutSessionProvider).distanceMeters,
+        greaterThan(0),
       );
       final pausing = notifier.pauseWorkout();
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
       expect(
         container.read(workoutSessionProvider).status,
         RecordingState.paused,

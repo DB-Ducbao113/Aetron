@@ -137,7 +137,6 @@ class WorkoutSessionLifecycle implements WorkoutSessionLifecyclePort {
       stepCount: 0,
       caloriesBurned: 0,
       lapSplits: const [],
-      isAutoPaused: false,
       pausedAutoStopRemainingSeconds: 0,
       recordingSource: recordingSource,
     );
@@ -151,7 +150,6 @@ class WorkoutSessionLifecycle implements WorkoutSessionLifecyclePort {
     return current.copyWith(
       status: RecordingState.paused,
       speedKmh: 0,
-      isAutoPaused: false,
       pausedAutoStopRemainingSeconds: pauseAutoStopRemainingSeconds,
     );
   }
@@ -161,7 +159,6 @@ class WorkoutSessionLifecycle implements WorkoutSessionLifecyclePort {
     return current.copyWith(
       status: RecordingState.active,
       speedKmh: 0,
-      isAutoPaused: false,
       pausedAutoStopRemainingSeconds: 0,
     );
   }
@@ -173,7 +170,7 @@ class WorkoutSessionLifecycle implements WorkoutSessionLifecyclePort {
   WorkoutSessionState markGpsSignalWeak({
     required WorkoutSessionState current,
   }) {
-    return current.copyWith(isGpsSignalWeak: true, isAutoPaused: false);
+    return current.copyWith(isGpsSignalWeak: true);
   }
 
   @override
@@ -181,7 +178,6 @@ class WorkoutSessionLifecycle implements WorkoutSessionLifecyclePort {
     return current.copyWith(
       status: RecordingState.stopping,
       speedKmh: 0,
-      isAutoPaused: false,
       pausedAutoStopRemainingSeconds: 0,
     );
   }

@@ -8,7 +8,7 @@ class WorkoutAiRemoteDatasource {
   final SupabaseClient _client;
 
   WorkoutAiRemoteDatasource({SupabaseClient? client})
-      : _client = client ?? Supabase.instance.client;
+    : _client = client ?? Supabase.instance.client;
 
   /// Invokes Edge Function generate-workout-insight with workoutId and extracted signals.
   Future<WorkoutAiInsight> fetchWorkoutInsight({
@@ -36,7 +36,9 @@ class WorkoutAiRemoteDatasource {
       } else if (data is Map) {
         return WorkoutAiInsight.fromJson(Map<String, dynamic>.from(data));
       } else {
-        throw const FormatException('Invalid JSON payload returned from Edge Function');
+        throw const FormatException(
+          'Invalid JSON payload returned from Edge Function',
+        );
       }
     } catch (e) {
       debugPrint('[WorkoutAiRemoteDatasource] Edge function error: $e');

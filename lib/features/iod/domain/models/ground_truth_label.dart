@@ -28,11 +28,11 @@ class GroundTruthEvent {
   factory GroundTruthEvent.fromJson(Map<String, dynamic> json) {
     return GroundTruthEvent(
       timestamp: DateTime.parse(json['timestamp'] as String),
-      environment:
-          GroundTruthEnvironment.fromCode(json['environment'] as String?),
+      environment: GroundTruthEnvironment.fromCode(
+        json['environment'] as String?,
+      ),
       note: json['note'] as String?,
       transitionDescription: json['transition_description'] as String?,
     );
   }
 }
-

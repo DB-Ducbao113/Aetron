@@ -1,4 +1,4 @@
-import 'package:fitness_exercise_application/features/workout/domain/services/gps_filter_algorithm.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_mode.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_evidence.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_sample.dart';
@@ -38,7 +38,7 @@ final class RecordGpsEvaluationInput {
   final double pendingGapDurationSec;
   final bool resetAnchor;
   final bool signalWeak;
-  final GpsFilterAlgorithm algorithm;
+  final GpsSmoothingMode algorithm;
   final bool debugLocationMode;
   final bool enablePreprocessing;
   final bool shadowPreprocessing;
@@ -96,7 +96,7 @@ final class DefaultRecordGpsEvaluator implements RecordGpsEvaluationPort {
       shouldResetAnchorOnResume: input.resetAnchor,
       wasGpsSignalWeak: input.signalWeak,
       debugLocationMode: input.debugLocationMode,
-      usesSpeedDistance: input.algorithm == GpsFilterAlgorithm.adaptiveIirSpeed,
+      usesSpeedDistance: input.algorithm == GpsSmoothingMode.adaptiveIirSpeed,
     );
 
     // A sensor-rejected first fix must never poison the streaming processor.

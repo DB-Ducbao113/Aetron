@@ -83,10 +83,7 @@ class PolylineCompressionService {
   /// Decodes a Google Encoded Polyline string back into a list of [LatLng].
   ///
   /// [precision] must match the precision used during encoding (default 5).
-  List<LatLng> decode(
-    String encoded, {
-    int precision = kDefaultPrecision,
-  }) {
+  List<LatLng> decode(String encoded, {int precision = kDefaultPrecision}) {
     if (encoded.isEmpty) return const <LatLng>[];
 
     final factor = _precisionFactor(precision);
@@ -161,7 +158,9 @@ class PolylineCompressionService {
     final encodedBytes = utf8.encode(encodedPolyline).length;
 
     final savedBytes = rawBytes > encodedBytes ? rawBytes - encodedBytes : 0;
-    final savedPercentage = rawBytes > 0 ? (savedBytes / rawBytes) * 100.0 : 0.0;
+    final savedPercentage = rawBytes > 0
+        ? (savedBytes / rawBytes) * 100.0
+        : 0.0;
     final factor = encodedBytes > 0 ? (rawBytes / encodedBytes) : 1.0;
 
     return PolylineCompressionStats(

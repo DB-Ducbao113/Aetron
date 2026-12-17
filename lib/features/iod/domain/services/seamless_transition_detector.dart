@@ -49,7 +49,8 @@ class SeamlessTransitionDetector {
 
   // Handover event history
   final List<TransitionHandoverEvent> _handoverEvents = [];
-  List<TransitionHandoverEvent> get handoverEvents => List.unmodifiable(_handoverEvents);
+  List<TransitionHandoverEvent> get handoverEvents =>
+      List.unmodifiable(_handoverEvents);
 
   // Temporal gradient tracking across epochs
   double? _lastTop4Cn0;
@@ -73,9 +74,18 @@ class SeamlessTransitionDetector {
     final stopwatch = Stopwatch()..start();
 
     final bool hasGnss = snapshot.hasGnssStatus && snapshot.top4Cn0DbHz != null;
-    final bool hasGps = snapshot.hasGpsFix && snapshot.latitude != null && snapshot.longitude != null;
-    final bool hasWifi = snapshot.hasWifiScan && (snapshot.meanWifiRssiDbm != null || (snapshot.wifiFingerprint?.isNotEmpty ?? false));
-    final bool hasBle = snapshot.hasBleScan && (snapshot.meanBleRssiDbm != null || (snapshot.bleFingerprint?.isNotEmpty ?? false));
+    final bool hasGps =
+        snapshot.hasGpsFix &&
+        snapshot.latitude != null &&
+        snapshot.longitude != null;
+    final bool hasWifi =
+        snapshot.hasWifiScan &&
+        (snapshot.meanWifiRssiDbm != null ||
+            (snapshot.wifiFingerprint?.isNotEmpty ?? false));
+    final bool hasBle =
+        snapshot.hasBleScan &&
+        (snapshot.meanBleRssiDbm != null ||
+            (snapshot.bleFingerprint?.isNotEmpty ?? false));
 
     final Map<String, bool> availability = {
       'gnss_status': snapshot.hasGnssStatus,
@@ -109,22 +119,26 @@ class SeamlessTransitionDetector {
     final rssiResult = _evaluateRssiModel(snapshot);
 
     // 4. Weighted Probability Fusion (Section 3)
-    final double totalWeight = gnssResult.weight + posResult.weight + rssiResult.weight;
+    final double totalWeight =
+        gnssResult.weight + posResult.weight + rssiResult.weight;
 
     final double pOutdoor;
     final double pIndoor;
     final double pTransition;
 
     if (totalWeight > 0.0) {
-      pOutdoor = ((gnssResult.weight * gnssResult.pOutdoor) +
+      pOutdoor =
+          ((gnssResult.weight * gnssResult.pOutdoor) +
               (posResult.weight * posResult.pOutdoor) +
               (rssiResult.weight * rssiResult.pOutdoor)) /
           totalWeight;
-      pIndoor = ((gnssResult.weight * gnssResult.pIndoor) +
+      pIndoor =
+          ((gnssResult.weight * gnssResult.pIndoor) +
               (posResult.weight * posResult.pIndoor) +
               (rssiResult.weight * rssiResult.pIndoor)) /
           totalWeight;
-      pTransition = ((gnssResult.weight * gnssResult.pTransition) +
+      pTransition =
+          ((gnssResult.weight * gnssResult.pTransition) +
               (posResult.weight * posResult.pTransition) +
               (rssiResult.weight * rssiResult.pTransition)) /
           totalWeight;
@@ -159,7 +173,8 @@ class SeamlessTransitionDetector {
         confidence: confidence,
         latitude: snapshot.latitude,
         longitude: snapshot.longitude,
-        triggerReason: 'Yoo-2025 Handover [P(Out)=${(pOutdoor * 100).toStringAsFixed(0)}%, '
+        triggerReason:
+            'Yoo-2025 Handover [P(Out)=${(pOutdoor * 100).toStringAsFixed(0)}%, '
             'P(In)=${(pIndoor * 100).toStringAsFixed(0)}%, '
             'P(Trans)=${(pTransition * 100).toStringAsFixed(0)}%]',
       );
@@ -172,7 +187,8 @@ class SeamlessTransitionDetector {
 
     stopwatch.stop();
 
-    final reasoning = 'Yoo-2025 [State=${leadingState.code.toUpperCase()} Conf=${(confidence * 100).toStringAsFixed(0)}%] '
+    final reasoning =
+        'Yoo-2025 [State=${leadingState.code.toUpperCase()} Conf=${(confidence * 100).toStringAsFixed(0)}%] '
         'P(Out)=${(pOutdoor * 100).toStringAsFixed(1)}% '
         'P(In)=${(pIndoor * 100).toStringAsFixed(1)}% '
         'P(Trans)=${(pTransition * 100).toStringAsFixed(1)}% | '
@@ -197,37 +213,49 @@ class SeamlessTransitionDetector {
   /// GNSS Distribution Model (Section 3.2): C/N0 boundaries, satellite counts, and rate-of-change.
   _DistributionResult _evaluateGnssModel(IodSensorSnapshot snapshot) {
     if (!snapshot.hasGnssStatus && !snapshot.hasGpsFix) {
-      return const _DistributionResult(pOutdoor: 0.33, pIndoor: 0.33, pTransition: 0.34, weight: 0.0);
+      return const _DistributionResult(
+        pOutdoor: 0.33,
+        pIndoor: 0.33,
+        pTransition: 0.34,
+        weight: 0.0,
+      );
     }
 
-    final double currentCn0 = snapshot.top4Cn0DbHz ??
+    final double currentCn0 =
+        snapshot.top4Cn0DbHz ??
         (snapshot.horizontalAccuracy != null
             ? math.max(10.0, 45.0 - (snapshot.horizontalAccuracy! * 0.75))
             : 30.0);
-    final int currentSat = snapshot.usedInFixCount ?? (snapshot.hasGpsFix ? 4 : 0);
+    final int currentSat =
+        snapshot.usedInFixCount ?? (snapshot.hasGpsFix ? 4 : 0);
 
     double pOut;
     double pIn;
     double pTrans;
 
-    if (currentCn0 >= kCn0UpperThresholdDbHz && currentSat >= kMinSatellitesOutdoor) {
+    if (currentCn0 >= kCn0UpperThresholdDbHz &&
+        currentSat >= kMinSatellitesOutdoor) {
       // Strong Line-of-Sight
       pOut = 0.90;
       pIn = 0.05;
       pTrans = 0.05;
-    } else if (currentCn0 <= kCn0LowerThresholdDbHz || currentSat <= kMaxSatellitesIndoor) {
+    } else if (currentCn0 <= kCn0LowerThresholdDbHz ||
+        currentSat <= kMaxSatellitesIndoor) {
       // Heavily Attenuated / Blocked
       pOut = 0.05;
       pIn = 0.90;
       pTrans = 0.05;
     } else {
       // Intermediate boundary region: 30 <= C/N0 <= 40 dB-Hz
-      final tRatio = (kCn0UpperThresholdDbHz - currentCn0) /
+      final tRatio =
+          (kCn0UpperThresholdDbHz - currentCn0) /
           (kCn0UpperThresholdDbHz - kCn0LowerThresholdDbHz);
       double transBoost = 0.35 + (tRatio * 0.25);
 
       // Motion continuity check
-      final isMoving = snapshot.stepDelta > 0 || (snapshot.speed != null && snapshot.speed! > 0.4);
+      final isMoving =
+          snapshot.stepDelta > 0 ||
+          (snapshot.speed != null && snapshot.speed! > 0.4);
       if (isMoving) transBoost += 0.15;
 
       // Rate-of-change check (entering/exiting doorway creates sharp C/N0 delta)
@@ -249,14 +277,27 @@ class SeamlessTransitionDetector {
     _lastTop4Cn0 = currentCn0;
     _lastUsedSatCount = currentSat;
 
-    return _DistributionResult(pOutdoor: pOut, pIndoor: pIn, pTransition: pTrans, weight: 0.50);
+    return _DistributionResult(
+      pOutdoor: pOut,
+      pIndoor: pIn,
+      pTransition: pTrans,
+      weight: 0.50,
+    );
   }
 
   /// Position-Based Distribution Model (Section 3.3): Gaussian proximity to doorway transition points.
   _DistributionResult _evaluatePositionModel(IodSensorSnapshot snapshot) {
-    if (transitionPoints.isEmpty || !snapshot.hasGpsFix || snapshot.latitude == null || snapshot.longitude == null) {
+    if (transitionPoints.isEmpty ||
+        !snapshot.hasGpsFix ||
+        snapshot.latitude == null ||
+        snapshot.longitude == null) {
       // Cleanly abstain when no building entrance coordinates are configured
-      return const _DistributionResult(pOutdoor: 0.33, pIndoor: 0.33, pTransition: 0.34, weight: 0.0);
+      return const _DistributionResult(
+        pOutdoor: 0.33,
+        pIndoor: 0.33,
+        pTransition: 0.34,
+        weight: 0.0,
+      );
     }
 
     final lat = snapshot.latitude!;
@@ -269,27 +310,45 @@ class SeamlessTransitionDetector {
     }
 
     // Gaussian kernel peaking at the door
-    final pTrans = math.exp(-(minDistance * minDistance) / (2.0 * kPositionSigmaMeters * kPositionSigmaMeters));
+    final pTrans = math.exp(
+      -(minDistance * minDistance) /
+          (2.0 * kPositionSigmaMeters * kPositionSigmaMeters),
+    );
     final remaining = 1.0 - pTrans;
 
     // Allocate remaining probability based on distance gradient
     final pOut = remaining * 0.5;
     final pIn = remaining * 0.5;
 
-    return _DistributionResult(pOutdoor: pOut, pIndoor: pIn, pTransition: pTrans, weight: 0.30);
+    return _DistributionResult(
+      pOutdoor: pOut,
+      pIndoor: pIn,
+      pTransition: pTrans,
+      weight: 0.30,
+    );
   }
 
   /// Wi-Fi / BLE RSSI Model (Section 3.1): Weighted k-Nearest Neighbors (W-KNN)
   /// against surveyed reference fingerprints.
   _DistributionResult _evaluateRssiModel(IodSensorSnapshot snapshot) {
     if (!snapshot.hasWifiScan && !snapshot.hasBleScan) {
-      return const _DistributionResult(pOutdoor: 0.33, pIndoor: 0.33, pTransition: 0.34, weight: 0.0);
+      return const _DistributionResult(
+        pOutdoor: 0.33,
+        pIndoor: 0.33,
+        pTransition: 0.34,
+        weight: 0.0,
+      );
     }
 
     // In the absence of a pre-surveyed building radio map on unconstrained mobile devices,
     // this component cleanly abstains (w_rssi = 0.0) rather than fabricating fake fingerprints.
     if (radioMap == null || radioMap!.isEmpty) {
-      return const _DistributionResult(pOutdoor: 0.33, pIndoor: 0.33, pTransition: 0.34, weight: 0.0);
+      return const _DistributionResult(
+        pOutdoor: 0.33,
+        pIndoor: 0.33,
+        pTransition: 0.34,
+        weight: 0.0,
+      );
     }
 
     final obsWifi = snapshot.wifiFingerprint ?? {};
@@ -340,14 +399,19 @@ class SeamlessTransitionDetector {
 
       // 3. Fallback to mean RSSI if raw fingerprints are unpopulated
       if (matchCount == 0) {
-        if (snapshot.meanWifiRssiDbm != null && refPoint.wifiRssiDbm.isNotEmpty) {
-          final refMean = refPoint.wifiRssiDbm.values.reduce((a, b) => a + b) / refPoint.wifiRssiDbm.length;
+        if (snapshot.meanWifiRssiDbm != null &&
+            refPoint.wifiRssiDbm.isNotEmpty) {
+          final refMean =
+              refPoint.wifiRssiDbm.values.reduce((a, b) => a + b) /
+              refPoint.wifiRssiDbm.length;
           final diff = snapshot.meanWifiRssiDbm! - refMean;
           sumSq += diff * diff;
           matchCount++;
         }
         if (snapshot.meanBleRssiDbm != null && refPoint.bleRssiDbm.isNotEmpty) {
-          final refMean = refPoint.bleRssiDbm.values.reduce((a, b) => a + b) / refPoint.bleRssiDbm.length;
+          final refMean =
+              refPoint.bleRssiDbm.values.reduce((a, b) => a + b) /
+              refPoint.bleRssiDbm.length;
           final diff = snapshot.meanBleRssiDbm! - refMean;
           sumSq += diff * diff;
           matchCount++;
@@ -375,7 +439,12 @@ class SeamlessTransitionDetector {
 
     final totalRssiWeight = weightOutdoor + weightIndoor + weightTransition;
     if (totalRssiWeight <= 0.0) {
-      return const _DistributionResult(pOutdoor: 0.33, pIndoor: 0.33, pTransition: 0.34, weight: 0.0);
+      return const _DistributionResult(
+        pOutdoor: 0.33,
+        pIndoor: 0.33,
+        pTransition: 0.34,
+        weight: 0.0,
+      );
     }
 
     final pOut = weightOutdoor / totalRssiWeight;
@@ -390,12 +459,21 @@ class SeamlessTransitionDetector {
     );
   }
 
-  static double _haversineDistanceMeters(double lat1, double lon1, double lat2, double lon2) {
+  static double _haversineDistanceMeters(
+    double lat1,
+    double lon1,
+    double lat2,
+    double lon2,
+  ) {
     const r = 6371000.0;
     final dLat = (lat2 - lat1) * math.pi / 180.0;
     final dLon = (lon2 - lon1) * math.pi / 180.0;
-    final a = math.sin(dLat / 2.0) * math.sin(dLat / 2.0) +
-        math.cos(lat1 * math.pi / 180.0) * math.cos(lat2 * math.pi / 180.0) * math.sin(dLon / 2.0) * math.sin(dLon / 2.0);
+    final a =
+        math.sin(dLat / 2.0) * math.sin(dLat / 2.0) +
+        math.cos(lat1 * math.pi / 180.0) *
+            math.cos(lat2 * math.pi / 180.0) *
+            math.sin(dLon / 2.0) *
+            math.sin(dLon / 2.0);
     final c = 2.0 * math.atan2(math.sqrt(a), math.sqrt(1.0 - a));
     return r * c;
   }

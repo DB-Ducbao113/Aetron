@@ -98,6 +98,7 @@ class RecordTopFloatingHudSlot extends ConsumerWidget {
           s.durationSeconds,
           s.liveCaloriesAvailable == false ? null : s.caloriesBurned,
           s.recordingSource,
+          s.liveCaloriesLessThanOne,
         ),
       ),
     );
@@ -109,6 +110,7 @@ class RecordTopFloatingHudSlot extends ConsumerWidget {
       distanceMeters: metrics.$1,
       durationSeconds: metrics.$2,
       calories: metrics.$3,
+      caloriesLessThanOne: metrics.$5,
       currentLang: currentLang,
       useMetricUnits: useMetricUnits,
       distanceSource: metrics.$4,

@@ -36,6 +36,8 @@ class TrackingMapCanvasView extends StatelessWidget {
     required this.activityType,
     required this.useLitePolyline,
     this.headingDegrees,
+    this.mapRotationDegrees = 0,
+    this.onResetNorth,
     required this.markerPosition,
     required this.avatarImage,
     required this.initials,
@@ -67,6 +69,8 @@ class TrackingMapCanvasView extends StatelessWidget {
   final String activityType;
   final bool useLitePolyline;
   final double? headingDegrees;
+  final double mapRotationDegrees;
+  final VoidCallback? onResetNorth;
   final LatLng? markerPosition;
   final ImageProvider? avatarImage;
   final String initials;
@@ -90,14 +94,17 @@ class TrackingMapCanvasView extends StatelessWidget {
       if (userPos != null)
         Marker(
           point: userPos,
-          width: 48,
-          height: 56,
-          alignment: Alignment.bottomCenter,
+          width: 68,
+          height: 68,
+          alignment: Alignment.center,
+          // Keep marker frame upright while its integrated heading cone rotates.
+          rotate: true,
           child: RepaintBoundary(
             child: MapUserAvatarMarker(
               avatarImage: avatarImage,
               initials: initials,
               headingDegrees: headingDegrees,
+              mapRotationDegrees: mapRotationDegrees,
               tiltAnimation: enableTilt ? tiltAnimation : null,
               isVi: isVi,
             ),
@@ -117,9 +124,18 @@ class TrackingMapCanvasView extends StatelessWidget {
           minZoom: kAetronMinMapZoom,
           maxZoom: kAetronMaxMapZoom,
           interactionOptions: const InteractionOptions(
-            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+            flags: InteractiveFlag.all,
           ),
           onPositionChanged: onPositionChanged,
+          // flutter_map 7 does not call onPositionChanged for rotation alone.
+          onMapEvent: (event) {
+            if (event is MapEventRotate) {
+              onPositionChanged(
+                event.camera,
+                event.source != MapEventSource.mapController,
+              );
+            }
+          },
           onMapReady: onMapReady,
         ),
         children: <Widget>[
@@ -214,6 +230,8 @@ class TrackingMapCanvasView extends StatelessWidget {
                 right: safeRight,
                 child: MapControlOrbs(
                   headingDegrees: headingDegrees,
+                  mapRotationDegrees: mapRotationDegrees,
+                  onResetNorth: onResetNorth,
                   enableTilt: enableTilt,
                   is3D: is3D,
                   selectedType: activeMapType,

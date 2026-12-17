@@ -10,6 +10,11 @@ import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.
 import 'package:flutter/widgets.dart';
 
 class KineticScrollEdgeHeader extends StatelessWidget {
+  // Leave the transition unkeyed so AnimatedSwitcher assigns each outgoing
+  // entry its own key when scroll direction changes before a fade completes.
+  static Widget _fadeBackdrop(Widget child, Animation<double> animation) =>
+      FadeTransition(opacity: animation, child: child);
+
   const KineticScrollEdgeHeader({
     super.key,
     required this.title,
@@ -238,6 +243,7 @@ class KineticScrollEdgeHeader extends StatelessWidget {
           child: IgnorePointer(
             child: AnimatedSwitcher(
               duration: duration,
+              transitionBuilder: _fadeBackdrop,
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeOutCubic,
               layoutBuilder: (currentChild, previousChildren) => Stack(

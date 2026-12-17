@@ -20,7 +20,9 @@ final class RecordGpsRecoveryPolicy {
     required DateTime? lastRawCapture,
   }) {
     final capture = fix.timestamp;
-    if (now.difference(capture).abs() > rescueFreshness) return false;
+    if (capture.isAfter(now) || now.difference(capture) > rescueFreshness) {
+      return false;
+    }
     if (startedAt != null && capture.isBefore(startedAt)) return false;
     if (lastRawCapture != null && !capture.isAfter(lastRawCapture)) {
       return false;

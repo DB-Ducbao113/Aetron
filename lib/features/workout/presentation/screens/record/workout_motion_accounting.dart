@@ -22,6 +22,8 @@ class _ActiveLaneEpoch {
       <
         ({
           MicrosecondInterval interval,
+          DateTime startCapture,
+          DateTime endCapture,
           double distanceMeters,
           bool activeClock,
         })
@@ -53,7 +55,17 @@ class MotionCoverageSnapshot {
     this.ownedGpsDistanceMeters,
     this.partialGpsEnergySupport,
     this.captureGpsEnergySupport,
+    this.nativeStepDistanceMeters = 0,
+    this.nativeStepEnergySupport,
+    List<MicrosecondInterval>? gpsEnergyIntervalsUs,
+    List<MicrosecondInterval>? nativeEnergyIntervalsUs,
   }) : movingIntervalsUs = List.unmodifiable(movingIntervalsUs),
+       gpsEnergyIntervalsUs = gpsEnergyIntervalsUs == null
+           ? null
+           : List.unmodifiable(gpsEnergyIntervalsUs),
+       nativeEnergyIntervalsUs = nativeEnergyIntervalsUs == null
+           ? null
+           : List.unmodifiable(nativeEnergyIntervalsUs),
        stationaryIntervalsUs = List.unmodifiable(stationaryIntervalsUs),
        movingIntervalsBySource = UnmodifiableMapView({
          for (final entry in movingIntervalsBySource.entries)
@@ -68,6 +80,20 @@ class MotionCoverageSnapshot {
   movingIntervalsBySource;
   final bool wallClockReversalObserved;
   final bool hasUnsupportedAggregateSteps;
+  final double nativeStepDistanceMeters;
+  final ({double distanceMeters, int movingMs})? nativeStepEnergySupport;
+  final List<MicrosecondInterval>? gpsEnergyIntervalsUs;
+  final List<MicrosecondInterval>? nativeEnergyIntervalsUs;
+
+  int get nativeStepSupportedMovingMs =>
+      MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
+        elapsedActiveUs: elapsedActiveUs,
+        manualPausedUs: 0,
+        movingIntervalsUs:
+            movingIntervalsBySource[MovingSupportSource.nativePedometerGait] ??
+            const [],
+        stationaryIntervalsUs: const [],
+      ).supportedMovingMs;
 
   /// All recorded positive GPS contributions, only when their complete time
   /// support is also present, with no conflicting source or clock evidence.
@@ -111,6 +137,10 @@ class MotionCoverageSnapshot {
   }
 }
 
+typedef StepLengthEstimate = ({double metres, String source});
+typedef StepLengthResolver =
+    StepLengthEstimate? Function(DateTime start, DateTime end);
+
 /// Accepts only whole native pedometer distance intervals owned by the
 /// walking/running step lane. Active GPS/step transitions retain captures;
 /// pause, producer changes and session reset require a new anchor.
@@ -123,6 +153,7 @@ class NativeStepDistanceAuthority {
   int? _previousSteps;
   StepSensorSource? _previousSource;
   bool usedNativeDistance = false;
+  String? estimateSource;
   bool _canUseNativeStart = false;
   final _pendingDistances =
       Queue<
@@ -133,6 +164,7 @@ class NativeStepDistanceAuthority {
           double meters,
           int generation,
           bool nativeDistance,
+          String? estimateSource,
         })
       >();
   int get pendingDistanceCount => _pendingDistances.length;
@@ -147,6 +179,7 @@ class NativeStepDistanceAuthority {
     required DateTime end,
     required double meters,
     required int generation,
+    String? estimateSource,
   }) {
     if (!meters.isFinite ||
         meters < 0 ||
@@ -163,13 +196,22 @@ class NativeStepDistanceAuthority {
       meters: meters,
       generation: generation,
       nativeDistance: usedNativeDistance,
+      estimateSource: estimateSource,
     ));
     while (_pendingDistances.length > StepMotionGate.maxPendingIntervals) {
       _pendingDistances.removeFirst();
     }
   }
 
-  List<({DateTime capture, double meters, bool nativeDistance})>
+  List<
+    ({
+      DateTime start,
+      DateTime capture,
+      double meters,
+      bool nativeDistance,
+      String? estimateSource,
+    })
+  >
   drainValidated({
     required StepMotionGate gate,
     required AdaptiveDistanceLedger ledger,
@@ -177,7 +219,15 @@ class NativeStepDistanceAuthority {
     required DateTime receivedAt,
   }) {
     final credited =
-        <({DateTime capture, double meters, bool nativeDistance})>[];
+        <
+          ({
+            DateTime start,
+            DateTime capture,
+            double meters,
+            bool nativeDistance,
+            String? estimateSource,
+          })
+        >[];
     if (_lane != 'step_fallback' ||
         ledger.isPaused ||
         ledger.source != DistanceSource.motion) {
@@ -209,9 +259,11 @@ class NativeStepDistanceAuthority {
         receivedAtUs: receivedAt.difference(origin).inMicroseconds,
       )) {
         credited.add((
+          start: first.start,
           capture: first.capture,
           meters: first.meters,
           nativeDistance: first.nativeDistance,
+          estimateSource: first.estimateSource,
         ));
       }
     }
@@ -256,9 +308,14 @@ class NativeStepDistanceAuthority {
     required bool active,
     required DateTime receivedAt,
     double? metersPerStep,
+    StepLengthResolver? resolveStepLength,
+    bool nativeDistancePlausible = true,
+    int? acceptedSteps,
+    DateTime? countIntervalStart,
   }) {
     acceptedStart = null;
     usedNativeDistance = false;
+    estimateSource = null;
     if (lane != _lane) changeLane(lane, receivedAt);
     final capture = update.capturedAt;
     final validActivity =
@@ -302,7 +359,11 @@ class NativeStepDistanceAuthority {
     }
     final delta = update.nativeDistanceDeltaMeters;
     final start = update.nativeDistanceStartedAt;
-    if (update.source == StepSensorSource.iosCoreMotion &&
+    final stepDelta =
+        acceptedSteps ??
+        (previousSteps == null ? 0 : update.activeSessionSteps - previousSteps);
+    if (nativeDistancePlausible &&
+        update.source == StepSensorSource.iosCoreMotion &&
         start != null &&
         (previous != null
             ? !start.isBefore(previous)
@@ -312,19 +373,26 @@ class NativeStepDistanceAuthority {
         capture.isAfter(start) &&
         delta != null &&
         delta.isFinite &&
-        delta >= 0) {
+        delta > 0) {
       acceptedStart = start;
       usedNativeDistance = true;
       return delta;
     }
-    if (previous != null &&
-        previousSteps != null &&
-        metersPerStep != null &&
-        metersPerStep.isFinite &&
-        metersPerStep > 0 &&
-        update.activeSessionSteps >= previousSteps) {
-      acceptedStart = previous;
-      return (update.activeSessionSteps - previousSteps) * metersPerStep;
+    final countStart = countIntervalStart ?? previous;
+    if (countStart != null &&
+        capture.isAfter(countStart) &&
+        (_laneStartedAt == null || !countStart.isBefore(_laneStartedAt!)) &&
+        stepDelta > 0 &&
+        (previousSteps == null || update.activeSessionSteps >= previousSteps)) {
+      // Only consult the plan after native precedence and interval custody.
+      final estimate = resolveStepLength?.call(countStart, capture);
+      final length = resolveStepLength == null
+          ? metersPerStep
+          : estimate?.metres;
+      if (length == null || !length.isFinite || length <= 0) return null;
+      acceptedStart = countStart;
+      estimateSource = estimate?.source;
+      return stepDelta * length;
     }
     return null;
   }
@@ -337,6 +405,10 @@ class WorkoutMotionAccounting {
   final _gpsMoving = <MicrosecondInterval>[];
   final _oakReports = <StepMotionInterval, int>{};
   final _oakMoving = <MicrosecondInterval>[];
+  final _nativeReports = <StepMotionInterval, int>{};
+  final _nativeMoving = <MicrosecondInterval>[];
+  final _nativeDistanceEdges =
+      <({MicrosecondInterval interval, double meters})>[];
   final _stationary = <MicrosecondInterval>[];
   _ActiveLaneEpoch? _epoch;
   _GpsAnchor? _gpsAnchor;
@@ -356,6 +428,9 @@ class WorkoutMotionAccounting {
     _gpsMoving.clear();
     _oakReports.clear();
     _oakMoving.clear();
+    _nativeReports.clear();
+    _nativeMoving.clear();
+    _nativeDistanceEdges.clear();
     _stationary.clear();
     _epoch = null;
     _gpsAnchor = null;
@@ -424,6 +499,28 @@ class WorkoutMotionAccounting {
       _openEpoch('step_fallback', receipt, _lastActiveUs);
     }
     _epoch!.stepSource = source;
+  }
+
+  /// Preflight rejects pre-resume samples. Project the current active segment
+  /// backwards from receipt, never across a pause or a reversed wall clock.
+  MicrosecondInterval? activeStepInterval(
+    DateTime start,
+    DateTime end, {
+    required DateTime receivedAt,
+    required int elapsedActiveUs,
+  }) {
+    if (_wallClockReversalObserved ||
+        _epoch == null ||
+        !start.isBefore(end) ||
+        end.isAfter(receivedAt) ||
+        (_lastWall != null && receivedAt.isBefore(_lastWall!))) {
+      return null;
+    }
+    final from = elapsedActiveUs - receivedAt.difference(start).inMicroseconds;
+    final to = elapsedActiveUs - receivedAt.difference(end).inMicroseconds;
+    if (to <= 0 || from >= to) return null;
+    // A first batch can start at session creation, before sensor subscription.
+    return MicrosecondInterval(startUs: math.max(0, from), endUs: to);
   }
 
   _GpsAnchor? _mapGpsLikeCapture(
@@ -497,6 +594,8 @@ class WorkoutMotionAccounting {
     next.epoch.gpsEdges.add(interval);
     next.epoch.gpsDistanceEdges.add((
       interval: interval,
+      startCapture: previous.capture,
+      endCapture: next.capture,
       distanceMeters: distanceMeters,
       activeClock: previous.activeClock && next.activeClock,
     ));
@@ -572,14 +671,17 @@ class WorkoutMotionAccounting {
       return;
     }
     final existing = epoch.gpsDistanceEdges.last;
-    if (existing.interval.startUs != a.activeUs ||
-        existing.interval.endUs != b.activeUs ||
+    // Capture identity is stable across receipts; its admitted active projection
+    // must not be recomputed from a later UTC/monotonic clock pairing.
+    if (existing.startCapture != start ||
+        existing.endCapture != end ||
+        existing.interval.endUs > elapsedActiveUs ||
         existing.distanceMeters != meters ||
         !existing.activeClock) {
       return;
     }
     if (epoch.energyEdges.isNotEmpty &&
-        a.activeUs < epoch.energyEdges.last.interval.endUs) {
+        existing.interval.startUs < epoch.energyEdges.last.interval.endUs) {
       return;
     }
     if (epoch.energyEdges.isNotEmpty &&
@@ -619,9 +721,78 @@ class WorkoutMotionAccounting {
       if (_oakReports.containsKey(observation)) return;
       _oakReports[observation] = elapsedActiveUs;
       if (!_wallClockReversalObserved) {
-        _addOakSupport(observation, elapsedActiveUs, _oakMoving);
+        _addCapturedSupport(observation, elapsedActiveUs, _oakMoving);
       }
     }
+  }
+
+  /// Positive native counts corroborated by captured IMU gait, never a heartbeat.
+  void recordAcceptedNativeMotionInterval({
+    required DateTime start,
+    required DateTime end,
+    required DateTime receivedAt,
+    required int elapsedActiveUs,
+    required StepSensorSource source,
+  }) {
+    if ((source != StepSensorSource.iosCoreMotion &&
+            source != StepSensorSource.androidStepCounter) ||
+        !end.isAfter(start) ||
+        end.isAfter(receivedAt)) {
+      return;
+    }
+    observeWallClock(receivedAt, elapsedActiveUs: elapsedActiveUs);
+    final interval = (start: start, end: end);
+    if (_nativeReports.containsKey(interval)) return;
+    _nativeReports[interval] = elapsedActiveUs;
+    if (!_wallClockReversalObserved) {
+      _addCapturedSupport(
+        interval,
+        elapsedActiveUs,
+        _nativeMoving,
+        native: true,
+      );
+    }
+  }
+
+  /// Mirrors an already admitted exclusive motion ledger contribution.
+  void recordAdmittedNativeDistance({
+    required DateTime start,
+    required DateTime end,
+    required DateTime receivedAt,
+    required int elapsedActiveUs,
+    required double meters,
+  }) {
+    if (!meters.isFinite ||
+        meters <= 0 ||
+        (lane != 'step_fallback' && lane != 'gps') ||
+        !end.isAfter(start) ||
+        end.isAfter(receivedAt)) {
+      return;
+    }
+    observeWallClock(receivedAt, elapsedActiveUs: elapsedActiveUs);
+    if (_wallClockReversalObserved) return;
+    final mapped = <MicrosecondInterval>[];
+    _addCapturedSupport(
+      (start: start, end: end),
+      elapsedActiveUs,
+      mapped,
+      native: true,
+    );
+    // Whole-edge custody: pauses, incompatible sources and unmapped time
+    // cannot be filled or apportioned from an admitted distance scalar.
+    if (mapped.length != 1 ||
+        mapped.single.lengthUs != end.difference(start).inMicroseconds) {
+      return;
+    }
+    final interval = mapped.single;
+    if (_nativeDistanceEdges.any(
+      (edge) =>
+          edge.interval.startUs < interval.endUs &&
+          edge.interval.endUs > interval.startUs,
+    )) {
+      return;
+    }
+    _nativeDistanceEdges.add((interval: interval, meters: meters));
   }
 
   /// Record only the interval between consecutive qualifying GPS fixes in the
@@ -702,11 +873,27 @@ class WorkoutMotionAccounting {
         : _oakMoving;
     if (_wallClockReversalObserved) {
       for (final observation in _oakReports.entries) {
-        _addOakSupport(observation.key, observation.value, oak);
+        _addCapturedSupport(observation.key, observation.value, oak);
+      }
+    }
+    final native = _wallClockReversalObserved
+        ? <MicrosecondInterval>[]
+        : _nativeMoving;
+    if (_wallClockReversalObserved) {
+      for (final observation in _nativeReports.entries) {
+        _addCapturedSupport(
+          observation.key,
+          observation.value,
+          native,
+          native: true,
+        );
       }
     }
     final moving = <MicrosecondInterval>[..._gpsMoving];
     for (final interval in oak) {
+      _appendUnion(moving, interval);
+    }
+    for (final interval in native) {
       _appendUnion(moving, interval);
     }
     final gpsHasSupport = _gpsMoving.isNotEmpty;
@@ -714,6 +901,7 @@ class WorkoutMotionAccounting {
       if (gpsHasSupport) MovingSupportSource.gpsAcceptedEdgeTicks: _gpsMoving,
       if (oak.isNotEmpty)
         MovingSupportSource.oakEstimatedPositiveIntervals: oak,
+      if (native.isNotEmpty) MovingSupportSource.nativePedometerGait: native,
     };
     final ownedGpsDistance =
         _gpsDistance > 0 &&
@@ -725,6 +913,7 @@ class WorkoutMotionAccounting {
         : null;
     double supportedDistance = 0;
     int supportedTimeUs = 0;
+    final gpsEnergyIntervals = <MicrosecondInterval>[];
     if (!_wallClockReversalObserved && oak.isEmpty) {
       for (final epoch in _epochs) {
         for (final edge in epoch.gpsDistanceEdges) {
@@ -737,6 +926,7 @@ class WorkoutMotionAccounting {
           if (_duration(corroborated) == edge.interval.lengthUs) {
             supportedDistance += edge.distanceMeters;
             supportedTimeUs += edge.interval.lengthUs;
+            _appendUnion(gpsEnergyIntervals, edge.interval);
           }
         }
       }
@@ -821,6 +1011,22 @@ class WorkoutMotionAccounting {
             selectedEdgeCount: selectedCount,
           )
         : null;
+    var nativeMeters = 0.0;
+    final nativeDistanceSupport = <MicrosecondInterval>[];
+    if (!_wallClockReversalObserved) {
+      for (final edge in _nativeDistanceEdges) {
+        if (edge.interval.startUs < 0 ||
+            edge.interval.endUs > elapsedActiveUs) {
+          continue;
+        }
+        final supported = <MicrosecondInterval>[];
+        _addIntersections(edge.interval, native, supported);
+        if (_duration(supported) != edge.interval.lengthUs) continue;
+        nativeMeters += edge.meters;
+        _appendUnion(nativeDistanceSupport, edge.interval);
+      }
+    }
+    final nativeMs = _duration(nativeDistanceSupport) ~/ 1000;
     return MotionCoverageSnapshot(
       elapsedActiveUs: math.max(0, elapsedActiveUs),
       manualPausedUs: math.max(0, manualPausedUs),
@@ -832,6 +1038,12 @@ class WorkoutMotionAccounting {
       ownedGpsDistanceMeters: ownedGpsDistance,
       partialGpsEnergySupport: partialEnergySupport,
       captureGpsEnergySupport: captureEnergy,
+      nativeStepDistanceMeters: nativeMeters,
+      nativeStepEnergySupport: nativeMeters > 0 && nativeMs > 0
+          ? (distanceMeters: nativeMeters, movingMs: nativeMs)
+          : null,
+      gpsEnergyIntervalsUs: gpsEnergyIntervals,
+      nativeEnergyIntervalsUs: nativeDistanceSupport,
     );
   }
 
@@ -844,13 +1056,14 @@ class WorkoutMotionAccounting {
         Duration.millisecondsPerSecond;
   }
 
-  // Compare wall windows from every epoch before projecting an Oak report.
+  // Compare wall windows from every epoch before projecting a captured motion report.
   // An overlap after a wall reversal cannot identify either active epoch.
-  void _addOakSupport(
+  void _addCapturedSupport(
     StepMotionInterval observation,
     int receivedActiveUs,
-    List<MicrosecondInterval> output,
-  ) {
+    List<MicrosecondInterval> output, {
+    bool native = false,
+  }) {
     final candidates = <({_ActiveLaneEpoch epoch, MicrosecondInterval span})>[];
     for (final epoch in _epochs) {
       final endWall = epoch.wallEnd ?? _lastWall;
@@ -883,9 +1096,21 @@ class WorkoutMotionAccounting {
       final epoch = candidate.epoch;
       // Activity-time evidence remains independent of distance availability.
       // A missing distance scale must not erase captured positive intervals.
-      if ((epoch.lane != 'step_fallback' && epoch.lane != 'unavailable') ||
-          (epoch.stepSource != StepSensorSource.forestOak &&
-              epoch.stepSource != StepSensorSource.unknown)) {
+      final eligible = native
+          ? const {
+                  'gps',
+                  'step_fallback',
+                  'unavailable',
+                }.contains(epoch.lane) &&
+                const {
+                  StepSensorSource.iosCoreMotion,
+                  StepSensorSource.androidStepCounter,
+                  StepSensorSource.unknown,
+                }.contains(epoch.stepSource)
+          : (epoch.lane == 'step_fallback' || epoch.lane == 'unavailable') &&
+                (epoch.stepSource == StepSensorSource.forestOak ||
+                    epoch.stepSource == StepSensorSource.unknown);
+      if (!eligible) {
         continue;
       }
       final excluded = <MicrosecondInterval>[];
@@ -897,15 +1122,15 @@ class WorkoutMotionAccounting {
       for (final span in excluded) {
         if (span.endUs <= from || span.startUs >= to) continue;
         if (span.startUs > from) {
-          _addMappedOak(epoch, from, span.startUs, output);
+          _addMappedSupport(epoch, from, span.startUs, output);
         }
         from = math.max(from, span.endUs);
       }
-      if (from < to) _addMappedOak(epoch, from, to, output);
+      if (from < to) _addMappedSupport(epoch, from, to, output);
     }
   }
 
-  void _addMappedOak(
+  void _addMappedSupport(
     _ActiveLaneEpoch epoch,
     int start,
     int end,

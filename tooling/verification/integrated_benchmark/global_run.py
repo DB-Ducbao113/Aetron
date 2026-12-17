@@ -46,13 +46,14 @@ class GlobalExperiment(Experiment):
                         "if (!factorialIs('motion', 'gps_stationary') &&")
             s = replace(s, "factorialHit('motion_imm_fix');",
                         "factorialHit('motion_' + (factorialCell['motion'] as String) + '_fix');")
+            # Detached 661f85e3 uses the historical selector API.
             s = replace(s, "  final estimator = factorialCell['estimator'] as String?;",
                         """  final estimator = factorialCell['estimator'] as String?;
   if (estimator == 'fixed_alpha') {
     return GpsSmoothingService(algorithm: GpsFilterAlgorithm.fixedAlpha, enableGnssCorrection: false);
   }
   if (estimator == 'raw') return GpsSmoothingService(ekf: _AcceptedRawDisplayFilter());""")
-            # Counter at the actual point where streaming P01 receives observations.
+            # Counter at the actual point where streaming trajectory admission receives observations.
             s = replace(s, "    final rawSample = TrajectoryRawSample(",
                         "    factorialHit(kEnableTrajectoryPreprocessing ? 'p01_offered' : 'legacy_offered');\n"
                         "    factorialHit(kEnableGpsQualityGate ? 'quality_adaptive' : 'quality_stock');\n"

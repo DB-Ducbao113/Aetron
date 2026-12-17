@@ -1,6 +1,6 @@
 # Adaptive GPS Kalman selection — 2026-12-05
 
-Status: **preserved reference-code comparator**. The updated owner directive selects the verified [One Euro development candidate](ADAPTIVE_GPS_CALIBRATION.md) for runtime because Tracelet does not establish the requested peer-reviewed smartphone/fitness comparison. The complete software port, original parameters and verified vectors are retained. Integrated independent System Benchmark and physical accuracy remain NOT TESTED.
+Status: **preserved reference-code comparator**. Record currently selects the four-state extended Kalman filter with adaptive GNSS correction and bearing-ledger distance for Walking, Running and Cycling. Tracelet and the [One Euro candidate](ADAPTIVE_GPS_CALIBRATION.md) remain explicit comparison modes. The complete software port, original parameters and verified vectors are retained. Integrated independent System Benchmark and physical accuracy remain NOT TESTED.
 
 ## Bounded source decision
 
@@ -13,8 +13,7 @@ Status: **preserved reference-code comparator**. The updated owner directive sel
   The upstream repository ships [`algorithms/kalman_test_vectors.json`](https://github.com/Ikolvi/Tracelet/blob/0f39237096d7528a09a75f20a54e1983d6dd8a07/algorithms/kalman_test_vectors.json).
 - Dart port:
   `lib/features/workout/domain/services/kalman/tracelet_position_kalman.dart`.
-  Explicit comparator: `GpsSmoothingService(algorithm: GpsFilterAlgorithm.traceletCv)` retains this candidate. The current `forActivity` selector uses One Euro for Walking/Running/Cycling. Historical EKF/AEKF, accepted-GNSS
-  and fixed-alpha options remain accessible as explicit research comparators.
+  Explicit comparator: `GpsSmoothingService(algorithm: GpsSmoothingMode.traceletCv)` retains this candidate. The `forActivity` default uses `GpsSmoothingMode.ekf4State` with correction enabled and the bearing ledger. December baselines, accepted-GNSS, fixed-alpha and the other modes require explicit selection.
 
 This is the **fully specified fallback Kalman implementation**, selected after
 the Caramaschi 2024 walking comparison and previously investigated references

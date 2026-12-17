@@ -34,14 +34,17 @@ void main() {
       expect(find.byKey(const Key('activity-top-sport-pill')), findsOneWidget);
       expect(find.byKey(const Key('activity-gps-pill')), findsOneWidget);
       expect(find.byKey(const Key('activity-recenter-btn')), findsOneWidget);
+      expect(find.text('Giáo án chạy'), findsOneWidget);
       expect(find.text('Bắt đầu chạy bộ'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('sport-pill-cycling')));
       await tester.pump();
+      expect(find.text('Giáo án chạy'), findsNothing);
       expect(find.text('Bắt đầu đạp xe'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('sport-pill-walking')));
       await tester.pump();
+      expect(find.text('Giáo án chạy'), findsNothing);
       expect(find.text('Bắt đầu đi bộ'), findsOneWidget);
     });
   });
@@ -67,14 +70,17 @@ void main() {
       expect(find.byKey(const Key('activity-top-sport-pill')), findsOneWidget);
       expect(find.byKey(const Key('activity-gps-pill')), findsOneWidget);
       expect(find.byKey(const Key('activity-recenter-btn')), findsOneWidget);
+      expect(find.text('Giáo án chạy'), findsOneWidget);
       expect(find.text('Bắt đầu chạy bộ'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('sport-pill-cycling')));
       await tester.pump();
+      expect(find.text('Giáo án chạy'), findsNothing);
       expect(find.text('Bắt đầu đạp xe'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('sport-pill-walking')));
       await tester.pump();
+      expect(find.text('Giáo án chạy'), findsNothing);
       expect(find.text('Bắt đầu đi bộ'), findsOneWidget);
     });
   });

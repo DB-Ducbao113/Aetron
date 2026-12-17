@@ -49,7 +49,7 @@ class ExtendedKalmanFilter {
   final double processSpeedStd; // m/s^2
   final double processHeadingStd; // rad/s
 
-  // Phase 2 (P02) GNSS correction coupling
+  // GNSS correction coupling
   final IGnssCorrectionEngine? gnssCorrectionEngine;
   final bool enableGnssCorrection;
   final bool enableShadowMode;
@@ -222,7 +222,7 @@ class ExtendedKalmanFilter {
     GnssCorrectionQuality? correctionQuality;
     double? mahalanobisDistanceSq;
 
-    // P02 Innovation Testing & Adaptive Correction against filter prior state (x_k|k-1, P_k|k-1)
+    // Test innovations against the predicted state and covariance.
     if ((enableGnssCorrection || enableShadowMode) &&
         gnssCorrectionEngine != null) {
       final predLatLng = _projection!.unproject(_x[0], _x[1]);

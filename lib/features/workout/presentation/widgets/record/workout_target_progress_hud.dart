@@ -16,6 +16,7 @@ class WorkoutTargetProgressHud extends StatelessWidget {
     required this.distanceMeters,
     required this.durationSeconds,
     required this.calories,
+    this.caloriesLessThanOne = false,
     required this.currentLang,
     required this.accentColor,
     this.useMetricUnits = true,
@@ -26,6 +27,7 @@ class WorkoutTargetProgressHud extends StatelessWidget {
   final double distanceMeters;
   final int durationSeconds;
   final int? calories;
+  final bool caloriesLessThanOne;
   final AppLanguage currentLang;
   final Color accentColor;
   final bool useMetricUnits;
@@ -101,6 +103,7 @@ class WorkoutTargetProgressHud extends StatelessWidget {
       distanceMeters: distanceMeters,
       durationSeconds: durationSeconds,
       calories: calories,
+      caloriesLessThanOne: caloriesLessThanOne,
       useMetricUnits: useMetricUnits,
       isVi: isVi,
       distanceSource: distanceSource,

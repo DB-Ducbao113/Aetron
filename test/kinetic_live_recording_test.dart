@@ -30,7 +30,6 @@ void main() {
                 isOutdoor: false,
                 distanceSource: source,
                 isGpsWeak: true,
-                isAutoPaused: false,
                 isPaused: false,
                 isLargeMetricsMode: false,
                 isVi: false,
@@ -54,7 +53,6 @@ void main() {
             activityType: 'running',
             isOutdoor: true,
             isGpsWeak: false,
-            isAutoPaused: false,
             isPaused: false,
             isLargeMetricsMode: false,
             isVi: true,
@@ -73,27 +71,27 @@ void main() {
       expect(toggled, isTrue);
     });
 
-    testWidgets('renders auto-paused indicator when paused by algorithm', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestable(
-          KineticLiveTopBar(
-            activityType: 'cycling',
-            isOutdoor: true,
-            isGpsWeak: false,
-            isAutoPaused: true,
-            isPaused: false,
-            isLargeMetricsMode: true,
-            isVi: true,
-            onToggleMetricsMode: () {},
+    testWidgets(
+      'renders active Cycling without an autonomous pause indicator',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticLiveTopBar(
+              activityType: 'cycling',
+              isOutdoor: true,
+              isGpsWeak: false,
+              isPaused: false,
+              isLargeMetricsMode: true,
+              isVi: true,
+              onToggleMetricsMode: () {},
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Tự động dừng'), findsOneWidget);
-      expect(find.text('Xem bản đồ'), findsOneWidget);
-    });
+        expect(find.text('Tự động dừng'), findsNothing);
+        expect(find.text('Xem bản đồ'), findsOneWidget);
+      },
+    );
   });
 
   group('KineticLiveMetricsHud Widget Tests', () {

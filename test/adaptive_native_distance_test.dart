@@ -101,7 +101,8 @@ void main() {
       final sub = service.updateStream.listen(updates.add);
 
       void send(int second, int steps, double? distance) => adapter.emitSample(
-        rawSteps: steps,
+        // iOS reports a session cumulative count, not a boot cumulative count.
+        rawSteps: steps - 100,
         timestamp: t0.add(Duration(seconds: second)),
         capturedAt: t0.add(Duration(seconds: second)),
         nativeDistanceMeters: distance,
@@ -230,7 +231,7 @@ void main() {
       final sub = service.updateStream.listen(updates.add);
 
       void send(int second, int steps, double distance) => adapter.emitSample(
-        rawSteps: steps,
+        rawSteps: steps - 100,
         timestamp: t0.add(Duration(seconds: second)),
         capturedAt: t0.add(Duration(seconds: second)),
         nativeDistanceMeters: distance,

@@ -270,7 +270,12 @@ class ShareSheetWideShell extends StatelessWidget {
     final panel = _framePanel(
       colors: colors,
       resolvedRadius: resolvedRadius,
-      panelMargin: EdgeInsets.fromLTRB(marginLeft, 0, marginRight, _outerMarginMin),
+      panelMargin: EdgeInsets.fromLTRB(
+        marginLeft,
+        0,
+        marginRight,
+        _outerMarginMin,
+      ),
       isDuoSplit: isDuoSplit,
       highContrast: highContrast,
       useOpaque: useOpaque,

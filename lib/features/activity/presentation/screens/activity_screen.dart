@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:fitness_exercise_application/core/services/compass_heading_service.dart';
 
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
@@ -14,6 +15,7 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -37,6 +39,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
   LocationPermission _permission = LocationPermission.denied;
   LatLng? _currentLocation;
   double? _gpsAccuracyM;
+  final MapController _mapController = MapController();
+  double _mapRotationDegrees = 0;
 
   bool _isPermissionGranted(LocationPermission permission) =>
       permission == LocationPermission.always ||
@@ -54,6 +58,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _mapController.dispose();
     super.dispose();
   }
 
@@ -211,6 +216,10 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    // The shell keeps visited tabs mounted; release sensors on inactive tabs.
+    final heading = TickerMode.valuesOf(context).enabled
+        ? ref.watch(compassHeadingStreamProvider).valueOrNull
+        : null;
     final currentLang = ref.watch(appLanguageProvider);
     final selectedType = ref.watch(selectedActivityTypeProvider);
     final isSatellite = ref.watch(
@@ -224,6 +233,11 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
     final showTopScrim = colors.isDark || isSatellite;
     final mapLayer = ExcludeSemantics(
       child: TrackingMapWidget(
+        mapController: _mapController,
+        headingDegrees: heading,
+        onMapRotationChanged: (rotation) {
+          if (mounted) setState(() => _mapRotationDegrees = rotation);
+        },
         routePoints: const [],
         activityType: option.type,
         initialPosition: _currentLocation,
@@ -242,6 +256,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
       backgroundColor: colors.background,
       body: ActivityAdaptiveBody(
         primary: ActivitySplitMapPane(
+          headingDegrees: heading,
+          mapRotationDegrees: _mapRotationDegrees,
+          onResetNorth: () => _mapController.rotate(0),
           mapLayer: mapLayer,
           currentLang: currentLang,
           showTopScrim: showTopScrim,
@@ -264,6 +281,9 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
           onStartWorkout: _startWorkout,
         ),
         compactChild: ActivityCompactLayout(
+          headingDegrees: heading,
+          mapRotationDegrees: _mapRotationDegrees,
+          onResetNorth: () => _mapController.rotate(0),
           mapLayer: mapLayer,
           option: option,
           currentLang: currentLang,

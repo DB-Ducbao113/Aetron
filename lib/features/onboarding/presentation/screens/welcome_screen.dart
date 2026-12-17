@@ -8,7 +8,8 @@ import 'package:fitness_exercise_application/features/onboarding/presentation/wi
 import 'package:fitness_exercise_application/shared/aetron/globe/globe_math_utils.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
-import 'package:flutter/material.dart' show CircularProgressIndicator, Scaffold, Theme;
+import 'package:flutter/material.dart'
+    show CircularProgressIndicator, Scaffold, Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -144,8 +145,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.disableAnimationsOf(context) ||
-        NativeLiquidGlass.reduceMotionOf(context) || isFlutterTest;
+    _reduceMotion =
+        MediaQuery.disableAnimationsOf(context) ||
+        NativeLiquidGlass.reduceMotionOf(context) ||
+        isFlutterTest;
     _syncAmbientAnimation();
   }
 

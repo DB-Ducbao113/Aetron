@@ -30,9 +30,7 @@ final appConnectionProvider = StreamProvider<bool>((ref) {
     controller.add(connected);
   }
 
-  checker.hasConnection
-      .then(emit)
-      .catchError((err, stack) => emit(false));
+  checker.hasConnection.then(emit).catchError((err, stack) => emit(false));
 
   // Subscribe directly to onStatusChange (without .map/.distinct wrappers) so
   // subscription.cancel() triggers onCancel synchronously on provider dispose

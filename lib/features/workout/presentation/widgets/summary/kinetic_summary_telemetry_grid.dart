@@ -27,6 +27,7 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
     required this.useMetricUnits,
     required this.currentLang,
     this.snapshot,
+    this.heroHeader,
   });
 
   final String activityType;
@@ -45,6 +46,7 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
   final bool useMetricUnits;
   final AppLanguage currentLang;
   final WorkoutTelemetrySnapshot? snapshot;
+  final Widget? heroHeader;
 
   WorkoutTelemetrySnapshot _resolveSnapshot() =>
       snapshot ??
@@ -124,33 +126,43 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
       useLiquidGlass: false,
       borderRadius: KineticTokens.radiusCardLarge,
       padding: EdgeInsets.zero,
-      child: Table(
-        border: TableBorder.symmetric(inside: borderSide),
-        defaultVerticalAlignment: TableCellVerticalAlignment.top,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          TableRow(
+          if (heroHeader != null) ...[
+            heroHeader!,
+            KineticHairline(color: hairlineColor, thickness: borderSide.width),
+          ],
+          Table(
+            border: TableBorder.symmetric(inside: borderSide),
+            defaultVerticalAlignment: TableCellVerticalAlignment.top,
             children: [
-              _buildDurationCell(data, isVi),
-              KineticTelemetryMetricCell(
-                label: data.primaryRateLabel,
-                value: data.primaryRateValue,
-                unit: data.primaryRateUnit,
-                icon: BladeIconName.pulse,
-                currentLang: currentLang,
+              TableRow(
+                children: [
+                  _buildDurationCell(data, isVi),
+                  KineticTelemetryMetricCell(
+                    label: data.primaryRateLabel,
+                    value: data.primaryRateValue,
+                    unit: data.primaryRateUnit,
+                    icon: BladeIconName.pulse,
+                    currentLang: currentLang,
+                  ),
+                ],
               ),
-            ],
-          ),
-          TableRow(
-            children: [
-              KineticTelemetryMetricCell(
-                label: isVi ? 'Calo' : 'Calories',
-                value: data.caloriesValue,
-                unit: data.caloriesUnit,
-                icon: BladeIconName.flame,
-                subtitle: data.caloriesSubtitle,
-                currentLang: currentLang,
+              TableRow(
+                children: [
+                  KineticTelemetryMetricCell(
+                    label: isVi ? 'Calo' : 'Calories',
+                    value: data.caloriesValue,
+                    unit: data.caloriesUnit,
+                    icon: BladeIconName.flame,
+                    subtitle: data.caloriesSubtitle,
+                    currentLang: currentLang,
+                  ),
+                  _buildFourthCell(data, isVi),
+                ],
               ),
-              _buildFourthCell(data, isVi),
             ],
           ),
         ],

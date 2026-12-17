@@ -45,27 +45,28 @@ class DeepIodNeuralClassifier {
     this.windowSize = 10,
     this.classificationThreshold = 0.50,
     DeepIodVariant? variant,
-  })  : _model = model ??
-            (variant == DeepIodVariant.complete8Channel
-                ? DeepIodModelC.fromJson(kDeepIodModelCWeights)
-                : DeepIodModelC.fromJson(kDeepIodModelCMobileWeights)),
-        variant = variant ??
-            (model != null
-                ? (model.mean.length == 8
-                    ? DeepIodVariant.complete8Channel
-                    : DeepIodVariant.mobile4Channel)
-                : DeepIodVariant.mobile4Channel);
+  }) : _model =
+           model ??
+           (variant == DeepIodVariant.complete8Channel
+               ? DeepIodModelC.fromJson(kDeepIodModelCWeights)
+               : DeepIodModelC.fromJson(kDeepIodModelCMobileWeights)),
+       variant =
+           variant ??
+           (model != null
+               ? (model.mean.length == 8
+                     ? DeepIodVariant.complete8Channel
+                     : DeepIodVariant.mobile4Channel)
+               : DeepIodVariant.mobile4Channel);
 
   factory DeepIodNeuralClassifier.mobile({
     int windowSize = 10,
     double classificationThreshold = 0.50,
-  }) =>
-      DeepIodNeuralClassifier(
-        model: DeepIodModelC.fromJson(kDeepIodModelCMobileWeights),
-        windowSize: windowSize,
-        classificationThreshold: classificationThreshold,
-        variant: DeepIodVariant.mobile4Channel,
-      );
+  }) => DeepIodNeuralClassifier(
+    model: DeepIodModelC.fromJson(kDeepIodModelCMobileWeights),
+    windowSize: windowSize,
+    classificationThreshold: classificationThreshold,
+    variant: DeepIodVariant.mobile4Channel,
+  );
 
   factory DeepIodNeuralClassifier.complete({int windowSize = 10}) =>
       DeepIodNeuralClassifier(
@@ -82,13 +83,20 @@ class DeepIodNeuralClassifier {
   IodPrediction classify(IodSensorSnapshot snapshot) {
     final stopwatch = Stopwatch()..start();
 
-    final bool hasLight = snapshot.hasLightSensor && snapshot.ambientLux != null;
-    final bool hasMag = snapshot.hasImuData && snapshot.magneticMagnitudeMean != null;
-    final bool hasAcc = snapshot.hasImuData && snapshot.accelMagnitudeMean != null;
+    final bool hasLight =
+        snapshot.hasLightSensor && snapshot.ambientLux != null;
+    final bool hasMag =
+        snapshot.hasImuData && snapshot.magneticMagnitudeMean != null;
+    final bool hasAcc =
+        snapshot.hasImuData && snapshot.accelMagnitudeMean != null;
     final bool hasGnss = snapshot.hasGnssStatus && snapshot.top4Cn0DbHz != null;
     final bool hasGps = snapshot.hasGpsFix;
-    final bool hasLte = snapshot.hasTelephonyLte && snapshot.lteRsrpDbm != null && snapshot.lteRsrqDb != null;
-    final bool hasProx = snapshot.hasProximitySensor && snapshot.proximityCm != null;
+    final bool hasLte =
+        snapshot.hasTelephonyLte &&
+        snapshot.lteRsrpDbm != null &&
+        snapshot.lteRsrqDb != null;
+    final bool hasProx =
+        snapshot.hasProximitySensor && snapshot.proximityCm != null;
 
     final Map<String, bool> availability = {
       'light': hasLight,
@@ -124,9 +132,15 @@ class DeepIodNeuralClassifier {
     if (variant == DeepIodVariant.mobile4Channel) {
       // 4-Sensor Dedicated Mobile Variant: ['Light', 'Mag', 'Acc', 'Daytime']
       // Features are genuinely available on standard unprivileged smartphones.
-      final double normLight = hasLight ? (snapshot.ambientLux! - mean[0]) / std[0] : 0.0;
-      final double normMag = hasMag ? (snapshot.magneticMagnitudeMean! - mean[1]) / std[1] : 0.0;
-      final double normAcc = hasAcc ? (snapshot.accelMagnitudeMean! - mean[2]) / std[2] : 0.0;
+      final double normLight = hasLight
+          ? (snapshot.ambientLux! - mean[0]) / std[0]
+          : 0.0;
+      final double normMag = hasMag
+          ? (snapshot.magneticMagnitudeMean! - mean[1]) / std[1]
+          : 0.0;
+      final double normAcc = hasAcc
+          ? (snapshot.accelMagnitudeMean! - mean[2]) / std[2]
+          : 0.0;
       final double normDaytime = (daytime - mean[3]) / std[3];
 
       currentVec = [normLight, normMag, normAcc, normDaytime];
@@ -135,13 +149,25 @@ class DeepIodNeuralClassifier {
       // Missing or unprivileged mobile telemetry is kept as missing (imputed with population mean 0.0),
       // strictly avoiding invalid proxies (GNSS C/N0 is never substituted for cellular PHY;
       // screen power state is never substituted for hardware proximity).
-      final double normRsrp = hasLte ? (snapshot.lteRsrpDbm! - mean[0]) / std[0] : 0.0;
-      final double normRsrq = hasLte ? (snapshot.lteRsrqDb! - mean[1]) / std[1] : 0.0;
-      final double normLight = hasLight ? (snapshot.ambientLux! - mean[2]) / std[2] : 0.0;
-      final double normMag = hasMag ? (snapshot.magneticMagnitudeMean! - mean[3]) / std[3] : 0.0;
-      final double normAcc = hasAcc ? (snapshot.accelMagnitudeMean! - mean[4]) / std[4] : 0.0;
+      final double normRsrp = hasLte
+          ? (snapshot.lteRsrpDbm! - mean[0]) / std[0]
+          : 0.0;
+      final double normRsrq = hasLte
+          ? (snapshot.lteRsrqDb! - mean[1]) / std[1]
+          : 0.0;
+      final double normLight = hasLight
+          ? (snapshot.ambientLux! - mean[2]) / std[2]
+          : 0.0;
+      final double normMag = hasMag
+          ? (snapshot.magneticMagnitudeMean! - mean[3]) / std[3]
+          : 0.0;
+      final double normAcc = hasAcc
+          ? (snapshot.accelMagnitudeMean! - mean[4]) / std[4]
+          : 0.0;
       const double normSound = 0.0;
-      final double normProx = hasProx ? (snapshot.proximityCm! - mean[6]) / std[6] : 0.0;
+      final double normProx = hasProx
+          ? (snapshot.proximityCm! - mean[6]) / std[6]
+          : 0.0;
       final double normDaytime = (daytime - mean[7]) / std[7];
 
       currentVec = [
@@ -170,7 +196,9 @@ class DeepIodNeuralClassifier {
       // Warmup phase: pad window with current vector to maintain valid tensor input
       evalWindow = List.generate(
         windowSize,
-        (i) => i < windowSize - _historyWindow.length ? currentVec : _historyWindow[i - (windowSize - _historyWindow.length)],
+        (i) => i < windowSize - _historyWindow.length
+            ? currentVec
+            : _historyWindow[i - (windowSize - _historyWindow.length)],
       );
     }
 
@@ -179,15 +207,24 @@ class DeepIodNeuralClassifier {
 
     // Decision Rule: Threshold comparison (default 0.50 per PMC11360063 Eq. 29)
     final bool isOutdoor = outdoorProbability >= classificationThreshold;
-    final IndoorOutdoorState state = isOutdoor ? IndoorOutdoorState.outdoor : IndoorOutdoorState.indoor;
+    final IndoorOutdoorState state = isOutdoor
+        ? IndoorOutdoorState.outdoor
+        : IndoorOutdoorState.indoor;
     final double confidence = isOutdoor
-        ? ((outdoorProbability - classificationThreshold) / (1.0 - classificationThreshold)).clamp(0.0, 1.0)
-        : ((classificationThreshold - outdoorProbability) / classificationThreshold).clamp(0.0, 1.0);
+        ? ((outdoorProbability - classificationThreshold) /
+                  (1.0 - classificationThreshold))
+              .clamp(0.0, 1.0)
+        : ((classificationThreshold - outdoorProbability) /
+                  classificationThreshold)
+              .clamp(0.0, 1.0);
 
     stopwatch.stop();
 
-    final modelTag = variant == DeepIodVariant.mobile4Channel ? 'Model C-Mobile (4-Sensor)' : 'Model C (8-Sensor)';
-    final reasoning = 'DeepIOD-Neural [$modelTag P(Out)=${(outdoorProbability * 100).toStringAsFixed(1)}%] '
+    final modelTag = variant == DeepIodVariant.mobile4Channel
+        ? 'Model C-Mobile (4-Sensor)'
+        : 'Model C (8-Sensor)';
+    final reasoning =
+        'DeepIOD-Neural [$modelTag P(Out)=${(outdoorProbability * 100).toStringAsFixed(1)}%] '
         'lux=${snapshot.ambientLux?.toStringAsFixed(0) ?? "N/A"} '
         'mag=${snapshot.magneticMagnitudeMean?.toStringAsFixed(1) ?? "N/A"} '
         'daytime=${snapshot.isNightTime ? "night" : "day"}';

@@ -33,7 +33,7 @@ void main() {
       final now = DateTime(2026, 12, 14);
       Position position({
         double heading = 450,
-        double speed = 1,
+        double speed = 1.2,
         double accuracy = 5,
         DateTime? timestamp,
       }) => Position(
@@ -152,9 +152,9 @@ void main() {
     );
 
     test(
-      'buildAetronRoutePolylines distinguishes every inferred gap from measured edges',
+      'buildAetronRoutePolylines joins sequential segments with solid strokes',
       () {
-        // Short gaps and singleton evidence remain separate; only dashed inferences.
+        // Joining is display-only and includes singleton observations.
         const segA = <LatLng>[
           LatLng(10.77690, 106.70090),
           LatLng(10.77696, 106.70095),
@@ -170,16 +170,13 @@ void main() {
           mapType: AppMapType.satellite,
           isDark: true,
         );
-        expect(seamless, hasLength(12));
-        expect(seamless.where((p) => p.pattern.segments != null), hasLength(4));
-        expect(
-          seamless
-              .where((p) => p.pattern.segments == null)
-              .every((p) => p.points.length == 2),
-          isTrue,
-        );
+        expect(seamless, hasLength(4));
+        for (final line in seamless) {
+          expect(line.pattern.segments, isNull);
+          expect(line.points, [...segA, ...orphan, ...segB]);
+        }
 
-        // 2. Long GPS blackout (~280m apart) -> 2 dashed bridge layers + 2x4 solid layers = 10 layers
+        // The existing 2 km display budget also permits this ~280 m gap.
         const farSeg = <LatLng>[
           LatLng(10.77950, 106.70115),
           LatLng(10.78010, 106.70140),
@@ -189,11 +186,11 @@ void main() {
           mapType: AppMapType.streets,
           isDark: false,
         );
-        expect(withBridge, hasLength(10));
-        expect(
-          withBridge.where((p) => p.pattern.segments != null),
-          hasLength(2),
-        );
+        expect(withBridge, hasLength(4));
+        for (final line in withBridge) {
+          expect(line.pattern.segments, isNull);
+          expect(line.points, [...segA, ...farSeg]);
+        }
       },
     );
 
@@ -226,49 +223,56 @@ void main() {
       },
     );
 
-    testWidgets('Record map shows movement direction only when provided', (
-      tester,
-    ) async {
-      Widget mapWithHeading(double? heading) => ProviderScope(
-        child: MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: Scaffold(
-            body: TrackingMapWidget(
-              routePoints: const [],
-              activityType: 'running',
-              initialPosition: const LatLng(10.7769, 106.7009),
-              headingDegrees: heading,
-              showMapTiles: false,
+    testWidgets(
+      'Record map shows movement direction or the North reset control',
+      (tester) async {
+        Widget mapWithHeading(double? heading) => ProviderScope(
+          child: MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: Scaffold(
+              body: TrackingMapWidget(
+                routePoints: const [],
+                activityType: 'running',
+                initialPosition: const LatLng(10.7769, 106.7009),
+                headingDegrees: heading,
+                showMapTiles: false,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpWidget(mapWithHeading(0));
-      expect(find.byKey(const Key('record-direction-compass')), findsOneWidget);
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Semantics &&
-              widget.properties.label == 'Hướng di chuyển: 0°',
-        ),
-        findsOneWidget,
-      );
+        await tester.pumpWidget(mapWithHeading(0));
+        expect(
+          find.byKey(const Key('record-direction-compass')),
+          findsOneWidget,
+        );
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics &&
+                widget.properties.label == 'Hướng di chuyển: 0°',
+          ),
+          findsOneWidget,
+        );
 
-      await tester.pumpWidget(mapWithHeading(90));
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Semantics &&
-              widget.properties.label == 'Hướng di chuyển: 90°',
-        ),
-        findsOneWidget,
-      );
+        await tester.pumpWidget(mapWithHeading(90));
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics &&
+                widget.properties.label == 'Hướng di chuyển: 90°',
+          ),
+          findsOneWidget,
+        );
 
-      await tester.pumpWidget(mapWithHeading(null));
-      expect(find.byKey(const Key('record-direction-compass')), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        await tester.pumpWidget(mapWithHeading(null));
+        expect(
+          find.byKey(const Key('record-direction-compass')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     test(
       'appMapTypeProvider defaults to satellite and persists changes',
