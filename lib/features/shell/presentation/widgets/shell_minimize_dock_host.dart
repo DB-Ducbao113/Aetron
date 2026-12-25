@@ -1,6 +1,5 @@
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
-import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
 
 class ShellMinimizeDockHost extends StatefulWidget {
@@ -32,15 +31,6 @@ class _ShellMinimizeDockHostState extends State<ShellMinimizeDockHost> {
   double _accumulatedDelta = 0.0;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!NativeLiquidGlass.enabledOf(context)) {
-      _minimized = false;
-      _accumulatedDelta = 0.0;
-    }
-  }
-
-  @override
   void didUpdateWidget(covariant ShellMinimizeDockHost oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.currentIndex != widget.currentIndex ||
@@ -64,9 +54,6 @@ class _ShellMinimizeDockHostState extends State<ShellMinimizeDockHost> {
 
   bool _shouldTrackScroll(ScrollNotification notification) {
     if (widget.useSidebar || widget.currentIndex == activityTabIndex) {
-      return false;
-    }
-    if (!NativeLiquidGlass.enabledOf(context)) {
       return false;
     }
     if (notification.depth != 0 || notification.metrics.outOfRange) {

@@ -207,9 +207,13 @@ class AnalyticsGoalProgressCard extends StatelessWidget {
     }
 
     final unavailable = isVi ? 'Chưa có dữ liệu' : 'Unavailable';
-    final readout = goal.available
+    final isCalories = goal.unit == 'kcal';
+    final readout = isCalories || goal.available
         ? '${goal.currentLabel} / ${goal.targetLabel} ${goal.unit}'
         : '—';
+    final calorieQualifier = isCalories
+        ? goal.calorieQualifier(isVi: isVi)
+        : null;
     final progressLabel = isVi ? 'Tiến độ mục tiêu' : 'Goal progress';
     final progressValue = goal.available ? '${goal.percent}%' : unavailable;
     final body = Column(
@@ -225,6 +229,16 @@ class AnalyticsGoalProgressCard extends StatelessWidget {
             platform: platform,
           ),
         ),
+        if (calorieQualifier != null) ...[
+          const SizedBox(height: 2),
+          Text(
+            calorieQualifier,
+            style: KineticTypography.caption.copyWith(
+              color: colors.textSecondary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
         const SizedBox(height: KineticTokens.spaceXXS),
         Text(
           _remainingLabel(goal, isVi),
@@ -250,6 +264,16 @@ class AnalyticsGoalProgressCard extends StatelessWidget {
       ],
     );
 
-    return _wrapSurface(context, goal, body);
+    final wrapped = _wrapSurface(context, goal, body);
+    if (!isCalories) return wrapped;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: goal.calorieSemantics(
+        isVi: isVi,
+        heading: AppTranslations.get('goal_progress', currentLang),
+      ),
+      child: wrapped,
+    );
   }
 }

@@ -231,6 +231,11 @@ class StepMotionGate {
         MotionDecision.uncertain,
         'missing_capture_support',
       );
+    } else if (stationaryGps) {
+      result = const MotionValidationResult(
+        MotionDecision.rejected,
+        'stationary_gps_conflict',
+      );
     } else if (gpsMovement) {
       result = const MotionValidationResult(
         MotionDecision.accepted,

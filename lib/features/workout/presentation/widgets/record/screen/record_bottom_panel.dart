@@ -4,8 +4,6 @@ import 'dart:ui' show ImageFilter;
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod_debug_pill.dart';
-import 'package:fitness_exercise_application/features/iod/presentation/widgets/workout_environment_badge.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_hud_formatters.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/screen/record_state_layers.dart';
@@ -29,19 +27,13 @@ class RecordMapUtilityRow extends ConsumerWidget {
   final VoidCallback onLocatePressed;
   final bool showLocate;
 
-  Widget _buildLeftAccessory(WidgetRef ref) {
+  Widget _buildLeftAccessory() {
     if (kFieldBenchmarkMode) {
       return FittedBox(
         alignment: AlignmentDirectional.centerStart,
         fit: BoxFit.scaleDown,
         child: IodDebugPill(isVi: isVi),
       );
-    }
-    if (kIodGroundTruthControlsEnabled) {
-      final envHint = ref.watch(
-        workoutSessionProvider.select((s) => s.environmentHint),
-      );
-      return WorkoutEnvironmentBadge(environmentHint: envHint, isVi: isVi);
     }
     if (hasTileError) {
       return RecordOfflineTilePill(isVi: isVi);
@@ -62,7 +54,7 @@ class RecordMapUtilityRow extends ConsumerWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: _buildLeftAccessory(ref),
+              child: _buildLeftAccessory(),
             ),
           ),
           if (showLocate) ...[

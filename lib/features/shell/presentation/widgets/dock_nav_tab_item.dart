@@ -102,7 +102,8 @@ class DockNavTabItem extends StatelessWidget {
     final interactive = KineticPressable(
       onTap: onTap,
       pressedOpacity: 0.72,
-      pressedScale: 1.04,
+      pressedScale: 0.96,
+      haptic: true,
       borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
       child: tabContent,
     );

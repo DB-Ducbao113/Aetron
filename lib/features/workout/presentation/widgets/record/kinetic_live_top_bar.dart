@@ -1,7 +1,5 @@
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/live_status_explainer_sheet.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/live_unified_status_pill.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_hud_formatters.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_surface_helpers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_top_bar_labels.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
@@ -66,7 +64,6 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
   late final Animation<double> _pulseAnimation;
   bool _appForeground = true;
   bool _reduceMotion = false;
-  bool _isExplainerOpen = false;
 
   @override
   void initState() {
@@ -122,25 +119,6 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
     }
   }
 
-  Future<void> _openExplainer(String source) async {
-    final isCurrent = ModalRoute.of(context)?.isCurrent ?? false;
-    if (_isExplainerOpen || !isCurrent) {
-      return;
-    }
-    _isExplainerOpen = true;
-    try {
-      await showLiveStatusExplainerSheet(
-        context,
-        source: source,
-        isGpsWeak: widget.isGpsWeak,
-        isVi: widget.isVi,
-        environmentHint: widget.environmentHint,
-      );
-    } finally {
-      _isExplainerOpen = false;
-    }
-  }
-
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -164,8 +142,10 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
       isVi: widget.isVi,
     );
     final isAlertState = widget.isPaused;
-    final pulseColor = isAlertState
+    final pulseColor = widget.isPaused || widget.isGpsWeak
         ? resolveRecordWarningInk(colors, highContrast: highContrast)
+        : source == 'unavailable'
+        ? colors.textSecondary
         : colors.primary;
     final statusText = resolveRecordTopStatusText(
       activityType: widget.activityType,
@@ -175,17 +155,6 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
       isGpsWeak: widget.isGpsWeak,
       isVi: widget.isVi,
       pausedCountdownSeconds: widget.pausedCountdownSeconds,
-    );
-    final sourceColor = resolveRecordSourceColor(
-      source: source,
-      isOutdoor: widget.isOutdoor,
-      isGpsWeak: widget.isGpsWeak,
-      colors: colors,
-      highContrast: highContrast,
-    );
-    final environmentIcon = resolveRecordEnvironmentIcon(
-      environmentHint: widget.environmentHint,
-      isPaused: widget.isPaused,
     );
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
 
@@ -208,21 +177,13 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
                   widthFactor: 1.0,
                   child: LiveUnifiedStatusPill(
                     statusText: statusText,
-                    source: source,
                     sourceLabel: sourceLabel,
-                    sourceColor: sourceColor,
                     pulseColor: pulseColor,
                     pulseAnimation: _pulseAnimation,
                     isAlertState: isAlertState,
                     highContrast: highContrast,
                     opaque: opaque,
                     compactText: isTight,
-                    isVi: widget.isVi,
-                    environmentIcon: environmentIcon,
-                    onTap: () => guardRecordAsync(
-                      _openExplainer(source),
-                      'LiveStatusExplainer',
-                    ),
                   ),
                 ),
               ),

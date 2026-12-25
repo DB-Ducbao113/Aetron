@@ -352,7 +352,6 @@ void main() {
           expect(h.state.sensorEnvironmentHint, 'indoor');
           expect(h.state.gpsTravelConfirmed, isTrue);
           expect(find.text('Ngoài trời'), findsOneWidget);
-          expect(find.textContaining('Ngoài trời · GPS'), findsOneWidget);
           expect(h.state.recordingSource, 'gps');
           final metres = h.state.distanceMeters;
           expect(metres, greaterThan(0));
@@ -363,7 +362,6 @@ void main() {
           }
           expect(h.state.gpsTravelConfirmed, isFalse);
           expect(find.text('Trong nhà'), findsOneWidget);
-          expect(find.textContaining('Trong nhà ·'), findsOneWidget);
           expect(h.state.distanceMeters, metres);
           expect(h.state.stepCount, acceptedBeforeGps);
           final pause = h.notifier.pauseWorkout();

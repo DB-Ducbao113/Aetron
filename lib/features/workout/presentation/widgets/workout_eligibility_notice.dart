@@ -36,12 +36,14 @@ class WorkoutEligibilityNotice extends StatelessWidget {
     this.recordedDistanceKm,
     this.workout,
     this.currentLang = AppLanguage.en,
+    this.conciseSummary = false,
   });
 
   final Object? metadata;
   final double? recordedDistanceKm;
   final WorkoutSession? workout;
   final AppLanguage currentLang;
+  final bool conciseSummary;
 
   _EligibilityVisualSpec _resolveVisual({
     required WorkoutEligibilityStatus status,
@@ -204,6 +206,31 @@ class WorkoutEligibilityNotice extends StatelessWidget {
       return isVi ? formatted.replaceAll('.', ',') : formatted;
     }
 
+    final title = conciseSummary && status == WorkoutEligibilityStatus.valid
+        ? (isVi ? 'Tính một phần vào mục tiêu' : 'Limited goal credit')
+        : visual.title;
+    final message = conciseSummary
+        ? switch (status) {
+            WorkoutEligibilityStatus.pending =>
+              isVi
+                  ? 'Đang kiểm tra điều kiện tính mục tiêu.'
+                  : 'Checking goal eligibility.',
+            WorkoutEligibilityStatus.unverified =>
+              isVi
+                  ? 'Chưa được tính vào mục tiêu hoặc kỷ lục.'
+                  : 'Does not count toward goals or records yet.',
+            WorkoutEligibilityStatus.invalid =>
+              isVi
+                  ? 'Không tính vào mục tiêu hoặc kỷ lục.'
+                  : 'Does not count toward goals or records.',
+            WorkoutEligibilityStatus.valid =>
+              isVi
+                  ? 'Chỉ số đủ điều kiện mới được tính.'
+                  : 'Only eligible measurements count.',
+            WorkoutEligibilityStatus.legacy => '',
+          }
+        : visual.message;
+
     final fillColor = visual.accent.withValues(
       alpha: highContrast ? 0.22 : (colors.isDark ? 0.16 : 0.10),
     );
@@ -274,7 +301,7 @@ class WorkoutEligibilityNotice extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          visual.title,
+                          title,
                           style: KineticTypography.label.copyWith(
                             color: visual.titleColor,
                             fontWeight: FontWeight.w700,
@@ -282,14 +309,14 @@ class WorkoutEligibilityNotice extends StatelessWidget {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          visual.message,
+                          message,
                           style: KineticTypography.caption.copyWith(
                             color: colors.textPrimary,
                             fontWeight: FontWeight.w500,
                             height: 1.35,
                           ),
                         ),
-                        if (recordedDistanceKm != null) ...[
+                        if (!conciseSummary && recordedDistanceKm != null) ...[
                           const SizedBox(height: 8),
                           DecoratedBox(
                             decoration: ShapeDecoration(

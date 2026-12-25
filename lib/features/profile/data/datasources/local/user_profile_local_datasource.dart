@@ -212,6 +212,38 @@ class UserProfileLocalDataSource {
     };
   }
 
+  /// Reads physical storage without a memory fallback for custody checks.
+  Future<UserProfileModel?> readDurableProfile(String userId) async {
+    if (kIsWeb) {
+      throw UnsupportedError('Physical profile storage is unavailable on web');
+    }
+    final db = _databaseOverride ?? await _dbHelper.database;
+    final results = await db.query(
+      'user_profile',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
+    if (results.isEmpty) return null;
+
+    final map = results.first;
+    final rawHeightCm = map['height_cm'];
+    final rawHeightM = map['height_m'];
+    return UserProfileModel(
+      id: map['id'] as String,
+      userId: map['user_id'] as String,
+      weightKg: (map['weight_kg'] as num).toDouble(),
+      heightCm: rawHeightCm != null
+          ? (rawHeightCm as num).toDouble()
+          : ((rawHeightM as num?)?.toDouble() ?? 0) * 100.0,
+      dateOfBirth: DateTimeHelper.tryParseIsoDate(map['date_of_birth']),
+      legacyAge: (map['age'] as num?)?.toInt() ?? 0,
+      gender: map['gender'] as String,
+      avatarUrl: map['avatar_url'] as String?,
+      createdAt: DateTime.parse(map['created_at'] as String),
+      updatedAt: DateTime.parse(map['updated_at'] as String),
+    );
+  }
+
   Future<UserProfileModel?> getProfile(String userId) async {
     if (isDeletionFenced(userId)) return null;
     if (kIsWeb) {
@@ -219,32 +251,7 @@ class UserProfileLocalDataSource {
     }
 
     try {
-      final db = _databaseOverride ?? await _dbHelper.database;
-      final results = await db.query(
-        'user_profile',
-        where: 'user_id = ?',
-        whereArgs: [userId],
-      );
-
-      if (results.isEmpty) return null;
-
-      final map = results.first;
-      final rawHeightCm = map['height_cm'];
-      final rawHeightM = map['height_m'];
-      return UserProfileModel(
-        id: map['id'] as String,
-        userId: map['user_id'] as String,
-        weightKg: (map['weight_kg'] as num).toDouble(),
-        heightCm: rawHeightCm != null
-            ? (rawHeightCm as num).toDouble()
-            : ((rawHeightM as num?)?.toDouble() ?? 0) * 100.0,
-        dateOfBirth: DateTimeHelper.tryParseIsoDate(map['date_of_birth']),
-        legacyAge: (map['age'] as num?)?.toInt() ?? 0,
-        gender: map['gender'] as String,
-        avatarUrl: map['avatar_url'] as String?,
-        createdAt: DateTime.parse(map['created_at'] as String),
-        updatedAt: DateTime.parse(map['updated_at'] as String),
-      );
+      return await readDurableProfile(userId);
     } catch (e) {
       debugPrint('[UserProfileLocalDataSource] getProfile local error: $e');
       return _webMemoryCache[userId];
@@ -254,15 +261,40 @@ class UserProfileLocalDataSource {
   Future<void> insertProfile(UserProfileModel profile) async {
     if (isDeletionFenced(profile.userId)) return;
     _writeVersions[profile.userId] = (_writeVersions[profile.userId] ?? 0) + 1;
+    if (kIsWeb) {
+      _webMemoryCache[profile.userId] = profile;
+      return;
+    }
+
+    final db = _databaseOverride ?? await _dbHelper.database;
+    await db.insert('user_profile', {
+      'id': profile.id,
+      'user_id': profile.userId,
+      'weight_kg': profile.weightKg,
+      'height_cm': profile.heightCm,
+      'height_m': profile.heightCm / 100.0,
+      'date_of_birth': DateTimeHelper.toIsoDateOnly(profile.dateOfBirth),
+      'age': _resolveAge(profile),
+      'gender': profile.gender,
+      'avatar_url': profile.avatarUrl,
+      'created_at': profile.createdAt.toIso8601String(),
+      'updated_at': profile.updatedAt.toIso8601String(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
     _webMemoryCache[profile.userId] = profile;
+  }
 
-    if (kIsWeb) return;
+  Future<void> updateProfile(UserProfileModel profile) async {
+    if (isDeletionFenced(profile.userId)) return;
+    _writeVersions[profile.userId] = (_writeVersions[profile.userId] ?? 0) + 1;
+    if (kIsWeb) {
+      _webMemoryCache[profile.userId] = profile;
+      return;
+    }
 
-    try {
-      final db = _databaseOverride ?? await _dbHelper.database;
-      await db.insert('user_profile', {
-        'id': profile.id,
-        'user_id': profile.userId,
+    final db = _databaseOverride ?? await _dbHelper.database;
+    final updated = await db.update(
+      'user_profile',
+      {
         'weight_kg': profile.weightKg,
         'height_cm': profile.heightCm,
         'height_m': profile.heightCm / 100.0,
@@ -270,43 +302,15 @@ class UserProfileLocalDataSource {
         'age': _resolveAge(profile),
         'gender': profile.gender,
         'avatar_url': profile.avatarUrl,
-        'created_at': profile.createdAt.toIso8601String(),
-        'updated_at': profile.updatedAt.toIso8601String(),
-      }, conflictAlgorithm: ConflictAlgorithm.replace);
-    } catch (e) {
-      debugPrint('[UserProfileLocalDataSource] insertProfile local error: $e');
-    }
-  }
-
-  Future<void> updateProfile(UserProfileModel profile) async {
-    if (isDeletionFenced(profile.userId)) return;
-    _writeVersions[profile.userId] = (_writeVersions[profile.userId] ?? 0) + 1;
-    _webMemoryCache[profile.userId] = profile;
-
-    if (kIsWeb) return;
-
-    try {
-      final db = _databaseOverride ?? await _dbHelper.database;
-      final updated = await db.update(
-        'user_profile',
-        {
-          'weight_kg': profile.weightKg,
-          'height_cm': profile.heightCm,
-          'height_m': profile.heightCm / 100.0,
-          'date_of_birth': DateTimeHelper.toIsoDateOnly(profile.dateOfBirth),
-          'age': _resolveAge(profile),
-          'gender': profile.gender,
-          'avatar_url': profile.avatarUrl,
-          'updated_at': DateTime.now().toIso8601String(),
-        },
-        where: 'user_id = ?',
-        whereArgs: [profile.userId],
-      );
-      if (updated == 0) {
-        await insertProfile(profile);
-      }
-    } catch (e) {
-      debugPrint('[UserProfileLocalDataSource] updateProfile local error: $e');
+        'updated_at': DateTime.now().toIso8601String(),
+      },
+      where: 'user_id = ?',
+      whereArgs: [profile.userId],
+    );
+    if (updated == 0) {
+      await insertProfile(profile);
+    } else {
+      _webMemoryCache[profile.userId] = profile;
     }
   }
 
@@ -331,10 +335,13 @@ class UserProfileLocalDataSource {
 
   Future<void> deleteProfile(String userId) => _serialize(userId, () async {
     _writeVersions[userId] = (_writeVersions[userId] ?? 0) + 1;
-    _webMemoryCache.remove(userId);
-    if (kIsWeb) return;
+    if (kIsWeb) {
+      _webMemoryCache.remove(userId);
+      return;
+    }
     final db = _databaseOverride ?? await _dbHelper.database;
     await db.delete('user_profile', where: 'user_id = ?', whereArgs: [userId]);
+    _webMemoryCache.remove(userId);
   });
 }
 

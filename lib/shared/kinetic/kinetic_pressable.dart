@@ -12,7 +12,7 @@ class KineticPressable extends StatefulWidget {
     this.onLongPress,
     this.onHighlightChanged,
     this.pressedOpacity = 0.62,
-    this.pressedScale = 1.0,
+    this.pressedScale = 0.96,
     this.haptic = false,
     this.minWidth = 0.0,
     this.minHeight = 0.0,
@@ -103,7 +103,7 @@ class _KineticPressableState extends State<KineticPressable> {
     if (reduceMotion) {
       return Duration.zero;
     }
-    return Duration(milliseconds: _pressed ? 85 : 220);
+    return Duration(milliseconds: _pressed ? 85 : 260);
   }
 
   Widget _wrapLayout(Widget child) {

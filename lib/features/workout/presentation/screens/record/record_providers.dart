@@ -410,6 +410,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         onFailure: (reason, error) {
           if (LocationTrackingService.isAccessFailure(error)) {
             _timers.cancel(RecordTimerKind.gpsHealth);
+            _sensorAcquisition.waitForGpsAccess();
           }
           _gpsDiagnostics.logHealthEvent(
             eventType: kGpsRecoveryFailedEvent,
@@ -1127,6 +1128,7 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
 
   @override
   void dispose() {
+    _sensorAcquisition.disposeAvailabilityObserver();
     _lifecycleRuntime.persistence.seal();
     final sessionId = _terminatedSessionId ?? state.sessionId;
     if (sessionId != null) {

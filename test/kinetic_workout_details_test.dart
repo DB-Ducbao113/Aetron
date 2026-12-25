@@ -177,7 +177,7 @@ void main() {
               );
               expect(
                 find.byKey(const ValueKey('summary-hero-validity-badge')),
-                findsOneWidget,
+                findsNothing,
               );
               expect(find.text('10.50'), findsOneWidget);
               expect(
@@ -191,6 +191,78 @@ void main() {
       }
     },
   );
+
+  for (final language in AppLanguage.values) {
+    for (final validity in WorkoutValidityFlag.values) {
+      testWidgets('details hides hero validity for $language / $validity', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final workout = mockWorkoutSession.copyWith(
+          gpsAnalysis: WorkoutGpsAnalysis(validityFlag: validity),
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentUserIdProvider.overrideWithValue('user-1'),
+              appLanguageProvider.overrideWith(
+                (_) => _TestLanguageNotifier(language),
+              ),
+              metricUnitsPreferenceProvider.overrideWith((_) async => true),
+              workoutProvider(
+                'ws-details-1',
+              ).overrideWith((_) async => workout),
+              workoutRoutePresentationProvider('ws-details-1').overrideWith(
+                (_) async => const WorkoutRoutePresentation(
+                  routePoints: [],
+                  routeSegments: [],
+                  source: 'empty',
+                  matchStatus: 'none',
+                ),
+              ),
+            ],
+            child: const MaterialApp(
+              home: WorkoutDetailsScreen(
+                workoutId: 'ws-details-1',
+                showMapTiles: false,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final hero = find.byType(KineticSummaryHeroDistance);
+        expect(hero, findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('summary-hero-validity-badge')),
+          findsNothing,
+        );
+        for (final text in [
+          'Validated',
+          'Partial',
+          'Unverified',
+          'Một phần',
+          'Đã xác minh',
+          'Chưa xác minh',
+          'Measurements could not be confirmed.',
+          'Some measurements are incomplete.',
+          'Một số chỉ số chưa đầy đủ.',
+          'Chưa thể xác nhận các chỉ số.',
+        ]) {
+          expect(
+            find.descendant(of: hero, matching: find.text(text)),
+            findsNothing,
+          );
+        }
+        expect(
+          find.byKey(const ValueKey('workout-eligibility-banner-pending')),
+          findsOneWidget,
+        );
+      });
+    }
+  }
 
   group('KineticDetailsTopBar Widget Tests', () {
     testWidgets('renders title, archive label, and responds to actions', (

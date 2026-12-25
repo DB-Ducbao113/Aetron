@@ -165,8 +165,21 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     final colors = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
     final userId = _watchSafeUserId();
-    final workouts =
-        ref.watch(workoutListProvider).valueOrNull ?? _emptyWorkouts;
+    final workoutState = ref.watch(workoutListProvider);
+    if (workoutState.isLoading && !workoutState.hasValue) {
+      return Scaffold(
+        backgroundColor: colors.background,
+        body: Center(
+          child: Semantics(
+            label: currentLang == AppLanguage.vi
+                ? 'Đang tải thành tích'
+                : 'Loading achievements',
+            child: KineticActivitySpinner(color: colors.primary, size: 28),
+          ),
+        ),
+      );
+    }
+    final workouts = workoutState.valueOrNull ?? _emptyWorkouts;
     final streak = ref.watch(streakProvider);
     final useMetricUnits =
         ref.watch(metricUnitsPreferenceProvider).valueOrNull ?? true;

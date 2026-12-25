@@ -1,4 +1,7 @@
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
@@ -190,8 +193,13 @@ final homeWeeklyStatsProvider = Provider<HomeWeeklyStats>((ref) {
   );
   final energy = PersonalCalories.summarize(
     workouts,
-    start: start,
-    end: ref.watch(localDateProvider),
+    ownerId: _calorieOwner(ref),
+    startLocalDate: start,
+    endLocalDate: ref.watch(localDateProvider),
+    resolveDisplay: (w) => SavedCalorieProjection.resolve(
+      w,
+      proof: LocalCalorieProofStore.resolveForWorkout(w),
+    ),
   );
   return HomeWeeklyStats(
     startOfWeek: start,
@@ -199,7 +207,7 @@ final homeWeeklyStatsProvider = Provider<HomeWeeklyStats>((ref) {
       0,
       (sum, workout) => sum + workout.distanceKm,
     ),
-    weeklyCalories: energy.kcal,
+    weeklyCalories: energy.totalKcal.toDouble(),
     caloriesEstimated: energy.includesPartialEstimates,
     weeklyWorkoutsDurationSec: duration.fold<int>(
       0,
@@ -279,3 +287,11 @@ final homeStreakActiveDatesProvider = Provider<HomeActiveDates>((ref) {
   );
   return HomeActiveDates(dates);
 });
+
+String _calorieOwner(Ref ref) {
+  try {
+    return ref.watch(currentUserIdProvider) ?? '';
+  } catch (_) {
+    return '';
+  }
+}

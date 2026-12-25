@@ -45,29 +45,23 @@ class KineticButton extends StatefulWidget {
 
 class _KineticButtonState extends State<KineticButton>
     with SingleTickerProviderStateMixin {
-  static final Animatable<double> _androidScaleTween = Tween<double>(
-    begin: 1.0,
-    end: 0.97,
-  ).chain(CurveTween(curve: KineticTokens.motionPressCurve));
-
   static final Animatable<double> _iosScaleTween = Tween<double>(
     begin: 1.0,
-    end: 0.97,
+    end: 0.95,
   );
 
   late final AnimationController _pressController;
-  late final Animation<double> _scale;
   late final Animation<double> _iosScale;
   bool _pressed = false;
 
   @override
   void initState() {
     super.initState();
-    _pressController = AnimationController(
+    _pressController = AnimationController.unbounded(
       vsync: this,
+      value: 0.0,
       duration: KineticTokens.motionPress,
     );
-    _scale = _pressController.drive(_androidScaleTween);
     _iosScale = _pressController.drive(_iosScaleTween);
   }
 
@@ -99,18 +93,10 @@ class _KineticButtonState extends State<KineticButton>
     if (NativeLiquidGlass.reduceMotionOf(context)) {
       return;
     }
-    if (isIOS) {
-      _animateIosPress(highlighted);
-      return;
-    }
-    if (highlighted) {
-      _pressController.forward();
-    } else {
-      _pressController.reverse();
-    }
+    _animatePress(highlighted);
   }
 
-  void _animateIosPress(bool highlighted) {
+  void _animatePress(bool highlighted) {
     if (highlighted) {
       _pressController.animateTo(
         1.0,
@@ -120,7 +106,10 @@ class _KineticButtonState extends State<KineticButton>
       return;
     }
     final simulation = SpringSimulation(
-      KineticTokens.springInteractive,
+      SpringDescription.withDurationAndBounce(
+        duration: const Duration(milliseconds: 260),
+        bounce: 0.26,
+      ),
       _pressController.value,
       0.0,
       0.0,
@@ -262,7 +251,7 @@ class _KineticButtonState extends State<KineticButton>
         : shadowed;
     final scaleAnimation = reduceMotion
         ? const AlwaysStoppedAnimation<double>(1.0)
-        : (isIOS ? _iosScale : _scale);
+        : _iosScale;
 
     return Semantics(
       button: true,

@@ -48,6 +48,64 @@ void main() {
     ),
   );
 
+  testWidgets('summary status is concise and preserves goal-credit meaning', (
+    tester,
+  ) async {
+    for (final language in [AppLanguage.en, AppLanguage.vi]) {
+      for (final status in ['pending', 'unverified', 'invalid', 'valid']) {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: Scaffold(
+              body: WorkoutEligibilityNotice(
+                metadata: serverMetadata(
+                  status,
+                  reason: status == 'unverified'
+                      ? 'ADAPTIVE_CANONICAL_INVALID'
+                      : null,
+                ),
+                recordedDistanceKm: 14.389,
+                currentLang: language,
+                conciseSummary: true,
+              ),
+            ),
+          ),
+        );
+        expect(
+          find.byKey(ValueKey('workout-eligibility-banner-$status')),
+          findsOneWidget,
+        );
+        final expected = switch ((language, status)) {
+          (AppLanguage.vi, 'pending') =>
+            'Đang kiểm tra điều kiện tính mục tiêu.',
+          (AppLanguage.vi, 'unverified') =>
+            'Chưa được tính vào mục tiêu hoặc kỷ lục.',
+          (AppLanguage.vi, 'invalid') => 'Không tính vào mục tiêu hoặc kỷ lục.',
+          (AppLanguage.vi, _) => 'Chỉ số đủ điều kiện mới được tính.',
+          (_, 'pending') => 'Checking goal eligibility.',
+          (_, 'unverified') => 'Does not count toward goals or records yet.',
+          (_, 'invalid') => 'Does not count toward goals or records.',
+          (_, _) => 'Only eligible measurements count.',
+        };
+        expect(find.text(expected), findsOneWidget);
+        expect(find.textContaining('Workout saved.'), findsNothing);
+        expect(find.textContaining('Đã lưu buổi tập.'), findsNothing);
+        expect(find.textContaining('Recorded:'), findsNothing);
+        expect(find.textContaining('Đã ghi:'), findsNothing);
+        if (status == 'valid') {
+          expect(
+            find.text(
+              language == AppLanguage.vi
+                  ? 'Tính một phần vào mục tiêu'
+                  : 'Limited goal credit',
+            ),
+            findsOneWidget,
+          );
+        }
+      }
+    }
+  });
+
   testWidgets(
     'known server reasons explain why credit is withheld in both languages',
     (tester) async {

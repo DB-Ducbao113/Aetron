@@ -1,9 +1,25 @@
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/field_trial_export.dart';
+import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
+
+typedef FieldExportShare = Future<void> Function(String path, Rect? origin);
+
+final fieldExportShareProvider = Provider<FieldExportShare>(
+  (ref) => (path, origin) async {
+    await Share.shareXFiles(
+      [XFile(path, mimeType: 'application/json')],
+      text: 'Private Aetron field evaluation dataset',
+      sharePositionOrigin: origin,
+    );
+  },
+);
 
 /// Export is repeatable from Summary or History Details, including offline.
 class FieldTrialExportButton extends ConsumerStatefulWidget {
@@ -21,8 +37,10 @@ class _FieldTrialExportButtonState
 
   Future<void> _export() async {
     final owner = ref.read(currentUserIdProvider);
+    final actionWorkoutId = widget.workoutId;
     if (owner == null) return;
-    final remote = ref.read(workoutRemoteDataSourceProvider);
+    OperationStamp? stamp;
+    OwnerDomainLane? lane;
     setState(() => _busy = true);
     try {
       final entered = await showDialog<String>(
@@ -30,29 +48,80 @@ class _FieldTrialExportButtonState
         builder: (_) => const _ReferenceStepsDialog(),
       );
       if (!mounted || entered == null) return;
+      if (ref.read(currentUserIdProvider) != owner ||
+          widget.workoutId != actionWorkoutId) {
+        return;
+      }
+      final view = ref.read(refreshDataViewSamplerProvider).sample(owner);
+      if (view == null || view.ownerId != owner) return;
+      final capturedLane = ref.read(refreshOwnerDomainLaneProvider);
+      lane = capturedLane;
+      final capturedStamp = capturedLane.beginRead(
+        view,
+        RefreshDomain.workouts,
+      );
+      stamp = capturedStamp;
+      bool eligible(
+        OperationStamp op, {
+        required String featureOwner,
+        required String workoutId,
+      }) =>
+          mounted &&
+          ref.read(currentUserIdProvider) == owner &&
+          featureOwner == owner &&
+          workoutId == actionWorkoutId &&
+          widget.workoutId == actionWorkoutId &&
+          capturedLane is SharedOwnerDomainLane &&
+          capturedLane.accepts(op, featureOwner, entityOwner: featureOwner) &&
+          !capturedLane.isQuarantined(featureOwner, RefreshDomain.workouts) &&
+          !LocalDB.isRecordingActive(workoutId);
+      final repository = ref.read(workoutRepositoryProvider);
+      final remote = ref.read(workoutRemoteDataSourceProvider);
+      final share = ref.read(fieldExportShareProvider);
       final file = await exportFieldTrial(
-        workoutId: widget.workoutId,
+        workoutId: actionWorkoutId,
         ownerId: owner,
-        isCurrentOwner: () =>
-            mounted && ref.read(currentUserIdProvider) == owner,
-        fetchRemote: () => remote.getFieldEvidence(widget.workoutId, owner),
+        stamp: capturedStamp,
+        readMetadata: repository.readEligibleFieldMetadata,
+        isEligible: eligible,
+        fetchRemote: () => remote.getFieldEvidence(actionWorkoutId, owner),
         referenceStepsAfter: int.tryParse(entered),
       );
-      if (!mounted || ref.read(currentUserIdProvider) != owner) return;
+      if (!mounted ||
+          !eligible(
+            capturedStamp,
+            featureOwner: owner,
+            workoutId: actionWorkoutId,
+          )) {
+        return;
+      }
       final render = context.findRenderObject();
       final origin = render is RenderBox && render.hasSize
           ? render.localToGlobal(Offset.zero) & render.size
           : null;
-      await Share.shareXFiles(
-        [XFile(file.path, mimeType: 'application/json')],
-        text: 'Private Aetron field evaluation dataset',
-        sharePositionOrigin: origin,
-      );
+      if (!mounted ||
+          !eligible(
+            capturedStamp,
+            featureOwner: owner,
+            workoutId: actionWorkoutId,
+          )) {
+        return;
+      }
+      await share(file.path, origin);
     } catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Field export failed: $error')));
+      if (mounted &&
+          !(error is FieldExportException &&
+              error.state == FieldMetadataState.invalidated) &&
+          stamp != null &&
+          lane is SharedOwnerDomainLane &&
+          ref.read(currentUserIdProvider) == owner &&
+          widget.workoutId == actionWorkoutId &&
+          lane.accepts(stamp, owner, entityOwner: owner) &&
+          !lane.isQuarantined(owner, RefreshDomain.workouts) &&
+          !LocalDB.isRecordingActive(actionWorkoutId)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Field export unavailable')),
+        );
       }
     } finally {
       if (mounted) setState(() => _busy = false);

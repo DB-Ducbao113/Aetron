@@ -46,7 +46,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ref.invalidate(userProfileProvider(userId));
     }
     ref.invalidate(recoverableInterruptedSessionProvider);
-    await ref.read(userGoalProvider.notifier).refresh();
+    await Future.wait([
+      if (userId != null) ref.read(userProfileProvider(userId).future),
+      ref.read(userGoalProvider.notifier).refresh(),
+    ]);
     if (!mounted) return;
   }
 
@@ -169,6 +172,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: KineticGlasslineScaffoldBody(
         child: KineticPullToRefresh(
           onRefresh: _handleRefresh,
+          refreshingOverlayBuilder: (_) => KineticSkeleton.home(),
           child: LayoutBuilder(
             builder: (context, constraints) => CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),

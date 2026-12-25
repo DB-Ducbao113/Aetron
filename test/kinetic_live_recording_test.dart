@@ -1,3 +1,9 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/workout_environment_badge.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/screen/record_bottom_panel.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_control_dock.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_metrics_hud.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_top_bar.dart';
@@ -14,6 +20,64 @@ void main() {
       home: Scaffold(body: Center(child: child)),
     );
   }
+
+  group('W14 clean record status', () {
+    setUpAll(() async {
+      SharedPreferences.setMockInitialValues({});
+      await Supabase.initialize(
+        url: 'http://127.0.0.1:9',
+        publishableKey: 'qa-placeholder',
+        authOptions: const FlutterAuthClientOptions(
+          localStorage: EmptyLocalStorage(),
+        ),
+      );
+    });
+    tearDownAll(() async => Supabase.instance.dispose());
+    testWidgets('unknown source shows activity without an explainer', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestable(
+          KineticLiveTopBar(
+            activityType: 'running',
+            isOutdoor: false,
+            isGpsWeak: false,
+            distanceSource: 'unavailable',
+            environmentHint: 'unknown',
+            isPaused: false,
+            isLargeMetricsMode: false,
+            isVi: false,
+            onToggleMetricsMode: () {},
+          ),
+        ),
+      );
+      expect(find.text('Running'), findsOneWidget);
+      expect(find.textContaining('Detecting'), findsNothing);
+      expect(find.textContaining('No distance'), findsNothing);
+      await tester.tap(find.text('Running'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recording status'), findsNothing);
+    });
+
+    testWidgets('normal utility row has no environment badge', (tester) async {
+      expect(kFieldBenchmarkMode, isFalse);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: buildTestable(
+            RecordMapUtilityRow(
+              isVi: false,
+              hasTileError: false,
+              onLocatePressed: () {},
+              showLocate: false,
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(WorkoutEnvironmentBadge), findsNothing);
+      expect(find.textContaining('Determining'), findsNothing);
+      expect(find.textContaining('Đang xác định'), findsNothing);
+    });
+  });
 
   group('KineticLiveTopBar Widget Tests', () {
     for (final (source, label) in [

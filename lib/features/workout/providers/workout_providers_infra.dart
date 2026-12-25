@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
@@ -32,5 +33,7 @@ WorkoutRepository workoutRepository(WorkoutRepositoryRef ref) {
     rawTrackingRemoteDataSource,
     processingRemoteDataSource,
     supabase,
+    dataViewSampler: ref.watch(refreshDataViewSamplerProvider),
+    ownerDomainLane: ref.watch(refreshOwnerDomainLaneProvider),
   );
 }

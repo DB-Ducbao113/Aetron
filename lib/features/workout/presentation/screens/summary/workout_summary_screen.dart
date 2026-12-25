@@ -270,7 +270,8 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
     if (_ownerInvalidated || owner == null || owner != _expectedUserId) {
       return const SizedBox.shrink();
     }
-    final candidate = ref.watch(workoutProvider(widget.sessionId)).valueOrNull;
+    final lookup = ref.watch(workoutProvider(widget.sessionId));
+    final candidate = lookup.valueOrNull;
     final session =
         candidate != null &&
             candidate.id == widget.sessionId &&
@@ -280,7 +281,26 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
     if (session != null) _hasOwnedSnapshot = true;
     // Bare scalar arguments carry no ownership proof when lookup is missing.
     if (session == null && !_hasOwnedSnapshot) {
-      return const SizedBox.shrink();
+      final isVi = ref.watch(appLanguageProvider) == AppLanguage.vi;
+      final colors = context.kinetic;
+      final loading = lookup.isLoading && !lookup.hasValue;
+      return Scaffold(
+        backgroundColor: colors.background,
+        appBar: loading ? null : AppBar(),
+        body: Center(
+          child: loading
+              ? Semantics(
+                  label: isVi ? 'Đang tải buổi tập' : 'Loading workout',
+                  child: KineticActivitySpinner(
+                    color: colors.primary,
+                    size: 28,
+                  ),
+                )
+              : Text(
+                  isVi ? 'Không thể tải buổi tập' : 'Could not load workout',
+                ),
+        ),
+      );
     }
     final snapshot = _SummarySnapshot(widget, session);
     final routeMatchMetricsJson = snapshot.metadata;

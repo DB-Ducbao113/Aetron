@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_visual_spec.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_hud_formatters.dart';
@@ -110,6 +111,8 @@ class RecordTabletopLayout extends ConsumerWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (kFieldBenchmarkMode && !config.isPreparing)
+                      RecordFieldTrialLayer(isLocked: config.isLocked),
                     Wrap(spacing: 10, runSpacing: 10, children: cards),
                     if (config.hasActiveGuided) ...[
                       const SizedBox(height: 10),

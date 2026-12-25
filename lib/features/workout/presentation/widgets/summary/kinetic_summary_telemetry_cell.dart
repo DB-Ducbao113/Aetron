@@ -15,6 +15,7 @@ class KineticTelemetryMetricCell extends StatelessWidget {
     required this.currentLang,
     this.unit,
     this.subtitle,
+    this.semanticsLabel,
   });
 
   final String label;
@@ -23,6 +24,7 @@ class KineticTelemetryMetricCell extends StatelessWidget {
   final AppLanguage currentLang;
   final String? unit;
   final String? subtitle;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -81,7 +83,7 @@ class KineticTelemetryMetricCell extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Semantics(
-              label: semanticValue,
+              label: semanticsLabel ?? semanticValue,
               excludeSemantics: true,
               child: FittedBox(
                 fit: BoxFit.scaleDown,

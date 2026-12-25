@@ -253,6 +253,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: KineticPullToRefresh(
                 semanticsLabel: refreshLabel,
                 onRefresh: () => _handleRefresh(userId),
+                refreshingOverlayBuilder: (_) => KineticSkeleton.profile(),
                 child: profileAsync.when(
                   skipLoadingOnReload: true,
                   skipLoadingOnRefresh: true,

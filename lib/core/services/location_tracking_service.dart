@@ -7,6 +7,12 @@ import 'package:geolocator/geolocator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final _startupGpsReceipts = Expando<DateTime>();
+final _suppressPermissionPrompt = Object();
+
+/// Keep automatic acquisition from showing a new permission dialog.
+Future<T> withoutLocationPermissionPrompt<T>(Future<T> Function() action) =>
+    runZoned(action, zoneValues: {_suppressPermissionPrompt: true});
+
 final _startupAcquisitions = Expando<_StartupGpsAcquisition>();
 Object? startupGpsToken(LocationTrackingService service) =>
     _startupAcquisitions[service];
@@ -57,6 +63,9 @@ class LocationTrackingService {
 
     var permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
+      if (Zone.current[_suppressPermissionPrompt] == true) {
+        throw Exception('permission_denied');
+      }
       debugPrint('[GPS] requesting permission...');
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {

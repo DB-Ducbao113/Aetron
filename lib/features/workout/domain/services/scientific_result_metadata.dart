@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'capture_calorie_evidence.dart';
-import 'saved_calorie_projection.dart';
 
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
@@ -283,26 +282,25 @@ extension WorkoutDistanceDisplay on WorkoutSession {
       measurementCoverage.coverage?.elapsedActiveMs ??
       durationSec * Duration.millisecondsPerSecond;
 
-  SavedCalorieProjection get savedCalorieProjection {
+  double? get displayCaloriesKcal {
     final result = measurementCoverage;
+    final availability = result.coverage?.metricAvailability.calories;
     final data = ScientificResultMetadata.decode(routeMatchMetricsJson);
     final summary = data['client_research_summary'];
     final audit = summary is Map && summary['audit'] is Map
         ? summary['audit'] as Map
         : data;
-    return SavedCalorieProjection.resolve(
-      sessionId: id,
-      activityType: activityType,
-      storedKcal: caloriesKcal,
-      distanceKm: distanceKm,
-      durationSec: durationSec,
-      resolution: result,
-      outer: data,
-      audit: audit,
-    );
+    if (!captureCalorieEvidenceValid(data, result.coverage, distanceKm) ||
+        !captureCalorieEvidenceValid(audit, result.coverage, distanceKm) ||
+        result.isMalformed ||
+        availability == MetricAvailabilityStatus.unavailable ||
+        availability == MetricAvailabilityStatus.notApplicable ||
+        !caloriesKcal.isFinite ||
+        caloriesKcal < 0) {
+      return null;
+    }
+    return caloriesKcal;
   }
-
-  double? get displayCaloriesKcal => savedCalorieProjection.kcal;
 
   /// Recorded canonical workout distance displayed consistently in history,
   /// summary and detail views. This getter does not authorize fitness credit:

@@ -10,6 +10,7 @@ import 'package:fitness_exercise_application/core/localization/app_translations.
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/record_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/tracking_map_widget.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/map/map_canvas_view.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -29,6 +30,7 @@ String _resolveUserInitials() {
 class RecordMapLayer extends ConsumerStatefulWidget {
   const RecordMapLayer({
     super.key,
+    this.overlayBuilder,
     required this.activityType,
     required this.currentLang,
     required this.topControlOffset,
@@ -38,6 +40,7 @@ class RecordMapLayer extends ConsumerStatefulWidget {
     this.showMapTiles = true,
   });
 
+  final TrackingMapOverlayBuilder? overlayBuilder;
   final String activityType;
   final AppLanguage currentLang;
   final double topControlOffset;
@@ -125,6 +128,7 @@ class _RecordMapLayerState extends ConsumerState<RecordMapLayer> {
     );
     return RepaintBoundary(
       child: TrackingMapWidget(
+        overlayBuilder: widget.overlayBuilder,
         headingDegrees: heading,
         routePoints: slice.$1.isNotEmpty ? slice.$1 : slice.$2,
         routeSegments: slice.$3.isNotEmpty ? slice.$3 : slice.$4,

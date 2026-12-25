@@ -186,6 +186,7 @@ String _partialCalorieSubtitle(MeasurementCoverage coverage, AppLanguage lang) {
 CaloriesMetricResult resolveCaloriesMetric({
   required double caloriesKcal,
   bool? measuredLessThanOne,
+  bool isProofOverride = false,
   required double? distanceKm,
   required MeasurementCoverage? coverage,
   required bool isMalformed,
@@ -211,7 +212,9 @@ CaloriesMetricResult resolveCaloriesMetric({
   final zeroConfirmed =
       usesRecordedGps ||
       (distanceKm != null && distanceKm.isFinite && distanceKm == 0);
-  final allowed = coverage != null
+  final allowed = isProofOverride
+      ? true
+      : coverage != null
       ? WorkoutFormatters.isMetricAvailable(
           coverage.metricAvailability.calories,
         )
@@ -219,19 +222,28 @@ CaloriesMetricResult resolveCaloriesMetric({
   if (!allowed) {
     return missing;
   }
-  final partial =
+  final coverageIsPartial =
       coverage?.metricAvailability.calories ==
       MetricAvailabilityStatus.partialEstimate;
+  final partial = isProofOverride || coverageIsPartial;
   final rounded = caloriesKcal.round();
+  final subOne = measuredLessThanOne == true || (partial && rounded == 0);
   return (
     available: true,
-    value: measuredLessThanOne == true
+    value: subOne
         ? '<1'
         : partial
-        ? (rounded == 0 ? '<1' : '~$rounded')
+        ? '~$rounded'
         : '$rounded',
     subtitle: partial
-        ? _partialCalorieSubtitle(coverage!, lang)
+        ? (coverageIsPartial
+              ? _partialCalorieSubtitle(coverage!, lang)
+              : AppTranslations.get(
+                  subOne
+                      ? 'calories_partial_sub_one'
+                      : 'calories_partial_estimate',
+                  lang,
+                ))
         : AppTranslations.get('est_calories_gross', lang),
   );
 }

@@ -151,6 +151,8 @@ class SettingsScreenBody extends StatelessWidget {
               edgeOffset: headerInset,
               semanticsLabel: refreshLabel,
               onRefresh: onRefresh,
+              refreshingOverlayBuilder: (_) =>
+                  KineticSkeleton.settings(isVi: isVi),
               child: SettingsSplitLayout(
                 horizontalPadding: hPad,
                 topPadding: headerInset + 8.0,

@@ -116,7 +116,7 @@ class DockCenterRecordButton extends StatelessWidget {
       onTap: onTap,
       haptic: true,
       pressedOpacity: 0.90,
-      pressedScale: 1.06,
+      pressedScale: 0.96,
       borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
       child: Stack(
         alignment: Alignment.center,

@@ -1,150 +1,134 @@
-import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import '../entities/workout_session.dart';
-import '../models/measurement_coverage_contract.dart';
-import 'scientific_result_metadata.dart';
-import 'capture_calorie_evidence.dart';
+import 'saved_calorie_projection.dart';
 import 'workout_eligibility.dart';
 
-/// Personal display only. This projection never grants achievement credit.
-class PersonalCalories {
-  const PersonalCalories({
-    required this.kcal,
-    required this.roundedKcal,
+class PersonalCalorieSummary {
+  const PersonalCalorieSummary({
+    required this.totalKcal,
+    required this.available,
     required this.includesPartialEstimates,
+    required this.includedCalorieCount,
+    required this.missingCalorieWorkouts,
+    required this.subOneCalorieWorkouts,
   });
+  final int totalKcal,
+      includedCalorieCount,
+      missingCalorieWorkouts,
+      subOneCalorieWorkouts;
+  final bool available, includesPartialEstimates;
+  bool get singleWorkoutLessThanOne =>
+      includedCalorieCount == 1 && subOneCalorieWorkouts == 1;
+}
 
-  final double? kcal;
-  final int? roundedKcal;
-  final bool includesPartialEstimates;
-
-  static PersonalCalories summarize(
-    List<WorkoutSession> workouts, {
-    required DateTime start,
-    required DateTime end,
+class HistoryCaloriesSummary {
+  const HistoryCaloriesSummary({
+    required this.totalKcal,
+    required this.caloriesEstimated,
+    required this.missingCalorieWorkouts,
+    required this.subOneCalorieWorkouts,
+    required this.includedCalorieCount,
+  });
+  final int? totalKcal;
+  final bool caloriesEstimated;
+  final int missingCalorieWorkouts, subOneCalorieWorkouts, includedCalorieCount;
+  bool get singleWorkoutLessThanOne =>
+      includedCalorieCount == 1 && subOneCalorieWorkouts == 1;
+  static HistoryCaloriesSummary summarize(
+    Iterable<WorkoutSession> workouts, {
+    SavedCalorieDisplay Function(WorkoutSession)? resolveDisplay,
   }) {
-    double? total = 0;
-    int? rounded = 0;
+    var sum = 0, missing = 0, sub = 0, included = 0;
     var partial = false;
-    final selected = <(String, String), WorkoutSession>{
-      for (final workout in WorkoutEligibility.credited(
-        workouts,
-        metric: FitnessCreditMetric.calories,
-      ))
-        (workout.userId, workout.id): workout,
-    };
-    final auditById = <(String, String), String>{};
-    final ambiguous = <(String, String)>{};
-    for (final workout in workouts) {
-      final key = (workout.userId, workout.id);
-      final previous = auditById[key];
-      if (previous != null && previous != workout.routeMatchMetricsJson) {
-        ambiguous.add(key);
+    for (final w in workouts) {
+      final d = resolveDisplay?.call(w) ?? SavedCalorieProjection.resolve(w);
+      if (!d.available || d.roundedKcal == null) {
+        missing++;
+        continue;
       }
-      auditById[key] = workout.routeMatchMetricsJson;
+      sum += d.roundedKcal!;
+      included++;
+      if (d.lessThanOne) sub++;
+      partial |= d.isPartial;
     }
-    // Extra estimates retain workout validity and duplicate/owner isolation.
-    for (final workout in WorkoutEligibility.credited(workouts)) {
-      final key = (workout.userId, workout.id);
-      if (!selected.containsKey(key) &&
-          !ambiguous.contains(key) &&
-          _supportedPartial(workout)) {
-        selected[key] = workout;
-      }
-    }
-    for (final workout in selected.values) {
-      final date = DateTimeHelper.localDateOnly(workout.startedAt);
-      if (date.isBefore(start) || date.isAfter(end)) continue;
-      final calories = workout.displayCaloriesKcal;
-      partial |=
-          workout.measurementCoverage.coverage?.metricAvailability.calories ==
-          MetricAvailabilityStatus.partialEstimate;
-      total = total != null && calories != null ? total + calories : null;
-      rounded = rounded != null && calories != null
-          ? rounded + calories.round()
-          : null;
-    }
-    return PersonalCalories(
-      kcal: total,
-      roundedKcal: rounded,
-      includesPartialEstimates: partial,
+    return HistoryCaloriesSummary(
+      totalKcal: included == 0 ? null : sum,
+      caloriesEstimated: partial || (included > 0 && missing > 0),
+      missingCalorieWorkouts: missing,
+      subOneCalorieWorkouts: sub,
+      includedCalorieCount: included,
     );
   }
+}
 
-  static bool _supportedPartial(WorkoutSession workout) {
-    if (WorkoutEligibility.status(workout) != WorkoutEligibilityStatus.valid ||
-        workout.displayCaloriesKcal == null ||
-        !workout.distanceKm.isFinite ||
-        workout.distanceKm <= 0) {
-      return false;
-    }
-    final resolution = workout.measurementCoverage;
-    final coverage = resolution.coverage;
-    if (!resolution.isValid ||
-        coverage == null ||
-        coverage.metricAvailability.calories !=
-            MetricAvailabilityStatus.partialEstimate ||
-        coverage.supportedMovingMs <= 0 ||
-        coverage.weightProvenance != WeightProvenance.userProfile ||
-        coverage.energyBasis != EnergyBasis.grossCompendium2024_1kcalPerKgH ||
-        coverage.clockBasis.captureClockMapping !=
-            CaptureClockMapping.compatibleUtcWall ||
-        coverage.clockBasis.wallClockReversalObserved) {
-      return false;
-    }
-    final data = ScientificResultMetadata.decode(workout.routeMatchMetricsJson);
-    final summary = data['client_research_summary'];
-    final audit = summary is Map && summary['audit'] is Map
-        ? summary['audit'] as Map
-        : data;
-    final snapshot = audit['adaptive_tracking'];
-    if (snapshot is! Map || snapshot['calories_available'] != true) {
-      return false;
-    }
+abstract final class PersonalCalories {
+  static bool _sameFacts(WorkoutSession a, WorkoutSession b) =>
+      a.userId == b.userId &&
+      a.id == b.id &&
+      a.routeMatchMetricsJson == b.routeMatchMetricsJson &&
+      a.caloriesKcal == b.caloriesKcal &&
+      a.distanceKm == b.distanceKm &&
+      a.durationSec == b.durationSec &&
+      a.movingTimeSec == b.movingTimeSec &&
+      a.steps == b.steps &&
+      a.activityType == b.activityType &&
+      a.startedAt == b.startedAt &&
+      a.endedAt == b.endedAt &&
+      a.mode == b.mode &&
+      a.filteredRouteJson == b.filteredRouteJson &&
+      a.matchedRouteJson == b.matchedRouteJson &&
+      a.routeDistanceSource == b.routeDistanceSource &&
+      a.matchedDistanceKm == b.matchedDistanceKm;
 
-    final hasGps = audit.containsKey('calorie_supported_gps_distance_m');
-    final hasSteps = audit.containsKey('calorie_supported_step_distance_m');
-    final scope = audit['calorie_scope'];
-    final supportedScope = switch ((hasGps, hasSteps)) {
-      (true, true) => scope == null,
-      (true, false) =>
-        scope == 'supported_gps_edges_only' || scope == captureCalorieScope,
-      (false, true) => scope == nativeCalorieScope,
-      _ => false,
-    };
-    if (!supportedScope) return false;
-    double metres = 0;
-    int milliseconds = 0;
-    for (final (source, key) in [
-      (MovingSupportSource.gpsAcceptedEdgeTicks, 'gps'),
-      (MovingSupportSource.nativePedometerGait, 'step'),
-    ]) {
-      final distance = audit['calorie_supported_${key}_distance_m'];
-      final moving = audit['calorie_supported_${key}_moving_ms'];
-      if (distance == null && moving == null) continue;
-      if (!coverage.movingSupportSources.contains(source) ||
-          distance is! num ||
-          !distance.isFinite ||
-          distance <= 0 ||
-          moving is! num ||
-          !moving.isFinite ||
-          moving <= 0 ||
-          moving > kMeasurementMaxSafeInteger ||
-          moving != moving.truncateToDouble()) {
-        return false;
+  static PersonalCalorieSummary summarize(
+    Iterable<WorkoutSession> workouts, {
+    required String ownerId,
+    required DateTime startLocalDate,
+    required DateTime endLocalDate,
+    SavedCalorieDisplay Function(WorkoutSession)? resolveDisplay,
+  }) {
+    final start = DateTime(
+      startLocalDate.year,
+      startLocalDate.month,
+      startLocalDate.day,
+    );
+    final end = DateTime(
+      endLocalDate.year,
+      endLocalDate.month,
+      endLocalDate.day,
+    );
+    final groups = <String, List<WorkoutSession>>{};
+    if (ownerId.trim().isNotEmpty) {
+      for (final w in workouts) {
+        if (w.userId != ownerId || w.id.isEmpty) continue;
+        groups.putIfAbsent(w.id, () => []).add(w);
       }
-      if (key == 'step') {
-        final stepDistance = audit['step_distance_m'];
-        if (stepDistance is! num ||
-            !stepDistance.isFinite ||
-            distance > stepDistance) {
-          return false;
-        }
-      }
-      metres += distance.toDouble();
-      milliseconds += moving.toInt();
     }
-    return milliseconds > 0 &&
-        milliseconds <= coverage.supportedMovingMs &&
-        metres <= workout.distanceKm * 1000 + 1e-9;
+    final unique = <WorkoutSession>[];
+    for (final group in groups.values) {
+      if (group.any((w) => !_sameFacts(w, group.first))) {
+        continue;
+      }
+      final w = group.first;
+      final local = w.startedAt.toLocal();
+      final date = DateTime(local.year, local.month, local.day);
+      if (WorkoutEligibility.status(w) != WorkoutEligibilityStatus.valid ||
+          date.isBefore(start) ||
+          date.isAfter(end)) {
+        continue;
+      }
+      unique.add(w);
+    }
+    final h = HistoryCaloriesSummary.summarize(
+      unique,
+      resolveDisplay: resolveDisplay,
+    );
+    return PersonalCalorieSummary(
+      totalKcal: h.totalKcal ?? 0,
+      available: h.totalKcal != null,
+      includesPartialEstimates: h.caloriesEstimated,
+      includedCalorieCount: h.includedCalorieCount,
+      missingCalorieWorkouts: h.missingCalorieWorkouts,
+      subOneCalorieWorkouts: h.subOneCalorieWorkouts,
+    );
   }
 }

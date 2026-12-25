@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/home/presentation/widgets/streak_week_strip.dart';
 import 'package:fitness_exercise_application/features/home/presentation/widgets/weekly_goal_progress_bar.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
@@ -22,6 +23,9 @@ class KineticYourWeekBento extends StatelessWidget {
   final bool goalEstimated;
   final double? goalTarget;
   final String? goalUnit;
+  final bool includesPartialEstimates;
+  final int subOneCalorieWorkouts;
+  final bool singleWorkoutLessThanOne;
 
   const KineticYourWeekBento({
     super.key,
@@ -40,20 +44,33 @@ class KineticYourWeekBento extends StatelessWidget {
     this.goalEstimated = false,
     this.goalTarget,
     this.goalUnit,
-  });
+    bool? includesPartialEstimates,
+    this.subOneCalorieWorkouts = 0,
+    this.singleWorkoutLessThanOne = false,
+  }) : includesPartialEstimates = includesPartialEstimates ?? goalEstimated;
 
-  String _goalSubtitle(String unit) => switch (unit.trim().toLowerCase()) {
-    'kcal' =>
-      goalEstimated
-          ? (isVi
-                ? 'Calo tuần này · ước tính một phần'
-                : "This week's calories · partial estimate")
-          : (isVi ? 'Calo tuần này' : "This week's calories"),
-    'buổi' ||
-    'sessions' ||
-    'session' => isVi ? 'Số buổi tuần này' : "This week's workouts",
-    _ => isVi ? 'Quãng đường tuần này' : "This week's distance",
-  };
+  String _goalSubtitle(String unit) {
+    switch (unit.trim().toLowerCase()) {
+      case 'kcal':
+        final qualifier = GoalProgress(
+          current: goalCurrent ?? 0,
+          target: goalTarget ?? 0,
+          unit: 'kcal',
+          available: !goalUnavailable,
+          includesPartialEstimates: includesPartialEstimates,
+          subOneCalorieWorkouts: subOneCalorieWorkouts,
+          singleWorkoutLessThanOne: singleWorkoutLessThanOne,
+        ).calorieQualifier(isVi: isVi);
+        final heading = isVi ? 'Calo tuần này' : "This week's calories";
+        return qualifier == null ? heading : '$heading · $qualifier';
+      case 'buổi':
+      case 'sessions':
+      case 'session':
+        return isVi ? 'Số buổi tuần này' : "This week's workouts";
+      default:
+        return isVi ? 'Quãng đường tuần này' : "This week's distance";
+    }
+  }
 
   Widget _responsivePair(
     bool stacked,

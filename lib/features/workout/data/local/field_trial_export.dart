@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
+import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/field_trial_journal.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
@@ -39,30 +41,63 @@ Map<String, Object?> fieldWorkoutSnapshot(WorkoutSession session) => {
   'metadata': jsonDecode(session.routeMatchMetricsJson),
 };
 
+typedef FieldMetadataReader =
+    Future<FieldMetadataResult> Function({
+      required OperationStamp stamp,
+      required String featureOwner,
+      required String workoutId,
+    });
+typedef FieldExportPermit =
+    bool Function(
+      OperationStamp stamp, {
+      required String featureOwner,
+      required String workoutId,
+    });
+
+class FieldExportException extends StateError {
+  FieldExportException(this.state) : super('Field export ${state.name}');
+  final FieldMetadataState state;
+}
+
 /// Read-only local evidence export; never changes workout metrics or credit.
 /// Remote authority, when available, is a separate snapshot.
 Future<File> exportFieldTrial({
   required String workoutId,
   required String ownerId,
-  required bool Function() isCurrentOwner,
+  required OperationStamp stamp,
+  required FieldMetadataReader readMetadata,
+  required FieldExportPermit isEligible,
   required Future<Map<String, dynamic>?> Function() fetchRemote,
   int? referenceStepsAfter,
 }) async {
-  void requireOwner() {
-    if (!isCurrentOwner()) throw StateError('Account changed');
+  void requireEligible([EligibleFieldMetadata? metadata]) {
+    if (!isEligible(stamp, featureOwner: ownerId, workoutId: workoutId) ||
+        (metadata != null &&
+            (metadata.session.id != workoutId ||
+                metadata.session.userId != ownerId))) {
+      throw FieldExportException(FieldMetadataState.invalidated);
+    }
   }
 
   if (!kFieldBenchmarkMode || !isFieldWorkoutId(workoutId)) {
-    throw StateError('Field evaluation is unavailable');
+    throw FieldExportException(FieldMetadataState.unavailable);
   }
-  requireOwner();
-  final local = await LocalDB.getSessionById(workoutId);
-  if (local == null ||
-      local.userId != ownerId ||
-      LocalDB.isRecordingCheckpoint(local) ||
-      LocalDB.isRecordingActive(workoutId)) {
-    throw StateError('No finalized local workout for this account');
+  requireEligible();
+  final result = await readMetadata(
+    stamp: stamp,
+    featureOwner: ownerId,
+    workoutId: workoutId,
+  );
+  requireEligible(result.value);
+  if (result.state != FieldMetadataState.eligible || result.value == null) {
+    throw FieldExportException(
+      result.state == FieldMetadataState.eligible
+          ? FieldMetadataState.unavailable
+          : result.state,
+    );
   }
+  final metadata = result.value!;
+  final local = metadata.session;
   final dir = await fieldTrialDirectory();
   final journal = await readFieldJsonLines(
     File(p.join(dir.path, '$workoutId.jsonl')),
@@ -120,15 +155,15 @@ Future<File> exportFieldTrial({
   // No filters on sync status: keep the actual raw local identities.
   final gps = await LocalDB.getPointsForSession(workoutId);
   final steps = await LocalDB.getStepIntervalsForSession(workoutId);
-  final localSnapshot = fieldWorkoutSnapshot(local.toEntity());
-  requireOwner();
+  final localSnapshot = fieldWorkoutSnapshot(local);
+  requireEligible(metadata);
   Map<String, dynamic>? remote;
   try {
     remote = await fetchRemote().timeout(const Duration(seconds: 5));
   } catch (_) {
     // Offline is a normal field case. Never invent a server verdict.
   }
-  requireOwner();
+  requireEligible(metadata);
   if (remote != null &&
       (remote['id'] != workoutId || remote['user_id'] != ownerId)) {
     throw StateError('Remote identity mismatch');
@@ -149,7 +184,7 @@ Future<File> exportFieldTrial({
         ? null
         : 'observer_entered_after_workout',
     'local_workout': localSnapshot,
-    'local_workout_synced': local.isSynced,
+    'local_workout_synced': metadata.isSynced,
     'original_client': original,
     'iod_status': cycling
         ? 'not_applicable_cycling'
@@ -187,13 +222,24 @@ Future<File> exportFieldTrial({
   ).create(recursive: true);
   final filename =
       'field-$workoutId-${DateTime.now().microsecondsSinceEpoch}.json';
+  requireEligible(metadata);
   final stage = await destination.createTemp('.pending-');
   try {
+    requireEligible(metadata);
     final temporary = await File(
       p.join(stage.path, filename),
     ).writeAsString(jsonEncode(export), flush: true);
-    requireOwner();
-    return await temporary.rename(p.join(destination.path, filename));
+    requireEligible(metadata);
+    final finalized = await temporary.rename(
+      p.join(destination.path, filename),
+    );
+    try {
+      requireEligible(metadata);
+      return finalized;
+    } catch (_) {
+      await finalized.delete();
+      rethrow;
+    }
   } finally {
     await stage.delete(recursive: true);
   }

@@ -1,5 +1,3 @@
-import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/screen/record_state_layers.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/screen/record_adaptive_layouts.dart';
@@ -73,13 +71,6 @@ class RecordScreenShell extends StatelessWidget {
         body: Stack(
           children: [
             Positioned.fill(child: _buildPostureBody(layout)),
-            if (kFieldBenchmarkMode && !config.isPreparing)
-              Positioned(
-                top: MediaQuery.paddingOf(context).top + 72,
-                left: 16,
-                right: 16,
-                child: RecordFieldTrialLayer(isLocked: config.isLocked),
-              ),
             if (config.isLocked)
               Positioned.fill(
                 child: RecordScreenLockOverlay(

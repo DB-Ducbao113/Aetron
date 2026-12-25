@@ -1,10 +1,11 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/core/providers/current_date_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Override the clock together with fake timers for deterministic date tests.
 final localDateClockProvider = Provider<DateTime Function()>(
-  (ref) => DateTime.now,
+  (ref) => ref.watch(calendarNowProvider),
 );
 
 final localDateProvider = NotifierProvider<LocalDateNotifier, DateTime>(

@@ -174,7 +174,7 @@ class KineticTextAction extends StatelessWidget {
       KineticTextActionStyle.tinted => 0.72,
       KineticTextActionStyle.glass => 0.78,
     };
-    final pressedScale = style == KineticTextActionStyle.plain ? 1.0 : 0.97;
+    const pressedScale = 0.96;
     final pressable = KineticPressable(
       onTap: onPressed,
       haptic: true,

@@ -195,7 +195,10 @@ void main() {
         final gesture = await tester.startGesture(tester.getCenter(badge));
         await tester.pump(const Duration(milliseconds: 120));
         await tester.pump(const Duration(milliseconds: 60));
-        final intermediate = tester.widget<ScaleTransition>(scale).scale.value;
+        final intermediate = tester
+            .widget<ScaleTransition>(scale.first)
+            .scale
+            .value;
         if (reduced) {
           expect(intermediate, 1);
         } else {
@@ -204,7 +207,7 @@ void main() {
         }
         await gesture.cancel();
         await tester.pumpAndSettle();
-        expect(tester.widget<ScaleTransition>(scale).scale.value, 1);
+        expect(tester.widget<ScaleTransition>(scale.first).scale.value, 1);
         expect(find.byType(AchievementDetailSheet), findsNothing);
         await tester.tap(badge);
         await tester.pumpAndSettle();

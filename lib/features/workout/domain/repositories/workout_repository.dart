@@ -1,4 +1,19 @@
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+
+enum FieldMetadataState { eligible, unavailable, invalidated }
+
+final class EligibleFieldMetadata {
+  const EligibleFieldMetadata({required this.session, required this.isSynced});
+  final WorkoutSession session;
+  final bool isSynced;
+}
+
+final class FieldMetadataResult {
+  const FieldMetadataResult(this.state, {this.value});
+  final FieldMetadataState state;
+  final EligibleFieldMetadata? value;
+}
 
 /// Owner-bound local checkpoint store used when active auth switches away
 /// during an active/paused recording so the original owner's local recovery
@@ -11,6 +26,12 @@ abstract interface class RecordingCheckpointLocalStore {
 }
 
 abstract class WorkoutRepository {
+  Future<FieldMetadataResult> readEligibleFieldMetadata({
+    required OperationStamp stamp,
+    required String featureOwner,
+    required String workoutId,
+  });
+
   Future<void> saveSessionRemote(WorkoutSession session);
   Future<void> cacheSessionLocal(
     WorkoutSession session, {

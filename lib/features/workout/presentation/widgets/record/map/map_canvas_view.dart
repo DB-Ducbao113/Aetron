@@ -12,9 +12,18 @@ import 'package:latlong2/latlong.dart';
 
 const double _kMaxTiltScaleBoost = 0.18;
 
+typedef TrackingMapOverlayBuilder =
+    Widget Function(
+      BuildContext context,
+      Widget map,
+      Widget controls,
+      Widget attribution,
+    );
+
 class TrackingMapCanvasView extends StatelessWidget {
   const TrackingMapCanvasView({
     super.key,
+    this.overlayBuilder,
     required this.mapController,
     required this.backgroundColor,
     required this.initialCenter,
@@ -48,6 +57,7 @@ class TrackingMapCanvasView extends StatelessWidget {
     required this.onOpenStylePicker,
   });
 
+  final TrackingMapOverlayBuilder? overlayBuilder;
   final MapController mapController;
   final Color backgroundColor;
   final LatLng initialCenter;
@@ -207,6 +217,30 @@ class TrackingMapCanvasView extends StatelessWidget {
             : 0.0);
     final textScale = MediaQuery.textScalerOf(context).scale(1.0);
     final mapLayer = _buildTiltedMap();
+    final overlay = overlayBuilder;
+    if (overlay != null) {
+      return overlay(
+        context,
+        mapLayer,
+        showControls
+            ? MapControlOrbs(
+                headingDegrees: headingDegrees,
+                mapRotationDegrees: mapRotationDegrees,
+                onResetNorth: onResetNorth,
+                enableTilt: enableTilt,
+                is3D: is3D,
+                selectedType: activeMapType,
+                isVi: isVi,
+                useHorizontalLayout: false,
+                onToggle3D: onToggle3D,
+                onOpenStylePicker: onOpenStylePicker,
+              )
+            : const SizedBox.shrink(),
+        showMapTiles
+            ? MapAttributionBadge(isVi: isVi)
+            : const SizedBox.shrink(),
+      );
+    }
 
     return LayoutBuilder(
       builder: (context, constraints) {

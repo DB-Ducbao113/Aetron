@@ -6,6 +6,8 @@ import 'package:fitness_exercise_application/features/auth/presentation/widgets/
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/profile/data/datasources/remote/user_profile_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
@@ -22,6 +24,7 @@ const Object _localAvatarOverrideUnset = Object();
 const Object _localAvatarBytesOverrideUnset = Object();
 
 class AvatarState {
+  final DataView? ownerView;
   final bool isUploading;
   final String? errorMessage;
   final String? avatarUrlOverride;
@@ -30,6 +33,7 @@ class AvatarState {
   final Uint8List? localAvatarBytesOverride;
 
   const AvatarState({
+    this.ownerView,
     this.isUploading = false,
     this.errorMessage,
     this.avatarUrlOverride,
@@ -39,6 +43,7 @@ class AvatarState {
   });
 
   AvatarState copyWith({
+    DataView? ownerView,
     bool? isUploading,
     String? errorMessage,
     Object? avatarUrlOverride = _avatarOverrideUnset,
@@ -46,6 +51,7 @@ class AvatarState {
     Object? localAvatarPathOverride = _localAvatarOverrideUnset,
     Object? localAvatarBytesOverride = _localAvatarBytesOverrideUnset,
   }) => AvatarState(
+    ownerView: ownerView ?? this.ownerView,
     isUploading: isUploading ?? this.isUploading,
     errorMessage: errorMessage,
     avatarUrlOverride: identical(avatarUrlOverride, _avatarOverrideUnset)
@@ -102,11 +108,23 @@ final currentAvatarDisplayProvider = Provider<AvatarDisplayState>((ref) {
       .valueOrNull
       ?.avatarUrl;
   final avatarState = ref.watch(avatarUploadProvider);
+  final owner = ref.watch(currentUserIdProvider);
+  final current = owner == null
+      ? null
+      : ref.watch(refreshDataViewSamplerProvider).sample(owner);
+  final stateView = avatarState.ownerView;
+  final eligible =
+      current != null &&
+      stateView != null &&
+      current.ownerId == stateView.ownerId &&
+      current.ownerSegment == stateView.ownerSegment;
 
   return AvatarDisplayState(
-    remoteUrl: avatarState.resolveAvatarUrl(profileAvatarUrl),
-    localPath: avatarState.localAvatarPathOverride,
-    localBytes: avatarState.localAvatarBytesOverride,
+    remoteUrl: eligible
+        ? avatarState.resolveAvatarUrl(profileAvatarUrl)
+        : profileAvatarUrl,
+    localPath: eligible ? avatarState.localAvatarPathOverride : null,
+    localBytes: eligible ? avatarState.localAvatarBytesOverride : null,
   );
 });
 
@@ -130,18 +148,26 @@ final currentUserProfileProvider = Provider<AsyncValue<UserProfile?>>((ref) {
   if (userId == null) {
     return const AsyncValue.data(null);
   }
-  return ref.watch(userProfileProvider(userId));
+  final profile = ref.watch(userProfileProvider(userId));
+  final value = profile.valueOrNull;
+  final view = ref.watch(refreshDataViewSamplerProvider).sample(userId);
+  if (value != null && !profileIsInCurrentSegment(value, view)) {
+    return const AsyncValue.data(null);
+  }
+  return profile;
 });
 
 final avatarUploadProvider =
-    StateNotifierProvider<AvatarUploadNotifier, AvatarState>(
-      (ref) => AvatarUploadNotifier(ref),
-    );
+    StateNotifierProvider<AvatarUploadNotifier, AvatarState>((ref) {
+      ref.watch(currentUserIdProvider);
+      return AvatarUploadNotifier(ref);
+    });
 
 class AvatarUploadNotifier extends StateNotifier<AvatarState> {
   final Ref _ref;
   final ImagePicker _picker;
   final bool _isIOS;
+  DataView? _operationView;
 
   AvatarUploadNotifier(this._ref, {ImagePicker? picker, bool? isIOS})
     : _picker = picker ?? ImagePicker(),
@@ -150,12 +176,23 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
 
   bool _isActive(String userId) =>
       mounted &&
-      _ref.read(supabaseClientProvider).auth.currentUser?.id == userId;
+      _operationView != null &&
+      _ref
+          .read(refreshDataViewSamplerProvider)
+          .accepts(_operationView!, userId);
+
+  bool _sameSegment(String userId) {
+    if (!mounted || _operationView == null) return false;
+    final live = _ref.read(refreshDataViewSamplerProvider).sample(userId);
+    return live != null && live.ownerSegment == _operationView!.ownerSegment;
+  }
 
   Future<void> pickAndUpload(ImageSource source) async {
     if (!mounted || state.isUploading) return;
     final userId = _ref.read(supabaseClientProvider).auth.currentUser?.id;
     if (userId == null) return;
+    _operationView = _ref.read(refreshDataViewSamplerProvider).sample(userId);
+    if (_operationView == null) return;
     final profile = _ref.read(currentUserProfileProvider).valueOrNull;
     if (profile == null || profile.userId != userId) {
       final isVi = _ref.read(appLanguageProvider) == AppLanguage.vi;
@@ -169,7 +206,11 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
 
     final previousState = state;
     var profileUpdated = false;
-    state = state.copyWith(isUploading: true, errorMessage: null);
+    state = state.copyWith(
+      isUploading: true,
+      errorMessage: null,
+      ownerView: _operationView,
+    );
     try {
       final permissionError = await _requestImagePermission(source);
       if (!_isActive(userId)) return;
@@ -244,6 +285,8 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
           isUploading: false,
           errorMessage: state.errorMessage,
         );
+      } else if (_sameSegment(userId)) {
+        state = previousState;
       }
     }
   }
@@ -252,6 +295,8 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
     if (!mounted || state.isUploading) return;
     final userId = _ref.read(supabaseClientProvider).auth.currentUser?.id;
     if (userId == null) return;
+    _operationView = _ref.read(refreshDataViewSamplerProvider).sample(userId);
+    if (_operationView == null) return;
     final profile = _ref.read(currentUserProfileProvider).valueOrNull;
     if (profile == null || profile.userId != userId) {
       final isVi = _ref.read(appLanguageProvider) == AppLanguage.vi;
@@ -265,7 +310,11 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
     final avatarUrl = state.resolveAvatarUrl(profile.avatarUrl);
     if (avatarUrl == null || avatarUrl.isEmpty) return;
     final previousState = state;
-    state = state.copyWith(isUploading: true, errorMessage: null);
+    state = state.copyWith(
+      isUploading: true,
+      errorMessage: null,
+      ownerView: _operationView,
+    );
     try {
       final remote = _ref.read(userProfileRemoteDataSourceProvider);
       final repository = _ref.read(userProfileRepositoryProvider);
@@ -307,6 +356,8 @@ class AvatarUploadNotifier extends StateNotifier<AvatarState> {
           isUploading: false,
           errorMessage: state.errorMessage,
         );
+      } else if (_sameSegment(userId)) {
+        state = previousState;
       }
     }
   }

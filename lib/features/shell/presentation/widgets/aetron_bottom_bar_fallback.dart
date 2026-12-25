@@ -215,10 +215,10 @@ class AetronBottomBarFallback extends StatelessWidget {
               : innerSurface,
         );
         return Align(
-          alignment: AlignmentDirectional.bottomStart,
+          alignment: Alignment.bottomCenter,
           child: AnimatedContainer(
             duration: duration,
-            curve: Curves.easeOutCubic,
+            curve: reduceMotion ? Curves.linear : Curves.easeOutBack,
             width: targetWidth,
             height: targetHeight,
             decoration: BoxDecoration(

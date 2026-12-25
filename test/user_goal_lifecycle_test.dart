@@ -10,6 +10,21 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _Auth extends Fake implements GoTrueClient {
   String? userId;
+  Session? _session;
+  @override
+  Session? get currentSession {
+    final user = currentUser;
+    if (user == null) return _session = null;
+    if (_session?.user.id != user.id) {
+      _session = Session(
+        accessToken: 'synthetic',
+        tokenType: 'bearer',
+        user: user,
+      );
+    }
+    return _session;
+  }
+
   @override
   User? get currentUser => userId == null
       ? null

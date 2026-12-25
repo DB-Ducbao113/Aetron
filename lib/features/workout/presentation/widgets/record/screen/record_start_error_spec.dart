@@ -88,6 +88,7 @@ RecordStartErrorSpec _settingsOrRetrySpec({
   required Future<void> Function() onRetry,
   required Future<void> Function(Future<bool> Function()) onOpenSettings,
   required Future<bool> Function() launcher,
+  VoidCallback? onStartWithSteps,
 }) {
   final openLabel = isVi ? 'Mở cài đặt' : 'Open Settings';
   final retryLabel = isVi ? 'Thử lại' : 'Try Again';
@@ -98,6 +99,10 @@ RecordStartErrorSpec _settingsOrRetrySpec({
     onAction: kIsWeb
         ? onRetry
         : () => _safeOpenSettings(onOpenSettings, launcher),
+    secondaryLabel: onStartWithSteps == null
+        ? null
+        : (isVi ? 'Tập bằng bước chân' : 'Start with Steps'),
+    onSecondary: onStartWithSteps,
   );
 }
 
@@ -107,6 +112,7 @@ RecordStartErrorSpec _locationPermissionSpec({
   required bool isIOS,
   required Future<void> Function() onRetry,
   required Future<void> Function(Future<bool> Function()) onOpenSettings,
+  VoidCallback? onStartWithSteps,
 }) {
   final blockedTitle = isVi ? 'Quyền Vị Trí Bị Chặn' : 'Permission Blocked';
   final neededTitle = isVi ? 'Cần Quyền Vị Trí' : 'Location Permission Needed';
@@ -117,6 +123,7 @@ RecordStartErrorSpec _locationPermissionSpec({
     onRetry: onRetry,
     onOpenSettings: onOpenSettings,
     launcher: Geolocator.openAppSettings,
+    onStartWithSteps: onStartWithSteps,
   );
 }
 
@@ -164,12 +171,30 @@ RecordStartErrorSpec resolveRecordStartErrorSpec({
     onOpenSettings: onOpenSettings,
     launcher: Geolocator.openLocationSettings,
   ),
+  'location_disabled_with_steps' => _settingsOrRetrySpec(
+    title: isVi ? 'GPS Đang Tắt' : 'GPS is Off',
+    message: _locationDisabledMessage(isVi: isVi, isIOS: isIOS),
+    isVi: isVi,
+    onRetry: onRetry,
+    onOpenSettings: onOpenSettings,
+    launcher: Geolocator.openLocationSettings,
+    onStartWithSteps: onStartWithSteps,
+  ),
   'permission_denied' || 'permission_denied_forever' => _locationPermissionSpec(
     blocked: code == 'permission_denied_forever',
     isVi: isVi,
     isIOS: isIOS,
     onRetry: onRetry,
     onOpenSettings: onOpenSettings,
+  ),
+  'permission_denied_with_steps' ||
+  'permission_denied_forever_with_steps' => _locationPermissionSpec(
+    blocked: code == 'permission_denied_forever_with_steps',
+    isVi: isVi,
+    isIOS: isIOS,
+    onRetry: onRetry,
+    onOpenSettings: onOpenSettings,
+    onStartWithSteps: onStartWithSteps,
   ),
   'activity_permission_denied' => _motionDeniedSpec(
     isVi: isVi,

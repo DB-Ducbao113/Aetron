@@ -29,13 +29,6 @@ String resolveShortRecordSourceLabel({
   return 'GPS';
 }
 
-String _environmentPrefix(String hint, {required bool isVi}) =>
-    switch (hint.trim().toLowerCase()) {
-      'outdoor' => isVi ? 'Ngoài trời' : 'Outdoor',
-      'indoor' => isVi ? 'Trong nhà' : 'Indoor',
-      _ => isVi ? 'Chưa rõ' : 'Detecting',
-    };
-
 BladeIconName? resolveRecordEnvironmentIcon({
   required String? environmentHint,
   required bool isPaused,
@@ -75,15 +68,6 @@ String resolveRecordTopStatusText({
       isVi: isVi,
       pausedCountdownSeconds: pausedCountdownSeconds,
     );
-  }
-  if (environmentHint != null) {
-    final prefix = _environmentPrefix(environmentHint, isVi: isVi);
-    final shortSource = resolveShortRecordSourceLabel(
-      source: source,
-      isGpsWeak: isGpsWeak,
-      isVi: isVi,
-    );
-    return '$prefix · $shortSource';
   }
   return resolveRecordActivityLabel(activityType, isVi: isVi);
 }

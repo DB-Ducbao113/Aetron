@@ -145,6 +145,7 @@ class WorkoutSummaryBody extends StatelessWidget {
         activityType: activityType,
         useMetricUnits: useMetricUnits,
         validityFlag: validityFlag,
+        showValidity: false,
         currentLang: currentLang,
         distanceAvailability: measurement.coverage?.metricAvailability.distance,
         isCoverageMalformed: measurement.isMalformed,
@@ -201,6 +202,7 @@ class WorkoutSummaryBody extends StatelessWidget {
             children: [
               identity,
               WorkoutEligibilityNotice(
+                conciseSummary: true,
                 currentLang: currentLang,
                 metadata: routeMatchMetricsJson,
                 recordedDistanceKm: distanceKm,
@@ -255,6 +257,7 @@ class WorkoutSummaryBody extends StatelessWidget {
         children: [
           identity,
           WorkoutEligibilityNotice(
+            conciseSummary: true,
             currentLang: currentLang,
             metadata: routeMatchMetricsJson,
             recordedDistanceKm: distanceKm,

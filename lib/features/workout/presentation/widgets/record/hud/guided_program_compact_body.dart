@@ -1,3 +1,6 @@
+import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/programs/program_metrics_formatter.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/programs/program_phase_palette.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/guided_pace_feedback.dart';
@@ -6,6 +9,25 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
+
+Widget guidedPaceRange(
+  BuildContext context,
+  ProgramStep step,
+  Widget Function(String) builder,
+) {
+  try {
+    ProviderScope.containerOf(context, listen: false);
+  } catch (_) {
+    return builder(formatStepPaceRange(step, useMetric: true));
+  }
+  return Consumer(
+    builder: (context, ref, _) {
+      final metric =
+          ref.watch(metricUnitsPreferenceProvider).valueOrNull ?? true;
+      return builder(formatStepPaceRange(step, useMetric: metric));
+    },
+  );
+}
 
 class GuidedProgramStepData {
   const GuidedProgramStepData({
@@ -109,10 +131,14 @@ Future<void> showGuidedStepTipSheet(
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                '$targetLabel: ${data.step.targetPaceDisplay}',
-                style: KineticTypography.label.copyWith(
-                  color: colors.textSecondary,
+              guidedPaceRange(
+                sheetCtx,
+                data.step,
+                (pace) => Text(
+                  '$targetLabel: $pace',
+                  style: KineticTypography.label.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -176,7 +202,7 @@ class _GuidedProgramCompactBodyState extends State<GuidedProgramCompactBody> {
         Flexible(
           child: Text(
             '${data.stepTag} · ${data.stepTitle}',
-            maxLines: 1,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: KineticTypography.label.copyWith(
               fontSize: 12.5,
@@ -246,6 +272,20 @@ class _GuidedProgramCompactBodyState extends State<GuidedProgramCompactBody> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildHeader(colors, platform, reflow: reflow),
+              if (data.step.targetPaceMinSecKm != null ||
+                  data.step.targetPaceMaxSecKm != null) ...[
+                guidedPaceRange(
+                  context,
+                  data.step,
+                  (pace) => Text(
+                    '${data.isVi ? 'Mục tiêu' : 'Target'}: $pace',
+                    style: KineticTypography.caption.copyWith(
+                      fontSize: 11,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 4),
               Row(
                 children: [

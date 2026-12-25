@@ -267,6 +267,8 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           children: [
             KineticPullToRefresh(
               onRefresh: _handleRefresh,
+              refreshingOverlayBuilder: (_) =>
+                  KineticSkeleton.calendar(isVi: isVi),
               edgeOffset: headerHeight,
               semanticsLabel: isVi
                   ? 'Đang làm mới lịch sử'

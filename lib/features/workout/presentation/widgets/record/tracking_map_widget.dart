@@ -53,6 +53,7 @@ class TrackingMapWidget extends StatefulWidget {
     this.avatarImage,
     this.initials = 'A',
     this.currentLang = AppLanguage.vi,
+    this.overlayBuilder,
     this.topControlOffset = 72,
     this.bottomAttributionOffset = 0.0,
     this.showControls = true,
@@ -80,6 +81,7 @@ class TrackingMapWidget extends StatefulWidget {
   final ImageProvider? avatarImage;
   final String initials;
   final AppLanguage currentLang;
+  final TrackingMapOverlayBuilder? overlayBuilder;
   final double topControlOffset;
   final double bottomAttributionOffset;
   final bool showControls;
@@ -277,6 +279,7 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
       fallbackType: _fallbackMapType,
       builder: (context, activeMapType) {
         return TrackingMapCanvasView(
+          overlayBuilder: widget.overlayBuilder,
           mapController: _mapController,
           mapRotationDegrees: _mapRotationDegrees,
           onResetNorth: () => _mapController.rotate(0),

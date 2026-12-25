@@ -17,6 +17,8 @@ class KineticPullToRefresh extends StatefulWidget {
     this.triggerDistance = 68.0,
     this.edgeOffset = 0.0,
     this.semanticsLabel,
+    this.refreshingOverlayBuilder,
+    this.minimumRefreshDuration = const Duration(milliseconds: 450),
   }) : assert(triggerDistance > 0.0);
 
   final Widget child;
@@ -24,6 +26,8 @@ class KineticPullToRefresh extends StatefulWidget {
   final double triggerDistance;
   final double edgeOffset;
   final String? semanticsLabel;
+  final WidgetBuilder? refreshingOverlayBuilder;
+  final Duration minimumRefreshDuration;
 
   @override
   State<KineticPullToRefresh> createState() => _KineticPullToRefreshState();
@@ -79,9 +83,17 @@ class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
   }
 
   Future<void> _runRefresh() async {
+    final minimum = Future<void>.delayed(
+      widget.refreshingOverlayBuilder == null
+          ? Duration.zero
+          : widget.minimumRefreshDuration,
+    );
     try {
       await widget.onRefresh();
+    } catch (error) {
+      debugPrint('Pull-to-refresh failed: ${error.runtimeType}');
     } finally {
+      await minimum;
       if (mounted) {
         setState(() {
           _refreshing = false;
@@ -223,7 +235,26 @@ class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          widget.child,
+          ExcludeSemantics(excluding: _refreshing, child: widget.child),
+          if (widget.refreshingOverlayBuilder != null)
+            Positioned.fill(
+              top: widget.edgeOffset,
+              child: IgnorePointer(
+                ignoring: !_refreshing,
+                child: AnimatedSwitcher(
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : const Duration(milliseconds: 160),
+                  child: _refreshing
+                      ? ColoredBox(
+                          key: const ValueKey('refresh-skeleton'),
+                          color: colors.background,
+                          child: widget.refreshingOverlayBuilder!(context),
+                        )
+                      : const SizedBox.expand(key: ValueKey('refresh-content')),
+                ),
+              ),
+            ),
           if (visible) _buildDroplet(colors, progress, reduceMotion),
         ],
       ),

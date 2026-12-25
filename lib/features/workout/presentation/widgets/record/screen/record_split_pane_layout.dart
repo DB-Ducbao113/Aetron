@@ -87,6 +87,8 @@ class RecordSplitPaneLayout extends StatelessWidget {
               onSkipStep: config.onSkipStep,
               workoutTarget: config.workoutTarget,
             ),
+            if (kFieldBenchmarkMode && !config.isPreparing)
+              RecordFieldTrialLayer(isLocked: config.isLocked),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, viewport) {

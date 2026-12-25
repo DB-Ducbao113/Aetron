@@ -1,7 +1,9 @@
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_visual_spec.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_telemetry_helpers.dart';
@@ -96,7 +98,10 @@ abstract final class WorkoutTelemetryResolver {
     required AppLanguage currentLang,
   }) {
     final resolution = workout.measurementCoverage;
-    final projectedCalories = workout.savedCalorieProjection;
+    final projectedCalories = SavedCalorieProjection.resolve(
+      workout,
+      proof: LocalCalorieProofStore.resolveForWorkout(workout),
+    );
     return resolve(
       activityType: workout.activityType,
       durationSeconds: workout.durationSec,
@@ -110,8 +115,11 @@ abstract final class WorkoutTelemetryResolver {
         workout.routeMatchMetricsJson,
         'max_validated_speed_kmh',
       ),
-      caloriesKcal: projectedCalories.kcal ?? -1,
-      measuredLessThanOne: projectedCalories.lessThanOne,
+      caloriesKcal: projectedCalories.roundedKcal?.toDouble() ?? -1,
+      measuredLessThanOne: projectedCalories.available
+          ? projectedCalories.lessThanOne
+          : null,
+      isProofOverride: projectedCalories.available && projectedCalories.isPartial,
       steps: workout.steps,
       sensorObservedSteps: kFieldBenchmarkMode
           ? ScientificResultMetadata.observedSensorSteps(
@@ -135,6 +143,7 @@ abstract final class WorkoutTelemetryResolver {
     required double avgSpeedKmh,
     required double caloriesKcal,
     bool? measuredLessThanOne,
+    bool isProofOverride = false,
     required int steps,
     required bool useMetricUnits,
     required AppLanguage currentLang,
@@ -180,6 +189,7 @@ abstract final class WorkoutTelemetryResolver {
     final calories = resolveCaloriesMetric(
       caloriesKcal: caloriesKcal,
       measuredLessThanOne: measuredLessThanOne,
+      isProofOverride: isProofOverride,
       distanceKm: distanceKm,
       coverage: coverage,
       isMalformed: isCoverageMalformed,

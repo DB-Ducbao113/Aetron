@@ -129,7 +129,7 @@ class KineticSkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.kinetic;
-    final base = color ?? c.surface1;
+    final base = color ?? (child == null ? _baseTone(c, null) : c.surface1);
     final side = BorderSide(
       color: borderColor ?? c.borderSubtle,
       width: c.highContrast ? 1.5 : 1.0,
@@ -138,7 +138,7 @@ class KineticSkeletonCard extends StatelessWidget {
     final shadows = c.isDark
         ? KineticTokens.shadowCardDark()
         : KineticTokens.shadowCardLight();
-    final sweep = c.isDark ? c.surface2 : c.surface2.withValues(alpha: 0.72);
+    final sweep = _sweepTone(c);
     final inner = child != null
         ? ColoredBox(
             color: base,

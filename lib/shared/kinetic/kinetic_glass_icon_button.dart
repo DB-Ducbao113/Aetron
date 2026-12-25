@@ -176,10 +176,10 @@ class _KineticGlassIconButtonState extends State<KineticGlassIconButton> {
   }
 
   Duration _scaleDuration(bool isIOS, bool reduceMotion) {
-    if (!isIOS || reduceMotion) {
+    if (reduceMotion) {
       return Duration.zero;
     }
-    return Duration(milliseconds: _pressed ? 90 : 210);
+    return Duration(milliseconds: _pressed ? 90 : 260);
   }
 
   Widget _buildScaledOrb({
@@ -227,7 +227,7 @@ class _KineticGlassIconButtonState extends State<KineticGlassIconButton> {
             ),
             child: visual,
           );
-    final targetScale = isIOS && _pressed && !reduceMotion ? 1.06 : 1.0;
+    final targetScale = _pressed && !reduceMotion ? 0.95 : 1.0;
     return SizedBox.square(
       dimension: orbSize,
       child: AnimatedScale(
@@ -285,9 +285,8 @@ class _KineticGlassIconButtonState extends State<KineticGlassIconButton> {
         dimension: hitSize,
         child: KineticPressable(
           onTap: isEnabled ? _handleTap : null,
-          onHighlightChanged: isIOS
-              ? (value) => setState(() => _pressed = value)
-              : null,
+          onHighlightChanged: (value) => setState(() => _pressed = value),
+          pressedScale: 1.0,
           pressedOpacity: 0.88,
           borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
           child: Center(child: scaledOrb),

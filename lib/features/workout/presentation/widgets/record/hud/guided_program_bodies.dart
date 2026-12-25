@@ -110,7 +110,7 @@ class GuidedProgramStandardBody extends StatelessWidget {
     final tag = _buildTag(colors, platform);
     final title = Text(
       data.stepTitle,
-      maxLines: 1,
+      maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: KineticTypography.bodyMedium.copyWith(
         fontWeight: FontWeight.w700,
@@ -185,14 +185,18 @@ class GuidedProgramStandardBody extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        '$targetPrefix: ${data.step.targetPaceDisplay}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: KineticTypography.caption.copyWith(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: colors.textSecondary,
+                      guidedPaceRange(
+                        context,
+                        data.step,
+                        (pace) => Text(
+                          '$targetPrefix: $pace',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: KineticTypography.caption.copyWith(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: colors.textSecondary,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -207,28 +211,6 @@ class GuidedProgramStandardBody extends StatelessWidget {
               progress: data.progress,
               height: 4.5,
               fillColor: data.phaseStyle.fgInk,
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                BladeIcon(
-                  BladeIconName.info,
-                  size: 12,
-                  color: colors.textMutedOnGlass,
-                ),
-                const SizedBox(width: 5),
-                Expanded(
-                  child: Text(
-                    data.stepTip,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KineticTypography.caption.copyWith(
-                      fontSize: 11.5,
-                      color: colors.textMutedOnGlass,
-                    ),
-                  ),
-                ),
-              ],
             ),
           ],
         );

@@ -94,9 +94,9 @@ class RecordStartupPreflight {
     _isPreparing = false;
     _hasStarted = true;
     _emit();
-    ref
-        .read(workoutSessionProvider.notifier)
-        .startWorkout(activityType, guidedProgram: guidedProgram);
+    final notifier = ref.read(workoutSessionProvider.notifier);
+    _syncUserProfile(notifier, attempt: _attemptId);
+    notifier.startWorkout(activityType, guidedProgram: guidedProgram);
   }
 
   void _resetForAttempt() {
@@ -123,17 +123,17 @@ class RecordStartupPreflight {
         }
         _startupLocationService = locationService;
         unawaited(
-          locationService
-              .acquireStartupLock(
-                activityType: activityType,
-                maxWait: const Duration(seconds: 6),
-              )
-              .catchError((Object error) {
-                if (kDebugMode) {
-                  debugPrint('[RecordGpsLock] ${error.runtimeType}');
-                }
-                return null;
-              }),
+          withoutLocationPermissionPrompt(
+            () => locationService.acquireStartupLock(
+              activityType: activityType,
+              maxWait: const Duration(seconds: 6),
+            ),
+          ).catchError((Object error) {
+            if (kDebugMode) {
+              debugPrint('[RecordGpsLock] ${error.runtimeType}');
+            }
+            return null;
+          }),
         );
         attemptService = locationService;
         attemptToken = startupGpsToken(locationService);
@@ -148,8 +148,30 @@ class RecordStartupPreflight {
       if (attemptToken != null) {
         attemptService?.cancelStartupLock(acquisitionToken: attemptToken);
       }
-      if (!_isStale(attempt)) {
-        onError(error.toString().replaceAll('Exception: ', ''));
+      final code = error.toString().replaceAll('Exception: ', '');
+      final pedestrian = const {
+        'walking',
+        'running',
+      }.contains(activityType.toLowerCase());
+      if (pedestrian &&
+          const {
+            'location_disabled',
+            'permission_denied',
+            'permission_denied_forever',
+          }.contains(code)) {
+        try {
+          await _ensureMotionPermissionOrThrow(
+            attempt: attempt,
+            requireMotion: true,
+          );
+          if (!_isStale(attempt)) onError('${code}_with_steps');
+        } catch (motionError) {
+          if (!_isStale(attempt)) {
+            onError(motionError.toString().replaceAll('Exception: ', ''));
+          }
+        }
+      } else if (!_isStale(attempt)) {
+        onError(code);
       }
       return false;
     }
@@ -303,7 +325,13 @@ class RecordStartupPreflight {
     }
   }
 
-  Future<void> _ensureMotionPermissionOrThrow({required int attempt}) async {
+  Future<void> _ensureMotionPermissionOrThrow({
+    required int attempt,
+    bool requireMotion = false,
+  }) async {
+    if (kIsWeb && requireMotion) {
+      throw Exception('activity_permission_denied');
+    }
     if (kIsWeb || activityType.toLowerCase() == 'cycling') {
       return;
     }
@@ -315,7 +343,9 @@ class RecordStartupPreflight {
     if (_isStale(attempt) || status.isGranted || status.isLimited) {
       return;
     }
-    if (requireGps && (status.isPermanentlyDenied || status.isRestricted)) {
+    if (requireGps &&
+        !requireMotion &&
+        (status.isPermanentlyDenied || status.isRestricted)) {
       return;
     }
     _throwIfPermanentlyDenied(status);
@@ -330,14 +360,14 @@ class RecordStartupPreflight {
       return;
     }
     if (!accepted) {
-      if (requireGps) return;
+      if (requireGps && !requireMotion) return;
       throw Exception('activity_permission_denied');
     }
     final requested = await permission.request();
     if (_isStale(attempt) || requested.isGranted || requested.isLimited) {
       return;
     }
-    if (requireGps) return;
+    if (requireGps && !requireMotion) return;
     _throwIfPermanentlyDenied(requested);
     throw Exception('activity_permission_denied');
   }

@@ -24,6 +24,7 @@ class KineticSummaryHeroDistance extends StatefulWidget {
     this.headerLabel,
     this.animate = true,
     this.embedded = false,
+    this.showValidity = true,
   });
 
   final double distanceKm;
@@ -37,6 +38,7 @@ class KineticSummaryHeroDistance extends StatefulWidget {
   final String? headerLabel;
   final bool animate;
   final bool embedded;
+  final bool showValidity;
 
   @override
   State<KineticSummaryHeroDistance> createState() =>
@@ -232,14 +234,16 @@ class _KineticSummaryHeroDistanceState extends State<KineticSummaryHeroDistance>
                 fontWeight: FontWeight.w700,
               ),
             ),
-            KineticValidityBadge(
-              validityFlag: widget.validityFlag,
-              currentLang: widget.currentLang,
-              highContrast: highContrast,
-            ),
+            if (widget.showValidity)
+              KineticValidityBadge(
+                validityFlag: widget.validityFlag,
+                currentLang: widget.currentLang,
+                highContrast: highContrast,
+              ),
           ],
         ),
-        if (widget.validityFlag != WorkoutValidityFlag.verified) ...[
+        if (widget.showValidity &&
+            widget.validityFlag != WorkoutValidityFlag.verified) ...[
           const SizedBox(height: 6),
           Text(
             workoutRouteQualityExplanation(

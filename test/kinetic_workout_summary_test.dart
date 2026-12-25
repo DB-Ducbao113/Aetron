@@ -492,7 +492,7 @@ void main() {
               );
               expect(
                 find.byKey(const ValueKey('summary-hero-validity-badge')),
-                findsOneWidget,
+                findsNothing,
               );
               expect(find.text('10.50'), findsOneWidget);
               expect(
@@ -506,6 +506,122 @@ void main() {
       }
     },
   );
+
+  testWidgets('Summary hides hero quality for every validity and layout', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          workoutProvider('matrix').overrideWith((_) async => null),
+          currentUserIdProvider.overrideWithValue('owner'),
+          appConnectionProvider.overrideWith((_) => Stream.value(false)),
+          metricUnitsPreferenceProvider.overrideWith((_) async => true),
+        ],
+        child: MaterialApp(
+          theme: KineticTheme.darkTheme,
+          home: const WorkoutSummaryScreen(
+            expectedUserId: 'owner',
+            sessionId: 'matrix',
+            activityType: 'walking',
+            trackingMode: 'indoor',
+            durationSeconds: 60,
+            movingTimeSeconds: 60,
+            distanceMeters: 100,
+            avgSpeedKmh: 6,
+            calories: 4,
+            steps: 100,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final base = tester.widget<WorkoutSummaryBody>(
+      find.byType(WorkoutSummaryBody),
+    );
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    for (final split in [false, true]) {
+      tester.view.physicalSize = split
+          ? const Size(1024, 768)
+          : const Size(390, 844);
+      for (final lang in [AppLanguage.en, AppLanguage.vi]) {
+        for (final validity in WorkoutValidityFlag.values) {
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: KineticTheme.darkTheme,
+              home: Scaffold(
+                body: WorkoutSummaryBody(
+                  scrollController: controller,
+                  onSecondaryScroll: (_) => false,
+                  sessionId: base.sessionId,
+                  activityType: base.activityType,
+                  trackingMode: base.trackingMode,
+                  durationSeconds: base.durationSeconds,
+                  movingTimeSeconds: base.movingTimeSeconds,
+                  distanceKm: base.distanceKm,
+                  avgSpeedKmh: base.avgSpeedKmh,
+                  calories: base.calories,
+                  steps: base.steps,
+                  validityFlag: validity,
+                  routePoints: base.routePoints,
+                  routeSegments: base.routeSegments,
+                  lapSplits: base.lapSplits,
+                  isSynced: base.isSynced,
+                  measurement: base.measurement,
+                  usesRecordedGps: base.usesRecordedGps,
+                  telemetry: base.telemetry,
+                  currentLang: lang,
+                  useMetricUnits: true,
+                  isSplit: split,
+                  horizontalPadding: 16,
+                  topInset: 0,
+                  onBackToHome: () {},
+                  onShare: () {},
+                  onViewDetails: () {},
+                  onOpenFullMap: () {},
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final hero = find.byType(KineticSummaryHeroDistance);
+          expect(hero, findsOneWidget);
+          expect(
+            find.descendant(
+              of: hero,
+              matching: find.byKey(
+                const ValueKey('summary-hero-validity-badge'),
+              ),
+            ),
+            findsNothing,
+          );
+          expect(
+            find.descendant(
+              of: hero,
+              matching: find.text(workoutValidityLabel(validity, lang)),
+            ),
+            findsNothing,
+          );
+          final explanation = workoutRouteQualityExplanation(validity, lang);
+          if (explanation.isNotEmpty) {
+            expect(
+              find.descendant(of: hero, matching: find.text(explanation)),
+              findsNothing,
+            );
+          }
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '$split $lang $validity',
+          );
+        }
+      }
+    }
+  });
 
   group('KineticSummaryHeader Widget Tests', () {
     testWidgets(
@@ -1204,10 +1320,10 @@ void main() {
       expect(find.text('AETRON TELEMETRY'), findsNothing);
       expect(find.text('Tóm tắt buổi tập'), findsOneWidget);
       expect(
-        find.text('Đã lưu buổi tập. Đang kiểm tra để tính thành tích.'),
+        find.text('Đang kiểm tra điều kiện tính mục tiêu.'),
         findsOneWidget,
       );
-      expect(find.text('Đã ghi: 5,20 km · Được tính: 0,00 km'), findsOneWidget);
+      expect(find.text('Đã ghi: 5,20 km · Được tính: 0,00 km'), findsNothing);
       expect(find.text('Chạy bộ'), findsOneWidget);
       // GPS Ngoài trời is removed
       expect(find.text('GPS Ngoài trời'), findsNothing);

@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/guided_program_compact_body.dart'
+    show guidedPaceRange;
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_target.dart';
@@ -113,25 +115,54 @@ class RecordIntegratedProgramPill extends StatelessWidget {
       ),
       child: Padding(
         padding: EdgeInsets.fromLTRB(12, verticalPad, endPad, verticalPad),
-        child: Row(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            BladeIcon(phaseStyle.icon, size: 16, color: phaseStyle.fgInk),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                '$stepPrefix ${stepIndex + 1}/$totalSteps · $stepTitle',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: KineticTypography.label.copyWith(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: colors.textPrimary,
+            Row(
+              children: [
+                BladeIcon(phaseStyle.icon, size: 16, color: phaseStyle.fgInk),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '$stepPrefix ${stepIndex + 1}/$totalSteps · $stepTitle',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: KineticTypography.label.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _buildClockChip(colors, platform, highContrast),
+                if (hasNext) _buildSkipChip(colors),
+              ],
+            ),
+            if (step.targetPaceMinSecKm != null ||
+                step.targetPaceMaxSecKm != null)
+              guidedPaceRange(
+                context,
+                step,
+                (pace) => Text(
+                  '${isVi ? 'Mục tiêu' : 'Target'}: $pace',
+                  style: KineticTypography.caption.copyWith(
+                    color: colors.textSecondary,
+                  ),
                 ),
               ),
+            const SizedBox(height: 6),
+            KineticProgressTrack(
+              progress: step.durationSeconds > 0
+                  ? (1 - stepRemainingSeconds / step.durationSeconds).clamp(
+                      0.0,
+                      1.0,
+                    )
+                  : 0,
+              height: 4,
+              fillColor: phaseStyle.fgInk,
             ),
-            const SizedBox(width: 8),
-            _buildClockChip(colors, platform, highContrast),
-            if (hasNext) _buildSkipChip(colors),
           ],
         ),
       ),

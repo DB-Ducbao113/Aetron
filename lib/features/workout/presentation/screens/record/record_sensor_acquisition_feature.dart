@@ -16,11 +16,12 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// One recording's GPS/step sensor startup and watchdog. Source-specific
 /// adapters are injected; this coordinator never persists or credits metres.
-final class RecordSensorAcquisitionFeature {
+final class RecordSensorAcquisitionFeature with WidgetsBindingObserver {
   RecordSensorAcquisitionFeature({
     required WorkoutSessionState Function() readState,
     required void Function(WorkoutSessionState) publish,
@@ -93,6 +94,92 @@ final class RecordSensorAcquisitionFeature {
   final void Function() _reconcileDistanceSource;
   final void Function() _refreshIndoorWatchdog;
   final void Function() _startCalorieTimer;
+  StreamSubscription<ServiceStatus>? _serviceStatus;
+  bool _observingAvailability = false;
+  bool _checkingAvailability = false;
+  bool _availabilityCheckPending = false;
+  bool _waitingForAccess = false;
+  Timer? _accessRetry;
+
+  void waitForGpsAccess() {
+    _waitingForAccess = true;
+    if (_observingAvailability) return;
+    _observingAvailability = true;
+    WidgetsBinding.instance.addObserver(this);
+    try {
+      _serviceStatus = Geolocator.getServiceStatusStream().listen((status) {
+        if (status == ServiceStatus.enabled) unawaited(_checkGpsAccess());
+      }, onError: (Object _) {});
+    } catch (_) {
+      // Foreground lifecycle remains available on platforms without a stream.
+    }
+    unawaited(_checkGpsAccess());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_checkGpsAccess());
+  }
+
+  Future<void> _checkGpsAccess() async {
+    if (!_waitingForAccess) return;
+    if (_checkingAvailability) {
+      _availabilityCheckPending = true;
+      return;
+    }
+    final owns = _captureOwnership();
+    if (!owns()) return;
+    _checkingAvailability = true;
+    try {
+      final enabled = kIsWeb || await Geolocator.isLocationServiceEnabled();
+      if (!enabled || !owns()) return;
+      final permission = await Geolocator.checkPermission();
+      if (!owns() ||
+          (permission != LocationPermission.always &&
+              permission != LocationPermission.whileInUse)) {
+        return;
+      }
+      final lastAttempt = _gpsTimeline.lastRecoveryAttempt;
+      if (lastAttempt != null) {
+        final remaining = recoveryCooldown - _now().difference(lastAttempt);
+        if (remaining > Duration.zero) {
+          _accessRetry?.cancel();
+          _accessRetry = Timer(remaining, () {
+            _accessRetry = null;
+            if (owns()) unawaited(_checkGpsAccess());
+          });
+          return;
+        }
+      }
+      await _recoverGps(_processingState.activityType, 'access_restored');
+      if (owns() && _subscriptions.hasGps) {
+        _waitingForAccess = false;
+        _accessRetry?.cancel();
+        _accessRetry = null;
+        _gpsTimeline.receivedAt(_now());
+        startGpsHealthWatchdog(_processingState.activityType);
+      }
+    } catch (_) {
+      // Access checks never prompt; another platform event may retry.
+    } finally {
+      _checkingAvailability = false;
+      if (_availabilityCheckPending) {
+        _availabilityCheckPending = false;
+        unawaited(_checkGpsAccess());
+      }
+    }
+  }
+
+  void disposeAvailabilityObserver() {
+    if (_observingAvailability) WidgetsBinding.instance.removeObserver(this);
+    _observingAvailability = false;
+    _waitingForAccess = false;
+    _availabilityCheckPending = false;
+    _accessRetry?.cancel();
+    _accessRetry = null;
+    unawaited(_serviceStatus?.cancel());
+    _serviceStatus = null;
+  }
 
   WorkoutSessionState get _processingState => _readState();
   set _processingState(WorkoutSessionState next) => _publish(next);
@@ -211,33 +298,36 @@ final class RecordSensorAcquisitionFeature {
         );
       }
 
-      await _subscriptions.replaceGps(
-        locationService: locationService,
-        activityType: activityType,
-        onPosition: _onPosition,
-        onError: (error, stackTrace) {
-          debugPrint('[Workout] GPS stream error: $error');
-          _gpsDiagnostics.logHealthEvent(
-            eventType: kGpsStreamErrorEvent,
-            message: kGpsStreamErrorMessage,
-            reason: 'stream_error',
-            logLevel: 'error',
-            error: error,
-          );
-          unawaited(recoverGpsStream(activityType, reason: 'stream_error'));
-        },
-        onDone: () {
-          debugPrint('[Workout] GPS stream done unexpectedly');
-          _gpsDiagnostics.logHealthEvent(
-            eventType: kGpsStreamDoneEvent,
-            message: kGpsStreamDoneMessage,
-            reason: 'stream_done',
-            logLevel: 'warning',
-          );
-          unawaited(recoverGpsStream(activityType, reason: 'stream_done'));
-        },
+      await withoutLocationPermissionPrompt(
+        () => _subscriptions.replaceGps(
+          locationService: locationService,
+          activityType: activityType,
+          onPosition: _onPosition,
+          onError: (error, stackTrace) {
+            debugPrint('[Workout] GPS stream error: $error');
+            _gpsDiagnostics.logHealthEvent(
+              eventType: kGpsStreamErrorEvent,
+              message: kGpsStreamErrorMessage,
+              reason: 'stream_error',
+              logLevel: 'error',
+              error: error,
+            );
+            unawaited(recoverGpsStream(activityType, reason: 'stream_error'));
+          },
+          onDone: () {
+            debugPrint('[Workout] GPS stream done unexpectedly');
+            _gpsDiagnostics.logHealthEvent(
+              eventType: kGpsStreamDoneEvent,
+              message: kGpsStreamDoneMessage,
+              reason: 'stream_done',
+              logLevel: 'warning',
+            );
+            unawaited(recoverGpsStream(activityType, reason: 'stream_done'));
+          },
+        ),
       );
       if (!owns()) return;
+      _waitingForAccess = false;
       _gpsTimeline.startStream(_now());
       startGpsHealthWatchdog(activityType);
       debugPrint(
@@ -250,7 +340,9 @@ final class RecordSensorAcquisitionFeature {
           _processingState,
           e.toString().replaceAll('Exception: ', ''),
         );
-        if (!LocationTrackingService.isAccessFailure(e)) {
+        if (LocationTrackingService.isAccessFailure(e)) {
+          waitForGpsAccess();
+        } else {
           _gpsTimeline.startStream(_now());
           startGpsHealthWatchdog(activityType);
         }
@@ -320,31 +412,33 @@ final class RecordSensorAcquisitionFeature {
     final owns = _captureOwnership();
     if (!owns()) return;
     final locationService = _locationService();
-    await _subscriptions.startGps(
-      locationService: locationService,
-      activityType: activityType,
-      onPosition: _onPosition,
-      onError: (error, stackTrace) {
-        debugPrint('[Workout] GPS stream error during recovery: $error');
-        _gpsDiagnostics.logHealthEvent(
-          eventType: kGpsStreamErrorEvent,
-          message: kGpsStreamErrorMessage,
-          reason: 'stream_error_during_recovery',
-          logLevel: 'error',
-          error: error,
-        );
-        unawaited(recoverGpsStream(activityType, reason: 'stream_error'));
-      },
-      onDone: () {
-        debugPrint('[Workout] GPS stream done during recovery');
-        _gpsDiagnostics.logHealthEvent(
-          eventType: kGpsStreamDoneEvent,
-          message: kGpsStreamDoneMessage,
-          reason: 'stream_done_during_recovery',
-          logLevel: 'warning',
-        );
-        unawaited(recoverGpsStream(activityType, reason: 'stream_done'));
-      },
+    await withoutLocationPermissionPrompt(
+      () => _subscriptions.startGps(
+        locationService: locationService,
+        activityType: activityType,
+        onPosition: _onPosition,
+        onError: (error, stackTrace) {
+          debugPrint('[Workout] GPS stream error during recovery: $error');
+          _gpsDiagnostics.logHealthEvent(
+            eventType: kGpsStreamErrorEvent,
+            message: kGpsStreamErrorMessage,
+            reason: 'stream_error_during_recovery',
+            logLevel: 'error',
+            error: error,
+          );
+          unawaited(recoverGpsStream(activityType, reason: 'stream_error'));
+        },
+        onDone: () {
+          debugPrint('[Workout] GPS stream done during recovery');
+          _gpsDiagnostics.logHealthEvent(
+            eventType: kGpsStreamDoneEvent,
+            message: kGpsStreamDoneMessage,
+            reason: 'stream_done_during_recovery',
+            logLevel: 'warning',
+          );
+          unawaited(recoverGpsStream(activityType, reason: 'stream_done'));
+        },
+      ),
     );
   }
 

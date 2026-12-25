@@ -26,9 +26,7 @@ void main() {
           receivedAt: end,
           stationaryGps: true,
         );
-        final expected = mode == 'non-gait'
-            ? 'non_gait_acceleration_and_rotation'
-            : 'stationary_without_aligned_motion';
+        const expected = 'stationary_gps_conflict';
         expect(result.decision, MotionDecision.rejected);
         expect(result.reason, expected);
         final totals = gate.validationSnapshot['step_reason_totals'] as Map;

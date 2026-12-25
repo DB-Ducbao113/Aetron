@@ -22,35 +22,40 @@ class KineticActivitySpinner extends StatefulWidget {
 
 class _KineticActivitySpinnerState extends State<KineticActivitySpinner>
     with SingleTickerProviderStateMixin {
-  AnimationController? _controller;
+  late final AnimationController _controller;
+  bool _isStatic = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 850),
+    );
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final isStatic = isFlutterTest || NativeLiquidGlass.reduceMotionOf(context);
-    if (isStatic) {
-      _controller?.dispose();
-      _controller = null;
-      return;
+    _isStatic = isFlutterTest || NativeLiquidGlass.reduceMotionOf(context);
+    if (_isStatic) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
     }
-    _controller ??= AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 850),
-    )..repeat();
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final controller = _controller;
     return SizedBox.square(
       dimension: widget.size,
-      child: controller == null
+      child: _isStatic
           ? CustomPaint(
               painter: _ActivitySpinnerPainter(
                 color: widget.color,
@@ -59,12 +64,12 @@ class _KineticActivitySpinnerState extends State<KineticActivitySpinner>
               ),
             )
           : AnimatedBuilder(
-              animation: controller,
+              animation: _controller,
               builder: (_, _) => CustomPaint(
                 painter: _ActivitySpinnerPainter(
                   color: widget.color,
                   spokeCount: widget.spokeCount,
-                  progress: controller.value,
+                  progress: _controller.value,
                 ),
               ),
             ),

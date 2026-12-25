@@ -71,13 +71,7 @@ extension GlassControlView {
         let barHeight: CGFloat = minimized ? min(50, fullHeight) : fullHeight
         let yOffset = fullHeight - barHeight
         let mainWidth: CGFloat = minimized ? min(132, bounds.width) : bounds.width
-        let isRtl = effectiveUserInterfaceLayoutDirection == .rightToLeft
-        let xOffset: CGFloat
-        if minimized {
-            xOffset = isRtl ? (bounds.width - mainWidth) : 0
-        } else {
-            xOffset = 0
-        }
+        let xOffset: CGFloat = minimized ? (bounds.width - mainWidth) / 2.0 : 0
 
         glass.frame = CGRect(x: xOffset, y: yOffset, width: mainWidth, height: barHeight)
         opticalRim.frame = glass.bounds

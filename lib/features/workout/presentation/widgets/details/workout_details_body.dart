@@ -81,6 +81,7 @@ class WorkoutDetailsBody extends StatelessWidget {
       headerLabel: isVi ? 'Tổng quãng đường' : 'Total distance',
       animate: false,
       embedded: true,
+      showValidity: false,
     );
     final VoidCallback? openMap =
         hasDisplayableRoute(routePoints, routeSegments)

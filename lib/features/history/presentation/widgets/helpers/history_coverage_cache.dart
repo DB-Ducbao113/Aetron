@@ -1,7 +1,9 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/history/presentation/widgets/kinetic_history_telemetry_bento.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/workout_telemetry_helpers.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
@@ -183,10 +185,14 @@ class HistoryCoverageCache {
 
   CaloriesMetricResult calorieMetric(WorkoutSession workout, AppLanguage lang) {
     final resolved = resolve(workout);
-    final projected = workout.savedCalorieProjection;
+    final projected = SavedCalorieProjection.resolve(
+      workout,
+      proof: LocalCalorieProofStore.resolveForWorkout(workout),
+    );
     return resolveCaloriesMetric(
-      caloriesKcal: projected.kcal ?? -1,
-      measuredLessThanOne: projected.lessThanOne,
+      caloriesKcal: projected.roundedKcal?.toDouble() ?? -1,
+      measuredLessThanOne: projected.available ? projected.lessThanOne : null,
+      isProofOverride: projected.available && projected.isPartial,
       distanceKm: workout.distanceKm,
       coverage: resolved.coverage,
       isMalformed: resolved.isMalformed,
@@ -204,12 +210,15 @@ class HistoryCoverageCache {
     final accumulator = _SummaryAccumulator();
     for (final workout in workouts) {
       final measurement = resolve(workout);
-      final projected = workout.savedCalorieProjection;
+      final projected = SavedCalorieProjection.resolve(
+        workout,
+        proof: LocalCalorieProofStore.resolveForWorkout(workout),
+      );
       accumulator.add(
         workout,
         measurement,
-        projected.kcal,
-        projected.lessThanOne,
+        projected.roundedKcal?.toDouble(),
+        projected.available ? projected.lessThanOne : null,
       );
     }
     return accumulator.build();

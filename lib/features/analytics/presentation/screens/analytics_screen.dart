@@ -137,6 +137,8 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
               onNotification: _handleScrollNotification,
               child: KineticPullToRefresh(
                 onRefresh: _handleRefresh,
+                refreshingOverlayBuilder: (_) =>
+                    KineticSkeleton.analytics(isVi: isVi),
                 edgeOffset: headerHeight,
                 semanticsLabel: refreshLabel,
                 child: workoutsAsync.when(

@@ -175,7 +175,7 @@ extension GlassControlView {
         }
         if pressed {
             UIView.animate(
-                withDuration: 0.14,
+                withDuration: 0.09,
                 delay: 0,
                 options: [.curveEaseOut, .beginFromCurrentState, .allowUserInteraction]
             ) {
@@ -183,9 +183,9 @@ extension GlassControlView {
             }
         } else {
             UIView.animate(
-                withDuration: 0.36,
+                withDuration: 0.27,
                 delay: 0,
-                usingSpringWithDamping: 0.58,
+                usingSpringWithDamping: 0.72,
                 initialSpringVelocity: 0.4,
                 options: [.beginFromCurrentState, .allowUserInteraction]
             ) {
@@ -205,7 +205,7 @@ extension GlassControlView {
         }
         let scale: CGFloat
         if kind == "action" {
-            scale = 0.97
+            scale = 0.95
         } else if sender === recordButton {
             scale = 1.08
         } else {

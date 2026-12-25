@@ -1,4 +1,9 @@
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart'
+    hide AsyncSerialQueue;
 import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/workout_evidence_window.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -33,6 +38,26 @@ class WorkoutMutationCancelled extends StateError {
 /// Workout List Provider
 @riverpod
 class WorkoutList extends _$WorkoutList {
+  OperationStamp? _beginWorkoutMutation(String? owner) {
+    if (owner == null) return null;
+    try {
+      final sampler = ref.read(refreshDataViewSamplerProvider);
+      final view = sampler.sample(owner);
+      if (view == null) return null;
+      return ref
+          .read(refreshOwnerDomainLaneProvider)
+          .beginMutation(view, RefreshDomain.workouts);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _notifyWorkoutMutation(OperationStamp? stamp) {
+    if (stamp != null) {
+      ref.read(appRefreshCoordinatorProvider).afterMutation(stamp);
+    }
+  }
+
   /// Sessions finished on this device whose background remote save is still
   /// in flight, partitioned by owner so an account switch can never expose a
   /// previous user's optimistic data.
@@ -221,6 +246,9 @@ class WorkoutList extends _$WorkoutList {
       if (!_isLatestRemoteRequest(user, generation)) return;
       final remoteSessions = await repository.fetchSessionsRemote(user);
       if (!_isLatestRemoteRequest(user, generation)) return;
+      if (remoteSessions.any((session) => session.userId != user)) {
+        throw StateError('Remote workout owner mismatch');
+      }
       if (!kIsWeb) {
         await _replaceCacheIfCurrent(
           repository,
@@ -526,6 +554,9 @@ class WorkoutList extends _$WorkoutList {
       if (!_isLatestRemoteRequest(user, generation)) return;
       final remoteSessions = await repository.fetchSessionsRemote(user);
       if (!_isLatestRemoteRequest(user, generation)) return;
+      if (remoteSessions.any((session) => session.userId != user)) {
+        throw StateError('Remote workout owner mismatch');
+      }
       if (!kIsWeb) {
         await _replaceCacheIfCurrent(
           repository,
@@ -564,6 +595,7 @@ class WorkoutList extends _$WorkoutList {
     final ownerAtStart = ref.read(currentUserIdProvider);
     if (ownerAtStart == null) throw WorkoutMutationCancelled();
     final ownerEpoch = _ownerEpoch;
+    final mutationStamp = _beginWorkoutMutation(ownerAtStart);
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
     var deletionCommitted = false;
@@ -580,6 +612,7 @@ class WorkoutList extends _$WorkoutList {
       }
     });
     if (!deletionCommitted) throw WorkoutMutationCancelled();
+    _notifyWorkoutMutation(mutationStamp);
     _pendingLocalSessionsByUser[ownerAtStart]?.removeWhere(
       (session) => session.id == workoutId,
     );
@@ -595,6 +628,7 @@ class WorkoutList extends _$WorkoutList {
     if (user == null) throw WorkoutMutationCancelled();
 
     final ownerEpoch = _ownerEpoch;
+    final mutationStamp = _beginWorkoutMutation(user);
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
     var deletionCommitted = false;
@@ -607,6 +641,7 @@ class WorkoutList extends _$WorkoutList {
       }
     });
     if (!deletionCommitted) throw WorkoutMutationCancelled();
+    _notifyWorkoutMutation(mutationStamp);
     _pendingLocalSessionsByUser.remove(user);
     if (_isOriginalOwnerSession(user, ownerEpoch)) {
       ref.invalidateSelf();
@@ -622,6 +657,7 @@ class WorkoutList extends _$WorkoutList {
     if (ownerAtStart != null && session.userId != ownerAtStart) {
       throw StateError('Workout save requires the active account');
     }
+    final mutationStamp = _beginWorkoutMutation(ownerAtStart);
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
     await _serializeCacheOperation(() async {
@@ -633,6 +669,7 @@ class WorkoutList extends _$WorkoutList {
         ++_remoteRequestGeneration;
       }
     });
+    _notifyWorkoutMutation(mutationStamp);
     try {
       await repository.saveSessionRemote(session);
       await _serializeCacheOperation(() async {
@@ -972,15 +1009,24 @@ class TodayStats {
   final bool caloriesEstimated;
   final int steps;
   final int workoutCount;
+  final bool available;
+  final bool includesPartialEstimates;
+  final int subOneCalorieWorkouts;
+  final bool singleWorkoutLessThanOne;
 
   const TodayStats({
     required this.distanceKm,
     required this.durationSec,
     required this.caloriesKcal,
-    this.caloriesEstimated = false,
+    bool caloriesEstimated = false,
+    bool? includesPartialEstimates,
     required this.steps,
     required this.workoutCount,
-  });
+    this.available = true,
+    this.subOneCalorieWorkouts = 0,
+    this.singleWorkoutLessThanOne = false,
+  }) : includesPartialEstimates = includesPartialEstimates ?? caloriesEstimated,
+       caloriesEstimated = includesPartialEstimates ?? caloriesEstimated;
 
   static const empty = TodayStats(
     distanceKm: 0,
@@ -1002,7 +1048,16 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
 
   final creditedWorkouts = todayCredited(FitnessCreditMetric.workout);
 
-  final energy = PersonalCalories.summarize(workouts, start: today, end: today);
+  final calories = PersonalCalories.summarize(
+    workouts,
+    ownerId: _calorieOwner(ref),
+    startLocalDate: today,
+    endLocalDate: today,
+    resolveDisplay: (w) => SavedCalorieProjection.resolve(
+      w,
+      proof: LocalCalorieProofStore.resolveForWorkout(w),
+    ),
+  );
   return TodayStats(
     distanceKm: todayCredited(
       FitnessCreditMetric.distance,
@@ -1010,14 +1065,26 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
     durationSec: todayCredited(
       FitnessCreditMetric.duration,
     ).fold(0, (sum, workout) => sum + workout.durationSec),
-    caloriesKcal: energy.roundedKcal,
-    caloriesEstimated: energy.includesPartialEstimates,
+    caloriesKcal: calories.totalKcal,
+    caloriesEstimated: calories.includesPartialEstimates,
+    available: calories.available,
+    includesPartialEstimates: calories.includesPartialEstimates,
+    subOneCalorieWorkouts: calories.subOneCalorieWorkouts,
+    singleWorkoutLessThanOne: calories.singleWorkoutLessThanOne,
     steps: todayCredited(
       FitnessCreditMetric.steps,
     ).fold(0, (sum, workout) => sum + workout.steps),
     workoutCount: creditedWorkouts.length,
   );
 });
+
+String _calorieOwner(Ref ref) {
+  try {
+    return ref.watch(currentUserIdProvider) ?? '';
+  } catch (_) {
+    return '';
+  }
+}
 
 /// Interrupted checkpoint recovery is explicit, not an automatic final upload.
 /// Keep recoverable progress regardless of age; never offer an active recording.

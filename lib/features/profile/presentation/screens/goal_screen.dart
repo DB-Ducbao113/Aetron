@@ -296,6 +296,16 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
                       unawaited(ref.read(userGoalProvider.notifier).refresh()),
                 ),
               )
+            else if (goalState.isLoading && !goalState.hasValue)
+              Center(
+                child: Semantics(
+                  label: isVi ? 'Đang tải mục tiêu' : 'Loading goal',
+                  child: KineticActivitySpinner(
+                    color: colors.primary,
+                    size: 28,
+                  ),
+                ),
+              )
             else
               GoalScreenBody(
                 primaryScrollController: _primaryScrollController,
