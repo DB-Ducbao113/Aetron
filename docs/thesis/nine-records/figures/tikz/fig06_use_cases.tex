@@ -1,0 +1,19 @@
+
+\begin{tikzpicture}[font=\small,use/.style={draw=aetronblue,ellipse,align=center,minimum width=4.9cm,minimum height=1.15cm,fill=aetronblue!5},link/.style={draw=gray,thin}]
+\draw[rounded corners=2pt,draw=aetronblue] (1.1,-5.35) rectangle (13.3,1.05);
+\node[anchor=west,font=\bfseries\small] at (1.3,.7) {Aetron};
+\draw (0,-.2) circle (.18);
+\draw (0,-.38)--(0,-1.02) (-.4,-.65)--(.4,-.65) (0,-1.02)--(-.32,-1.42) (0,-1.02)--(.32,-1.42);
+\node[align=center] at (0,-1.8){User};
+\node[use] (a) at (3.9,-.2){Authentication\\and profile};
+\node[use] (b) at (3.9,-1.95){Select activity and\\record workout};
+\node[use] (c) at (3.9,-3.7){Pause, resume\\and finish};
+\node[use] (d) at (10.0,-.2){View summary\\and history};
+\node[use] (e) at (10.0,-1.95){Review analytics\\and goals};
+\node[use] (f) at (10.0,-3.7){Manage Running\\programs and settings};
+\foreach \n in {a,b,c}{\draw[link] (.4,-.65)--(\n.west);}
+% Route right-column associations around left use cases.
+\draw[link] (.4,-.65)--(.8,-5.0)--(6.8,-5.0)--(6.8,-.2)--(d.west);
+\draw[link] (6.8,-1.95)--(e.west);
+\draw[link] (6.8,-3.7)--(f.west);
+\end{tikzpicture}

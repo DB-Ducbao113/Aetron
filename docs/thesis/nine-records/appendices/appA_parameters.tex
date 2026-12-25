@@ -1,0 +1,35 @@
+\chapter{Measurement Configurations and Parameter Provenance}
+\label{app:A-parameters}
+Table~\ref{tab:app-parameters} summarises the measurement parameters and engineering policies implemented in Chapter~\ref{ch3:design}.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.24\textwidth}L{.34\textwidth}L{.35\textwidth}@{}}
+\caption{System measurement parameters and provenance.}\label{tab:app-parameters}\\
+\toprule Parameter & Value / rule & Attribution \\
+\midrule\endfirsthead
+\multicolumn{3}{@{}l}{\tablename~\thetable\ (continued)}\\[2pt]
+\toprule Parameter & Value / rule & Attribution \\
+\midrule\endhead\bottomrule\endfoot
+EKF state vector & $[p_E,p_N,v,\theta]^T$ & Local east/north coordinates, speed and heading clockwise from north. \\
+Observation dimension & 2 (position), 3 (position + speed or heading), or 4 & State remains 4D; fallback to regularised or 2D update on singular inversion. \\
+Update interval $\Delta t$ & Clamped to $0.05$--$5$ s; invalid interval: 1 s & Numerical stability guard. \\
+Process covariance $\mathbf{Q}_k$ & $\Delta t\,\operatorname{diag}(0.6^2,0.6^2,1.2^2,0.5^2)$ & Implementation noise scales (m/$\sqrt{\mathrm{s}}$, m/s/$\sqrt{\mathrm{s}}$, rad/$\sqrt{\mathrm{s}}$). \\
+Initial position variance & Floored at $2.25\,\mathrm{m}^2$ & Numerical lower bound. \\
+Position measurement variance & $r=\max(2.25,a^2)$, $a\in[1,500]$ m (10 m fallback) & Isotropic approximation from sanitised horizontal accuracy. \\
+Cross-covariance bound & $|P_{EN}|\le0.99\sqrt{P_{EE}P_{NN}}$ & Positive-definiteness guard in spatial innovation covariance $\mathbf{S}$. \\
+Spatial NIS thresholds & Nominal $q\le5.991$; inflated $5.991<q\le13.816$; critical $q>13.816$ & Two-dimensional chi-square gating thresholds~\cite{barshalom2001estimation,piche2016online}. \\
+Adaptive accuracy inflation & $a_{\mathrm{eff}}=\max(1.5,a)\sqrt{q/5.991}$ & Intermediate uncertainty inflation (Eq.~\eqref{eq:ch3-accuracy-inflation}). \\
+Heading variance $R_\theta$ & $\max(0.04,\operatorname{clamp}(\eta,0.1,1.25)^2)$ & Squared bounded accuracy-to-displacement ratio (Eq.~\eqref{eq:ch3-heading-noise}). \\
+Heading input & Coordinate bearing after $\ge2$ m displacement; deadbands 0.8 / 1.2 / 1.8 m/s & Native course archived; low-speed bearing suppressed per activity. \\
+Critical-outlier recovery & 4 consecutive critical calls re-anchor filter & Clears counter on nominal/inflated fix; zero connecting distance. \\
+Walking stride model & $\ell=0.415H$ (male) or $0.413H$ (female) & Eq.~(3) in~\cite{pratama2012pdr}. \\
+Running stride model & $\ell=H(a_rf_c+b_r)+c_r$; $a_r=0.321056$, $b_r=0.725254$, $c_r=-1.680950$ m & Renaudin model form~\cite{renaudin2012step} fitted on Fukuchi treadmill data~\cite{fukuchi2017public}. \\
+Running model domain & Height 162.7--187.2 cm; cadence 143--223 steps/min & Domain guard; out-of-range steps retained with distance unavailable. \\
+Motion sanity gate & \code{production_native_pedometer_sanity_v3}: $\le4.5$ steps/s; GPS movement check; Outdoor stationary conflict; $\ge3$ flat accel samples & Trusts hardware pedometers without 20 Hz autocorrelation veto. \\
+Environment thresholds & 10-epoch magnetic variance $V^*=5.58676\,\mu\mathrm{T}^2$; GPS $G^*=10$ m; optional daylight $>2{,}000$ lux & Variance threshold developed using the ADVIO visual-inertial odometry dataset~\cite{cortes2018advio,advio2018dataset}; multisensor context~\cite{zhou2012iodetector,mansour2022suns}. \\
+GPS accuracy limits & Strong/Indoor: $\le18/16/20$ m; max route: $\le50/42/32$ m (Walking/Running/Cycling) & Activity-specific implementation thresholds. \\
+GPS freshness \& recovery & 5 s freshness/dwell; 2 consecutive moving fixes to recover pedestrian GPS & Prevents brief scene flicker from dropping an active GPS lock. \\
+Backend replay validation & Independent server-side admission + 4-state EKF; rejects \code{is_mocked}; allows excluded startup burst $\le5\%$ and $\le10$ steps & Deterministic consistency and anti-spoofing worker on Supabase. \\
+Route map rendering & Continuous solid strokes within 2,000 m display gap budget; Start and Finish/live markers only & Presentation-only rendering; never alters canonical workout distance. \\
+\bottomrule
+\end{longtable}\endgroup

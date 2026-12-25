@@ -2,7 +2,11 @@
 
 **A Mobile Fitness Tracking Application for Indoor and Outdoor Activities**
 
-The dedicated local `report/thesis` branch contains academic manuscript materials only. Open [LaTeX source](docs/thesis/main.tex), [compiled PDF](docs/thesis/main.pdf), or [build instructions](docs/thesis/README.md).
+The dedicated local `report/thesis` branch contains academic manuscript materials only.
+
+For the **active 67-page nine-records thesis report**, open [LaTeX source](docs/thesis/nine-records/main.tex), [compiled PDF](docs/thesis/nine-records/NguyenDucBao-ITITIU22238-ThesisReport.pdf), or [remaining lecturer checklist](docs/thesis/nine-records/TODO-LECTURER-27.md). This 52-file source set is synced from `research/final-refinement` (`1f19298e`); see [thesis rules](docs/thesis/AGENTS.md).
+
+The historical 65-page `docs/thesis/` baseline at `e24c5805` (local tag `archive/20261225/report-thesis-pre-nine-records`) remains intact: [LaTeX source](docs/thesis/main.tex), [compiled PDF](docs/thesis/main.pdf), or [build instructions](docs/thesis/README.md).
 
 The authoritative full pre-condensation baseline is commit `c5f2526394dadcfa0ed1936b8f18e8493a1cdf7f` (local tag `archive/20261208/thesis-pre-condensation`). Its original 84-page PDF is retained in Git history. The active condensed manuscript is 65 pages with five chapters and four appendices. The immediate editorial comparison baseline is `e4ab308a`. No final physical or institutional acceptance is claimed.
 

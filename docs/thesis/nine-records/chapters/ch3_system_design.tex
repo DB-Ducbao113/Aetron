@@ -1,0 +1,331 @@
+\chapter{System Analysis, Design and Implementation}
+\label{ch3:design}
+
+\section{System Requirements and Architecture}
+\label{ch3:architecture}
+The recording system must estimate supported distance and pedestrian step metrics, classify environmental context, respond to changes in sensor availability, and save recoverable workout sessions locally before cloud synchronisation. Observations are processed in capture order so unsupported intervals are never fabricated and overlapping sources never credit the same movement twice.
+
+The recording controller links platform sensor acquisition to domain measurement processing, source arbitration, interval accounting and persistence (Figure~\ref{fig:ch3-system}). Raw observations retain their origin and timestamps. Route visualisation consumes recorded geometry separately and never modifies the canonical workout total.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig01_system_architecture}
+\caption{Measurement and persistence architecture of Aetron. After causal trajectory admission, the estimator predicts state and covariance, evaluates spatial innovation, and updates from eligible observations.}
+\label{fig:ch3-system}
+\end{figure}
+
+Table~\ref{tab:ch3-state-dimensions} separates activity, environment and distance source into three distinct state dimensions. Confirmed moving GNSS retains priority; under weak or stationary GNSS an Indoor hint prefers eligible native motion until sustained admitted GNSS travel overrides it. Key system parameters and their provenance are consolidated in Appendix~\ref{app:A-parameters}.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Distinct state dimensions of the recording system.}
+\label{tab:ch3-state-dimensions}
+\begin{tabularx}{\textwidth}{@{}L{.22\textwidth}L{.31\textwidth}Y@{}}
+\toprule
+Dimension & Values & Responsibility\\
+\midrule
+Activity & Walking, Running, Cycling & Selects applicable motion, speed and admission policies.\\
+Environment & Indoor, Outdoor, Uncertain & Provides UI context and influences source eligibility and stationary checks; does not directly credit distance.\\
+Distance source & GPS, Pedestrian fallback, Unavailable & Identifies the active measurement lane authorised to credit distance.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Mobile Application Architecture}
+The mobile client is implemented in Flutter with Riverpod for dependency injection and reactive state management~\cite{flutter2024framework,riverpod2024state}. During startup, the application configures Supabase, local Isar storage and notifications before mounting the provider scope; authentication and session persistence rely on native platform security facilities.
+
+The workout module enforces a strict boundary between presentation, domain services and data repositories. The recording controller manages sensor subscriptions, active timers, checkpointing and session finalisation, while domain services execute deterministic filtering, step validation, scene classification and distance accounting independently of UI widgets.
+
+\section[Sensor Acquisition and Trajectory Preprocessing]{Sensor Acquisition and\\Trajectory Preprocessing}
+Each GNSS fix carries coordinates, a capture timestamp, horizontal accuracy, and optional speed, course and uncertainty metadata, together with receipt time and mock-location status. Missing fields remain absent rather than being substituted with defaults. Capture time governs measurement intervals, whereas receipt time guards against delayed or future-stamped observations.
+
+Streaming trajectory preprocessing runs before state estimation and remains mandatory in release builds. Every fix, including the initial point, must pass activity-specific admission checks. When an outage occurs, the controller marks a continuity break and opens a fresh route anchor on recovery rather than connecting the last pre-outage point to the first recovered fix. Rejected coordinates are excluded from accepted geometry and distance accounting.
+
+\section{GNSS Processing and Adaptive Correction}
+The \code{GpsSmoothingService.forActivity} runtime wrapper selects the \code{ekf4State} mode. It enables GNSS correction and the bearing ledger, and combines streaming trajectory preprocessing with a stationary-radius hold. A 2 m accumulated coordinate-bearing anchor and reset after gaps exceeding 5 s complete the wrapper.
+\subsection{Four-state extended Kalman filter}
+Following causal trajectory admission, GNSS observations pass through a four-state extended Kalman filter with innovation-based adaptive correction~\cite{kalman1960filter,barshalom2001estimation}. The state vector comprises local east and north coordinates $p_E,p_N$ (m), speed $v$ (m/s), and heading $\theta$ (rad, clockwise from north). Given effective update interval $\Delta t$ (s, bounded to $0.05$--$5$ s for positive intervals with a 1 s fallback otherwise), the nonlinear prediction is
+\begin{equation}
+\label{eq:ch3-kalman}
+\mathbf{x}_k^-=
+\begin{bmatrix}
+p_E+v\sin\theta\,\Delta t\\
+p_N+v\cos\theta\,\Delta t\\
+v\\
+\theta
+\end{bmatrix},
+\qquad
+\mathbf{P}_k^-=\mathbf{F}_k\mathbf{P}_{k-1}\mathbf{F}_k^T+\mathbf{Q}_k ,
+\end{equation}
+where $k$ indexes estimator invocations after upstream admission, $k-1$ indexes the preceding retained state, superscript $-$ denotes the prior prediction, and superscript $T$ denotes matrix transpose. Here $\mathbf{x}_k^-\in\mathbb{R}^4$ is the predicted state, $\mathbf{P}_{k-1},\mathbf{P}_k^-\in\mathbb{R}^{4\times4}$ are the prior and predicted state covariance matrices (initial position variance floored at $2.25\,\mathrm{m}^2$), $\mathbf{F}_k\in\mathbb{R}^{4\times4}$ is the transition Jacobian, and $\mathbf{Q}_k\in\mathbb{R}^{4\times4}$ is the additive process covariance:
+\begin{equation}
+\mathbf{Q}_k=\Delta t\,\operatorname{diag}(0.6^2,0.6^2,1.2^2,0.5^2),
+\end{equation}
+where $\operatorname{diag}$ builds a diagonal matrix from position ($0.6\,\mathrm{m}/\sqrt{\mathrm{s}}$), speed ($1.2\,(\mathrm{m/s})/\sqrt{\mathrm{s}}$) and heading ($0.5\,\mathrm{rad}/\sqrt{\mathrm{s}}$) noise scales. Differentiating the transition with respect to $(p_E,p_N,v,\theta)$ yields the Jacobian
+\begin{equation}
+\label{eq:ch3-jacobian}
+\mathbf{F}_k=
+\begin{bmatrix}
+1&0&\Delta t\sin\theta&v\Delta t\cos\theta\\
+0&1&\Delta t\cos\theta&-v\Delta t\sin\theta\\
+0&0&1&0\\
+0&0&0&1
+\end{bmatrix}.
+\end{equation}
+
+For an eligible observation vector $\mathbf{z}\in\mathbb{R}^m$ ($m\in\{2,3,4\}$ observed components, suppressing index $k$ when clear from context), let $\mathbf{H}\in\mathbb{R}^{m\times4}$ select the observed state rows, $\mathbf{y}=\mathbf{z}-\mathbf{H}\mathbf{x}^-\in\mathbb{R}^m$ be the innovation (with wrapped angular residual in rad), and $\mathbf{R}\in\mathbb{R}^{m\times m}$ be the observation noise covariance. The Kalman gain, posterior state $\mathbf{x}^+$, and numerically stable Joseph covariance update $\mathbf{P}^+$ are
+\begin{align}
+\label{eq:ch3-gain}
+\mathbf{K}&=\mathbf{P}^-\mathbf{H}^T(\mathbf{H}\mathbf{P}^-\mathbf{H}^T+\mathbf{R})^{-1},\\
+\mathbf{x}^+&=\mathbf{x}^-+\mathbf{K}\mathbf{y},\\
+\label{eq:ch3-joseph}
+\mathbf{P}^+&=(\mathbf{I}-\mathbf{K}\mathbf{H})\mathbf{P}^-(\mathbf{I}-\mathbf{K}\mathbf{H})^T
++\mathbf{K}\mathbf{R}\mathbf{K}^T,
+\end{align}
+where $\mathbf{I}$ is the $4\times4$ identity matrix and $\mathbf{K}\in\mathbb{R}^{4\times m}$. The state remains four-dimensional regardless of whether two (position), three (position with speed or heading), or four components are observed; singular covariance inversions fall back cleanly to a regularised or position-only update.
+
+In default recording mode, coordinate-derived bearing is computed after at least 2 m of displacement from a retained anchor (suppressing noisy low-speed native course), and heading observations require supplied speed above 0.6 m/s (or absent speed) as well as activity-specific deadbands of 0.8, 1.2 and 1.8 m/s for Walking, Running and Cycling.
+
+\subsection{Innovation-based adaptive correction}
+\label{ch3:adaptive-correction}
+Before updating the filter, the adaptive correction engine evaluates the two-dimensional spatial normalised innovation squared (NIS)~\cite{barshalom2001estimation,piche2016online}. Let $\mathbf{y}=(y_E,y_N)^T\in\mathbb{R}^2$ denote the east--north position residual in metres. Combining the bounded predicted $2\times2$ position covariance matrix $\mathbf{P}_{EN}^-$ ($\mathrm{m}^2$) with isotropic measurement variance $r$ ($\mathrm{m}^2$) gives
+\begin{align}
+\mathbf{S}&=\mathbf{P}_{EN}^{-}+r\mathbf{I}_2,&
+r&=\max(2.25,a^2),\notag\\
+q&=\mathbf{y}^{T}\mathbf{S}^{-1}\mathbf{y}
+=\frac{y_E^2S_{NN}-2y_Ey_NS_{EN}+y_N^2S_{EE}}{S_{EE}S_{NN}-S_{EN}^2}.
+\label{eq:ch3-nis}
+\end{align}
+Here $\mathbf{I}_2$ is the $2\times2$ identity matrix; $a$ is the sanitised reported horizontal accuracy clamped to 1--500 m (10 m fallback if invalid); $S_{EE},S_{NN},S_{EN}=S_{NE}$ are the entries of $\mathbf{S}$ in $\mathrm{m}^2$; and $q$ is dimensionless. Diagonal entries $P_{EE},P_{NN}$ of $\mathbf{P}_{EN}^-$ are clamped to 0.5--10,000 $\mathrm{m}^2$ (4 $\mathrm{m}^2$ fallback), the scalar cross-covariance $P_{EN}$ is bounded by $|P_{EN}|\le0.99\sqrt{P_{EE}P_{NN}}$, and the denominator falls back to $r^2$ if the determinant does not exceed $10^{-4}\,\mathrm{m}^4$.
+
+With default gating enabled, $q\le5.991$ is accepted nominally, $5.991<q\le13.816$ inflates measurement uncertainty, and $q>13.816$ flags a critical outlier:
+\begin{equation}
+\label{eq:ch3-accuracy-inflation}
+\begin{aligned}
+a_{\mathrm{eff}}&=\begin{cases}
+a,&q\le5.991,\\
+\max(1.5,a)\sqrt{q/5.991},&5.991<q\le13.816,
+\end{cases}\\
+r_{\mathrm{update}}&=\max\!\left(2.25,\operatorname{clamp}(a_{\mathrm{eff}},1,500)^2\right),
+\end{aligned}
+\end{equation}
+where $a_{\mathrm{eff}}$ is the adjusted accuracy scale (m), $r_{\mathrm{update}}$ is the resulting position variance ($\mathrm{m}^2$), and $\operatorname{clamp}$ saturates its argument between the given bounds. For heading observations at update accuracy $a_c=\operatorname{clamp}(a_u,1,500)$ (m) and supplied speed $v_o\ge0$ (m/s), the dimensionless ratio $\eta=a_c/(\max(1,v_o)\Delta t)$ defines the heading measurement variance in $\mathrm{rad}^2$:
+\begin{equation}
+\label{eq:ch3-heading-noise}
+R_\theta=\max\!\left(0.04,\operatorname{clamp}(\eta,0.1,1.25)^2\right).
+\end{equation}
+When speed is absent in a heading-only update, predicted speed replaces $v_o$ with the same 1 m/s lower scale. Rapid turns exceeding activity thresholds add bounded angular process variance rather than inflating the entire state covariance.
+
+On a critical outlier ($q>13.816$), the estimator retains its predicted state without applying the measurement update, rejects the GPS distance edge, and publishes zero live speed. The recording caller preserves the filter state and consecutive-outlier counter across transient refusals. Four consecutive critical calls processed by the correction engine clear the counter and request filter re-anchoring at the new fix without crediting distance across the rejected span. An upstream preprocessing skip does not enter the engine or by itself clear the counter; a nominal or inflated engine call does clear it. Separately, invalid coordinates, source changes, gaps longer than 5 s and lifecycle resets reset smoothing and the counter. Algorithm~\ref{alg:gps} summarises the full causal GPS handling pipeline, including upstream preprocessing skips in the recording controller.
+
+\begin{algorithm}[htbp]
+\caption{Causal GNSS observation admission, adaptive filtering and distance boundary}
+\label{alg:gps}
+\begin{algorithmic}[1]
+\Require Activity; coordinate, capture/receipt times, accuracy; optional speed/heading; prior state, covariance, outlier count and anchor
+\Ensure Updated or predicted state, acceptance status and eligible distance proposal
+\If{invalid coordinate or lifecycle/source/long-gap ($>5$ s) reset}
+\State Reset smoothing and continuity state; require a fresh anchor
+\EndIf
+\If{streaming preprocessing skips the observation}
+\State Update GPS availability for source arbitration; return early if another source owns the session
+\State On the GPS path: \code{lowAccuracy} rejects the edge and flags weak signal without zeroing prior speed
+\State On the GPS path: \code{tinySegment} records stationary evidence without an outlier edge; speed zeroes only when stationary evidence freezes metrics
+\State Skip does not itself enter the engine or clear the outlier count
+\State \Return without submitting a distance edge
+\EndIf
+\If{estimator is uninitialised}
+\State Initialise at this admitted fix; \Return anchor with zero connecting distance
+\EndIf
+\State Bound positive $\Delta t$ to $0.05$--$5$ s ($1$ s fallback); predict $\mathbf{x}_k^-,\mathbf{P}_k^-$ via Eq.~\eqref{eq:ch3-kalman}
+\State Evaluate spatial NIS $q$ via Eq.~\eqref{eq:ch3-nis}
+\If{$q>13.816$}
+\State Increment consecutive critical-outlier count
+\If{count reaches $4$ consecutive critical calls processed by the engine}
+\State Reset count; reinitialise filter at current fix (zero connecting distance)
+\Else
+\State Retain prediction and outlier count; omit update; reject GPS edge and publish zero speed; \Return zero distance
+\EndIf
+\Else
+\State Reset count; compute $a_{\mathrm{eff}},r_{\mathrm{update}}$ (Eq.~\eqref{eq:ch3-accuracy-inflation}) and $R_\theta$ (Eq.~\eqref{eq:ch3-heading-noise})
+\State Apply activity heading deadband and perform 2-, 3-, or 4-component update (Eqs.~\eqref{eq:ch3-gain}--\eqref{eq:ch3-joseph})
+\EndIf
+\If{a rejected span, ownership change or recovery boundary precedes this fix}
+\State Open fresh accounting anchor; \Return zero connecting distance
+\EndIf
+\State Submit supported same-source captured edge to the exclusive distance ledger
+\end{algorithmic}
+\end{algorithm}
+
+\section{Pedestrian Distance Estimation and Motion Validation}
+Android acquires cumulative counts from the hardware \code{TYPE_STEP_COUNTER}, while iOS uses Core Motion \code{CMPedometer}, including native distance increments when supported~\cite{androidstepcounter,applecoremotion,applecmpedometerdistance}. When eligible native metres are unavailable, a step-length model converts the positive step increment within the accepted capture window into a distance proposal:
+\begin{equation}
+\label{eq:ch3-ped-distance}
+d_{\mathrm{ped}}=(N_k-N_{k-1})\ell,
+\end{equation}
+where $k$ indexes consecutive native batches, $N_k,N_{k-1}$ are nonnegative session step counts, $\ell$ is step length (m/step), and $d_{\mathrm{ped}}$ is proposed pedestrian distance (m). For Walking, \aetron{} uses the static height-proportional model of Pratama et al.~\cite{pratama2012pdr}, $\ell=0.415H$ (male) or $\ell=0.413H$ (female), where scalar $H$ is user height in metres (distinct from matrix $\mathbf{H}$). For Running, \aetron{} adapts the height-and-cadence structure of Renaudin et al.~\cite{renaudin2012step} fitted on Fukuchi treadmill biomechanics data~\cite{fukuchi2017public}:
+\begin{equation}
+\label{eq:ch3-fallback-model}
+\ell=H(a_rf_c+b_r)+c_r,
+\end{equation}
+where $f_c$ is native cadence in steps/s, $a_r=0.3210564551$ s, $b_r=0.7252540911$ (dimensionless), and $c_r=-1.6809500424$ m, guarded to heights of 162.7--187.2 cm and cadences of 143--223 steps/min. Missing profile fields or out-of-domain cadences preserve raw step counts while marking model distance unavailable.
+
+To prevent false step inflation without discarding genuine handheld gait, the production \code{StepMotionGate} (\code{production_native_pedometer_sanity_v3}) trusts hardware pedometer counts directly without the earlier 20 Hz scalar autocorrelation veto (which discarded 74\%--81\% of offered native hardware counts in indoor corridor recordings, Section~\ref{ch4:native-retention}). Instead, it evaluates each native batch in strict precedence order (Algorithm~\ref{alg:motion}): (1) reject step rates above 4.5 steps/s; (2) mark missing, non-positive or post-receipt capture windows uncertain; (3) accept batches corroborated by eligible GNSS movement over the capture window prior to stationary checks; (4) otherwise reject only on a confirmed Outdoor stationary conflict or at least three capture-aligned acceleration samples with zero dynamic energy (flat-table guard); (5) accept the hardware count without waiting for sparse inertial samples. Start and Resume anchor the first positive native batch even if the platform omits an initial zero-step callback.
+
+\begin{algorithm}[htbp]
+\caption{Native pedestrian sanity validation and distance proposal}
+\label{alg:motion}
+\begin{algorithmic}[1]
+\Require Activity, native step delta and capture window, optional native metres/profile, GPS movement/stationary flags, capture-aligned acceleration
+\Ensure Accepted/uncertain/rejected step decision and optional distance proposal
+\If{Cycling, nonpositive delta, or pause boundary prevents proposal}
+\State \Return no pedestrian distance; preserve raw observation and reason
+\EndIf
+\State Anchor first positive batch within active segment when baseline callback is absent
+\If{step rate $>4.5$ steps/s}
+\State \Return rejected (\code{implausible_interval_speed})
+\ElsIf{capture start missing, window nonpositive, or capture end $>$ receipt time}
+\State \Return uncertain (\code{missing_capture_support})
+\ElsIf{eligible GNSS movement covers the capture window}
+\State Mark batch accepted (\code{gps_displacement})
+\ElsIf{confirmed Outdoor stationary conflict or $\ge3$ flat zero-dynamic-energy acceleration samples}
+\State \Return rejected (\code{stationary_gps_conflict} or \code{stationary_without_motion})
+\Else
+\State Mark batch accepted (native hardware count)
+\EndIf
+\If{batch is accepted}
+\State Compute distance from eligible native metres, Walking height ratio, or Eq.~\eqref{eq:ch3-fallback-model} (if within domain); submit capture-aligned proposal to ledger
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+\section{Environment Classification and Source Arbitration}
+\label{ch3:arbiter}
+Weak GNSS reception alone cannot separate an indoor gym from an outdoor urban canyon. Inspired by multisensor detection frameworks~\cite{zhou2012iodetector,mansour2022suns}, \aetron's temporal environment classifier computes the sample variance of ten contiguous one-second magnetic field magnitude means:
+\begin{equation}
+\label{eq:ch3-magnetic-variance}
+s_m^2=\frac{1}{9}\sum_{j=1}^{10}(m_j-\bar m)^2,
+\qquad \bar m=\frac{1}{10}\sum_{j=1}^{10}m_j ,
+\end{equation}
+where $j\in\{1,\ldots,10\}$ indexes consecutive one-second epochs, $m_j$ is the epoch mean magnetic magnitude ($\mu$T), $\bar m$ is the ten-epoch mean ($\mu$T), and $s_m^2$ is sample variance ($\mu\mathrm{T}^2$). Missing epochs reset the window and fewer than ten epochs abstain as \code{Uncertain}. Using thresholds $V^*=5.58676\,\mu\mathrm{T}^2$ and GPS accuracy $G^*=10$ m, low variance with good GPS supports \code{Outdoor}, high variance with poor GPS supports \code{Indoor}, corroborated daylight above 2,000 lux may support \code{Outdoor}, and conflicting cues remain \code{Uncertain} (Algorithm~\ref{alg:environment}).
+
+\begin{algorithm}[htbp]
+\caption{Temporal environmental classification with explicit abstention}
+\label{alg:environment}
+\begin{algorithmic}[1]
+\Require Consecutive 1 s magnetic means $m_j$, fresh GPS accuracy, optional corroborated daylight
+\Ensure \code{Indoor}, \code{Outdoor}, or \code{Uncertain}
+\State Ignore duplicate/out-of-order epochs; reset window after a missing epoch
+\If{optional daylight ($>2{,}000$ lux) passes independent corroboration}
+\State \Return \code{Outdoor}
+\EndIf
+\If{fewer than 10 magnetic epochs or missing/stale GPS quality}
+\State \Return \code{Uncertain}
+\EndIf
+\State Compute $s_m^2$ via Eq.~\eqref{eq:ch3-magnetic-variance}
+\If{$s_m^2\le V^*$ and GPS accuracy $\le G^*$}
+\State \Return \code{Outdoor}
+\ElsIf{$s_m^2>V^*$ and GPS accuracy $>G^*$}
+\State \Return \code{Indoor}
+\Else
+\State \Return \code{Uncertain}
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+
+The resulting scene hint has four uses: it supplies the visible environment context; informs pedestrian source arbitration; distinguishes indoor stationary gait from measurable geographic travel; and limits stationary-GNSS conflict rejection of native steps to an Outdoor sensor hint. It does not itself credit distance or stop sensor acquisition.
+
+The source arbiter selects the active distance lane $S_t$ at decision time $t$ using eligibility predicates that include environmental context:
+\begin{equation}
+\label{eq:ch3-arbiter}
+S_t=
+\begin{cases}
+\mathrm{GPS}, & G_t,\\
+\mathrm{Motion}, & \neg G_t\land M_t\land A\ne\mathrm{Cycling},\\
+\mathrm{Unavailable}, & \text{otherwise},
+\end{cases}
+\end{equation}
+where $G_t,M_t$ are Boolean predicates for eligible GNSS and pedestrian support after freshness (5 s), dwell, environment and recovery checks, $A$ is the activity, and $\neg,\land$ denote logical NOT and AND. Confirmed moving GNSS retains priority; under weak or stationary GNSS an Indoor hint prefers eligible native motion until sustained admitted GNSS travel overrides it; recovering GPS ownership after loss requires two consecutive admitted moving captures, while a 5 s dwell prevents brief scene flicker from dropping an active lock. Cycling remains GPS-only with no motion fallback (Figure~\ref{fig:ch3-ownership}).
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig02_source_ownership}
+\caption{Permitted distance-source transitions. Environmental context affects eligibility and stationary checks; the selected source owns distance credit.}
+\label{fig:ch3-ownership}
+\end{figure}
+
+\section{Unified Distance Accounting}
+The adaptive distance ledger (\code{AdaptiveDistanceLedger}) enforces exclusive ownership so every credited capture interval belongs to exactly one source. For the set $\mathcal{I}$ of accepted non-overlapping intervals, canonical workout distance $D$ (m) is
+\begin{equation}
+\label{eq:ch3-unified-distance}
+D=\sum_{i\in\mathcal{I}}
+\left[
+\mathbf{1}_{S_i=\mathrm{GPS}}d_i^{\mathrm{GPS}}+
+\mathbf{1}_{S_i=\mathrm{Motion}}d_i^{\mathrm{ped}}
+\right],
+\end{equation}
+where $i\in\mathcal{I}$ indexes each accepted interval, $S_i$ is its exclusive owner, $\mathbf{1}$ is an indicator (1 when its subscript holds, 0 otherwise), and $d_i^{\mathrm{GPS}},d_i^{\mathrm{ped}}$ are accepted geographic and pedestrian metres.
+
+Before crediting an interval, the ledger checks that recording is active, the source matches, timestamps are valid and no earlier interval overlaps it. It then applies speed, acceleration, accuracy and gap limits. A span rejected by these limits cannot be credited later by the same source. A complete step window may fill an unmeasured gap if it passes the motion limits and overlaps no credited interval.
+
+On export, empty interior epochs are compacted and admitted gap ownership is overlaid without advancing the live GPS generation (Algorithm~\ref{alg:ownership}). Gross energy expenditure (kcal) is estimated over disjoint supported GPS and native moving intervals once as $\mathrm{kcal} = \mathrm{MET} \times m_b \times t_{\mathrm{sup}}$, where $m_b$ is body mass (kg), $t_{\mathrm{sup}}$ is supported moving duration (h), and speed-matched $\mathrm{MET}$ values come from the 2024 Adult Compendium of Physical Activities (1~kcal$\cdot$kg$^{-1}\cdot$h$^{-1}$ per MET)~\cite{herrmann2024compendium}. Display polylines use solid strokes within a 2,000 m gap budget with only Start and Finish/live markers. Verified excerpts appear in Appendix~\ref{app:E-listings}.
+
+\begin{algorithm}[htbp]
+\caption{Exclusive interval distance accounting and canonical export}
+\label{alg:ownership}
+\begin{algorithmic}[1]
+\Require Activity, active/pause epochs, source eligibility, proposed metres and capture/receipt timestamps
+\Ensure Canonical distance $D$ and non-overlapping per-source interval provenance
+\State Resolve distance source $S_t$ via Eq.~\eqref{eq:ch3-arbiter} with 5 s freshness/dwell and recovery checks
+\If{session inactive or $S_t=\mathrm{Unavailable}$}
+\State \Return without adding distance
+\EndIf
+\If{proposing a whole native window for an unmeasured active gap}
+\State Check \code{canCreditMotionGap} and positive finite metres; on failure \Return no credit (watermark unchanged)
+\State On speed or motion-acceleration failure advance motion rejection watermark to capture end; \Return no credit
+\State Store interval with internal generation $-1$, update receipt/motion speed, keep live generation unchanged
+\Else
+\State Check early structural guards (pause, source, timing, bounds, overlap, watermark); on failure \Return no credit (watermark unchanged)
+\State Apply kinematic checks; on failure invoke source-scoped \code{rejectThrough} to capture end and \Return no credit
+\EndIf
+\State On export, overlay admitted native gap ownership, compact empty interior epochs, and sum $D$ via Eq.~\eqref{eq:ch3-unified-distance}
+\end{algorithmic}
+\end{algorithm}
+
+\needspace{7\baselineskip}
+\section{Functional Design and User-Facing Interface}
+Figure~\ref{fig:ch3-usecase} summarises the user-facing functional modules spanning authentication and profile management, activity selection and live recording (with two-finger map rotation, compass heading beam and contextual guided Running plans), pause/resume/finish lifecycle controls, post-workout summary, History, Details, analytics and goal tracking.
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig06_use_cases}
+\caption{User-facing functional groups in Aetron.}
+\label{fig:ch3-usecase}
+\end{figure}
+
+\section{Workout Lifecycle, Persistence and Backend Validation}
+\label{ch3:validation}
+A new workout cannot overwrite an unfinished recording. Manual Pause flushes pending native observations, stops the active clock and records an explicit pause barrier; Resume clears stale buffers and resets smoothing so no route edge spans the pause. Tapping Finish freezes the active session before displaying the confirmation dialog so displayed metrics match the saved record; cancelling resumes only if Finish initiated that pause. On confirmation, the finaliser closes checkpoints, verifies ledger-to-live parity, and writes the completed workout to local Isar storage~\cite{isar2024database} before entering the \code{Finished} state, decoupling completion from network availability (Figures~\ref{fig:ch3-lifecycle}--\ref{fig:ch3-sequence}).
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig07_record_lifecycle}
+\caption{Logical workout recording lifecycle; local persistence precedes the Finished state while cloud synchronisation proceeds asynchronously.}
+\label{fig:ch3-lifecycle}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering\input{figures/tikz/fig05_record_sequence}
+\caption{Sequence of local finalisation and asynchronous cloud synchronisation. Network failure retains the local record for retry.}
+\label{fig:ch3-sequence}
+\end{figure}
+
+Supabase provides PostgreSQL storage and deterministic validation~\cite{supabase2024backend}.
+
+Figure~\ref{fig:ch3-erd} shows the physical schema centred on \mbox{\code{workout_sessions}}, linking authenticated user accounts, profiles, goals, raw GPS/step observations, segment audits, processing jobs and analytical insights via primary, foreign and unique key constraints. On upload, the deterministic finalisation worker validates schema versions, epoch continuity, exclusive interval ownership and sum parity, rejects mocked locations (\code{is_mocked} not false) and reversed/future timestamps, and replays raw GPS fixes through server-side streaming admission and the adaptive four-state extended Kalman filter.
+
+A new session stays pending until the server issues a verdict: verified (\code{valid}) when movement support and consistency checks pass, or unverified (shown as ``Not verified'') when they fail; invalid sessions are shown as ``Not counted''. For a verified session, Details hides the notice only when every applicable metric in the credit contract---including calories---is confirmed; if any is withheld, it instead displays the secondary banner ``Partially verified''. Only confirmed metrics count toward goals and records, and the verdict never changes recorded values. Duration (and personal-record credit, which depends on it) is confirmed only if recorded elapsed active duration is at least 30 s and matches whole active seconds, supported movement exceeds half of active time, and total unmeasured active time stays within a pooled allowance of 10 s per active GPS or motion capture epoch (minimum 10 s, sized for 5 s at each epoch boundary). Calorie credit requires a positive energy estimate covering the full session, with no unmeasured active windows.
+
+\begin{figure}[p]
+\centering
+\resizebox{!}{21.2cm}{\input{figures/tikz/fig04_workout_erd}}
+\caption[Physical entity-relationship diagram]{Physical entity-relationship diagram of the Aetron backend database. P = primary key member, F = foreign key, U = single-column unique constraint, ? = nullable; uuid = universally unique identifier. Lines link primary-key and foreign-key columns with permitted multiplicities.}
+\label{fig:ch3-erd}
+\end{figure}
+

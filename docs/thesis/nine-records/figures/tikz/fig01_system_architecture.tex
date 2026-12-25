@@ -1,0 +1,27 @@
+\begin{tikzpicture}[node distance=6mm]
+% Equal-height processing rows and explicit ports keep every arrow clear of nodes.
+\node[sbox,text width=11.5cm] (record) {Record controller: activity policy, session state and lifecycle};
+\coordinate (rowone) at ([yshift=-6mm]record.south);
+\node[box,anchor=north,text width=3.3cm,minimum height=15mm] (gps) at ([xshift=-4cm]rowone) {GNSS\\Capture and quality metadata};
+\node[box,anchor=north,text width=3.3cm,minimum height=15mm] (motion) at (rowone) {Native steps\\Motion observations};
+\node[box,anchor=north,text width=3.3cm,minimum height=15mm] (env) at ([xshift=4cm]rowone) {Environmental\\observations\\Magnetic, GPS, light};
+\node[box,below=of gps,text width=3.3cm,minimum height=15mm] (admission) {Streaming trajectory preprocessing\\Observation admission and continuity};
+\node[box,below=of admission,text width=3.3cm,minimum height=15mm] (prediction) {Four-state extended\\Kalman filter\\Prediction of state and covariance};
+\node[box,below=of prediction,text width=3.3cm,minimum height=15mm] (correction) {Innovation-based adaptive GNSS correction};
+\node[box,below=of correction,text width=3.3cm,minimum height=15mm] (filter) {Four-state extended\\Kalman filter\\Eligible observation update};
+\node[box,below=of motion,text width=3.3cm,minimum height=15mm] (ped) {Motion validation\\Pedestrian distance};
+\node[box,below=of env,text width=3.3cm,minimum height=15mm] (classifier) {Rule-based\\environment\\classification};
+\node[sbox,below=of filter,xshift=4cm,text width=11.5cm] (arbiter) {Source arbitration: GPS / pedestrian fallback / unavailable};
+\node[box,below=of arbiter,text width=11.5cm] (ledger) {Exclusive interval ledger and canonical metrics};
+\node[box,below=of ledger,text width=11.5cm] (canonical) {Finalisation, local Isar persistence, synchronisation, backend validation};
+\foreach \n in {gps,motion,env}{\draw[arr] (record.south -| \n.north)--(\n.north);}
+\draw[arr] (gps.south)--(admission.north);
+\draw[arr] (admission.south)--(prediction.north);
+\draw[arr] (prediction.south)--(correction.north);
+\draw[arr] (correction.south)--(filter.north);
+\draw[arr] (motion.south)--(ped.north);
+\draw[arr] (env.south)--(classifier.north);
+\foreach \n in {filter,ped,classifier}{\draw[arr] (\n.south)--(arbiter.north -| \n.south);}
+\draw[arr] (arbiter.south)--(ledger.north);
+\draw[arr] (ledger.south)--(canonical.north);
+\end{tikzpicture}

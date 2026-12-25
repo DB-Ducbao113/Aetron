@@ -1,0 +1,392 @@
+\chapter{Verification and Experimental Evaluation}
+\label{ch4:evaluation}
+
+\section{Evaluation Framework and Metrics}
+\label{ch4:metrics}
+This chapter answers Q1--Q4 across four complementary evidence layers: (1) deterministic mathematical checks of core formulas and decision branches (Q1); (2) matched open-data GNSS replays, native step-retention replays, and server replay checks (Q2); (3) nine controlled local workflow journeys with UI frame instrumentation (Q3); and (4) physical reference comparisons on an iPhone 15 Pro Max (Q4).
+
+Position error compares estimated coordinates with independent matched references; trajectory-length error compares contiguous eligible chord geometry over identical temporal support. For valid estimate--reference pairs $i\in\mathcal{E}$, let $\hat{d}_i$ and $r_i$ be the estimate and reference (metres or steps), $e_i=\hat{d}_i-r_i$ the signed error, and $\mathcal{E}_+=\{i\in\mathcal{E}:r_i>0\}$ the positive-reference subset. Mean absolute error (MAE), root mean square error (RMSE) and mean absolute percentage error (MAPE) are:
+\begin{align}
+\operatorname{MAE}&=\frac{1}{|\mathcal{E}|}\sum_{i\in\mathcal{E}}|e_i|,&
+\operatorname{Bias}&=\frac{1}{|\mathcal{E}|}\sum_{i\in\mathcal{E}}e_i,\notag\\
+\operatorname{RMSE}&=\sqrt{\frac{1}{|\mathcal{E}|}\sum_{i\in\mathcal{E}}e_i^2},&
+\operatorname{MAPE}&=\frac{100}{|\mathcal{E}_+|}\sum_{i\in\mathcal{E}_+}\frac{|e_i|}{r_i}.
+\label{eq:ch4-errors}
+\end{align}
+Here $|\cdot|$ denotes set cardinality around $\mathcal{E},\mathcal{E}_+$ and absolute value around $e_i$. MAE, Bias and RMSE retain the input unit and require a nonempty $\mathcal{E}$; MAPE is expressed in percent, excludes zero or missing references, and requires a nonempty $\mathcal{E}_+$. For example, estimating 105 m against a 100 m reference yields signed error $+5$ m, absolute error 5 m, and absolute percentage error 5\%. Matched geographic positions in open-data replays are scored by World Geodetic System 1984 (WGS84) ellipsoidal geodesic distance via GeographicLib.
+
+\section{Q1: Component Calculations and Decision Verification}
+\label{ch4:math-verification}
+Eleven deterministic cases and eight partial-observation probes were executed against the current Dart classes at revision \code{1f19298e} (Appendix~\ref{app:D-traceability}). Numerical assertions use $10^{-8}$ for exact expressions and six-decimal tolerances for rounded stride and probe outputs; categorical decisions are checked exactly. Table~\ref{tab:math-dart} groups the verified outcomes by quantity and decision.
+
+\paragraph{Extended Kalman filter and adaptive correction.}
+Starting at the local origin with speed $v=2$ m/s and $\Delta t=1.5$ s, headings of $0$ and $\pi/2$ rad ($\pi$ is the circle constant) predicted $(0,3)$ m and $(3,0)$ m, respectively. For a one-second position-only update from rest with initial variances $9\,\mathrm{m}^2$ (position), $4\,(\mathrm{m/s})^2$ (speed) and $1\,\mathrm{rad}^2$ (heading), Equation~\eqref{eq:ch3-kalman} yields predicted variances $9.36$ and $13.36\,\mathrm{m}^2$. Given observation $(2,4)$ m and measurement covariance $4\mathbf{I}_2$, the scalar gains $K_E=9.36/13.36$ and $K_N=13.36/17.36$ produce posterior position $(2K_E,4K_N)$, speed $16/17.36$ m/s and mean position variance $2(K_E+K_N)$ (where $\mathbf{I}_2$ is the $2\times2$ identity matrix and $K_E,K_N$ are dimensionless east/north gains).
+
+For spatial innovation $\mathbf{y}=(0,d)^T$ (north displacement $d$ in m) and $\mathbf{S}=25\mathbf{I}_2\,\mathrm{m}^2$, $q=d^2/25$ (dimensionless). Displacements $d\in\{5,15,20\}$ m exercise nominal acceptance ($q=1$), inflation ($q=9$, effective accuracy $3\sqrt{9/5.991}=3.676993$ m for $a=3$ m) and critical rejection ($q=16$); correlated covariance $\mathbf{S}=\left[\begin{smallmatrix}16&5\\5&25\end{smallmatrix}\right]$ with $\mathbf{y}=(6,4)^T$ yields $q=916/375$. Eight further partial-observation probes (fixed north offset 2 m, $\Delta t=1$ s, $a=3$ m, initial $v=2$ m/s, $\theta=0$) confirmed two-, three- and four-component updates and activity deadbands (Table~\ref{tab:observation-branches}).
+
+\paragraph{Pedestrian, environmental and interval-accounting rules.}
+For 100 Walking steps at height $H=1.75$ m, static ratios yield 72.625 m (male) and 72.275 m (female); the Running model yields 1.273791 m/step at 180 steps/min and rejects 142 steps/min as out of domain. Ten-epoch magnetic sequences alternating 40/44 $\mu$T ($s_m^2=40/9\,\mu\mathrm{T}^2$) and 40/48 $\mu$T ($160/9\,\mu\mathrm{T}^2$) paired with 5 m and 30 m GPS accuracy produced \code{Outdoor}, \code{Indoor} and \code{Uncertain} as specified, abstaining during the first nine epochs. Synthetic Walking handover tests confirmed transitions $\mathrm{GPS}\rightarrow\mathrm{Motion}\rightarrow\mathrm{Motion}\rightarrow\mathrm{GPS}$ after a 6 s loss and two-fix recovery, while ledger overlap checks rejected duplicate intervals and summed disjoint 1.5 m GPS and 1.0 m motion intervals to exactly 2.5 m.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Current component verification: reference and Dart outcomes. O, I and U denote Outdoor, Indoor and Uncertain; G and M denote GPS and Motion.}
+\label{tab:math-dart}
+\begin{tabularx}{\textwidth}{@{}Y L{.235\textwidth} L{.235\textwidth} c@{}}
+\toprule
+Quantity or decision & Reference / expected & Dart output / actual & Agreement \\
+\midrule
+EKF prediction north / east (m) & $(0,3)$ / $(3,0)$ & $(0,3)$ / $(3,0)$ & Yes \\
+EKF updated east / north (m) & 1.401198 / 3.078341 & 1.401198 / 3.078341 & Yes \\
+Updated speed (m/s) / mean variance ($\mathrm{m}^2$) & 0.921659 / 2.940368 & 0.921659 / 2.940368 & Yes \\
+Spatial NIS: nominal / inflated / critical & 1 / 9 / 16 & 1 / 9 / 16 & Yes \\
+Correlated NIS / inflated accuracy (m) & 2.442667 / 3.676993 & 2.442667 / 3.676993 & Yes \\
+Walking 100 steps (m): male / female & 72.625 / 72.275 & 72.625 / 72.275 & Yes \\
+Running step length (m/step); 142 steps/min & 1.273791; out of domain & 1.273791; out of domain & Yes \\
+Magnetic variance: low / high ($\mu\mathrm{T}^2$) & 4.444444 / 17.777778 & 4.444444 / 17.777778 & Yes \\
+Scene: low/5 m, high/30 m, high/5 m; first nine epochs & O / I / U; U & O / I / U; U & Yes \\
+Walking handover: 6 s loss, two-fix recovery & G $\to$ M $\to$ M $\to$ G & G $\to$ M $\to$ M $\to$ G & Yes \\
+Ledger: 1.5 m GPS, overlapping edge, 1.0 m Motion & reject overlap; 2.5 m & reject overlap; 2.5 m & Yes \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Partial-observation EKF probes: speed (m/s) and heading (degrees). Analytical references and Dart outputs are rounded to six decimals.}
+\label{tab:observation-branches}
+\begin{tabularx}{\textwidth}{@{}Yrr@{}}
+\toprule Input case & Reference & Dart output \\
+\midrule
+Running: position only & 2.000000 / 0.000000 & 2.000000 / 0.000000 \\
+Running: position + speed 4 m/s & 3.650621 / 0.000000 & 3.650621 / 0.000000 \\
+Running: position + heading $45^\circ$ & 2.000000 / 24.219674 & 2.000000 / 24.219674 \\
+Running: position + speed 4 m/s + heading $45^\circ$ & 3.650621 / 34.380599 & 3.650621 / 34.380599 \\
+Running: speed 0.6 m/s + heading $45^\circ$ & 2.000000 / 0.000000 & 2.000000 / 0.000000 \\
+Walking: speed 1.0 m/s + heading $45^\circ$ & 1.174690 / 22.561815 & 1.174690 / 22.561815 \\
+Running: speed 1.0 m/s + heading $45^\circ$ & 1.174690 / 0.000000 & 1.174690 / 0.000000 \\
+Cycling: speed 1.0 m/s + heading $45^\circ$ & 1.174690 / 0.000000 & 1.174690 / 0.000000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Q2: Open-Data Comparisons, Step Retention and Replay Evidence}
+\label{ch4:comparison}
+
+\subsection{Matched open-data satellite comparison}
+\label{ch4:open-comparison}
+Centimetre-level real-time kinematic (RTK) references support position and trajectory-length comparison. Available public Running sources such as the Sussex--Huawei Locomotion (SHL) dataset and FitRec do not provide suitable independent Running distance ground truth for this protocol, motivating separate on-device Running checks; the Vienna University of Technology (TU Wien) recordings are Android data exposed during development, whereas the phone consistency checks use an iPhone. The source labels rover timestamps Central European Time (CET); September Cycling overlap uses Vienna civil time (Central European Summer Time, CEST, UTC+2). This civil-time interpretation enables overlap but remains an assumption rather than a publisher-confirmed clock convention.
+
+To evaluate coordinate smoothing against raw GPS fixes, six configurations were replayed on identical Android GPS-provider recordings from the TU Wien Walking and Cycling datasets (v1, Creative Commons Attribution 4.0, CC BY 4.0)~\cite{tuwien2026gnss,tuwien2026cycling}: ten phone windows across five Walking route groups (2,695 matched epochs, 2,627 edges) and seven scored windows across three Cycling route groups (1,369 epochs, 1,344 edges; three additional Cycling windows lacked phase-reference coverage and were excluded). Reference trajectories use carrier-phase real-time kinematic solutions paired to the nearest unused phone fix within 500 ms without interpolation.
+
+The current-revision component replay compares trajectory-length error and position error under identical input and matching rules. Table~\ref{tab:gps-product} is an ablation: row 1 uses admitted raw fixes; rows 2--3 use a non-adaptive four-state EKF without/with heading; rows 4--5 add adaptive correction without/with heading; row 6 adds streaming admission and the service wrapper with stationary-radius suppression and a 2 m accumulated bearing anchor. Adaptive correction has inconsistent effects on length error: without heading, Walking remains 3.303\% while Cycling changes from 6.415\% to 6.416\%; with heading, Walking changes from 3.287\% to 3.283\% and Cycling from 6.383\% to 6.279\%. Its engineering role is protection from outliers through NIS gating, not a universal reduction in chord-length error. Comparing row 6 with row 5 shows the wrapper reduces length error from 3.283\% to 2.857\% in Walking and from 6.279\% to 5.151\% in Cycling; the replay does not isolate each wrapper policy separately.
+
+For each phone window $w$, horizontal error averages WGS84 geodesic distances to matched reference points, and geometric-length percentage error is $100|\hat{L}_w-L_w^{\mathrm{ref}}|/L_w^{\mathrm{ref}}$, where $\hat{L}_w$ and $L_w^{\mathrm{ref}}$ are emitted and reference 1 Hz chord sums (m) on identical temporal support; the percentage is unavailable when the reference length is zero. Window scores are averaged per physical route group and then weighted equally across routes (Table~\ref{tab:gps-product}, Figure~\ref{fig:gps-comparison}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Matched open-data GNSS ablation: mean horizontal position error and geometric-length percentage error (equal route-group weights, phase reference, 500 ms pairing).}
+\label{tab:gps-product}
+\begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+\toprule & \multicolumn{2}{c}{Walking} & \multicolumn{2}{c}{Cycling} \\
+Method & Position (m) & Length (\%) & Position (m) & Length (\%) \\
+\midrule
+Raw admitted phone fixes & 1.892 & 3.965 & 2.252 & 4.731 \\
+Four-state EKF (no heading observation) & 1.952 & 3.303 & 2.389 & 6.415 \\
+Four-state EKF (heading observed) & 1.952 & 3.287 & 2.384 & 6.383 \\
+Four-state EKF + adaptive correction (no heading) & 1.952 & 3.303 & 2.389 & 6.416 \\
+Four-state EKF + adaptive correction (heading observed) & 1.952 & 3.283 & 2.381 & 6.279 \\
+Aetron streaming admission + smoothing service & 1.956 & 2.857 & 2.678 & 5.151 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Position--length trade-offs and sensitivity.}
+Relative to raw fixes, the current GNSS service reduced Walking geometric-length error from 3.965\% to 2.857\% ($-1.108$ percentage points; mean absolute length discrepancy 8.707 m to 6.352 m), but increased Cycling error from 4.731\% to 5.151\% ($+0.420$ points; mean absolute discrepancy 6.626 m to 4.718 m). Percentage and metre means need not move together because route lengths differ. Mean horizontal position error rose from 1.892 m to 1.956 m in Walking and from 2.252 m to 2.678 m in Cycling. The simpler non-adaptive filter without heading had lower Cycling position error (2.389 m) but higher length error (6.415\%) than the service.
+
+Tightening pairing from 500 ms to 100 ms preserved the admitted-fix and service scores. With the weaker phase-plus-code reference panel, the Cycling comparison is 12.667\% for admitted raw fixes versus 14.974\% for the service on 4,442 matched epochs across ten windows. In that panel, the adaptive filter without heading produced 16.746\% length error versus 10.617\% for the non-adaptive filter without heading. The replay does not isolate the cause of this difference. These exposed development routes and component-level geometry do not establish physical workout-distance accuracy or universal superiority.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{figures/walking-head-replay.pdf}\\[4pt]
+\includegraphics[width=\textwidth,height=0.40\textheight,keepaspectratio]{figures/cycling-head-replay.pdf}
+\caption{Matched TU Wien open-data GPS comparison. Phase-reference panels contain 2,695 Walking epochs across five route groups and 1,369 Cycling epochs across three groups; phase-plus-code panels contain 3,215 and 4,442 epochs across five and four groups, respectively. Raw admitted (matched) denotes admitted fixes on the same matched support as the filtered outputs. Bars show equally weighted route-group means for position error (m) and 1 Hz chord-length error (\%); lower is better.}
+\label{fig:gps-comparison}
+\end{figure}
+
+\subsection{Native step retention after motion-gate revision}
+\label{ch4:native-retention}
+Two indoor corridor recordings on iPhone 15 Pro Max offered 110 and 105 native \code{CMPedometer} step counts. Under the earlier 20 Hz scalar-autocorrelation gate, handheld posture shifts and room turns caused the gate to discard 73.64\% and 80.95\% of offered native hardware counts, retaining only 29 and 20 steps. Replaying the same count-and-timing sequences under the active \code{production_native_pedometer_sanity_v3} policy retained 110/110 (100.00\%) and 103/105 (98.10\%)—gains of $+73.64$ and $+79.05$ percentage points (Table~\ref{tab:step-retention}, Figure~\ref{fig:step-retention}). The two excluded steps in Indoor B came from a startup burst at 4.59 steps/s exceeding the 4.5 steps/s policy ceiling. Synthetic flat-table and 4.6 steps/s shake probes retained zero counts, distance and calories. Retention measures coverage of offered native counts; no manual footfall ground truth was archived.
+
+\begin{table}[htbp]
+\centering\small
+\caption[Archived indoor iPhone recordings: native step retention before and after retiring the autocorrelation veto.]{Archived indoor iPhone recordings: native step retention before and after retiring the autocorrelation veto; pp denotes percentage points.}
+\label{tab:step-retention}
+\begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+\toprule Sequence & Former gate & Native sanity v3 & Step gain & Gain (pp) \\
+\midrule
+Indoor A (110 offered) & 29 (26.36\%) & 110 (100.00\%) & +81 & +73.64 \\
+Indoor B (105 offered) & 20 (19.05\%) & 103 (98.10\%) & +83 & +79.05 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.80\textwidth]{figures/step-retention.pdf}
+\caption{Percentage of offered native hardware steps retained on two indoor iPhone 15 Pro Max recordings under the former autocorrelation gate versus the active sanity-guard policy.}
+\label{fig:step-retention}
+\end{figure}
+
+\subsection{Server replay consistency}
+\label{sec:ch4-historical}
+Two archived Cycling recordings reproduced 236/236 and 213/213 admitted GPS edges within $10^{-7}$ m in debug mode (232/232 and 209/209 in production mode). A third archived ride (2.59 km, 49 kcal) matched 281/283 production edges (99.29\%) within $1\,\mu$m while flagging two unsupported 6 s edges totalling 10.01 m as unverified, and a controlled client--server payload replay agreed within 0.189 m over 185.47 m (0.102\%). Mocked locations were rejected by the backend contract as designed.
+
+\section{Q3: Local Workflow Parity and Frame Responsiveness}
+\label{ch4:responsiveness}
+Nine controlled round-robin journeys—three repetitions each of Walking, Running and Cycling—exercised the local recording workflow (10 s warm-up, 60 s tracking, 5 s Pause, 20 s Resume, Finish cancellation, Finish and Save, Summary, History and Details) in Flutter 3.47.1 on an iPhone 17 Pro / iOS 26.5 Simulator using synthetic 1 Hz GPS feeds (1.4, 3.0 and 6.0 m/s with an L-turn at tick 40) and native Isar persistence. A socket-free in-memory Hypertext Transfer Protocol (HTTP) fixture handled service responses and external network requests were denied; no live hosted backend upload was exercised. All nine journeys completed with \textbf{126/126 per-field comparisons agreeing} (14 fields per journey across the local final state, Isar storage, History and Details; Table~\ref{tab:three-mode-parity}).
+
+\begin{table}[htbp]
+\centering\small
+\caption{Nine controlled simulator journeys; all 14 saved-to-UI comparisons agree in every run.}
+\label{tab:three-mode-parity}
+\begin{tabularx}{\textwidth}{@{}Yrrrrrr@{}}
+\toprule Mode & Run & Saved (m) & Active (s) & Moving (s) & Raw GPS & Parity \\
+\midrule
+Walking & 1 & 118.36 & 85 & 81 & 87 & 14/14 \\
+Walking & 2 & 118.39 & 84 & 81 & 87 & 14/14 \\
+Walking & 3 & 118.37 & 85 & 81 & 87 & 14/14 \\
+Running & 1 & 253.71 & 84 & 81 & 87 & 14/14 \\
+Running & 2 & 250.55 & 85 & 80 & 86 & 14/14 \\
+Running & 3 & 253.55 & 85 & 81 & 87 & 14/14 \\
+Cycling & 1 & 501.09 & 84 & 80 & 87 & 14/14 \\
+Cycling & 2 & 489.00 & 85 & 80 & 85 & 14/14 \\
+Cycling & 3 & 488.94 & 85 & 80 & 85 & 14/14 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The continuous synthetic feed paths span approximately 134.5--135.9 m for Walking, 291.2 m for Running and 576.3--582.4 m for Cycling; saved values exclude ticks during the five-second Pause and Finish confirmation without bridging those gaps. Cycling Run 1 saved 501.09 m with 87 active raw rows and moving started at tick 13, compared with 489.00 and 488.94 m, 85 rows and tick 14 in Runs 2--3; the 12.09 m Run 1--2 difference is approximately two 6.03 m edges (12.06 m), with the remaining difference due to processing and rounding. Running Run 2 has 86 rather than 87 rows, with a roughly 3.02 m edge difference. Active time is an integer stopwatch count subject to startup and boundary rounding.
+
+\paragraph{UI engine frame-timing instrumentation.}
+Flutter's \code{addTimingsCallback} captured 58,287 valid engine frames across the nine journeys at a reported 60 Hz refresh rate ($\beta_j=1000/h_j=16.667$ ms, where $h_j$ is refresh rate in Hz). For each frame $j$ (distinct from magnetic epoch index $j$ in Eq.~\eqref{eq:ch3-magnetic-variance}), let $v_j,b_j^s,b_j^f,r_j^s,r_j^f$ denote engine vsync, build start/finish and raster start/finish timestamps (ms). Build cost $B_j$, raster cost $R_j$, scheduling overhead $O_j$, build-to-raster gap $G_j$ and total span $T_j$ (all in ms) are:
+\begin{align}
+B_j&=b_j^f-b_j^s,&R_j&=r_j^f-r_j^s,&O_j&=b_j^s-v_j,\notag\\
+G_j&=r_j^s-b_j^f,&T_j&=r_j^f-v_j=O_j+B_j+G_j+R_j.
+\label{eq:frame-span}
+\end{align}
+For a window $W$ containing $n_W=|W|$ valid frames, the stage-cost overrun rate $C_W$ and total-span overrun rate $S_W$ (\%, distinct from source $S_t$ and matrix $\mathbf{S}$) are:
+\begin{align}
+C_W&=\frac{100}{n_W}\sum_{j\in W}\mathbf{1}\{B_j>\beta_j\ \mathrm{or}\ R_j>\beta_j\},&
+S_W&=\frac{100}{n_W}\sum_{j\in W}\mathbf{1}\{T_j>\beta_j\},
+\label{eq:frame-overruns}
+\end{align}
+with indicator $\mathbf{1}\{\cdot\}\in\{0,1\}$ and nearest-rank percentiles at $\lceil0.50n_W\rceil$ (p50) and $\lceil0.95n_W\rceil$ (p95), where $\lceil\cdot\rceil$ denotes the ceiling operator. The full 58,287 frames comprise 43,220 steady, 2,979 transition, 11,904 auxiliary (warm-up, paused holds, navigation and drain), and 184 bootstrap frames. Across the steady-tracking and transition frames (Table~\ref{tab:frame-timing}, Figure~\ref{fig:frame-stage}), steady build and raster p95 costs remained well under the 16.67 ms budget (2.11--2.35 ms and 2.83--2.85 ms, with only 0.01--0.03\% stage overruns), while transition frames peaked at 6.55--7.74 ms build p95 (1.21--1.71\% stage overruns). Note that in this instrumented debug simulator environment, vsync-to-build scheduling overhead ($O_j$ median $\approx17.8$ ms) caused total span $T_j$ to exceed 16.67 ms in 99.81--100.00\% of steady frames; physical-device profile/release frame pacing therefore remains separate future work.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pooled Flutter engine frame timings across nine simulator journeys (p50 / p95 in ms; 60 Hz budget = 16.67 ms).}
+\label{tab:frame-timing}
+\begin{tabularx}{\textwidth}{@{}Yrrrr@{}}
+\toprule Mode / window & Frames (window s) & Build p50 / p95 & Raster p50 / p95 & Stage overruns $C_W$ \\
+\midrule
+Walking, steady & 14,385 / 240.5 & 0.72 / 2.32 & 1.98 / 2.83 & 4/14,385 (0.03\%) \\
+Walking, transition & 993 / 18.2 & 1.07 / 7.74 & 1.23 / 3.10 & 17/993 (1.71\%) \\
+Running, steady & 14,407 / 240.4 & 0.73 / 2.35 & 2.04 / 2.85 & 5/14,407 (0.03\%) \\
+Running, transition & 996 / 18.1 & 1.04 / 7.25 & 1.35 / 3.13 & 13/996 (1.31\%) \\
+Cycling, steady & 14,428 / 240.5 & 0.67 / 2.11 & 1.93 / 2.84 & 2/14,428 (0.01\%) \\
+Cycling, transition & 990 / 17.7 & 0.98 / 6.55 & 1.34 / 3.17 & 12/990 (1.21\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering\includegraphics[width=0.86\textwidth]{figures/frame-stage-head-watermark.pdf}
+\caption{Measured build and raster p95 stage costs for steady tracking and lifecycle transitions across Walking, Running and Cycling relative to the 16.67 ms (60 Hz) frame budget.}
+\label{fig:frame-stage}
+\end{figure}
+
+\clearpage
+\section{Q4: Physical iPhone Reference Comparisons and Validation}
+\label{ch4:field}
+\label{ch4:datasets}
+On one physical iPhone 15 Pro Max, ten outdoor workouts comprised three Walking, three Running and four Cycling sessions (Table~\ref{tab:field-distance}); three 16 December Cycling records were observed in History and Details. Five indoor Walking trials each used a manually counted 100-step reference (Table~\ref{tab:field-indoor-steps}). All 15 passed server verification (\code{valid}); only a separate motorbike trial failed (``Not verified'', withholding all metrics). Table~\ref{tab:field-distance} compares canonical recorded totals displayed in Details, not a clipped confirmed-only subset (Section~\ref{ch3:validation}).
+
+All 15 verified sessions showed ``Partially verified'': each had 5.95--41.79 s unmeasured active time, for example at startup, stopping or signal gaps. Canonical energy was a partial estimate over the measured portion; server calorie credit requires full-session availability. Calories were withheld in 15/15, and Details clears the banner only when every applicable metric, including calories, is confirmed. In 9/15 sessions (the five indoor trials; Walking 1, Walking 3 and Running 3, recorded in alleys and labelled Indoor; and Cycling 3), only calories were withheld.
+
+Distance was also withheld in 3/15: Walking 2 (19:27), Running 1 (19:41) and Running 2 (19:49) mixed GPS and step-derived segments that GPS replay alone cannot corroborate; workout, steps, duration and personal records were confirmed. Duration and personal records were additionally withheld in 3/4 Cycling sessions because unmeasured active time exceeded the epoch-boundary allowance: Cycling 1 (16 Dec 19:11), 35.8 s versus 30 s; Cycling 2 (16 Dec 19:15), 31.9 s versus 10 s; and Cycling 4 (21 Dec 19:57), 41.8 s versus 30 s. Personal records require confirmed duration; all three confirmed workout and distance. Cycling 3 had 29.0 s within its 30 s allowance.
+
+Two measuring-wheel passes on the Walking/Running course read 382.8 and 382.4 m (spread 0.4 m, approximately 0.10\%); their mean, 382.6 m, is used as the shared course reference. The Cycling wheel counter reads between 414.2 and 414.3 m; 414.3 m is used with approximately 0.1 m reading uncertainty. The 21 December Cycling session is compared with the same-day wheel reading; the 16 December sessions are retrospective same-course comparisons, not individually paired wheel runs. Their exact saved distances were 414.307, 424.974 and 419.807 m, mean 419.696 m; approximately 10--20 m of unmeasured turnaround travel was excluded from the earlier nominal 400 m benchmark, so retrospective differences do not establish individual physical errors. Details quantization of 0.01 km corresponds to approximately $\pm5$ m and exceeds the wheel-pass spread. Appendix~\ref{app:D-traceability} gives build provenance and the differences from the earlier archived build for Equations~\eqref{eq:ch3-accuracy-inflation}--\eqref{eq:ch3-heading-noise}.
+
+Across the recorded field trials, including the other outdoor sessions and all five indoor 100-step trials, the phone was kept steady in a trouser pocket, except for Running 1 (19:41), which was carried in hand with greater arm-swing oscillation; all recorded trials were retained without exclusion. Running 1 displayed 0.40 km, $+17.4$ m ($+4.55\%$) relative to 382.6 m. Pocket-carried Running 2 (19:49) and Running 3 (19:52) each displayed 0.38 km, $-2.6$ m ($-0.68\%$). This single-operator observation is not a controlled carry-placement benchmark; display rounding also affects the comparisons.
+
+In a separate 21 December 15:20 negative trial the author travelled by motorbike along a multi-kilometre road corridor while recording in Running mode. The saved Details screen shows 0.17 km, 73 steps and 28 spm; it displays ``Not verified'' and ``The GPS route lacks enough supported movement,'' so the session cannot count toward goals or records (Figure~\ref{fig:phone-overspeed}). This outcome is consistent with kinematic and route-support guards limiting credited movement; the screenshot alone does not establish which individual fixes were rejected or the exact travelled distance.
+
+In chronological order, the five indoor step counts were 104, 104, 102, 97 and 102 against 100 per trial. Equation~\eqref{eq:ch4-errors} gives MAE 3.0 steps, bias $+1.8$ steps, RMSE 3.13 steps and MAPE 3.0\%. These small single-device observations do not establish general accuracy. The route drawings include conspicuous straight chords across the urban alley during GNSS dropout; the live Walking example and saved Walking routes show the limitation (Figures~\ref{fig:phone-live} and \ref{fig:phone-walking}). Across the 16 Details screenshots, all five indoor trials were labelled Indoor (5/5, 100\%). Of the 11 outdoor sessions, eight were labelled Outdoor (8/11, 72.7\%) and three Indoor (3/11, 27.3\%): Walking 1 at 19:15, Walking 3 at 19:34 and Running 3 at 19:52. Overall scene-label agreement was 13/16 (81.3\%). All three mislabelled outdoor sessions retained GNSS route displays and distance accounting; source selection is decoupled from the scene label. These observations do not establish classification accuracy across diverse conditions.
+
+\input{tables/field_results}
+\clearpage
+
+\begin{figure}[p]
+\centering
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.20\textheight,keepaspectratio,trim=0bp 44bp 0bp 0bp,clip]{figures/app/field-screenshots/report/field21-groundtruth-running-walking.jpg}\\[9pt]
+\includegraphics[width=0.98\linewidth,trim=190bp 300bp 360bp 330bp,clip]{figures/app/field-screenshots/report/field21-groundtruth-running-walking.jpg}\\[-2pt]{\tiny\copyright\ AETRON}
+\caption{382.8 m}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.20\textheight,keepaspectratio,trim=0bp 44bp 0bp 0bp,clip]{figures/app/field-screenshots/report/field21-groundtruth-running-walking-2.jpg}\\[9pt]
+\includegraphics[width=0.98\linewidth,trim=190bp 300bp 360bp 330bp,clip]{figures/app/field-screenshots/report/field21-groundtruth-running-walking-2.jpg}\\[-2pt]{\tiny\copyright\ AETRON}
+\caption{382.4 m}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.20\textheight,keepaspectratio,trim=0bp 44bp 0bp 0bp,clip]{figures/app/field-screenshots/report/field21-groundtruth-cycling.jpg}\\[9pt]
+\includegraphics[width=0.98\linewidth,trim=190bp 300bp 360bp 330bp,clip]{figures/app/field-screenshots/report/field21-groundtruth-cycling.jpg}\\[-2pt]{\tiny\copyright\ AETRON}
+\caption{Approximately 414.3 m}
+\end{subfigure}
+\caption{Measuring-wheel observations: two Walking/Running course passes and the Cycling reading, whose tenths drum lies between 2 and 3.}
+\label{fig:wheel}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.415\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-walking-2.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{19:15}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.415\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-walking-1.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{19:27}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.415\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-walking-3.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{19:34}
+\end{subfigure}
+\caption{Outdoor Walking Details in chronological order. Indoor chips are displayed in two outdoor sessions.}
+\label{fig:phone-walking}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-live-walking.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{Walking}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-live-running.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{Running}
+\end{subfigure}
+\\[6pt]
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-live-cycling.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{Cycling}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-live-walking-error.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{Walking dropout}
+\end{subfigure}
+\caption{Physical iPhone live recording; the Walking dropout frame shows a straight route chord.}
+\label{fig:phone-live}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-running-1.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{19:41; hand-held}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-running-3.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{19:49; pocket}
+\end{subfigure}
+\\[6pt]
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-running-2.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{19:52; pocket}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-running-overspeed-details.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{15:20; Not verified}
+\label{fig:phone-overspeed}
+\end{subfigure}
+\caption[Running Details and motorbike negative trial.]{Outdoor Running Details in chronological order (a--c), followed by the motorbike negative trial (d), which shows the unsupported-route reason and 0.17 km recorded distance.}
+\label{fig:phone-running}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-cycling-4.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{16 Dec 19:11}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-cycling-3.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{16 Dec 19:15}
+\end{subfigure}
+\\[6pt]
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-cycling-2.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{16 Dec 19:18}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.46\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-cycling-1.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{21 Dec 19:57}
+\end{subfigure}
+\caption{Cycling Details in chronological order: the first three are from 16 December and the last from 21 December.}
+\label{fig:phone-cycling}
+\end{figure}
+\clearpage
+\begin{figure}[p]
+\centering
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-indoor-steps-5.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{21:31}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-indoor-steps-4.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{21:32}
+\end{subfigure}
+\hfill
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-indoor-steps-3.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{21:34}
+\end{subfigure}
+\\[6pt]
+\makebox[\textwidth][c]{%
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-indoor-steps-2.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{21:35}
+\end{subfigure}%
+\hspace{0.02\textwidth}%
+\begin{subfigure}[t]{0.31\textwidth}
+\centering\includegraphics[width=\linewidth,height=0.425\textheight,keepaspectratio,trim=0 36bp 0 0,clip]{figures/app/field-screenshots/report/field21-indoor-steps-1.png}\\[-1pt]{\scriptsize\copyright\ AETRON}
+\caption{21:38}
+\end{subfigure}%
+}
+\caption{Five indoor Walking Details captures in chronological order, each with a manually counted reference of 100 steps.}
+\label{fig:phone-indoor}
+\end{figure}
+
+\clearpage
+\section{Discussion and Threats to Validity}
+\label{ch4:discussion}
+The current TU Wien replay exercises admission and smoothing components rather than the recording caller; correction and reset behaviour is described in Section~\ref{ch3:adaptive-correction}.
+
+Taken together, the four evaluation layers substantiate the core software design while clearly bounding what remains unproved:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Component versus workout accuracy:} Open-data TU Wien replays evaluate coordinate smoothing on five Walking and three Cycling routes previously exposed during development, with an unconfirmed September civil-time interpretation and sensitivity to code-only reference quality; they do not execute the full workout ledger or measure physical accuracy on unseen courses.
+\item \textbf{Step retention versus footfall truth:} Native step replays confirm that retiring the autocorrelation veto changes the proportion of discarded native counts by approximately 74 and 79 percentage points in the two indoor recordings, but original high-rate inertial waveforms and manual footfall tallies were not archived for those replays. The separate five 100-step physical trials are limited to one device and setting.
+\item \textbf{Simulator versus physical responsiveness:} The 126/126 checks show local recording, Isar and History/Details parity; build/raster stage costs were low, but debug simulator scheduling overhead prevents inferring physical-device frame pacing, battery drain or thermal load.
+\item \textbf{Incomplete on-device coverage:} The 16 December Cycling records had History--Details observations; 21 December Details confirms saving but separate History-list and Finish/Summary captures are absent. The motorbike negative trial is a single observation; wheel readings are course references rather than individually measured runs, and displayed distances are rounded to 0.01 km. The hand-versus-pocket Running differences are observational and do not isolate placement as their cause.
+\item \textbf{Calorie-credit banner strictness:} Requiring full-session energy coverage flags otherwise complete workouts as ``Partially verified''; this rule should be relaxed in future work.
+\item \textbf{Unmeasured physical outcomes:} Indoor trials measured step counts only; wheel-referenced indoor distance accuracy and physical comparisons of alternative pedestrian step-length models were not measured. Physical iPhone profile- or release-mode UI frame pacing was also not measured.
+\end{itemize}

@@ -1,0 +1,34 @@
+\chapter{Introduction}
+\label{ch1:introduction}
+\section{Background and Motivation}
+Global navigation satellite systems (GNSS) provide general multi-constellation positioning; Global Positioning System (GPS) here denotes the Android GPS location provider or the software distance-source lane. Everyday mobile fitness tracking spans fundamentally different physical settings. In this thesis, ``indoor'' refers to the step-based mode used by Walking and Running when GPS is weak or unavailable, typically inside buildings but also under cover or in narrow streets. It does not require the user to be physically indoors. The Indoor/Outdoor label is a separate estimate of the physical surroundings and does not by itself select this mode. Physical indoor distance accuracy and distance accuracy during GPS loss were not independently measured in this study; indoor trials evaluated 100-step count accuracy only, and no treadmill trials were conducted. GNSS fixes may be unavailable, severely drifted or show zero geographic displacement, so native step counts must track motion instead of GPS. Outdoors, the same user expects a route map and distance estimate that follow actual movement, yet GNSS fixes can drift or drop out near buildings, causing raw point-to-point sums to overcount jitter~\cite{ranacher2016gpsdistance}. Conversely, counting steps cannot measure Cycling distance. Recreational users routinely alternate between indoor treadmills and outdoor urban streets, so unreliable source switching or double counting can corrupt training logs and weekly progress goals. A reliable fitness application must therefore match its measurement source to both the activity and current sensor conditions, and preserve those metrics cleanly across Pause, Resume, Save and History reopening.
+
+\aetron{} addresses these requirements for Walking, Running and Cycling. It uses GPS as the primary distance source for supported outdoor travel, switches pedestrian sessions to native pedometer observations when GNSS tracking is unusable, and enforces exclusive interval ownership so the same movement is never credited twice. Because weak GNSS reception occurs both inside a gym and along urban street canyons, signal quality alone cannot identify the surroundings. Environmental classification therefore combines location quality with local magnetic-field variation to provide scene context: an Indoor hint supports interpreting a stationary treadmill session, whereas Outdoor evidence supports interpreting a geographic lock. When sensor cues are missing or conflict, the classifier records \code{Uncertain} rather than forcing a label; an \code{Unavailable} distance source indicates that neither measurement lane currently has valid support.
+
+\section{Problem Statement and Research Questions}
+\label{ch1:questions}
+The engineering challenge is to integrate activity-appropriate smartphone observations into a single recording workflow that remains consistent across source switches, gaps, pauses and local-to-remote persistence. The research challenge is to verify each mathematical and decision rule, compare alternative processing methods on comparable data, and report both gains and adverse trade-offs transparently. Filtering coordinates alone cannot estimate pedestrian distance during a satellite outage, validate hardware step counts, or prevent two overlapping sources from crediting the same span.
+
+The thesis integrates four research questions (Q1--Q4) with four corresponding research objectives (RO1--RO4):
+\begin{enumerate}[label=Q\arabic*.,leftmargin=3em]
+\item How do the implemented measurement, environmental and interval-ownership rules behave under explicit inputs?
+\item How do compatible processing methods compare in position error, trajectory length and native-count retention on the available evidence?
+\item What evidence establishes local workflow parity and user-interface (UI) frame responsiveness across Walking, Running and Cycling?
+\item How close are recorded distance and step counts to wheel-measured and manually counted references on a physical iPhone, and what validation status is recorded during an invalid motorbike trial?
+\end{enumerate}
+
+\needspace{5\baselineskip}
+\medskip
+\noindent\textbf{Research objectives.}
+\label{ch1:objectives}
+\begin{enumerate}[label=RO\arabic*.,leftmargin=3.5em]
+\item Verify the measurement and source-ownership rules using deterministic checks (Q1).
+\item Compare compatible GNSS-processing and motion-gating methods on identical inputs while retaining adverse trade-offs and reference limits (Q2).
+\item Evaluate local workflow consistency and engine frame-timing behaviour across Walking, Running and Cycling using traceable execution logs (Q3).
+\item Evaluate recorded outdoor distance and indoor step counts against wheel-measured and manually counted references on a physical iPhone, and observe the saved validation status during an invalid motorbike trial (Q4).
+\end{enumerate}
+
+\section{Research Scope and Contributions}
+The application targets Android and iOS. Walking and Running support indoor and outdoor activity; Cycling uses geographic distance without a pedestrian fallback. Activity, Environment and Distance Source are distinct state dimensions: confirmed moving GNSS retains priority; under weak or stationary GNSS, an Indoor hint prefers eligible native motion until sustained admitted GNSS travel overrides it.
+
+The thesis contributes an integrated mobile workout recording architecture combining causal trajectory admission, a four-state extended Kalman filter with innovation-based adaptive correction, hardware pedometer sanity guards, environmental context with explicit abstention, exclusive interval accounting and local-first storage. The evaluation separates deterministic checks, matched open-data comparisons, native-step retention replays, controlled local workflow journeys and the physical reference study. Chapters~\ref{ch2:review}--\ref{ch5:conclusion} present theoretical foundations, system design, experimental evaluation and conclusions; Appendices~\ref{app:A-parameters}--\ref{app:E-listings} provide parameter provenance, dataset suitability, the physical reference protocol, traceability, and core implementation listings.

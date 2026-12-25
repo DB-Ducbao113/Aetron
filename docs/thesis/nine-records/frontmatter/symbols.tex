@@ -1,0 +1,36 @@
+\chapter*{Symbols and Units}
+\addcontentsline{toc}{chapter}{Symbols and Units}
+Bold symbols denote vectors or matrices; superscript $T$ denotes transpose, and $-$ / $+$ denote predicted (prior) and updated (posterior) estimates.
+\begingroup\small
+\begin{longtable}{@{}L{.29\textwidth}L{.67\textwidth}@{}}
+\toprule Symbol & Definition and unit \\
+\midrule\endfirsthead
+\toprule Symbol & Definition and unit \\
+\midrule\endhead\bottomrule\endfoot
+$k,\Delta t,\Delta t_k$ & Update index ($k\in\mathbb N$) and effective elapsed interval between updates (s). \\
+$p_E,p_N,v,\theta$ & Local east/north coordinates (m), speed (m/s), and heading clockwise from north (rad). \\
+$\Delta p_E,\Delta p_N$ & Adjacent east and north coordinate displacements (m). \\
+$\mathbf{x},\mathbf{z},\mathbf{y},\mathbf{w}_k,\mathbf{e}_k$ & State ($\mathbb R^4$), observation ($\mathbb R^m$), innovation ($\mathbb R^m$), process noise, and measurement noise vectors. \\
+$f,h$ & Nonlinear state-transition and observation functions. \\
+$\mathbf{F},\mathbf{H},\mathbf{K},\mathbf{I},\mathbf{I}_2$ & Transition Jacobian ($\mathbb R^{4\times4}$), observation matrix ($\mathbb R^{m\times4}$), Kalman gain ($\mathbb R^{4\times m}$), and $4\times4$ / $2\times2$ identity matrices. \\
+$\mathbf{P},\mathbf{Q},\mathbf{R},\mathbf{S}$ & State, process, observation, and innovation covariance matrices (products of component units). \\
+$\mathbf{P}_{EN}^-,P_{EE},P_{NN},P_{EN}$ & Predicted $2\times2$ position covariance ($\mathrm m^2$), diagonal variances ($\mathrm m^2$), and scalar cross-covariance ($\mathrm m^2$). \\
+$S_{EE},S_{NN},S_{EN},S_{NE}$ & Entries of the $2\times2$ spatial innovation covariance $\mathbf{S}$ ($\mathrm m^2$). \\
+$a,a_{\mathrm{eff}},a_u,a_c$ & Sanitised, inflated, update-supplied, and clamped horizontal accuracy scales (m). \\
+$r,r_{\mathrm{update}},R_\theta,q$ & Position variance ($\mathrm m^2$; distinct from radial radius $r$), updated variance ($\mathrm m^2$), heading variance ($\mathrm{rad}^2$), and dimensionless normalised innovation squared (NIS). \\
+$\eta,v_o$ & Dimensionless accuracy-to-displacement ratio and supplied update speed (m/s). \\
+$R,\sigma,\Pr$ & Radial horizontal error (m; distinct from noise covariance $\mathbf{R}$ and raster cost $R_j$), per-axis Gaussian standard deviation (m), and probability. \\
+$N_k,\ell,d_{\mathrm{ped}},H,f_c$ & Cumulative steps, step length (m), proposed pedestrian metres (m), user height (m, scalar $\neq\mathbf{H}$), and cadence (steps/s). \\
+$a_r,b_r,c_r$ & Fitted Running stride-model parameters: $a_r$ (s), $b_r$ (dimensionless), and $c_r$ (m). \\
+$m_j,\bar m,s_m^2,V^*,G^*$ & Epoch-$j$ magnetic mean ($\mu$T), 10-epoch mean ($\mu$T), sample variance ($\mu$T$^2$), variance threshold ($\mu$T$^2$), and GPS accuracy threshold (m). \\
+$t,S_t,G_t,M_t,A$ & Decision time, categorical distance source, Boolean GPS/motion predicates, and activity category. \\
+$\mathcal I,i,S_i,d_i^{\mathrm{GPS}},d_i^{\mathrm{ped}},D$ & Accepted non-overlapping interval set (distinct from identity matrix $\mathbf I$), index, owner, GPS/pedestrian metres, and canonical total distance (m). \\
+$m_b,t_{\mathrm{sup}},\mathrm{MET}$ & User body mass (kg), supported moving duration (h), and metabolic equivalent of task (1~kcal$\cdot$kg$^{-1}\cdot$h$^{-1}$ per MET). \\
+$\mathbf{1}\{\cdot\},\operatorname{clamp},\operatorname{diag}$ & Indicator function (1 if true, 0 otherwise), saturation clamping operator, and diagonal matrix constructor. \\
+$\hat d_i,r_i,e_i,\mathcal E,\mathcal E_+$ & Estimate, independent reference, signed error $\hat d_i-r_i$ (m or steps), valid pairs, and positive-reference subset. \\
+$\hat L_w,L_w^{\mathrm{ref}},w$ & Emitted and matched reference chord lengths (m) in phone window $w$. \\
+MAE, Bias, RMSE, MAPE & Mean absolute error, signed mean error, root mean square error (input units), and mean absolute percentage error (\%). \\
+$B_j,R_j,T_j,O_j,G_j$ & Build, raster, total span, vsync-to-build overhead, and build-to-raster gap for frame $j$ (ms). \\
+$W,n_W,h_j,\beta_j,C_W,S_W$ & Frame window, valid frame count $|W|$, refresh rate (Hz), budget $1000/h_j$ (ms), and stage/span overrun rates (\%). \\
+$p50,p95,\lceil\cdot\rceil$ & 50th and 95th percentiles (measured units) and ceiling rounding operator. \\
+\end{longtable}\endgroup

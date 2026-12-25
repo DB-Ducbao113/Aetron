@@ -1,0 +1,53 @@
+\chapter{Research Traceability and Reproducibility}
+\label{app:D-traceability}
+
+Table~\ref{tab:traceability} maps each research objective and question from Chapter~\ref{ch1:introduction} to its supporting chapters, experimental methods and conclusion boundaries.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.15\textwidth}L{.41\textwidth}L{.38\textwidth}@{}}
+\caption{Objectives and research questions mapped to thesis evidence.}\label{tab:traceability}\\
+\toprule Objective / Q & Methods and evidence & Conclusion boundary \\
+\midrule\endfirsthead
+\toprule Objective / Q & Methods and evidence & Conclusion boundary \\
+\midrule\endhead\bottomrule\endfoot
+RO1 / Q1 & Chapter~\ref{ch3:design} (Algorithms~\ref{alg:gps}--\ref{alg:ownership}) and Section~\ref{ch4:math-verification} (11 numerical tests, 8 partial-observation probes). & Verifies mathematical correctness and decision rules on explicit inputs. \\
+RO2 / Q2 & Section~\ref{ch4:comparison}: TU Wien open-data GPS replay, indoor native step retention, and server replay checks. & Establishes position--length trade-offs and step retention gains; does not establish unseen-course physical accuracy. \\
+RO3 / Q3 & Section~\ref{ch4:responsiveness}: 9 controlled local simulator journeys (126/126 parity checks) and 58,287 Flutter engine frames. & Confirms workflow parity and low UI build/raster stage costs; physical-phone release pacing remains future work. \\
+RO4 / Q4 & Section~\ref{ch4:field} and Appendix~\ref{app:C-field}: 10 wheel-referenced outdoor records, 5 indoor trials and one motorbike negative trial on one iPhone, with field images. & Details shows Partially verified for positive sessions and Not verified for the negative trial; the small sample and reference limitations bound accuracy conclusions. \\
+\end{longtable}\endgroup
+
+\section{Software Environment and Module Correspondence}
+The mobile application was built and verified with Flutter 3.47.1, Dart 3.13.1, local Isar storage, Supabase PostgreSQL and Deno Edge Functions (Xcode 27.3 on macOS; physical testing on iPhone 15 Pro Max). Evidence groups use distinct source snapshots, not one build. The 11 component cases and 8 observation probes ran on current revision \code{1f19298e} using \code{thesis_ch4_component_verification_test.dart}; TU Wien component replay used the same revision. Correction and reset behaviour is described in Section~\ref{ch3:adaptive-correction}.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.32\textwidth}L{.42\textwidth}L{.20\textwidth}@{}}
+\caption{Evidence-group revisions and evaluated components.}\\
+\toprule Evidence & Revision / build & Scope \\
+\midrule\endfirsthead
+\toprule Evidence & Revision / build & Scope \\
+\midrule\endhead\bottomrule\endfoot
+11 numerical tests and 8 probes & \code{research/final-refinement}, \code{1f19298e} & Current component classes; caller not exercised \\
+TU Wien replay & \code{research/final-refinement}, \code{1f19298e} & Current admission and smoothing components; caller not exercised \\
+Earlier TU Wien replay & Product 16 Dec; \code{integration/final-system-rc}, base \code{ab5882dd} & Earlier product snapshot \\
+Native retention and server replay & Research base \code{7c660d68}; backend worker v20 & Separate replay; caller fix not evaluated \\
+9 simulator journeys and 58,287 frames & Debug iOS Simulator 1.0.1(2), 16 Dec 2026 & Earlier product build \\
+Physical field records & Reported 21 Dec local iPhone build based on \code{1f19298e}; 16 Dec rides reopened on 21 Dec & Present checkout domain modules match \code{1f19298e}; earlier rides used the 16 Dec physical build \\
+\end{longtable}\endgroup
+
+The 21 December trials used a local build based on revision \code{1f19298e}; the 16 December rides used an earlier build. Screenshots do not show a build hash, so the exact source version cannot be confirmed. The research revision \code{1f19298e} applies a 1.5 m pre-scale accuracy inflation floor in Eq.~\eqref{eq:ch3-accuracy-inflation}; the archived \code{integration/final-system-rc} revision \code{ab5882dd} has no such floor. For heading noise, research Eq.~\eqref{eq:ch3-heading-noise} squares the bounded standard deviation, $\max(0.04,\operatorname{clamp}(\eta,0.1,1.25)^2)$, whereas the archived product uses the unsquared heading ratio bounded to $[0.1,1.5]$. Appendix~\ref{app:E-listings} shows the research implementation.
+
+Table~\ref{tab:equation-trace} links the equations in Chapter~\ref{ch3:design} directly to their runtime Dart modules and automated verification coverage.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.23\textwidth}L{.39\textwidth}L{.32\textwidth}@{}}
+\caption{Correspondence between thesis equations, runtime modules and verification checks.}\label{tab:equation-trace}\\
+\toprule Formulation & Runtime module & Verification coverage \\
+\midrule\endfirsthead
+\toprule Formulation & Runtime module & Verification coverage \\
+\midrule\endhead\bottomrule\endfoot
+EKF prediction \& update, Eqs.~\eqref{eq:ch3-kalman}--\eqref{eq:ch3-joseph} & \code{ExtendedKalmanFilter} (\code{extended_kalman_filter.dart}); Algorithm~\ref{alg:gps}. & Deterministic reference tests and 8 partial-observation branch probes. \\
+Spatial NIS \& inflation, Eqs.~\eqref{eq:ch3-nis}--\eqref{eq:ch3-heading-noise} & \code{AdaptiveGnssCorrectionEngine} (\code{adaptive_gnss_correction_engine.dart}). & Nominal, inflated, correlated and critical-outlier tests; TU Wien replay. \\
+Pedestrian models \& gate, Eqs.~\eqref{eq:ch3-ped-distance}--\eqref{eq:ch3-fallback-model} & Walking/Running calculators and \code{StepMotionGate} (\code{step_motion_gate.dart}); Algorithm~\ref{alg:motion}. & Height/cadence boundary tests and archived indoor retention replays. \\
+Magnetic variance, Eq.~\eqref{eq:ch3-magnetic-variance} & Temporal environment classifier; Algorithm~\ref{alg:environment}. & Ten-epoch variance, abstention and Indoor/Outdoor/Uncertain rule tests. \\
+Source arbiter \& ledger, Eqs.~\eqref{eq:ch3-arbiter}--\eqref{eq:ch3-unified-distance} & \code{AdaptiveSourceArbiter} and \code{AdaptiveDistanceLedger} (\code{adaptive_distance_ledger.dart}); Algorithm~\ref{alg:ownership}. & Expiry, two-fix recovery, overlap refusal, kinematic rejection and native-gap overlay tests. \\
+\end{longtable}\endgroup

@@ -1,0 +1,180 @@
+\chapter{Core Algorithm Implementation Listings}\label{app:E-listings}
+All four verbatim excerpts are from the \code{research/final-refinement} Dart checkout (revision \code{1f19298e}), not the separately pinned \code{integration/final-system-rc} product branch (revision \code{ab5882dd}). They illustrate selected implementation boundaries for Chapter~\ref{ch3:design} rather than complete executable algorithms. The distinction from the archived product snapshot is stated in Appendix~\ref{app:D-traceability}.
+
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true}
+
+\noindent Source: \texttt{adaptive\_gnss\_correction\_engine.dart} (lines 224--268).
+% source: lib/features/workout/domain/services/gnss_correction/adaptive_gnss_correction_engine.dart
+\begin{lstlisting}[language=Dart,firstnumber=224,caption={Innovation gating and adaptive GNSS correction (Algorithm~\ref{alg:gps}).}]
+    final isGatedOutlier = enableInnovationGating && (dMSq > gammaCritical);
+    final isInflated =
+        enableAdaptiveCovarianceInflation &&
+        (dMSq > gammaNominal &&
+            (!enableInnovationGating || dMSq <= gammaCritical));
+
+    if (!isGatedOutlier && !isInflated) {
+      // Nominal observation: within 95% confidence ellipsoid
+      _consecutiveOutlierCount = 0;
+      if (effectiveHeading != null) {
+        _prevAcceptedHeadingDeg = effectiveHeading;
+      }
+      return GnssCorrectionResult(
+        position: measurementPoint,
+        effectiveAccuracyMeters: safeAcc,
+        effectiveSpeedMs: safeSpeed,
+        effectiveHeadingDeg: effectiveHeading,
+        mahalanobisDistanceSq: dMSq,
+        quality: isTurnAdapted
+            ? GnssCorrectionQuality.turnAdapted
+            : (isHeadingDeadbandActive
+                  ? GnssCorrectionQuality.headingDeadbandApplied
+                  : GnssCorrectionQuality.nominal),
+        isAccepted: true,
+        headingProcessNoiseMultiplier: headingMultiplier,
+      );
+    } else if (isInflated) {
+      // Degraded fix: inflate R.
+      _consecutiveOutlierCount = 0;
+      final inflationFactor = math.sqrt(dMSq / gammaNominal);
+      final effectiveAcc = math.max(1.5, safeAcc) * inflationFactor;
+
+      if (effectiveHeading != null) {
+        _prevAcceptedHeadingDeg = effectiveHeading;
+      }
+      return GnssCorrectionResult(
+        position: measurementPoint,
+        effectiveAccuracyMeters: effectiveAcc,
+        effectiveSpeedMs: safeSpeed,
+        effectiveHeadingDeg: effectiveHeading,
+        mahalanobisDistanceSq: dMSq,
+        quality: GnssCorrectionQuality.inflatedVariance,
+        isAccepted: true,
+        headingProcessNoiseMultiplier: headingMultiplier,
+      );
+\end{lstlisting}
+
+\clearpage
+
+\noindent Source: \texttt{step\_motion\_gate.dart} (lines 216--241).
+% source: lib/features/workout/domain/services/step_motion_gate.dart
+\begin{lstlisting}[language=Dart,firstnumber=216,caption={Native pedometer sanity checks (Algorithm~\ref{alg:motion}).}]
+    MotionValidationResult result;
+    final impossibleStepRate =
+        start != null &&
+        end.isAfter(start) &&
+        steps * 1000000 / end.difference(start).inMicroseconds > 4.5;
+    // Distance plausibility belongs to the distance authority, never counts.
+    if (impossibleStepRate) {
+      result = const MotionValidationResult(
+        MotionDecision.rejected,
+        'implausible_interval_speed',
+      );
+    } else if (start == null ||
+        !end.isAfter(start) ||
+        end.isAfter(receivedAt)) {
+      result = const MotionValidationResult(
+        MotionDecision.uncertain,
+        'missing_capture_support',
+      );
+    } else if (gpsMovement) {
+      result = const MotionValidationResult(
+        MotionDecision.accepted,
+        'gps_displacement',
+      );
+    } else {
+      result = _motionDecision(start, end, stationaryGps);
+    }
+\end{lstlisting}
+
+\clearpage
+
+\noindent Source: \texttt{temporal\_environment\_classifier.dart} (lines 89--126).
+% source: lib/features/iod/domain/services/temporal_environment_classifier.dart
+\begin{lstlisting}[language=Dart,firstnumber=89,caption={Temporal magnetic variance for environment classification (Algorithm~\ref{alg:environment}).}]
+    if (previous != null && !capture.isAfter(previous)) return _current;
+    if (previous != null) {
+      final bucket = capture.microsecondsSinceEpoch ~/ 1000000;
+      final previousBucket = previous.microsecondsSinceEpoch ~/ 1000000;
+      // One mean per one-second epoch; callbacks cannot compress the window.
+      if (bucket == previousBucket) return _current;
+      if (bucket != previousBucket + 1 ||
+          capture.difference(previous) >= maximumEpochGap) {
+        _magneticMeans.clear();
+      }
+    }
+    _lastCapture = capture;
+    final mean = snapshot.magneticMagnitudeMean;
+    if (!snapshot.hasImuData || mean == null || !mean.isFinite || mean < 0) {
+      _magneticMeans.clear();
+    } else {
+      _magneticMeans.add(mean);
+      if (_magneticMeans.length > windowEpochs) _magneticMeans.removeAt(0);
+    }
+    double? variance;
+    if (_magneticMeans.length == windowEpochs) {
+      final center = _magneticMeans.reduce((a, b) => a + b) / windowEpochs;
+      variance =
+          _magneticMeans.fold(
+            0.0,
+            (sum, value) => sum + (value - center) * (value - center),
+          ) /
+          (windowEpochs - 1);
+      if (!variance.isFinite) variance = null;
+    }
+    TemporalEnvironmentDecision result(
+      TemporalEnvironmentLabel label,
+      String reason,
+    ) => _current = TemporalEnvironmentDecision(
+      label,
+      reason,
+      magneticTemporalVariance: variance,
+    );
+\end{lstlisting}
+
+\clearpage
+
+\noindent Source: \texttt{adaptive\_distance\_ledger.dart} (lines 356--396).
+% source: lib/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart
+\begin{lstlisting}[language=Dart,firstnumber=356,caption={Exclusive interval admission (Algorithm~\ref{alg:ownership}).}]
+        endUs <= startUs ||
+        endUs > receivedAtUs ||
+        receivedAtUs < _lastControlUs ||
+        receivedAtUs < _lastReceiptUs ||
+        (_intervals.isNotEmpty && startUs < _intervals.last.endUs) ||
+        _motionGaps.any((i) => i.startUs < endUs && i.endUs > startUs)) {
+      return false;
+    }
+    final seconds = (endUs - startUs) / 1000000.0;
+    final limits = KinematicLimits.forActivity(activityType);
+    final speed = meters / seconds;
+    final midpointUs = startUs + (endUs - startUs) ~/ 2;
+    final prior = _lastSpeed;
+    final acceleration =
+        prior != null &&
+            prior.endUs == startUs &&
+            prior.generation == generation &&
+            midpointUs > prior.midpointUs
+        ? (speed - prior.speed).abs() *
+              1000000 /
+              (midpointUs - prior.midpointUs)
+        : 0.0;
+    if (!speed.isFinite ||
+        speed > limits.maxSpeedMs ||
+        acceleration > limits.maxAccelerationMs2 ||
+        (offered == DistanceSource.motion &&
+            _motionAcceleration(startUs, endUs, speed) >
+                limits.maxAccelerationMs2) ||
+        (measuredSpeedMs != null &&
+            (!measuredSpeedMs.isFinite ||
+                measuredSpeedMs < 0 ||
+                measuredSpeedMs > limits.maxSpeedMs)) ||
+        (accuracyMeters != null &&
+            (!accuracyMeters.isFinite ||
+                accuracyMeters <= 0 ||
+                accuracyMeters > limits.maxAccuracyMeters)) ||
+        (offered == DistanceSource.gps &&
+            !continuousCapture &&
+            seconds > limits.outageGapThresholdSeconds)) {
+      rejectThrough(endUs, offered: offered);
+      return false;
+\end{lstlisting}

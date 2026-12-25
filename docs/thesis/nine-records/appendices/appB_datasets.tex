@@ -1,0 +1,28 @@
+\chapter{Public Dataset Suitability and Reference Limits}
+\label{app:B-datasets}
+\section{Reference compatibility}
+The table below describes reference compatibility. The selected original Walking/Cycling phone observations now support the component replay in Section~\ref{ch4:open-comparison}; other entries remain suitability considerations rather than executed evaluations. No source jointly establishes native-step accuracy, source handover latency and recording integrity. Section~\ref{ch4:math-verification} reports scoped component verification; Appendix~\ref{app:C-field} describes the physical reference protocol.
+
+\begingroup\small\singlespacing
+\begin{longtable}{@{}L{.27\textwidth}L{.68\textwidth}@{}}
+\caption{Public dataset reference compatibility and limitations.}\label{tab:ch4-datasets}\\
+\toprule
+Dataset & Potential reference and restriction \\
+\midrule\endfirsthead
+\multicolumn{2}{@{}l}{\tablename~\thetable\ (continued)}\\[2pt]
+\toprule Dataset & Potential reference and restriction \\
+\midrule\endhead
+\bottomrule\endfoot
+Caramaschi~\cite{caramaschi2024dryad} & Wheel terminal distance; distance evaluation requires GPS observations. Repeated participant sessions. \\
+Vienna University of Technology Walking~\cite{tuwien2026gnss} & One-Hz real-time kinematic positioning-based reference trajectories with mixed carrier-phase and code-only fixes; the first raw rover dataset requires post-processing. Reference quality and repeated-view dependence must be checked per selected segment. \\
+Sussex--Huawei Locomotion and Transportation dataset (Running)~\cite{gjoreski2018shl,sussexshldata} & Compatible scene labels; no independent Running distance/speed truth. \\
+FitRec raw~\cite{fitrec2019data} & Observed route/time diagnostics; absent GNSS accuracy and unverified speed semantics limit Running error evaluation. Prefix acquisition lacks whole-file cyclic redundancy check. \\
+Vienna University of Technology Cycling~\cite{tuwien2026cycling} & One-Hz real-time kinematic positioning-based reference trajectories for urban Cycling subsets, with mixed carrier-phase and code-only fixes; the first raw rover dataset requires post-processing. Overlapping reference segments are not independent trials. \\
+Cambridge indoor/outdoor classification research data~\cite{bakirtzis2022cioddata} & Ordinal scene-row classification; no physical row clock or crossing latency. \\
+Human Activity Recognition Dataset for Pedestrians with Mobility Disabilities~\cite{harpmd2025dataset} & Compatible scene/feature evaluation; not a complete raw workout stream. \\
+ADVIO: An Authentic Dataset for Visual-Inertial Odometry~\cite{advio2018dataset} & Compatible normalised scene labels; no independent whole-route workout-distance or independently timed doorway endpoint. \\
+Nantes~\cite{nantes2024data} & Observed GNSS/native count and controlled interruption; no independent metres, steps or scene/crossing truth. \\
+Pedestrian Inertial Navigation Dataset with Wearable Sensor~\cite{fu2023uliss} & GNSS availability/interruption diagnostics; no phone native counter or scene truth. \\
+Oxford Walking and Pedometer Dataset~\cite{salvi2018oxford} & Six changing hardware streams support count comparison against a separate reference device; not manual-footfall truth. \\
+Hervanta stationary scenario (S1)~\cite{grenier2023hervanta} & Publisher-declared stationary zero-distance probe; zero-reference mean absolute percentage error unsupported. \\
+\end{longtable}\endgroup

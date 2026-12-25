@@ -1,0 +1,22 @@
+# Thesis authoring rules — supervisor correction, 16 December 2026
+
+The nine-record editable manuscript is docs/thesis/nine-records. Preserve original exports, prior thesis projects, raw results and historical source identities. Keep exactly nine unperformed consistency rows on one device separate from expanded algorithm and tracking-performance assessment.
+
+Account for every supervisor note by annotation identity and selected text, including highlight-only marks and paired punctuation; never infer bibliography identities from renumbered citations. Use 3–4 testable objectives and questions integrated in Introduction 1.1 or 1.2. Explain motivation, treadmill/geographic distance and uncertainty plainly. Define every equation/algorithm symbol locally, with units, indices, matrix dimensions, denominators, thresholds and missing/zero cases. Main algorithms belong in LaTeX algorithm environments; long verified implementation excerpts belong in an appendix with true source line numbers.
+
+Pin PRODUCT and RESEARCH working-source versions separately. Preserve GPS03 research 2/3/4-component observations, the 1.5 m inflation floor and rejection/recovery semantics; do not attribute those changes to inspected product 2/4-component code. Trace each material claim through actual callers and tests. A component path length is never canonical credited workout distance. Check accuracy inflation and heading-noise construction separately per version: the inspected product omits the research 1.5 m pre-scale inflation floor and uses an unsquared bounded heading ratio, whereas research squares a bounded heading standard deviation. Keep unresolved reference-time conventions and adverse reference-tier sensitivity visible in Abstract/results/conclusion; never state an assumed clock convention as official metadata.
+
+Chapter 4 must report actual traceable outcomes with tables, plots and genuine application images where available. Distinguish historical, synthetic, component, replay, open-data and device measurements. Report negative outcomes and missing evidence. A build or test pass cannot establish accuracy or smoothness. Screenshots require privacy checks and a visible non-obstructive AETRON rights watermark. No external publication without owner authorization.
+
+After edits compile, inspect warnings, equations, all final PDF pages and internal destinations, then build the exact clean source ZIP in isolation. Preserve failing-layout evidence, fix source causes and recheck affected output. Maker reports are not independent acceptance or gate verdicts. Keep this policy, task metadata, scripts, private sensor data and QA receipts out of the manuscript ZIP.
+
+
+## Thesis screenshot evidence — owner correction relayed 2026-12-17
+The owner requested removal of unrealistic test images (“sao không bỏ các hình test không thực tế đi”). Exclude the controlled debug/simulator tracking images `walking-tracking-new.png`, `running-tracking-new.png`, `cycling-tracking-new.png`, and `running-history-new.png` from the active thesis PDF and source packages; use authentic, appropriate evidence. Retain genuine frame-timing numeric results with their actual simulator scope. Preserve original image files and archives. Verify final PDF visuals and figure references and inspect the clean ZIP contents.
+
+## Flexible physical-session count — owner correction, 2026-12-21
+Per the owner decision, legacy pre-thesis Appendix E (`appE_prethesis_history.tex`) is excluded from the active thesis PDF and Overleaf ZIP while retained on disk as an inactive archive.
+RO4 and manuscript narrative must not lock the physical protocol to a fixed session count. Report the owner-selected sessions per activity (typically 3--5); preserve unmeasured Walking cells as `--` until measured, and accurately distinguish the six observed Running/Cycling sessions and pending evidence. Keep `docs/thesis/nine-records/` as the sole working directory and exclude `feedback/` from Overleaf ZIPs. Verify the active source, rebuilt PDF and clean isolated ZIP; do not commit or push before the owner's final approval. This supersedes earlier fixed-count requirements.
+Table 4.7 reports History acceptance (Accepted or Unverified with an explicit rejection reason) rather than Partial/Validated badges; the negative overspeed trial remains `--` until physically recorded.
+
+Appendix E (`appE_implementation_listings.tex`) provides compact, line-verified Dart listings for Algorithms 3.1–3.4 per supervisor instruction; legacy `appE_prethesis_history.tex` remains inactive on disk.
