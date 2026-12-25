@@ -83,12 +83,25 @@ class KineticScrollEdgeHeader extends StatelessWidget {
             duration: duration,
             curve: Curves.easeOutCubic,
             style: titleStyle,
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              textAlign: textAlign,
-            ),
+            child: largeTitle
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: centered
+                        ? Alignment.center
+                        : AlignmentDirectional.centerStart,
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      softWrap: false,
+                      textAlign: textAlign,
+                    ),
+                  )
+                : Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: textAlign,
+                  ),
           ),
         ],
       ),

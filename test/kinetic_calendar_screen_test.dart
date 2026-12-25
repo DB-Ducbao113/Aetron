@@ -125,6 +125,137 @@ void main() {
 
       expect(find.byType(KineticOfflineBanner), findsOneWidget);
     });
+
+    for (final entry in <(AppLanguage, String, String)>[
+      (AppLanguage.en, 'Workout history', '4 workouts'),
+      (AppLanguage.vi, 'Lịch sử tập luyện', '4 buổi'),
+    ]) {
+      testWidgets(
+        'renders full ${entry.$1.name} heading without truncation at 390x844',
+        (tester) async {
+          tester.view.physicalSize = const Size(390, 844);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
+
+          for (final isTopBar in [true, false]) {
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: KineticTheme.darkTheme,
+                home: Scaffold(
+                  body: isTopBar
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: KineticHistoryTopBar(
+                            totalCount: 4,
+                            currentLang: entry.$1,
+                            onCalendarTap: () {},
+                          ),
+                        )
+                      : Stack(
+                          children: [
+                            HistoryTopScrollEdge(
+                              visible: false,
+                              currentLang: entry.$1,
+                              horizontalPadding: 16,
+                              totalCount: 4,
+                              onCalendarTap: () {},
+                            ),
+                          ],
+                        ),
+                ),
+              ),
+            );
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+            final titleFinder = find.text(entry.$2);
+            final pillFinder = find.text(entry.$3);
+            final buttonFinder = find.byType(KineticGlassIconButton);
+            expect(titleFinder, findsOneWidget);
+            expect(pillFinder, findsOneWidget);
+            expect(buttonFinder, findsOneWidget);
+            final titleWidget = tester.widget<Text>(titleFinder);
+            expect(titleWidget.overflow, isNot(TextOverflow.ellipsis));
+            expect(titleWidget.softWrap, isFalse);
+            expect(titleWidget.maxLines, 1);
+            expect(
+              find.ancestor(of: titleFinder, matching: find.byType(FittedBox)),
+              findsOneWidget,
+            );
+            final titleRect = tester.getRect(titleFinder);
+            final pillRect = tester.getRect(pillFinder);
+            final buttonRect = tester.getRect(buttonFinder);
+            expect(titleRect.right, lessThanOrEqualTo(pillRect.left));
+            expect(pillRect.right, lessThanOrEqualTo(buttonRect.left));
+          }
+        },
+      );
+    }
+
+    for (final lang in [AppLanguage.en, AppLanguage.vi]) {
+      testWidgets(
+        'renders ${lang.name} heading without overflow at 320px and 200% text scale',
+        (tester) async {
+          tester.view.physicalSize = const Size(320, 640);
+          tester.view.devicePixelRatio = 1.0;
+          addTearDown(() {
+            tester.view.resetPhysicalSize();
+            tester.view.resetDevicePixelRatio();
+          });
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: KineticTheme.darkTheme,
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(320, 640),
+                  textScaler: TextScaler.linear(2.0),
+                ),
+                child: Scaffold(
+                  body: Stack(
+                    children: [
+                      HistoryTopScrollEdge(
+                        visible: false,
+                        currentLang: lang,
+                        horizontalPadding: 16,
+                        totalCount: 4,
+                        onCalendarTap: () {},
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: KineticTheme.darkTheme,
+              home: MediaQuery(
+                data: const MediaQueryData(
+                  size: Size(320, 640),
+                  textScaler: TextScaler.linear(2.0),
+                ),
+                child: Scaffold(
+                  body: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: KineticHistoryTopBar(
+                      totalCount: 4,
+                      currentLang: lang,
+                      onCalendarTap: () {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
   });
 
   group('KineticHistorySportFilter Widget Tests', () {

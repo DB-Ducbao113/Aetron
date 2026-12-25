@@ -238,11 +238,15 @@ class KineticHistoryTopBar extends StatelessWidget {
                         style: KineticTypography.tabEyebrowOf(colors),
                       ),
                       const SizedBox(height: 2),
-                      Text(
-                        AppTranslations.get('workout_history', currentLang),
-                        style: KineticTypography.tabTitleOf(colors),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          AppTranslations.get('workout_history', currentLang),
+                          style: KineticTypography.tabTitleOf(colors),
+                          maxLines: 1,
+                          softWrap: false,
+                        ),
                       ),
                     ],
                   ),

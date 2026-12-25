@@ -774,6 +774,7 @@ class LocalDB {
     // drains its raw writes, so its database must already be open.
     if (isar == null && ownerId == 'local_user') return;
     if (isar == null) throw StateError('Workout deletion storage unavailable');
+    var deletedOwnedSession = false;
     await isar.writeTxn(() async {
       final workout = await isar.localWorkouts
           .filter()
@@ -785,9 +786,26 @@ class LocalDB {
       final rawOwner =
           (await _durableRawOwners(isar))[sessionId] ??
           _rawSessionOwners[sessionId];
-      if (workout == null && rawOwner != null && rawOwner != ownerId) {
+      if (rawOwner != null && rawOwner != ownerId) {
         throw StateError('Raw workout belongs to another account');
       }
+      // Fail closed when neither a workout row nor a raw owner marker proves
+      // custody, so unknown-owner/legacy raw rows are never deleted.
+      if (workout == null && rawOwner == null) {
+        final hasGps = await isar.localGPSPoints
+            .filter()
+            .sessionIdEqualTo(sessionId)
+            .isNotEmpty();
+        final hasSteps = await isar.localStepIntervals
+            .filter()
+            .sessionIdEqualTo(sessionId)
+            .isNotEmpty();
+        if (hasGps || hasSteps) {
+          throw StateError('Raw workout ownership is unknown');
+        }
+        return;
+      }
+      deletedOwnedSession = true;
       await isar.localGPSPoints
           .filter()
           .sessionIdEqualTo(sessionId)
@@ -798,6 +816,7 @@ class LocalDB {
           .deleteAll();
       if (workout != null) await isar.localWorkouts.delete(workout.id);
     });
+    if (!deletedOwnedSession) return;
     _rawSessionOwners.remove(sessionId);
     final marker = _ownerFile(isar, sessionId);
     if (await marker.exists()) await marker.delete();

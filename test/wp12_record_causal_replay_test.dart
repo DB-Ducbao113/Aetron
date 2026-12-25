@@ -1095,14 +1095,17 @@ void main() {
     expect(native['steps'], 8);
     expect(native['current_cadence_spm'], greaterThan(0));
     expect(native['source'], 'step_fallback');
-    // Running GPS loss trusts native counts and estimates distance from the
-    // canonical running stride when native metres are unavailable.
-    final expectedDistanceM = native['step_distance_m'] as num;
-    expect(expectedDistanceM, greaterThan(0));
+    // Running GPS loss trusts native counts and computes distance from the
+    // Renaudin/RBDS height-cadence formula (independent of production output).
+    const expectedStepM =
+        1.75 * (0.3210564550962659 * 168 / 60 + 0.7252540911327735) -
+        1.680950042382748;
+    const expectedDistanceM = 8 * expectedStepM;
+    expect(native['step_distance_m'], closeTo(expectedDistanceM, 1e-10));
     expect(secondXu['xu_steps'], 8);
     expect(secondXu['steps'], 8);
     expect(secondXu['current_cadence_spm'], greaterThan(0));
-    expect(secondXu['step_distance_m'], expectedDistanceM);
+    expect(secondXu['step_distance_m'], closeTo(expectedDistanceM, 1e-10));
     expect(secondXu['raw_steps'], 16);
     final saved = (observations['persisted'] as List).last as _Row;
     final claim =
@@ -1122,6 +1125,126 @@ void main() {
       ).writeAsStringSync(jsonEncode(observations['worker_input']));
     }
   });
+
+  testWidgets(
+    'awaitingFreshGpsEdge preserves eligible delayed native gap windows and reanchors GPS without duplicate credit',
+    (tester) async {
+      final wallStart = tester.binding.clock.now();
+      Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+      DateTime now() => origin.add(elapsed());
+      const heightCm = 175.0;
+      const cadenceSpm = 168;
+      const expectedStepM =
+          1.75 * (0.3210564550962659 * cadenceSpm / 60 + 0.7252540911327735) -
+          1.680950042382748;
+      final observations = await _replay(
+        tester,
+        {
+          'id': 'running-awaiting-fresh-gps-edge-delayed-native-gaps',
+          'mode': 'Running',
+          'height_cm': heightCm,
+          'synthetic_cadence_spm': cadenceSpm,
+          'events': [
+            {'kind': 'start_gps', 'receipt_ms': 0},
+            {
+              'kind': 'gps',
+              'receipt_ms': 100,
+              'capture_ms': 100,
+              'lat': 10.0,
+              'lon': 106.0,
+              'speed_ms': 2.5,
+            },
+            // Within 5 s GPS freshness window: must NOT steal the active GPS span.
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 3100,
+              'capture_ms': 3000,
+              'delta_steps': 4,
+              'source': 'native',
+            },
+            // GPS stopped before next edge; 100 ms delayed receipt past 5 s budget.
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 6100,
+              'capture_ms': 6000,
+              'delta_steps': 6,
+              'source': 'native',
+            },
+            // 3 s delayed native receipt covering the continuing unmeasured gap.
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 15000,
+              'capture_ms': 12000,
+              'delta_steps': 6,
+              'source': 'native',
+            },
+            {'kind': 'pause', 'receipt_ms': 15500},
+            {'kind': 'resume', 'receipt_ms': 18000},
+            // Subsequent GPS fixes reanchor cleanly without bridging the native gap.
+            {
+              'kind': 'gps',
+              'receipt_ms': 18500,
+              'capture_ms': 18500,
+              'lat': 10.0005,
+              'lon': 106.0,
+              'speed_ms': 2.5,
+            },
+            {
+              'kind': 'gps',
+              'receipt_ms': 19500,
+              'capture_ms': 19500,
+              'lat': 10.000525,
+              'lon': 106.0,
+              'speed_ms': 2.5,
+            },
+            {'kind': 'stop', 'receipt_ms': 20000},
+          ],
+        },
+        origin,
+        defaults,
+        now,
+        elapsed,
+      );
+      final rows = (observations['observations'] as List).cast<_Row>();
+      _Row at(int ms) => rows.singleWhere((row) => row['receipt_ms'] == ms);
+      expect(
+        at(3100)['step_distance_m'],
+        0,
+        reason: 'fresh GPS budget (<5 s) prevents stealing active GPS span',
+      );
+      expect(
+        at(6100)['step_distance_m'],
+        closeTo(6 * expectedStepM, 1e-10),
+        reason: '100 ms delayed native batch after GPS loss fills unmeasured gap',
+      );
+      expect(
+        at(15000)['step_distance_m'],
+        closeTo(12 * expectedStepM, 1e-10),
+        reason: '3 s delayed native batch fills continuing unmeasured gap',
+      );
+      expect(at(15500)['step_distance_m'], closeTo(12 * expectedStepM, 1e-10));
+      expect(at(18000)['step_distance_m'], closeTo(12 * expectedStepM, 1e-10));
+      expect(
+        at(18500)['distance_m'],
+        closeTo(12 * expectedStepM, 1e-10),
+        reason: 'recovery GPS fix after native gap must reanchor with zero credit',
+      );
+      final postResumeGps =
+          (at(19500)['distance_m'] as num) - (at(18500)['distance_m'] as num);
+      expect(postResumeGps, greaterThan(0));
+      expect(
+        postResumeGps,
+        lessThan(10),
+        reason: 'must only credit the post-resume edge, never duplicate the gap',
+      );
+      final saved = (observations['persisted'] as List).last as _Row;
+      expect(saved['steps'], 16);
+      expect(
+        saved['distance_km'],
+        closeTo((12 * expectedStepM + postResumeGps) / 1000, 1e-10),
+      );
+    },
+  );
 
   testWidgets(
     'Walking rejects fully bracketed stationary Oak counts and keeps recovery',
