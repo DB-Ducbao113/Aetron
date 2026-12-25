@@ -157,13 +157,17 @@ class KineticYourWeekBento extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ExcludeSemantics(
-              child: Text(
-                label,
-                style: KineticTypography.label.copyWith(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 12.5,
+            Flexible(
+              child: ExcludeSemantics(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: KineticTypography.label.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12.5,
+                  ),
                 ),
               ),
             ),

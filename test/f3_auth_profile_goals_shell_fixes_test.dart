@@ -81,8 +81,20 @@ UserGoal goal([double target = 42]) => UserGoal(
 );
 
 class Auth extends Fake implements GoTrueClient {
+  Auth({User? user}) : _user = user ?? owner();
+
+  final User _user;
+  late final Session _session = Session(
+    accessToken: 'token-${_user.id}',
+    tokenType: 'bearer',
+    user: _user,
+  );
+
   @override
-  User get currentUser => owner();
+  User get currentUser => _user;
+
+  @override
+  Session get currentSession => _session;
 }
 
 class Client extends SupabaseClient {
@@ -93,8 +105,9 @@ class Client extends SupabaseClient {
         httpClient: transport,
         accessToken: () async => null,
       );
+  final Auth _auth = Auth();
   @override
-  GoTrueClient get auth => Auth();
+  GoTrueClient get auth => _auth;
 }
 
 class Local extends UserProfileLocalDataSource {
@@ -682,12 +695,15 @@ void main() {
   testWidgets(
     'S3-04 delayed goal cannot save defaults and hydrates loaded target',
     (tester) async {
+      goals.setLogicalViewport(tester, const Size(390, 844));
       final response = Completer<UserGoal?>();
       final notifier = DelayedGoal(response.future);
       await tester.pumpWidget(
         goals.createGoalScreenTestHarness(goalNotifier: notifier),
       );
       await tester.pump();
+      expect(find.byType(KineticActivitySpinner), findsOneWidget);
+      expect(find.byType(GoalScreenBody), findsNothing);
       expect(
         tester
             .widget<GoalStickyActionDock>(find.byType(GoalStickyActionDock))
@@ -1089,11 +1105,14 @@ void main() {
         goals.createGoalScreenTestHarness(goalNotifier: notifier),
       );
       await tester.pump();
+      expect(find.byType(KineticActivitySpinner), findsOneWidget);
+      expect(find.byType(GoalScreenBody), findsNothing);
+      response.complete(goal());
+      await tester.pump();
+      await tester.pump();
       tester
           .widget<GoalScreenBody>(find.byType(GoalScreenBody))
           .onSelectPreset(50);
-      response.complete(goal());
-      await tester.pump();
       await tester.pump();
       expect(
         tester

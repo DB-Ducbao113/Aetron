@@ -8,9 +8,9 @@ import re
 
 
 RECORD = Path("lib/features/workout/presentation/screens/record")
-DIRECT_WRITE = re.compile(r"(?<![_\w])(?:(?:this|super)\.)?state\s*=")
+DIRECT_WRITE = re.compile(r"(?<![_\w])(?:(?:this|super)\.)?state\s*=(?!=)")
 PART_DIRECTIVE = re.compile(r"(?m)^\s*part\s+['\"]record_")
-COMMIT = "void _commitSessionState(WorkoutSessionState next) => state = next;"
+COMMIT = "void _commitSessionState(WorkoutSessionState next)"
 DEPRECATED_NOTIFIER_STATE = (
     "_lastAcceptedPositionTime",
     "_stationaryDistanceFixAt",

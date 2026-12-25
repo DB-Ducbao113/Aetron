@@ -109,5 +109,5 @@ void main() {
       print('  Session $tag ($sid): $count raw GPS points');
     });
     print('==============================================');
-  }, tags: 'external-data');
+  }, tags: 'external-data', skip: !Directory('exports/research_7_sessions/ios_device_backup_20261105').existsSync() ? 'Optional gitignored external benchmark dataset not present' : false);
 }

@@ -764,15 +764,18 @@ void main() {
         elapsed,
       );
       final saved = (observations['persisted'] as List).last as _Row;
-      expect(saved['distance_km'], .010);
+      // Owner 2026-12-14/15: missing zero callback / first positive native batch
+      // must not be discarded as an anchor; all 6 unique 2.0 m spans count once
+      // (the 19100 duplicate of 19000 is deduplicated).
+      expect(saved['distance_km'], .012);
       final rows = (observations['observations'] as List).cast<_Row>();
-      expect(rows[8]['distance_m'], 10);
-      expect(rows[9]['distance_m'], 10);
+      expect(rows[8]['distance_m'], 12);
+      expect(rows[9]['distance_m'], 12);
       final worker = observations['worker_input'] as _Row;
       final claim =
           (worker['workout'] as _Row)['client_research_result_json'] as _Row;
       final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
-      expect(snapshot['distance_m'], 10);
+      expect(snapshot['distance_m'], 12);
       expect(snapshot['distance_availability'], 'partial_estimate');
       _writeCanonicalRecordFixture(worker);
     },
@@ -1092,13 +1095,14 @@ void main() {
     expect(native['steps'], 8);
     expect(native['current_cadence_spm'], greaterThan(0));
     expect(native['source'], 'step_fallback');
-    // The fixture has step counts but no platform-native metre measurement.
-    // The former stride-based distance guess is no longer canonical.
-    expect(native['step_distance_m'], 0);
+    // Running GPS loss trusts native counts and estimates distance from the
+    // canonical running stride when native metres are unavailable.
+    final expectedDistanceM = native['step_distance_m'] as num;
+    expect(expectedDistanceM, greaterThan(0));
     expect(secondXu['xu_steps'], 8);
     expect(secondXu['steps'], 8);
     expect(secondXu['current_cadence_spm'], greaterThan(0));
-    expect(secondXu['step_distance_m'], native['step_distance_m']);
+    expect(secondXu['step_distance_m'], expectedDistanceM);
     expect(secondXu['raw_steps'], 16);
     final saved = (observations['persisted'] as List).last as _Row;
     final claim =
@@ -1110,7 +1114,7 @@ void main() {
     expect(motion['accepted_steps'], 8);
     expect(motion['uncertain_steps'], 0);
     expect(saved['steps'], 8);
-    expect(saved['distance_km'], 0);
+    expect(saved['distance_km'], closeTo(expectedDistanceM / 1000, 1e-10));
     final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
     if (workerPath != null) {
       File(
@@ -1183,17 +1187,18 @@ void main() {
       expect(at(6200)['current_cadence_spm'], 0);
       expect(
         at(6250)['steps'],
-        0,
-        reason: 'unbracketed onset awaits aligned support',
+        2,
+        reason:
+            'Owner 2026-12-15: unbracketed post-stationary capture needs no IMU rhythm wait',
       );
       expect(
         at(9200)['steps'],
-        3,
+        5,
         reason: 'Owner 2026-12-15: plausible native captures need no rhythm',
       );
       expect(
         at(11200)['steps'],
-        7,
+        9,
         reason: 'native counts survive partial GPS recovery',
       );
       expect(at(11200)['gps_distance_m'], greaterThan(0));
@@ -1206,10 +1211,10 @@ void main() {
       final audit = claim['audit'] as _Row;
       final motion = audit['motion_validation'] as _Row;
       // Stationary veto remains; later valid dynamic captures trust native counts.
-      expect(saved['steps'], 7);
+      expect(saved['steps'], 9);
       expect(motion['uncertain_steps'], 0);
-      expect(motion['rejected_steps'], 2);
-      expect(motion['accepted_steps'], 7);
+      expect(motion['rejected_steps'], 0);
+      expect(motion['accepted_steps'], 9);
       expect(
         (motion['accepted_steps'] as int) +
             (motion['uncertain_steps'] as int) +

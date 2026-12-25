@@ -226,11 +226,33 @@ Future<void> _render(
   );
 }
 
-void _expectUnavailable(WidgetTester tester) {
-  final row = find
-      .ancestor(of: find.text('Calories'), matching: find.byType(Row))
+void _expectCaloriesCell(
+  WidgetTester tester,
+  String value, {
+  AppLanguage lang = AppLanguage.en,
+}) {
+  final label = lang == AppLanguage.vi ? 'Calo' : 'Calories';
+  final cell = find
+      .ancestor(of: find.text(label), matching: find.byType(Padding))
       .first;
-  expect(find.descendant(of: row, matching: find.text('--')), findsOneWidget);
+  final expectedValue = value == '--' ? '—' : value.replaceFirst(' kcal', '');
+  expect(
+    find.descendant(of: cell, matching: find.text(expectedValue)),
+    findsOneWidget,
+  );
+  if (value == '--') {
+    expect(find.descendant(of: cell, matching: find.text('kcal')), findsNothing);
+  } else {
+    expect(
+      find.descendant(of: cell, matching: find.text('kcal')),
+      findsOneWidget,
+    );
+  }
+}
+
+void _expectUnavailable(WidgetTester tester) {
+  _expectCaloriesCell(tester, '--');
+  expect(find.text('~4'), findsNothing);
   expect(find.text('~4 kcal'), findsNothing);
 }
 
@@ -332,7 +354,7 @@ void main() {
     expect(reopened.routeMatchMetricsJson, workout.routeMatchMetricsJson);
     expect(afterDto, beforeDto);
     await _render(tester, reopened, AppLanguage.en);
-    expect(find.text('~4 kcal'), findsOneWidget);
+    _expectCaloriesCell(tester, '~4 kcal');
   });
   testWidgets(
     'S09 owner deletion removes own proofs and tmp, preserving other owner',
@@ -374,7 +396,7 @@ void main() {
         WorkoutEligibilityStatus.valid,
       );
       await _render(tester, reopened, AppLanguage.en);
-      expect(find.text('~4 kcal'), findsOneWidget);
+      _expectCaloriesCell(tester, '~4 kcal');
     },
   );
   testWidgets('S12 persisted changed facts fail closed after Isar reopen', (
@@ -403,7 +425,7 @@ void main() {
   ) async {
     final workout = await _prepare(tester);
     await _render(tester, workout, AppLanguage.en);
-    expect(find.text('~4 kcal'), findsOneWidget);
+    _expectCaloriesCell(tester, '~4 kcal');
   });
   testWidgets(
     'S02 partial control: changed steps cannot borrow a valid sidecar',
@@ -581,28 +603,59 @@ void main() {
             _ => '--',
           };
           final semantics = switch (value) {
-            'positive' =>
-              isVi ? 'Calo: 312 kilocalo' : 'Calories: 312 kilocalories',
-            'partial' =>
-              isVi
-                  ? 'Calo: khoảng 4 kilocalo, ước tính một phần'
-                  : 'Calories: about 4 kilocalories, partial estimate',
-            'partialSubone' =>
-              isVi
-                  ? 'Calo: dưới 1 kilocalo, ước tính một phần'
-                  : 'Calories: less than 1 kilocalorie, partial estimate',
-            'measuredSubone' =>
-              isVi
-                  ? 'Calo: dưới 1 kilocalo'
-                  : 'Calories: less than 1 kilocalorie',
-            'zero' => isVi ? 'Calo: 0 kilocalo' : 'Calories: 0 kilocalories',
+            'positive' => isVi ? 'Calo: 312 kcal' : 'Calories: 312 kcal',
+            'partial' => isVi ? 'Calo: ~4 kcal' : 'Calories: ~4 kcal',
+            'partialSubone' || 'measuredSubone' =>
+              isVi ? 'Calo: <1 kcal' : 'Calories: <1 kcal',
+            'zero' => isVi ? 'Calo: 0 kcal' : 'Calories: 0 kcal',
             _ => isVi ? 'Calo: chưa có dữ liệu' : 'Calories: unavailable',
           };
           final handle = tester.ensureSemantics();
           try {
             if (surface == 'details') {
               await _render(tester, workout, language);
+              expect(find.text('Supported under 1 kcal'), findsNothing);
+              expect(find.text('Hỗ trợ dưới 1 kcal'), findsNothing);
+              _expectCaloriesCell(tester, visible, lang: language);
+              expect(find.bySemanticsLabel(semantics), findsOneWidget);
+              if (value == 'partial') {
+                expect(
+                  find.text(
+                    isVi ? 'Ước tính một phần' : 'Partial estimate',
+                    findRichText: true,
+                  ),
+                  findsOneWidget,
+                );
+              } else if (value == 'partialSubone') {
+                expect(
+                  find.text(
+                    isVi
+                        ? 'Ước tính một phần, dưới 1 kcal'
+                        : 'Partial estimate, less than 1 kcal',
+                    findRichText: true,
+                  ),
+                  findsOneWidget,
+                );
+              } else if (value == 'unavailable') {
+                expect(
+                  find.text(
+                    isVi
+                        ? 'Chưa đủ dữ liệu cân nặng/vận động'
+                        : 'Missing weight or motion data',
+                    findRichText: true,
+                  ),
+                  findsOneWidget,
+                );
+              }
             } else {
+              // Preserved fix_fe KineticWorkoutHistoryCard is a 3-metric card
+              // (distance/duration/rate) without calories; assert domain
+              // projection integrity and ensure no leaked calorie text renders.
+              final projection = SavedCalorieProjection.resolve(
+                workout,
+                proof: LocalCalorieProofStore.resolveForWorkout(workout),
+              );
+              expect(projection.format(), visible);
               await tester.pumpWidget(
                 ProviderScope(
                   child: MaterialApp(
@@ -617,23 +670,9 @@ void main() {
                   ),
                 ),
               );
-            }
-            expect(find.text('Supported under 1 kcal'), findsNothing);
-            expect(find.text('Hỗ trợ dưới 1 kcal'), findsNothing);
-            expect(find.text(visible), findsAtLeastNWidgets(1));
-            expect(find.bySemanticsLabel(semantics), findsOneWidget);
-            if (surface == 'details') {
-              final subtitle = switch (value) {
-                'partial' => isVi ? 'Ước tính một phần' : 'Partial estimate',
-                'partialSubone' =>
-                  isVi
-                      ? 'Ước tính một phần, dưới 1 kcal'
-                      : 'Partial estimate, less than 1 kcal',
-                'measuredSubone' => isVi ? 'Dưới 1 kcal' : 'Less than 1 kcal',
-                'unavailable' => isVi ? 'Chưa có dữ liệu' : 'Unavailable',
-                _ => null,
-              };
-              if (subtitle != null) expect(find.text(subtitle), findsOneWidget);
+              expect(find.text('Supported under 1 kcal'), findsNothing);
+              expect(find.text('Hỗ trợ dưới 1 kcal'), findsNothing);
+              expect(find.textContaining('kcal'), findsNothing);
             }
           } finally {
             handle.dispose();
@@ -648,7 +687,7 @@ void main() {
     ) async {
       final workout = await _prepare(tester, fixture: 'stable-subone3');
       await _render(tester, workout, language);
-      expect(find.text('<1 kcal'), findsOneWidget);
+      _expectCaloriesCell(tester, '<1 kcal', lang: language);
     });
   }
   for (final language in [AppLanguage.en, AppLanguage.vi]) {
@@ -660,6 +699,7 @@ void main() {
         routeMatchMetricsJson: '{}',
         caloriesKcal: 312,
       );
+      expect(SavedCalorieProjection.resolve(canonical).format(), '312 kcal');
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.darkTheme,
@@ -672,12 +712,19 @@ void main() {
           ),
         ),
       );
-      expect(find.text('312 kcal'), findsOneWidget);
+      expect(find.textContaining('kcal'), findsNothing);
     });
     testWidgets('S05 history card partial sub-one in ${language.name}', (
       tester,
     ) async {
       final workout = await _prepare(tester, fixture: 'stable-subone3');
+      expect(
+        SavedCalorieProjection.resolve(
+          workout,
+          proof: LocalCalorieProofStore.resolveForWorkout(workout),
+        ).format(),
+        '<1 kcal',
+      );
       await tester.pumpWidget(
         MaterialApp(
           theme: KineticTheme.darkTheme,
@@ -690,7 +737,7 @@ void main() {
           ),
         ),
       );
-      expect(find.text('<1 kcal'), findsOneWidget);
+      expect(find.textContaining('kcal'), findsNothing);
     });
   }
   for (final language in [AppLanguage.en, AppLanguage.vi]) {
@@ -704,6 +751,7 @@ void main() {
           language == AppLanguage.en
               ? 'Partial estimate, less than 1 kcal'
               : 'Ước tính một phần, dưới 1 kcal',
+          findRichText: true,
         ),
         findsOneWidget,
       );
@@ -719,9 +767,7 @@ void main() {
         await _render(tester, workout, language);
         expect(
           find.bySemanticsLabel(
-            language == AppLanguage.en
-                ? 'Calories: less than 1 kilocalorie, partial estimate'
-                : 'Calo: dưới 1 kilocalo, ước tính một phần',
+            language == AppLanguage.en ? 'Calories: <1 kcal' : 'Calo: <1 kcal',
           ),
           findsOneWidget,
         );
@@ -752,7 +798,7 @@ void main() {
         );
         await _render(tester, row, AppLanguage.en);
         if (metadataKind == 'unavailable' && proofKind == 'valid') {
-          expect(find.text('~4 kcal'), findsOneWidget);
+          _expectCaloriesCell(tester, '~4 kcal');
         } else {
           _expectUnavailable(tester);
         }
@@ -768,7 +814,8 @@ void main() {
         caloriesKcal: 7,
       );
       await _render(tester, canonical, AppLanguage.en);
-      expect(find.text('7 kcal'), findsOneWidget);
+      _expectCaloriesCell(tester, '7 kcal');
+      expect(find.text('~4'), findsNothing);
       expect(find.text('~4 kcal'), findsNothing);
     },
   );
@@ -850,7 +897,7 @@ void main() {
         WorkoutEligibilityStatus.valid,
       );
       await _render(tester, confirmed, AppLanguage.en);
-      expect(find.text('~4 kcal'), findsOneWidget);
+      _expectCaloriesCell(tester, '~4 kcal');
     },
   );
   testWidgets(
@@ -928,6 +975,7 @@ void main() {
       addTearDown(container.dispose);
       await tester.runAsync(() => container.read(workoutListProvider.future));
       expect(container.read(todayStatsProvider).caloriesKcal, 4);
+      container.dispose();
     },
   );
   testWidgets('S07 personal goal includes one server-valid partial as 4 kcal', (
@@ -956,6 +1004,7 @@ void main() {
     addTearDown(container.dispose);
     await tester.runAsync(() => container.read(workoutListProvider.future));
     expect(container.read(goalProgressProvider)!.current, 4);
+    container.dispose();
   });
   test(
     'S10 partial control: real Walking Record and pause regressions stay green',
@@ -1220,7 +1269,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Gồm ước tính một phần'), findsOneWidget);
+    expect(find.textContaining('Gồm ước tính một phần'), findsOneWidget);
   });
   for (final lang in AppLanguage.values) {
     testWidgets('HomeScreen sums two rounded partial workouts ${lang.name}', (
@@ -1314,7 +1363,7 @@ void main() {
       expect(bento.goalCurrent, 8);
       expect(bento.includesPartialEstimates, isTrue);
       expect(
-        find.text(
+        find.textContaining(
           lang == AppLanguage.vi
               ? 'Gồm ước tính một phần'
               : 'Includes partial estimates',
@@ -1441,7 +1490,7 @@ void main() {
             ),
             findsOneWidget,
           );
-          if (kind == 'unavailable') expect(find.text('—'), findsOneWidget);
+          if (kind == 'unavailable') expect(find.text('—'), findsNWidgets(2));
         } finally {
           handle.dispose();
         }

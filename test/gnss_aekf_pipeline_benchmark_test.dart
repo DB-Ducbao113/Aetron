@@ -897,7 +897,7 @@ void main() {
         expect(totalDistM, greaterThan(3500.0));
       }
       print('========================================================================================================================\n');
-    }, tags: 'external-data');
+    }, tags: 'external-data', skip: !File('exports/research_7_sessions/aetron_7_new_sessions_raw.csv').existsSync() ? '' : false);
 
     // -------------------------------------------------------------------------
     // TEST 5: STATIC GEODETIC MONUMENT BENCHMARK (0.0 M GROUND TRUTH)

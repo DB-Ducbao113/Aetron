@@ -171,6 +171,20 @@ class LocalDB {
   /// Directory that owns [_isar]. A reused instance must live in the exact same
   /// directory, so it is remembered next to the instance.
   static String? _dirPath;
+  static String? _lastDirPath;
+
+  static void _resetStaticCachesIfDirectoryChanged(String nextDirPath) {
+    final previous = _lastDirPath;
+    if (previous != null && previous != nextDirPath) {
+      _rawSessionOwners.clear();
+      _purgedSessionOwners.clear();
+      _ownerEpochs.clear();
+      _deletingOwners.clear();
+      _deletedOwners.clear();
+      _deletionEpochs.clear();
+    }
+    _lastDirPath = nextDirPath;
+  }
 
   /// The schema every open must use. Kept in one place so the initial open and
   /// the recovery re-open can never drift apart.
@@ -316,6 +330,7 @@ class LocalDB {
     }
 
     await LocalCalorieProofStore.bootstrap(dir);
+    _resetStaticCachesIfDirectoryChanged(dir.path);
 
     final registered = Isar.getInstance();
     if (registered != null &&

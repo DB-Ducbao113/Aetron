@@ -7,7 +7,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 void main() {
   final t = DateTime.utc(2026);
   DateTime at(int ms) => t.add(Duration(milliseconds: ms));
-  test('aligned movement competes with stale stationary GPS evidence', () {
+  test('confirmed stationary GPS overrides a movement hint', () {
     final gate = StepMotionGate();
     final result = gate.validateInterval(
       steps: 4,
@@ -17,7 +17,7 @@ void main() {
       stationaryGps: true,
       gpsMovement: true,
     );
-    expect(result.decision, MotionDecision.accepted);
+    expect(result.decision, MotionDecision.rejected);
   });
   test('gait evidence is ignored when stationary GPS flag is set', () {
     final gate = StepMotionGate();

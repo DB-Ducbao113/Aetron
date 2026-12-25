@@ -3,26 +3,28 @@ import unittest
 from check_record_state_ownership import COMMIT, run, violations
 from pathlib import Path
 
+VALID_COMMIT = f"{COMMIT} {{\n  state = next;\n}}"
+
 
 class RecordStateOwnerTests(unittest.TestCase):
     def test_real_source_has_one_commit_owner(self):
         self.assertEqual(run(Path(__file__).resolve().parents[2]), [])
 
     def test_second_write_is_rejected(self):
-        self.assertTrue(violations(COMMIT + "\n state = old;", {}))
+        self.assertTrue(violations(VALID_COMMIT + "\n state = old;", {}))
 
     def test_part_direct_state_write_is_rejected(self):
-        findings = violations(COMMIT, {"gps.dart": "state = next;"})
+        findings = violations(VALID_COMMIT, {"gps.dart": "state = next;"})
         self.assertTrue(any("gps.dart" in finding for finding in findings))
 
     def test_qualified_direct_state_write_is_rejected(self):
         for write in ("this.state = next;", "super.state = next;"):
             with self.subTest(write=write):
-                self.assertTrue(violations(COMMIT, {"motion.dart": write}))
+                self.assertTrue(violations(VALID_COMMIT, {"motion.dart": write}))
 
     def test_processors_can_read_without_publishing(self):
         self.assertEqual(
-            violations(COMMIT, {"gps.dart": "final previous = _processingState;"}),
+            violations(VALID_COMMIT, {"gps.dart": "final previous = _processingState;"}),
             [],
         )
 

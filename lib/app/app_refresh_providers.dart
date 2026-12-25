@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/providers/refresh_lane_providers.dart';
 import 'package:fitness_exercise_application/core/services/app_refresh_coordinator.dart';
-import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
 import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
@@ -11,27 +11,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/provi
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:fitness_exercise_application/features/workout/data/repositories/workout_repository_impl.dart';
 
-final refreshDataViewSamplerProvider = Provider<DataViewSampler>((ref) {
-  final auth = ref.watch(supabaseClientProvider).auth;
-  final sampler = LiveDataViewSampler(
-    () => auth.currentSession,
-    () => auth.currentUser?.id,
-  );
-  final subscription = auth.onAuthStateChange.listen(
-    (_) => sampler.onSdkEvent(),
-  );
-  ref.onDispose(() => unawaited(subscription.cancel()));
-  return sampler;
-});
-
-// The registry has its own app lifetime; invalidating the public lane provider
-// does not discard outstanding native writes or quarantines.
-final _refreshLaneRegistryProvider = Provider<OwnerDomainLane>(
-  (ref) => SharedOwnerDomainLane(ref.watch(refreshDataViewSamplerProvider)),
-);
-final refreshOwnerDomainLaneProvider = Provider<OwnerDomainLane>(
-  (ref) => ref.watch(_refreshLaneRegistryProvider),
-);
+export 'package:fitness_exercise_application/core/providers/refresh_lane_providers.dart';
 
 final Provider<DomainRefresh?> goalRefreshHandlerProvider =
     Provider<DomainRefresh?>((ref) {
@@ -68,23 +48,15 @@ final workoutRefreshHandlerProvider = Provider<DomainRefresh?>((ref) {
   };
 });
 
-// Exposes cycle publications to UI without starting a refresh.
-final _appRefreshStateStoreProvider = StateProvider<RefreshResult?>(
-  (ref) => null,
-);
-final appRefreshStateProvider = Provider<RefreshResult?>(
-  (ref) => ref.watch(_appRefreshStateStoreProvider),
-);
-
 final Provider<AppRefreshCoordinator> appRefreshCoordinatorProvider =
     Provider<AppRefreshCoordinator>((ref) {
       var disposed = false;
-      ref.onDispose(() => disposed = true);
       final sampler = ref.watch(refreshDataViewSamplerProvider);
       final lane = ref.watch(refreshOwnerDomainLaneProvider);
       final goal = ref.watch(goalRefreshHandlerProvider);
       final workout = ref.watch(workoutRefreshHandlerProvider);
-      return CoordinatedAppRefresh(
+      final hub = ref.watch(refreshMutationHubProvider);
+      final coordinator = CoordinatedAppRefresh(
         sampler,
         lane,
         {
@@ -125,8 +97,14 @@ final Provider<AppRefreshCoordinator> appRefreshCoordinatorProvider =
         },
         onState: (state) {
           if (!disposed) {
-            ref.read(_appRefreshStateStoreProvider.notifier).state = state;
+            ref.read(appRefreshStateStoreProvider.notifier).state = state;
           }
         },
       );
+      hub.attach(coordinator.afterMutation);
+      ref.onDispose(() {
+        disposed = true;
+        hub.detach(coordinator.afterMutation);
+      });
+      return coordinator;
     });

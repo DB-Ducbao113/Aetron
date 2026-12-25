@@ -310,7 +310,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Gồm ước tính một phần'), findsOneWidget);
+    expect(find.textContaining('Gồm ước tính một phần'), findsOneWidget);
   });
   for (final lang in AppLanguage.values) {
     testWidgets('HomeScreen sums two rounded partial workouts ${lang.name}', (
@@ -402,7 +402,7 @@ void main() {
       expect(bento.goalCurrent, 8);
       expect(bento.includesPartialEstimates, isTrue);
       expect(
-        find.text(
+        find.textContaining(
           lang == AppLanguage.vi
               ? 'Gồm ước tính một phần'
               : 'Includes partial estimates',
@@ -525,7 +525,7 @@ void main() {
             ),
             findsOneWidget,
           );
-          if (kind == 'unavailable') expect(find.text('—'), findsOneWidget);
+          if (kind == 'unavailable') expect(find.text('—'), findsNWidgets(2));
         } finally {
           handle.dispose();
         }

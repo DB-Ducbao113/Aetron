@@ -44,13 +44,52 @@ class HistorySummaryData {
   String get caloriesText {
     final value = calories;
     if (value == null) return '—';
-    if (workouts == 1 && singleWorkoutLessThanOne) return '<1 kcal';
+    if (singleWorkoutLessThanOne) return '<1 kcal';
     if (value < 1 && subOneCalorieWorkouts > 0) {
-      // Stored rounded values cannot establish a multi-workout upper bound.
-      return value == 0 && workouts == 1 ? '<1 kcal' : '>0 kcal';
+      return '${value.round()} kcal';
     }
     if (value > 0 && value < 1) return '<1 kcal';
-    return '${caloriesEstimated ? '~' : ''}${WorkoutFormatters.formatCalories(value.round())}';
+    final prefix =
+        caloriesEstimated &&
+            missingCalorieWorkouts == 0 &&
+            subOneCalorieWorkouts == 0
+        ? '~'
+        : '';
+    return '$prefix${WorkoutFormatters.formatCalories(value.round())}';
+  }
+
+  String? caloriesQualifier(bool isVi) {
+    final unavailable = calories == null;
+    if (unavailable) {
+      return isVi ? 'Chưa có dữ liệu' : 'Unavailable';
+    }
+    if (singleWorkoutLessThanOne && missingCalorieWorkouts == 0) {
+      return caloriesEstimated
+          ? (isVi
+                ? 'Ước tính một phần, dưới 1 kcal'
+                : 'Partial estimate, less than 1 kcal')
+          : (isVi ? 'Dưới 1 kcal' : 'Less than 1 kcal');
+    }
+    if (caloriesEstimated ||
+        subOneCalorieWorkouts > 0 ||
+        missingCalorieWorkouts > 0) {
+      var text = isVi ? 'Tổng một phần' : 'Partial total';
+      if (missingCalorieWorkouts > 0) {
+        text += isVi
+            ? ' · $missingCalorieWorkouts chưa có dữ liệu'
+            : ' · $missingCalorieWorkouts unavailable';
+      }
+      if (subOneCalorieWorkouts > 0) {
+        final countLabel = isVi
+            ? '$subOneCalorieWorkouts buổi'
+            : '$subOneCalorieWorkouts ${subOneCalorieWorkouts == 1 ? 'workout' : 'workouts'}';
+        text += isVi
+            ? ' · gồm $countLabel <1 kcal'
+            : ' · includes $countLabel <1 kcal';
+      }
+      return text;
+    }
+    return null;
   }
 }
 
@@ -116,18 +155,48 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
   }
 
   String _formatCaloriesSemantics(bool isVi, String unavailable) {
-    final title = isVi ? 'Năng lượng' : 'Calories';
     final calories = summary.calories;
     if (calories == null) {
-      return '$title: $unavailable';
+      return isVi
+          ? 'Tổng calo: $unavailable'
+          : 'Total calories: $unavailable';
     }
-    final estimate = summary.caloriesEstimated
-        ? (isVi ? ' · ước tính' : ' · estimate')
-        : '';
-    final partial = summary.caloriesPartial
-        ? ' · ${AppTranslations.get('history_calories_partial_total', currentLang)}'
-        : '';
-    return '$title: ${summary.caloriesText}$estimate$partial';
+    final singleSub = summary.singleWorkoutLessThanOne;
+    final missing = summary.missingCalorieWorkouts;
+    final countSub = summary.subOneCalorieWorkouts;
+    final partial = summary.caloriesEstimated;
+    if (singleSub && missing == 0) {
+      return isVi
+          ? 'Tổng calo: dưới 1 kilocalo${partial ? ', ước tính một phần' : ''}'
+          : 'Total calories: less than 1 kilocalorie${partial ? ', partial estimate' : ''}';
+    }
+    final total = calories.round();
+    final approx = partial && missing == 0 && countSub == 0;
+    var semantics = singleSub
+        ? (isVi
+              ? 'Tổng calo: dưới 1 kilocalo'
+              : 'Total calories: less than 1 kilocalorie')
+        : (isVi
+              ? 'Tổng calo: ${approx ? 'khoảng ' : ''}$total kilocalo'
+              : 'Total calories: ${approx ? 'about ' : ''}$total kilocalories');
+    final qualifier = summary.caloriesQualifier(isVi);
+    if (qualifier != null) {
+      semantics += '. ${isVi ? 'Tổng một phần' : 'Partial total'}';
+      if (missing > 0) {
+        semantics += isVi
+            ? ', $missing chưa có dữ liệu'
+            : ', $missing unavailable';
+      }
+      if (countSub > 0) {
+        final countLabel = isVi
+            ? '$countSub buổi'
+            : '$countSub ${countSub == 1 ? 'workout' : 'workouts'}';
+        semantics += isVi
+            ? ', gồm $countLabel dưới 1 kilocalo'
+            : ', includes $countLabel less than 1 kilocalorie';
+      }
+    }
+    return semantics;
   }
 
   String _formatDistanceSemantics({
@@ -222,13 +291,10 @@ class KineticHistoryTelemetryBento extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(summary.caloriesText, maxLines: 1, style: valueStyle),
-              if (summary.caloriesPartial)
+              if (summary.caloriesQualifier(isVi) case final qualifier?)
                 Text(
-                  AppTranslations.get(
-                    'history_calories_partial_total',
-                    currentLang,
-                  ),
-                  maxLines: 1,
+                  qualifier,
+                  maxLines: 2,
                   style: KineticTypography.caption.copyWith(
                     color: colors.textSecondary,
                   ),

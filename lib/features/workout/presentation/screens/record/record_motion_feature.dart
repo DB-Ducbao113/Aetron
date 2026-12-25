@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_source_arbiter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/guided_run_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_gps_timeline.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/record_motion_timeline.dart';
@@ -670,13 +671,24 @@ final class RecordMotionFeature {
     final gapCapture = update.capturedAt;
     final gapOrigin = _processingState.startedAt;
     // Resolve the native device/model span first; only the ledger can decide
-    // whether the complete capture window is still unmeasured.
+    // whether the complete capture window is still unmeasured. Never steal
+    // an active GPS span while a fresh GPS fix is within the 5 s budget.
+    final lastGps = _gpsTimeline.lastAcceptedCapture;
+    final awaitingFreshGpsEdge =
+        _processingState.recordingSource == 'gps' &&
+        !_processingState.gpsFallbackActive &&
+        !_gpsTimeline.needsAnchorReset &&
+        lastGps != null &&
+        gapCapture != null &&
+        !gapCapture.isBefore(lastGps) &&
+        gapCapture.difference(lastGps) <= AdaptiveSourceArbiter.gpsFreshness;
     final nativeGap =
         requiresGps &&
         delta > 0 &&
         gapLedger != null &&
         gapOrigin != null &&
-        gapCapture != null;
+        gapCapture != null &&
+        !awaitingFreshGpsEdge;
     if (!requiresGps || _processingState.gpsFallbackActive || nativeGap) {
       if (delta > 0) _motionTimeline.recordSupportedStep(receipt);
       final nativeDistanceMeters = _nativeDistanceAuthority.accept(

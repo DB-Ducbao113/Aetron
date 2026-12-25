@@ -652,7 +652,7 @@ class WorkoutRepositoryImpl
   Future<void> deleteSession(String sessionId) {
     final owner = _activeUserId;
     return owner == null
-        ? Future.value()
+        ? _deleteSession(sessionId)
         : _guardWrite(owner, () => _deleteSession(sessionId));
   }
 

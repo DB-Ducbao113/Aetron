@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
-import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/providers/refresh_lane_providers.dart';
 import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:fitness_exercise_application/core/services/app_refresh_coordinator.dart';
 import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
@@ -57,11 +57,12 @@ userGoalProvider =
     StateNotifierProvider<UserGoalNotifier, AsyncValue<UserGoal?>>((ref) {
       try {
         final client = ref.watch(supabaseClientProvider);
+        final hub = ref.read(refreshMutationHubProvider);
         final notifier = UserGoalNotifier(
           client,
           sampler: ref.watch(refreshDataViewSamplerProvider),
           lane: ref.watch(refreshOwnerDomainLaneProvider),
-          coordinator: () => ref.read(appRefreshCoordinatorProvider),
+          onMutation: hub.notify,
         );
         final subscription = client.auth.onAuthStateChange.listen(
           (_) => notifier.observeAuth(),
@@ -79,6 +80,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
     DataViewSampler? sampler,
     OwnerDomainLane? lane,
     AppRefreshCoordinator Function()? coordinator,
+    void Function(OperationStamp)? onMutation,
   }) : _sampler =
            sampler ??
            LiveDataViewSampler(
@@ -86,6 +88,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
              () => _supabase?.auth.currentUser?.id,
            ),
        _coordinator = coordinator,
+       _onMutation = onMutation,
        super(const AsyncValue.loading()) {
     _lane = lane ?? SharedOwnerDomainLane(_sampler);
     _load();
@@ -95,6 +98,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
   final DataViewSampler _sampler;
   late final OwnerDomainLane _lane;
   final AppRefreshCoordinator Function()? _coordinator;
+  final void Function(OperationStamp)? _onMutation;
   DataView? _publishedView;
 
   _GoalMutationQueue get _goalWrites =>
@@ -238,6 +242,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
         rethrow;
       } finally {
         _lane.finishMutation(stamp, outcome);
+        _onMutation?.call(stamp);
         coordinator?.afterMutation(stamp);
       }
     });
@@ -268,6 +273,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
         rethrow;
       } finally {
         _lane.finishMutation(stamp, outcome);
+        _onMutation?.call(stamp);
         coordinator?.afterMutation(stamp);
       }
     });

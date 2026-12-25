@@ -475,14 +475,11 @@ void main() {
               );
               final dock = tester.getRect(find.byType(KineticLiveControlDock));
               final locate = tester.getRect(find.byType(LocateButton));
-              final badge = tester.getRect(
-                find.byType(WorkoutEnvironmentBadge),
-              );
+              expect(find.byType(WorkoutEnvironmentBadge), findsNothing);
               expect(
                 locate.overlaps(metrics) || locate.overlaps(dock),
                 isFalse,
               );
-              expect(badge.overlaps(metrics) || badge.overlaps(dock), isFalse);
               expect(renderFailure, isNull);
               for (final element
                   in find
@@ -555,7 +552,7 @@ void main() {
                 find.bySemanticsLabel(
                   RegExp(vi ? '^Môi trường:' : '^Environment:'),
                 ),
-                findsOneWidget,
+                findsNothing,
               );
               final locateWidget = tester.widget<LocateButton>(
                 find.byType(LocateButton),

@@ -13,8 +13,8 @@ import 'package:fitness_exercise_application/features/home/presentation/provider
 import 'package:fitness_exercise_application/features/home/presentation/screens/home_screen.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
@@ -284,8 +284,10 @@ void main() {
         createTestApp(
           const ProfileScreen(),
           overrides: [
+            currentUserIdProvider.overrideWithValue('u1'),
             userProfileProvider('u1').overrideWith((ref) => mockProfile),
             currentUserProfileProvider.overrideWithValue(AsyncValue.data(mockProfile)),
+            currentAvatarDisplayProvider.overrideWithValue(const AvatarDisplayState()),
             workoutListProvider.overrideWith(() => _MockWorkoutList([mockWorkout])),
           ],
         ),

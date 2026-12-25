@@ -20,10 +20,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Auth extends Fake implements GoTrueClient {
-  String userId = 'owner-a';
+  String _userId = 'owner-a';
+  String get userId => _userId;
+  set userId(String value) {
+    _userId = value;
+    _cachedSession = null;
+  }
+
+  Session? _cachedSession;
+  @override
+  Stream<AuthState> get onAuthStateChange => const Stream.empty();
+  @override
+  Session get currentSession => _cachedSession ??= Session(
+    accessToken: 'token-$_userId',
+    tokenType: 'bearer',
+    user: currentUser,
+  );
   @override
   User get currentUser => User(
-    id: userId,
+    id: _userId,
     appMetadata: const {},
     userMetadata: const {},
     aud: 'authenticated',

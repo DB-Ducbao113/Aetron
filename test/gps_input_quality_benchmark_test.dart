@@ -797,7 +797,9 @@ void main() {
 
       expect(totalRawPoints, equals(595));
       expect(totalAccepted + totalDownweighted + totalRejected + 3, equals(595));
-    }, tags: 'external-data');
+    }, tags: 'external-data', skip: !_benchmarkExport('research_7_sessions/aetron_7_new_sessions_raw.csv').existsSync()
+        ? 'Optional gitignored external benchmark dataset not present'
+        : false);
 
     // -------------------------------------------------------------------------
     // BENCH-03: Historical Large-Scale Dataset (10,779 Fixes)
@@ -887,7 +889,9 @@ void main() {
       expect(totalCleanDistKm, closeTo(56.455273531307654, 1e-6));
       expect(totalDriftRemovedM, closeTo(1773.317000844218, 1e-6));
       expect(totalStayClusters, 117);
-    }, tags: 'external-data');
+    }, tags: 'external-data', skip: !_benchmarkExport('aetron_raw_gps_combined.csv').existsSync()
+        ? 'Optional gitignored external benchmark dataset not present'
+        : false);
 
     // -------------------------------------------------------------------------
     // BENCH-04: Static Geodetic Monument Benchmark (Tomaštík et al., 2025)

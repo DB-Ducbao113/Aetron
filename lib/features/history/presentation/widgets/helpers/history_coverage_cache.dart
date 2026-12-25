@@ -63,7 +63,6 @@ class _SummaryAccumulator {
     bool? measuredLessThanOne,
   ) {
     count++;
-    singleWorkoutLessThanOne = count == 1 && measuredLessThanOne == true;
     final availability = resolved.coverage?.metricAvailability;
     final canDisplayDist = WorkoutFormatters.canDisplayDistance(
       distanceKm: workout.distanceKm,
@@ -83,6 +82,7 @@ class _SummaryAccumulator {
     _accumulateCalories(
       calories,
       availability?.calories == MetricAvailabilityStatus.partialEstimate,
+      measuredLessThanOne == true,
     );
     final validCoverage = canDisplayDist && !resolved.isMalformed;
     hasPace =
@@ -96,12 +96,18 @@ class _SummaryAccumulator {
     totalSteps += workout.steps;
   }
 
-  void _accumulateCalories(double? calories, bool partial) {
+  void _accumulateCalories(
+    double? calories,
+    bool partial,
+    bool measuredLessThanOne,
+  ) {
     if (calories == null) {
       missingCalorieWorkouts++;
       return;
     }
     knownCalorieWorkouts++;
+    singleWorkoutLessThanOne =
+        knownCalorieWorkouts == 1 && measuredLessThanOne;
     totalCalories += calories;
     caloriesEstimated = caloriesEstimated || partial;
     if (partial && calories == 0) {

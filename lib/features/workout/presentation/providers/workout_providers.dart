@@ -1,4 +1,4 @@
-import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/providers/refresh_lane_providers.dart';
 import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart'
     hide AsyncSerialQueue;
@@ -54,7 +54,7 @@ class WorkoutList extends _$WorkoutList {
 
   void _notifyWorkoutMutation(OperationStamp? stamp) {
     if (stamp != null) {
-      ref.read(appRefreshCoordinatorProvider).afterMutation(stamp);
+      ref.read(refreshMutationHubProvider).notify(stamp);
     }
   }
 

@@ -454,6 +454,9 @@ void main() {
         expect(sumRouteBreaks, equals(47));
       },
       tags: 'external-data',
+      skip: !File('exports/aetron_raw_gps_combined.csv').existsSync()
+          ? 'Optional gitignored external benchmark dataset not present'
+          : false,
     );
   });
 }
