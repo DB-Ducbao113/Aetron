@@ -131,27 +131,37 @@ class AuthWrapperLoadingView extends StatelessWidget {
     excludeSemantics: true,
     child: KineticCard(
       borderRadius: KineticTokens.radiusXXL,
-      padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 28.0),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (includeMark) ...[
-            AetronBrandMark(
-              size: 48.0,
-              color: colors.highContrast ? colors.primary : null,
-              forceDark: colors.isDark,
+      padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24.0),
+      child: KineticShimmerHost(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (includeMark) ...[
+              AetronBrandMark(
+                size: 48.0,
+                color: colors.highContrast ? colors.primary : null,
+                forceDark: colors.isDark,
+              ),
+              const SizedBox(height: KineticTokens.spaceMD),
+            ],
+            const KineticSkeletonBox(
+              width: 112.0,
+              height: 6.0,
+              borderRadius: KineticTokens.radiusPill,
             ),
             const SizedBox(height: KineticTokens.spaceMD),
-          ],
-          KineticActivitySpinner(color: colors.primary, size: 22.0),
-          const SizedBox(height: KineticTokens.spaceSM),
-          Text(
-            caption,
-            style: KineticTypography.bodySmall.copyWith(
-              color: colors.textSecondary,
+            const KineticSkeletonBox(width: 176.0, height: 14.0),
+            const SizedBox(height: KineticTokens.spaceXS),
+            const KineticSkeletonBox(width: 132.0, height: 12.0),
+            const SizedBox(height: KineticTokens.spaceSM),
+            Text(
+              caption,
+              style: KineticTypography.bodySmall.copyWith(
+                color: colors.textSecondary,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

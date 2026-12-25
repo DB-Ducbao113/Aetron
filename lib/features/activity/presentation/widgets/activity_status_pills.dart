@@ -156,7 +156,7 @@ class ActivityGpsStatusPill extends StatelessWidget {
 
   Widget _buildLeadingGlyph(Color ink) {
     if (checking) {
-      return KineticActivitySpinner(color: ink, size: 13);
+      return KineticLoadingIndicator(color: ink, width: 16, height: 5);
     }
     return BladeIcon(
       ready ? BladeIconName.check : BladeIconName.info,

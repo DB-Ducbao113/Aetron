@@ -25,7 +25,11 @@ class KineticDetailsTopBar extends StatelessWidget {
 
   Widget _buildDeleteIcon(KineticColors colors) {
     if (isDeleting) {
-      return KineticActivitySpinner(color: colors.dangerText, size: 17);
+      return KineticLoadingIndicator(
+        color: colors.dangerText,
+        width: 18,
+        height: 5,
+      );
     }
     return BladeIcon(
       BladeIconName.trash,

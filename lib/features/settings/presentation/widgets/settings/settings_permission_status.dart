@@ -141,7 +141,7 @@ class SettingsPermissionStatusBadge extends StatelessWidget {
 
   Widget _buildIndicator(Color accent) {
     if (isChecking) {
-      return KineticActivitySpinner(color: accent, size: 10.0);
+      return KineticLoadingIndicator(color: accent, width: 14.0, height: 5.0);
     }
     if (isLimited) {
       return BladeIcon(BladeIconName.info, size: 11.0, color: accent);

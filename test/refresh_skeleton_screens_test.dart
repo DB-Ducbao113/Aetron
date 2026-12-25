@@ -15,6 +15,7 @@ import 'package:fitness_exercise_application/features/settings/presentation/widg
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,6 +109,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byType(KineticSettingsSkeletonView), findsOneWidget);
       expect(find.byType(KineticShimmerHost), findsOneWidget);
+      expect(find.byType(KineticActivitySpinner), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CupertinoActivityIndicator), findsNothing);
       pending.complete();
       await tester.pumpAndSettle();
       expect(find.byType(KineticSettingsSkeletonView), findsNothing);
@@ -207,6 +211,13 @@ void main() {
           KineticSkeleton.analytics(isVi: false),
           KineticSkeleton.profile(isVi: false),
           KineticSkeleton.settings(isVi: false),
+          KineticSkeleton.activity(isVi: false),
+          KineticSkeleton.workoutDetails(isVi: false),
+          KineticSkeleton.achievements(isVi: false),
+          KineticSkeleton.goal(isVi: false),
+          KineticSkeleton.summary(isVi: false),
+          KineticSkeleton.welcome(isVi: false),
+          KineticSkeleton.setupFlow(isVi: false),
         ]) {
           await tester.pumpWidget(
             MaterialApp(
@@ -216,6 +227,9 @@ void main() {
           );
           await tester.pump();
           expect(find.byType(KineticSkeletonBox), findsWidgets);
+          expect(find.byType(KineticActivitySpinner), findsNothing);
+          expect(find.byType(CircularProgressIndicator), findsNothing);
+          expect(find.byType(CupertinoActivityIndicator), findsNothing);
           expect(tester.takeException(), isNull);
         }
       });
@@ -255,6 +269,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byType(skeleton), findsOneWidget);
       expect(find.byType(KineticShimmerHost), findsWidgets);
+      expect(find.byType(KineticActivitySpinner), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CupertinoActivityIndicator), findsNothing);
       pending.complete();
       await tester.pumpAndSettle();
       expect(find.byType(skeleton), findsNothing);
@@ -323,9 +340,85 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
       expect(find.byType(KineticCalendarSkeletonView), findsOneWidget);
       expect(find.byType(KineticShimmerHost), findsOneWidget);
+      expect(find.byType(KineticActivitySpinner), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CupertinoActivityIndicator), findsNothing);
       pending.complete();
       await tester.pumpAndSettle();
       expect(find.byType(KineticCalendarSkeletonView), findsNothing);
     },
   );
+  testWidgets(
+    'pull-to-refresh without custom overlay shows non-spinning shimmer bar',
+    (tester) async {
+      final pending = Completer<void>();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: KineticTheme.darkTheme,
+          home: Scaffold(
+            body: KineticPullToRefresh(
+              semanticsLabel: 'Refreshing',
+              onRefresh: () => pending.future,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: const [Text('Items')],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.drag(
+        find.byType(KineticPullToRefresh),
+        const Offset(0, 250),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+      expect(find.byKey(const ValueKey('refresh-shimmer-bar')), findsOneWidget);
+      expect(find.byType(KineticLoadingIndicator), findsOneWidget);
+      expect(find.byType(KineticActivitySpinner), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CupertinoActivityIndicator), findsNothing);
+      pending.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('refresh-shimmer-bar')), findsNothing);
+      expect(find.text('Items'), findsOneWidget);
+    },
+  );
+  testWidgets('all skeleton views fit 320x640 at 2.0x text scale', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final skeleton in [
+      KineticSkeleton.home(isVi: true),
+      KineticSkeleton.calendar(isVi: true),
+      KineticSkeleton.analytics(isVi: true),
+      KineticSkeleton.profile(isVi: true),
+      KineticSkeleton.settings(isVi: true),
+      KineticSkeleton.activity(isVi: true),
+      KineticSkeleton.workoutDetails(isVi: true),
+      KineticSkeleton.achievements(isVi: true),
+      KineticSkeleton.goal(isVi: true),
+      KineticSkeleton.summary(isVi: true),
+      KineticSkeleton.welcome(isVi: true),
+      KineticSkeleton.setupFlow(isVi: true),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: KineticTheme.darkTheme,
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(320, 640),
+              textScaler: TextScaler.linear(2.0),
+              disableAnimations: true,
+            ),
+            child: Scaffold(body: skeleton),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    }
+  });
 }

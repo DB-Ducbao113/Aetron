@@ -223,9 +223,10 @@ RawDialogRoute<void> _buildDeletingOverlayRoute(
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                KineticActivitySpinner(
+                KineticLoadingIndicator(
                   color: KineticButtonStyleSpec.destructiveInk(colors),
-                  size: 22,
+                  width: 28,
+                  height: 6,
                 ),
                 const SizedBox(width: 14),
                 Flexible(

@@ -35,7 +35,11 @@ Future<void> executeAccountDeletionWithDialog({
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircularProgressIndicator(color: colors.error),
+                KineticLoadingIndicator(
+                  color: colors.error,
+                  width: 44,
+                  height: 6,
+                ),
                 const SizedBox(height: KineticTokens.spaceLG),
                 Text(
                   isVi ? 'Đang xóa tài khoản...' : 'Deleting account...',

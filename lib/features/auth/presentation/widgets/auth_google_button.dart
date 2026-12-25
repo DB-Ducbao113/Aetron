@@ -115,7 +115,11 @@ class AuthGoogleButton extends StatelessWidget {
     final pillRadius = BorderRadius.circular(KineticTokens.radiusPill);
     final content = isLoading
         ? Center(
-            child: KineticActivitySpinner(color: colors.primary, size: 18.0),
+            child: KineticLoadingIndicator(
+              color: colors.primary,
+              width: 38.0,
+              height: 6.0,
+            ),
           )
         : Row(
             mainAxisAlignment: MainAxisAlignment.center,

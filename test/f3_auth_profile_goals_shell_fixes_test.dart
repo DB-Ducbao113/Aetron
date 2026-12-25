@@ -702,7 +702,9 @@ void main() {
         goals.createGoalScreenTestHarness(goalNotifier: notifier),
       );
       await tester.pump();
-      expect(find.byType(KineticActivitySpinner), findsOneWidget);
+      expect(find.byType(KineticGoalSkeletonView), findsOneWidget);
+      expect(find.byType(KineticShimmerHost), findsOneWidget);
+      expect(find.byType(KineticActivitySpinner), findsNothing);
       expect(find.byType(GoalScreenBody), findsNothing);
       expect(
         tester
@@ -1105,7 +1107,9 @@ void main() {
         goals.createGoalScreenTestHarness(goalNotifier: notifier),
       );
       await tester.pump();
-      expect(find.byType(KineticActivitySpinner), findsOneWidget);
+      expect(find.byType(KineticGoalSkeletonView), findsOneWidget);
+      expect(find.byType(KineticShimmerHost), findsOneWidget);
+      expect(find.byType(KineticActivitySpinner), findsNothing);
       expect(find.byType(GoalScreenBody), findsNothing);
       response.complete(goal());
       await tester.pump();

@@ -121,7 +121,7 @@ class CountdownFooterAction extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            KineticActivitySpinner(color: colors.primary, size: 15),
+            KineticLoadingIndicator(color: colors.primary, width: 18, height: 5),
             const SizedBox(width: 8),
             Flexible(
               child: Text(

@@ -1,9 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_activity_spinner.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_surface.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_loading_indicator.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/services.dart';
@@ -34,10 +33,11 @@ class KineticPullToRefresh extends StatefulWidget {
 }
 
 class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
-  static const double _dropletSize = 38.0;
-  static const double _spinnerSize = 18.0;
   static const double _clampingDamping = 0.55;
   static const double _maxOverscrollMultiplier = 1.65;
+  static const double _barHeight = 4.0;
+  static const double _barMinWidth = 28.0;
+  static const double _barMaxWidth = 64.0;
 
   double _pullDistance = 0.0;
   bool _armed = false;
@@ -164,47 +164,42 @@ class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
     return false;
   }
 
-  Widget _buildDroplet(
+  Widget _buildPullShimmerBar(
     KineticColors colors,
     double progress,
     bool reduceMotion,
   ) {
-    final scale = _refreshing ? 1.0 : (0.68 + 0.32 * progress);
+    final width = _barMinWidth + (_barMaxWidth - _barMinWidth) * progress;
     final opacity = _refreshing ? 1.0 : progress.clamp(0.0, 1.0);
-    final top =
-        widget.edgeOffset + (_pullDistance * 0.48) - (_dropletSize * 0.25);
-    final duration = reduceMotion
-        ? Duration.zero
-        : const Duration(milliseconds: 160);
-    final droplet = SizedBox.square(
-      dimension: _dropletSize,
-      child: KineticGlassSurface(
-        borderRadius: KineticTokens.radiusPill,
-        sigma: KineticTokens.blurDroplet,
-        shadows: colors.isDark
-            ? KineticTokens.shadowCardDark()
-            : KineticTokens.shadowCardLight(),
-        child: Center(
-          child: KineticActivitySpinner(
-            color: colors.primary,
-            size: _spinnerSize,
-          ),
-        ),
-      ),
-    );
-    final indicator = AnimatedOpacity(
+    final top = widget.edgeOffset + (_pullDistance * 0.24).clamp(6.0, 18.0);
+    final barColor = (_refreshing || _armed)
+        ? colors.primary
+        : colors.textSecondary;
+    final bar = AnimatedOpacity(
       opacity: opacity,
-      duration: duration,
+      duration: reduceMotion
+          ? Duration.zero
+          : const Duration(milliseconds: 140),
       curve: Curves.easeOutCubic,
-      child: AnimatedScale(
-        scale: scale,
-        duration: duration,
-        curve: Curves.easeOutCubic,
-        child: droplet,
-      ),
+      child: _refreshing
+          ? KineticLoadingIndicator(
+              key: const ValueKey('refresh-shimmer-bar'),
+              color: barColor,
+              width: _barMaxWidth,
+              height: _barHeight,
+            )
+          : Container(
+              key: const ValueKey('pull-progress-bar'),
+              width: width,
+              height: _barHeight,
+              decoration: BoxDecoration(
+                color: barColor.withValues(alpha: _armed ? 0.92 : 0.45),
+                borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+              ),
+            ),
     );
     return Positioned(
-      top: math.max(widget.edgeOffset + 4.0, top),
+      top: top,
       left: 0.0,
       right: 0.0,
       child: IgnorePointer(
@@ -213,9 +208,41 @@ class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
               ? Semantics(
                   liveRegion: true,
                   label: widget.semanticsLabel,
-                  child: indicator,
+                  child: bar,
                 )
-              : ExcludeSemantics(child: indicator),
+              : ExcludeSemantics(child: bar),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRefreshingOverlay(KineticColors colors, bool reduceMotion) {
+    final builder = widget.refreshingOverlayBuilder;
+    if (builder == null) {
+      return const SizedBox.shrink();
+    }
+    final overlay = ColoredBox(
+      key: const ValueKey('refresh-skeleton'),
+      color: colors.background,
+      child: widget.semanticsLabel != null
+          ? Semantics(
+              liveRegion: true,
+              label: widget.semanticsLabel,
+              child: builder(context),
+            )
+          : builder(context),
+    );
+    return Positioned.fill(
+      top: widget.edgeOffset,
+      child: IgnorePointer(
+        ignoring: !_refreshing,
+        child: AnimatedSwitcher(
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          child: _refreshing
+              ? overlay
+              : const SizedBox.expand(key: ValueKey('refresh-content')),
         ),
       ),
     );
@@ -225,7 +252,10 @@ class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
     final reduceMotion = NativeLiquidGlass.reduceMotionOf(context);
-    final visible = _refreshing || _pullDistance > 0.5;
+    final hasCustomOverlay = widget.refreshingOverlayBuilder != null;
+    final showBar =
+        (!_refreshing && _pullDistance > 0.5) ||
+        (_refreshing && !hasCustomOverlay);
     final progress = widget.triggerDistance > 0.0
         ? (_pullDistance / widget.triggerDistance).clamp(0.0, 1.0)
         : 0.0;
@@ -236,26 +266,8 @@ class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
         fit: StackFit.passthrough,
         children: [
           ExcludeSemantics(excluding: _refreshing, child: widget.child),
-          if (widget.refreshingOverlayBuilder != null)
-            Positioned.fill(
-              top: widget.edgeOffset,
-              child: IgnorePointer(
-                ignoring: !_refreshing,
-                child: AnimatedSwitcher(
-                  duration: reduceMotion
-                      ? Duration.zero
-                      : const Duration(milliseconds: 160),
-                  child: _refreshing
-                      ? ColoredBox(
-                          key: const ValueKey('refresh-skeleton'),
-                          color: colors.background,
-                          child: widget.refreshingOverlayBuilder!(context),
-                        )
-                      : const SizedBox.expand(key: ValueKey('refresh-content')),
-                ),
-              ),
-            ),
-          if (visible) _buildDroplet(colors, progress, reduceMotion),
+          if (hasCustomOverlay) _buildRefreshingOverlay(colors, reduceMotion),
+          if (showBar) _buildPullShimmerBar(colors, progress, reduceMotion),
         ],
       ),
     );

@@ -46,16 +46,7 @@ class _AthleteSetupFlowState extends State<AthleteSetupFlow> {
                 ),
               ),
             ),
-            Center(
-              child: KineticGlassSurface(
-                borderRadius: KineticTokens.radiusXL,
-                padding: const EdgeInsets.all(KineticTokens.spaceLG),
-                shadows: colors.isDark
-                    ? KineticTokens.shadowCardDark()
-                    : KineticTokens.shadowCardLight(),
-                child: KineticActivitySpinner(color: colors.primary, size: 28),
-              ),
-            ),
+            KineticSkeleton.setupFlow(),
           ],
         ),
       );

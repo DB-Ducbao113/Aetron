@@ -136,7 +136,7 @@ class KineticLiveControlDock extends StatelessWidget {
       borderWidth: highContrast ? 1.5 : 0.5,
       onTap: isSaving ? null : _triggerStop,
       icon: isSaving
-          ? KineticActivitySpinner(color: dangerInk, size: 18)
+          ? KineticLoadingIndicator(color: dangerInk, width: 20, height: 6)
           : BladeIcon(BladeIconName.flag, size: 20, color: dangerInk),
     );
   }
@@ -201,7 +201,7 @@ class KineticLiveControlDock extends StatelessWidget {
       borderWidth: highContrast ? 1.5 : 0.5,
       withTouchFinish: true,
       leading: isSaving
-          ? KineticActivitySpinner(color: dangerInk, size: 18)
+          ? KineticLoadingIndicator(color: dangerInk, width: 20, height: 6)
           : BladeIcon(BladeIconName.flag, size: 19, color: dangerInk),
       onTap: isSaving ? null : _triggerStop,
     );

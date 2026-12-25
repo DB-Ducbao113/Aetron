@@ -58,7 +58,11 @@ class SettingsDataSection extends StatelessWidget {
           semanticLabel:
               '${AppTranslations.get('clear_cache', currentLang)}, $actionText',
           trailing: isClearingCache
-              ? KineticActivitySpinner(color: colors.primary, size: 18.0)
+              ? KineticLoadingIndicator(
+                  color: colors.primary,
+                  width: 36.0,
+                  height: 6.0,
+                )
               : ExcludeSemantics(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 96.0),

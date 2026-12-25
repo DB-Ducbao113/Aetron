@@ -287,19 +287,13 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
       return Scaffold(
         backgroundColor: colors.background,
         appBar: loading ? null : AppBar(),
-        body: Center(
-          child: loading
-              ? Semantics(
-                  label: isVi ? 'Đang tải buổi tập' : 'Loading workout',
-                  child: KineticActivitySpinner(
-                    color: colors.primary,
-                    size: 28,
-                  ),
-                )
-              : Text(
+        body: loading
+            ? KineticSkeleton.summary(isVi: isVi)
+            : Center(
+                child: Text(
                   isVi ? 'Không thể tải buổi tập' : 'Could not load workout',
                 ),
-        ),
+              ),
       );
     }
     final snapshot = _SummarySnapshot(widget, session);

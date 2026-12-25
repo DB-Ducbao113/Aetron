@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_shimmer_host.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_skeleton_detail_views.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_skeleton_flow_views.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_skeleton_primitives.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_skeleton_secondary_views.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_skeleton_views.dart';
@@ -8,6 +9,7 @@ import 'package:flutter/material.dart';
 
 export 'kinetic_shimmer_host.dart';
 export 'kinetic_skeleton_detail_views.dart';
+export 'kinetic_skeleton_flow_views.dart';
 export 'kinetic_skeleton_primitives.dart';
 export 'kinetic_skeleton_secondary_views.dart';
 export 'kinetic_skeleton_views.dart';
@@ -126,4 +128,47 @@ class KineticSkeleton {
     physics: physics,
     isVi: isVi,
   );
+
+  static Widget achievements({
+    bool shrinkWrap = false,
+    ScrollPhysics? physics,
+    bool? isVi,
+    double? topPadding,
+  }) => KineticAchievementsSkeletonView(
+    shrinkWrap: shrinkWrap,
+    physics: physics,
+    isVi: isVi,
+    topPadding: topPadding,
+  );
+
+  static Widget goal({
+    bool shrinkWrap = false,
+    ScrollPhysics? physics,
+    bool? isVi,
+    double? topPadding,
+    double? bottomPadding,
+  }) => KineticGoalSkeletonView(
+    shrinkWrap: shrinkWrap,
+    physics: physics,
+    isVi: isVi,
+    topPadding: topPadding,
+    bottomPadding: bottomPadding,
+  );
+
+  static Widget summary({
+    bool shrinkWrap = false,
+    ScrollPhysics? physics,
+    bool? isVi,
+    double? topPadding,
+  }) => KineticWorkoutSummarySkeletonView(
+    shrinkWrap: shrinkWrap,
+    physics: physics,
+    isVi: isVi,
+    topPadding: topPadding,
+  );
+
+  static Widget welcome({bool? isVi}) => KineticWelcomeSkeletonView(isVi: isVi);
+
+  static Widget setupFlow({bool? isVi}) =>
+      KineticSetupFlowSkeletonView(isVi: isVi);
 }

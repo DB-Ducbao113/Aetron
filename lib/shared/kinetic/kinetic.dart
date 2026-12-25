@@ -30,6 +30,7 @@ export 'kinetic_glass_modal.dart';
 export 'kinetic_modal_chrome.dart';
 export 'kinetic_pressable.dart';
 export 'kinetic_activity_spinner.dart';
+export 'kinetic_loading_indicator.dart';
 export 'kinetic_progress_track.dart';
 export 'kinetic_sheet_route.dart';
 export 'kinetic_close_button.dart';

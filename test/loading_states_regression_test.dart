@@ -11,9 +11,18 @@ import 'package:fitness_exercise_application/features/workout/presentation/provi
 import 'package:fitness_exercise_application/features/workout/presentation/screens/summary/workout_summary_screen.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_activity_spinner.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_button.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_loading_indicator.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_skeleton.dart';
+import 'package:flutter/cupertino.dart' show CupertinoActivityIndicator;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+void _expectNoSpinners() {
+  expect(find.byType(KineticActivitySpinner), findsNothing);
+  expect(find.byType(CircularProgressIndicator), findsNothing);
+  expect(find.byType(CupertinoActivityIndicator), findsNothing);
+}
 
 class PendingWorkouts extends WorkoutList {
   @override
@@ -53,7 +62,9 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(KineticActivitySpinner), findsOneWidget);
+    expect(find.byType(KineticWorkoutSummarySkeletonView), findsOneWidget);
+    expect(find.byType(KineticShimmerHost), findsOneWidget);
+    _expectNoSpinners();
     expect(find.text('999'), findsNothing);
   });
   testWidgets('summary failure shows generic error without workout data', (
@@ -82,7 +93,8 @@ void main() {
     );
     await tester.pump();
     expect(find.byType(AppBar), findsOneWidget);
-    expect(find.byType(KineticActivitySpinner), findsNothing);
+    expect(find.byType(KineticWorkoutSummarySkeletonView), findsNothing);
+    _expectNoSpinners();
     expect(find.text('999'), findsNothing);
   });
   testWidgets('summary immediately hides loading on owner switch', (
@@ -115,13 +127,18 @@ void main() {
         ),
       ),
     );
-    expect(find.byType(KineticActivitySpinner), findsOneWidget);
+    expect(find.byType(KineticWorkoutSummarySkeletonView), findsOneWidget);
+    expect(find.byType(KineticShimmerHost), findsOneWidget);
+    _expectNoSpinners();
     container.read(owner.notifier).state = 'other';
     await tester.pump();
-    expect(find.byType(KineticActivitySpinner), findsNothing);
+    expect(find.byType(KineticWorkoutSummarySkeletonView), findsNothing);
+    _expectNoSpinners();
     expect(find.text('999'), findsNothing);
   });
-  testWidgets('initial achievements load is visible', (tester) async {
+  testWidgets('initial achievements load shows skeleton without spinner', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -131,9 +148,13 @@ void main() {
         child: const MaterialApp(home: AchievementsScreen()),
       ),
     );
-    expect(find.byType(KineticActivitySpinner), findsOneWidget);
+    expect(find.byType(KineticAchievementsSkeletonView), findsOneWidget);
+    expect(find.byType(KineticShimmerHost), findsOneWidget);
+    _expectNoSpinners();
   });
-  testWidgets('initial goal load is visible', (tester) async {
+  testWidgets('initial goal load shows skeleton without spinner', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -144,17 +165,21 @@ void main() {
         child: const MaterialApp(home: GoalScreen()),
       ),
     );
-    expect(find.byType(KineticActivitySpinner), findsOneWidget);
+    expect(find.byType(KineticGoalSkeletonView), findsOneWidget);
+    expect(find.byType(KineticShimmerHost), findsOneWidget);
+    _expectNoSpinners();
     expect(
       tester.widget<KineticButton>(find.byType(KineticButton)).onPressed,
       isNull,
     );
   });
-  testWidgets('spinner survives reduce motion changes', (tester) async {
+  testWidgets('inline shimmer indicator survives reduce motion changes', (
+    tester,
+  ) async {
     Widget view(bool reduce) => MaterialApp(
       home: MediaQuery(
         data: MediaQueryData(disableAnimations: reduce),
-        child: const KineticActivitySpinner(color: Colors.blue),
+        child: const Center(child: KineticLoadingIndicator(color: Colors.blue)),
       ),
     );
     await tester.pumpWidget(view(false));

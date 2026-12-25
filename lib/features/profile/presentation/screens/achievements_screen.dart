@@ -169,13 +169,8 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     if (workoutState.isLoading && !workoutState.hasValue) {
       return Scaffold(
         backgroundColor: colors.background,
-        body: Center(
-          child: Semantics(
-            label: currentLang == AppLanguage.vi
-                ? 'Đang tải thành tích'
-                : 'Loading achievements',
-            child: KineticActivitySpinner(color: colors.primary, size: 28),
-          ),
+        body: KineticSkeleton.achievements(
+          isVi: currentLang == AppLanguage.vi,
         ),
       );
     }

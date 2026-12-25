@@ -85,7 +85,11 @@ class ForgotPasswordSuccessView extends StatelessWidget {
     );
     final child = isLoading
         ? Center(
-            child: KineticActivitySpinner(color: colors.primary, size: 18.0),
+            child: KineticLoadingIndicator(
+              color: colors.primary,
+              width: 38.0,
+              height: 6.0,
+            ),
           )
         : Center(child: _buildResendLabel(context, baseStyle));
 

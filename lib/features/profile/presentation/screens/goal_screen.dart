@@ -297,14 +297,10 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
                 ),
               )
             else if (goalState.isLoading && !goalState.hasValue)
-              Center(
-                child: Semantics(
-                  label: isVi ? 'Đang tải mục tiêu' : 'Loading goal',
-                  child: KineticActivitySpinner(
-                    color: colors.primary,
-                    size: 28,
-                  ),
-                ),
+              KineticSkeleton.goal(
+                isVi: isVi,
+                topPadding: headerInset + KineticTokens.spaceSM,
+                bottomPadding: compactBottom,
               )
             else
               GoalScreenBody(

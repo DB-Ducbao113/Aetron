@@ -40,7 +40,7 @@ class CountdownOrbitalRing extends StatelessWidget {
 
   Widget _buildCenterValue(KineticColors colors, TargetPlatform platform) {
     if (isLockingGps) {
-      return KineticActivitySpinner(color: accent, size: 42);
+      return KineticLoadingIndicator(color: accent, width: 56, height: 10);
     }
     final isNumber = countdown > 0;
     final goLabel = isVi ? 'Bắt đầu' : 'Start';

@@ -31,9 +31,10 @@ void main() {
           ),
         );
 
-        // Verify the saving text and progress spinner are visible
+        // Verify the saving text and shimmer indicator are visible (no spinner)
         expect(find.text('Đang lưu'), findsOneWidget);
-        expect(find.byType(KineticActivitySpinner), findsOneWidget);
+        expect(find.byType(KineticLoadingIndicator), findsOneWidget);
+        expect(find.byType(KineticActivitySpinner), findsNothing);
         // Main stop icon should not be rendered while saving
         expect(find.byIcon(Icons.stop_rounded), findsNothing);
         expect(find.text('Tạm dừng'), findsNothing);
@@ -59,7 +60,8 @@ void main() {
         );
 
         expect(find.text('Saving'), findsOneWidget);
-        expect(find.byType(KineticActivitySpinner), findsOneWidget);
+        expect(find.byType(KineticLoadingIndicator), findsOneWidget);
+        expect(find.byType(KineticActivitySpinner), findsNothing);
       },
     );
 

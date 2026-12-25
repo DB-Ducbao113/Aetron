@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_activity_spinner.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_button_style.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_loading_indicator.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_pressable.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
@@ -61,7 +61,11 @@ Widget buildKineticButtonLeading({
   required Color fgColor,
 }) {
   if (isLoading) {
-    return KineticActivitySpinner(color: fgColor, size: isIOS ? 16.0 : 18.0);
+    return KineticLoadingIndicator(
+      color: fgColor,
+      width: isIOS ? 22.0 : 24.0,
+      height: isIOS ? 5.0 : 6.0,
+    );
   }
   if (icon == null) {
     return const SizedBox.shrink();

@@ -8,8 +8,7 @@ import 'package:fitness_exercise_application/features/onboarding/presentation/wi
 import 'package:fitness_exercise_application/shared/aetron/globe/globe_math_utils.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
-import 'package:flutter/material.dart'
-    show CircularProgressIndicator, Scaffold, Theme;
+import 'package:flutter/material.dart' show Scaffold, Theme;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -61,9 +60,7 @@ class _WelcomeGateState extends State<WelcomeGate> {
         if (!snapshot.hasData) {
           return Scaffold(
             backgroundColor: colors.background,
-            body: Center(
-              child: CircularProgressIndicator(color: colors.primary),
-            ),
+            body: KineticSkeleton.welcome(),
           );
         }
         if (snapshot.data!) {
@@ -97,7 +94,7 @@ class _ResourceLoadingScreenState extends State<ResourceLoadingScreen> {
     final colors = context.kinetic;
     return Scaffold(
       backgroundColor: colors.background,
-      body: Center(child: CircularProgressIndicator(color: colors.primary)),
+      body: KineticSkeleton.welcome(),
     );
   }
 }

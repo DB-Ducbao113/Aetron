@@ -96,9 +96,10 @@ class ProfileAvatarOrb extends StatelessWidget {
                   color: Colors.black.withValues(alpha: 0.48),
                 ),
                 child: const Center(
-                  child: KineticActivitySpinner(
+                  child: KineticLoadingIndicator(
                     color: Color(0xFFFFFFFF),
-                    size: 22,
+                    width: 28,
+                    height: 6,
                   ),
                 ),
               ),
