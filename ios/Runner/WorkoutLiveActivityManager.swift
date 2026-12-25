@@ -18,6 +18,7 @@ enum WorkoutLiveActivityError: LocalizedError {
 @available(iOS 16.1, *)
 final class WorkoutLiveActivityManager {
   static let shared = WorkoutLiveActivityManager()
+  private static let staleInterval: TimeInterval = 30 * 60
 
   private var activity: Activity<WorkoutLiveActivityAttributes>?
 
@@ -33,7 +34,6 @@ final class WorkoutLiveActivityManager {
     )
     let contentState = contentState(from: payload)
 
-    // Re-attach to an existing active Live Activity if the app process restarted.
     let existing = resolveActiveActivity()
     if let existing {
       self.activity = existing
@@ -44,7 +44,10 @@ final class WorkoutLiveActivityManager {
     if #available(iOS 16.2, *) {
       activity = try Activity.request(
         attributes: attributes,
-        content: ActivityContent(state: contentState, staleDate: nil),
+        content: ActivityContent(
+          state: contentState,
+          staleDate: Date().addingTimeInterval(Self.staleInterval)
+        ),
         pushType: nil
       )
     } else {
@@ -79,12 +82,18 @@ final class WorkoutLiveActivityManager {
 
   private func resolveActiveActivity() -> Activity<WorkoutLiveActivityAttributes>? {
     if let current = self.activity,
-       current.activityState == .active || current.activityState == .stale {
+       isUsable(current) {
       return current
     }
     return Activity<WorkoutLiveActivityAttributes>.activities.first(where: {
-      $0.activityState == .active || $0.activityState == .stale
+      isUsable($0)
     })
+  }
+
+  private func isUsable(_ activity: Activity<WorkoutLiveActivityAttributes>) -> Bool {
+    if activity.activityState == .active { return true }
+    if #available(iOS 16.2, *) { return activity.activityState == .stale }
+    return false
   }
 
   private func update(
@@ -92,7 +101,12 @@ final class WorkoutLiveActivityManager {
     state: WorkoutLiveActivityAttributes.ContentState
   ) async throws {
     if #available(iOS 16.2, *) {
-      await activity.update(ActivityContent(state: state, staleDate: nil))
+      await activity.update(
+        ActivityContent(
+          state: state,
+          staleDate: Date().addingTimeInterval(Self.staleInterval)
+        )
+      )
     } else {
       await activity.update(using: state)
     }
@@ -109,6 +123,9 @@ final class WorkoutLiveActivityManager {
       distanceMeters: doubleValue(payload["distanceMeters"]),
       avgSpeedKmh: doubleValue(payload["avgSpeedKmh"]),
       caloriesBurned: intValue(payload["caloriesBurned"]),
+      caloriesAvailable: boolValue(payload["caloriesAvailable"], fallback: false),
+      caloriesPartial: boolValue(payload["caloriesPartial"], fallback: false),
+      caloriesLessThanOne: boolValue(payload["caloriesLessThanOne"], fallback: false),
       useMetricUnits: boolValue(payload["useMetricUnits"], fallback: true),
       languageCode: stringValue(payload["languageCode"], fallback: "vi"),
       updatedAt: Date()

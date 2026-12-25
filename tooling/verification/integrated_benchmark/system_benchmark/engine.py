@@ -96,7 +96,7 @@ def _materialize_template(is_pre: bool) -> str:
             "meters += decision.segmentMeters;" if is_pre else
             "var offeredMeters = 0.0;"
             "if (decision.shouldAddDistance && gap == 0 && !filtered.isStationary) {"
-            "  if (smoother.algorithm == GpsFilterAlgorithm.adaptiveIirSpeed) { offeredMeters = filtered.speedDistanceMeters ?? 0; }"
+            "  if (smoother.algorithm == GpsSmoothingMode.adaptiveIirSpeed) { offeredMeters = filtered.speedDistanceMeters ?? 0; }"
             "  else if (smoothed != null) { offeredMeters = Geolocator.distanceBetween(smoothed.latitude, smoothed.longitude, filtered.smoothedPoint.latitude, filtered.smoothedPoint.longitude); }"
             "}"
             "if (!needsAnchor && lastAcceptedTime != null && gap == 0 && ledger.credit(DistanceSource.gps, startUs: lastAcceptedTime.difference(virtualDate(0)).inMicroseconds, endUs: at.difference(virtualDate(0)).inMicroseconds, meters: offeredMeters, receivedAtUs: at.difference(virtualDate(0)).inMicroseconds)) {"

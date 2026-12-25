@@ -46,13 +46,13 @@ class KinematicLimits {
     this.outageGapThresholdSeconds = 5.0,
     this.acuteHeadingReversalThresholdDeg = 140.0,
     this.medianWindowSize = 5,
-  })  : assert(maxSpeedMs > 0),
-        assert(maxAccelerationMs2 > 0),
-        assert(maxAccuracyMeters > 0),
-        assert(stayPointMaxDistanceMeters > 0),
-        assert(stayPointMinDurationSeconds > 0),
-        assert(outageGapThresholdSeconds > 0),
-        assert(medianWindowSize % 2 == 1, 'Window size must be odd');
+  }) : assert(maxSpeedMs > 0),
+       assert(maxAccelerationMs2 > 0),
+       assert(maxAccuracyMeters > 0),
+       assert(stayPointMaxDistanceMeters > 0),
+       assert(stayPointMinDurationSeconds > 0),
+       assert(outageGapThresholdSeconds > 0),
+       assert(medianWindowSize % 2 == 1, 'Window size must be odd');
 
   /// Walking mode thresholds:
   /// - Max speed: 3.5 m/s (~12.6 km/h; competitive race walking world record ~15 km/h).
@@ -61,16 +61,16 @@ class KinematicLimits {
   /// - Min segment: 0.8 m.
   /// - Stay point: D_max = 8.0 m, T_min = 10.0 s.
   factory KinematicLimits.walking() => const KinematicLimits(
-        maxSpeedMs: 3.5,
-        maxAccelerationMs2: 2.5,
-        maxAccuracyMeters: 25.0,
-        minSegmentMeters: 0.8,
-        stayPointMaxDistanceMeters: 8.0,
-        stayPointMinDurationSeconds: 10.0,
-        outageGapThresholdSeconds: 5.0,
-        acuteHeadingReversalThresholdDeg: 140.0,
-        medianWindowSize: 5,
-      );
+    maxSpeedMs: 3.5,
+    maxAccelerationMs2: 2.5,
+    maxAccuracyMeters: 25.0,
+    minSegmentMeters: 0.8,
+    stayPointMaxDistanceMeters: 8.0,
+    stayPointMinDurationSeconds: 10.0,
+    outageGapThresholdSeconds: 5.0,
+    acuteHeadingReversalThresholdDeg: 140.0,
+    medianWindowSize: 5,
+  );
 
   /// Running mode thresholds:
   /// - Max speed: 8.0 m/s (~28.8 km/h; world-record sprint/distance hybrid pace).
@@ -79,16 +79,16 @@ class KinematicLimits {
   /// - Min segment: 1.2 m.
   /// - Stay point: D_max = 10.0 m, T_min = 10.0 s.
   factory KinematicLimits.running() => const KinematicLimits(
-        maxSpeedMs: 8.0,
-        maxAccelerationMs2: 4.5,
-        maxAccuracyMeters: 25.0,
-        minSegmentMeters: 1.2,
-        stayPointMaxDistanceMeters: 10.0,
-        stayPointMinDurationSeconds: 10.0,
-        outageGapThresholdSeconds: 5.0,
-        acuteHeadingReversalThresholdDeg: 140.0,
-        medianWindowSize: 5,
-      );
+    maxSpeedMs: 8.0,
+    maxAccelerationMs2: 4.5,
+    maxAccuracyMeters: 25.0,
+    minSegmentMeters: 1.2,
+    stayPointMaxDistanceMeters: 10.0,
+    stayPointMinDurationSeconds: 10.0,
+    outageGapThresholdSeconds: 5.0,
+    acuteHeadingReversalThresholdDeg: 140.0,
+    medianWindowSize: 5,
+  );
 
   /// Cycling mode thresholds:
   /// - Max speed: 22.0 m/s (~79.2 km/h; covers fast descents and peloton sprints).
@@ -97,16 +97,16 @@ class KinematicLimits {
   /// - Min segment: 2.5 m.
   /// - Stay point: D_max = 12.0 m, T_min = 10.0 s.
   factory KinematicLimits.cycling() => const KinematicLimits(
-        maxSpeedMs: 22.0,
-        maxAccelerationMs2: 6.0,
-        maxAccuracyMeters: 30.0,
-        minSegmentMeters: 2.5,
-        stayPointMaxDistanceMeters: 12.0,
-        stayPointMinDurationSeconds: 10.0,
-        outageGapThresholdSeconds: 5.0,
-        acuteHeadingReversalThresholdDeg: 130.0,
-        medianWindowSize: 5,
-      );
+    maxSpeedMs: 22.0,
+    maxAccelerationMs2: 6.0,
+    maxAccuracyMeters: 30.0,
+    minSegmentMeters: 2.5,
+    stayPointMaxDistanceMeters: 12.0,
+    stayPointMinDurationSeconds: 10.0,
+    outageGapThresholdSeconds: 5.0,
+    acuteHeadingReversalThresholdDeg: 130.0,
+    medianWindowSize: 5,
+  );
 
   KinematicLimits copyWith({
     double? maxSpeedMs,
@@ -132,7 +132,7 @@ class KinematicLimits {
           outageGapThresholdSeconds ?? this.outageGapThresholdSeconds,
       acuteHeadingReversalThresholdDeg:
           acuteHeadingReversalThresholdDeg ??
-              this.acuteHeadingReversalThresholdDeg,
+          this.acuteHeadingReversalThresholdDeg,
       medianWindowSize: medianWindowSize ?? this.medianWindowSize,
     );
   }
@@ -163,10 +163,7 @@ class KinematicLimits {
         break;
     }
     if (debugLocationMode) {
-      return base.copyWith(
-        maxAccuracyMeters: 100.0,
-        minSegmentMeters: 0.25,
-      );
+      return base.copyWith(maxAccuracyMeters: 100.0, minSegmentMeters: 0.25);
     }
     return base;
   }

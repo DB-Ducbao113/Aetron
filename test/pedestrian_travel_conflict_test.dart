@@ -38,6 +38,7 @@ class _Harness {
       accuracyMeters: accuracy,
       speedMs: speed,
       speedAccuracyMs: uncertainty,
+      stationaryImprecise: speed <= .3 && accuracy >= 10,
     );
     return resolve(receipt ?? second);
   }
@@ -160,8 +161,18 @@ void main() {
     test('$activity can recover across intermittent speed uncertainty', () {
       final h = _Harness(activity);
       for (int i = 0; i < 12; i++) {
-        h.fix(i, north: i * 1.1, speed: i.isEven ? 1.1 : 0.9, uncertainty: 1);
+        final lane = h.fix(
+          i,
+          north: i * 1.1,
+          speed: i.isEven ? 1.1 : 0.9,
+          uncertainty: 1,
+        );
         expect(h.arbiter.confirmsOutdoorTravel(_at(i)), i >= 6);
+        expect(
+          lane,
+          i < 6 ? DistanceSource.motion : DistanceSource.gps,
+          reason: 'at $i',
+        );
       }
     });
     test(
@@ -170,10 +181,15 @@ void main() {
         final jitter = _Harness(activity);
         final weak = _Harness(activity);
         for (int i = 0; i < 18; i++) {
-          jitter.fix(i, north: i.isEven ? 0 : 1.1);
+          expect(
+            jitter.fix(i, north: i.isEven ? 0 : 1.1),
+            DistanceSource.motion,
+          );
           expect(jitter.arbiter.confirmsOutdoorTravel(_at(i)), isFalse);
-          weak.fix(i, uncertainty: i == 3 ? 0.5 : 2);
-          expect(weak.arbiter.confirmsOutdoorTravel(_at(i)), isFalse);
+          expect(
+            weak.fix(i, uncertainty: i == 3 ? 0.5 : 2),
+            DistanceSource.motion,
+          );
         }
       },
     );

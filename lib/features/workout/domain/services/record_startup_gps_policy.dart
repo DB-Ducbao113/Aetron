@@ -10,6 +10,7 @@ final class RecordStartupGpsPolicy {
     required Position? candidate,
     required DateTime startedAt,
     required String activityType,
+    required bool usesSpeedDistance,
     required WorkoutTrackingEngine trackingEngine,
   }) {
     if (candidate == null) return null;
@@ -28,6 +29,7 @@ final class RecordStartupGpsPolicy {
       distanceAnchorPoint: null,
       lastAcceptedPositionTime: null,
       shouldResetAnchorOnResume: false,
+      usesSpeedDistance: usesSpeedDistance,
     );
     return result.type == TrackingGpsDecisionType.seedRoute ? candidate : null;
   }

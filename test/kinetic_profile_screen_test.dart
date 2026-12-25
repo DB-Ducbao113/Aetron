@@ -31,9 +31,7 @@ void main() {
       ],
       child: MaterialApp(
         theme: theme ?? KineticTheme.darkTheme,
-        home: Scaffold(
-          body: SingleChildScrollView(child: child),
-        ),
+        home: Scaffold(body: SingleChildScrollView(child: child)),
       ),
     );
   }
@@ -51,13 +49,11 @@ void main() {
   );
 
   group('KineticProfileTopBar Widget Tests', () {
-    testWidgets('renders title without AETRON eyebrow, and settings button', (tester) async {
+    testWidgets('renders title without AETRON eyebrow, and settings button', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        buildTestable(
-          const KineticProfileTopBar(
-            currentLang: AppLanguage.vi,
-          ),
-        ),
+        buildTestable(const KineticProfileTopBar(currentLang: AppLanguage.vi)),
       );
 
       expect(find.text('AETRON'), findsNothing);
@@ -70,11 +66,7 @@ void main() {
 
     testWidgets('renders English localization correctly', (tester) async {
       await tester.pumpWidget(
-        buildTestable(
-          const KineticProfileTopBar(
-            currentLang: AppLanguage.en,
-          ),
-        ),
+        buildTestable(const KineticProfileTopBar(currentLang: AppLanguage.en)),
       );
 
       expect(find.text('AETRON'), findsNothing);
@@ -83,45 +75,48 @@ void main() {
   });
 
   group('KineticAthleteCard Widget Tests', () {
-    testWidgets('renders streak, no athlete badge, and invokes camera callback', (tester) async {
-      bool cameraTapped = false;
+    testWidgets(
+      'renders streak, no athlete badge, and invokes camera callback',
+      (tester) async {
+        bool cameraTapped = false;
 
-      final testUser = User(
-        id: 'test-user-123',
-        appMetadata: const {},
-        userMetadata: const {
-          'display_name': 'Duc Bao Runner',
-          'username': 'ducbaorun',
-        },
-        aud: 'authenticated',
-        email: 'ducbao@example.com',
-        createdAt: '2023-05-15T00:00:00Z',
-      );
+        final testUser = User(
+          id: 'test-user-123',
+          appMetadata: const {},
+          userMetadata: const {
+            'display_name': 'Duc Bao Runner',
+            'username': 'ducbaorun',
+          },
+          aud: 'authenticated',
+          email: 'ducbao@example.com',
+          createdAt: '2023-05-15T00:00:00Z',
+        );
 
-      await tester.pumpWidget(
-        buildTestable(
-          KineticAthleteCard(
-            user: testUser,
-            profile: mockProfile,
-            avatarState: const AvatarState(),
-            currentStreak: 12,
-            currentLang: AppLanguage.vi,
-            onCameraTap: () => cameraTapped = true,
+        await tester.pumpWidget(
+          buildTestable(
+            KineticAthleteCard(
+              user: testUser,
+              profile: mockProfile,
+              avatarState: const AvatarState(),
+              currentStreak: 12,
+              currentLang: AppLanguage.vi,
+              onCameraTap: () => cameraTapped = true,
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Duc Bao Runner'), findsOneWidget);
-      expect(find.text('12'), findsOneWidget);
-      expect(find.text('ngày liên tiếp'), findsOneWidget);
-      // Verify VẬN ĐỘNG VIÊN badge is removed
-      expect(find.text('VẬN ĐỘNG VIÊN'), findsNothing);
-      expect(find.textContaining('05/2023'), findsOneWidget);
+        expect(find.text('Duc Bao Runner'), findsOneWidget);
+        expect(find.text('12'), findsOneWidget);
+        expect(find.text('ngày liên tiếp'), findsOneWidget);
+        // Verify VẬN ĐỘNG VIÊN badge is removed
+        expect(find.text('VẬN ĐỘNG VIÊN'), findsNothing);
+        expect(find.textContaining('05/2023'), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.camera_alt_rounded));
-      await tester.pump();
-      expect(cameraTapped, isTrue);
-    });
+        await tester.tap(find.byIcon(BladeIcon.iconDataFor(BladeIconName.cam)));
+        await tester.pump();
+        expect(cameraTapped, isTrue);
+      },
+    );
   });
 
   group('KineticBiometricsBento Widget Tests', () {
@@ -143,7 +138,8 @@ void main() {
       expect(find.text('70.0 kg'), findsOneWidget);
       expect(find.text('1.75 m'), findsOneWidget);
       expect(find.text('28 • Nam'), findsOneWidget);
-      expect(find.text('22.9 (Chuẩn)'), findsOneWidget);
+      expect(find.text('22.9'), findsOneWidget);
+      expect(find.text('Chuẩn'), findsOneWidget);
 
       // Tap Edit
       await tester.tap(find.text('Chỉnh sửa'));
@@ -167,7 +163,8 @@ void main() {
       expect(find.text('154.3 lb'), findsOneWidget);
       expect(find.text('5\'9"'), findsOneWidget);
       expect(find.text('28 • Male'), findsOneWidget);
-      expect(find.text('22.9 (Normal)'), findsOneWidget);
+      expect(find.text('22.9'), findsOneWidget);
+      expect(find.text('Normal'), findsOneWidget);
     });
   });
 
@@ -247,23 +244,26 @@ void main() {
   });
 
   group('EditDisplayNameSheet Light Theme Tests', () {
-    testWidgets('renders title and input field with high contrast in Light Theme', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const EditDisplayNameSheet(initialName: 'Duc Bao'),
-          theme: KineticTheme.lightTheme,
-        ),
-      );
+    testWidgets(
+      'renders title and input field with high contrast in Light Theme',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            const EditDisplayNameSheet(initialName: 'Duc Bao'),
+            theme: KineticTheme.lightTheme,
+          ),
+        );
 
-      expect(find.text('Đổi tên gọi'), findsOneWidget);
-      expect(find.text('Duc Bao'), findsOneWidget);
-      expect(find.text('Lưu thay đổi'), findsOneWidget);
-      expect(find.text('Hủy'), findsOneWidget);
+        expect(find.text('Đổi tên gọi'), findsOneWidget);
+        expect(find.text('Duc Bao'), findsOneWidget);
+        expect(find.text('Lưu thay đổi'), findsOneWidget);
+        expect(find.text('Hủy'), findsOneWidget);
 
-      final textWidget = tester.widget<Text>(find.text('Đổi tên gọi'));
-      expect(textWidget.style?.color, isNotNull);
-      // Ensure text is not white in light theme
-      expect(textWidget.style?.color != Colors.white, isTrue);
-    });
+        final textWidget = tester.widget<Text>(find.text('Đổi tên gọi'));
+        expect(textWidget.style?.color, isNotNull);
+        // Ensure text is not white in light theme
+        expect(textWidget.style?.color != Colors.white, isTrue);
+      },
+    );
   });
 }

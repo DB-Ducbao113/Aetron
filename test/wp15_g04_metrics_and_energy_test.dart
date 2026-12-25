@@ -70,7 +70,7 @@ void main() {
     expect(missingSupport.metCode, isNull);
   });
 
-  group('WP-15 G04 T15-MET-TABLE (Independent Dart Verification)', () {
+  group('T15-MET-TABLE (Independent Dart Verification)', () {
     test('shared fixture SHA-256 matches pinned digest', () {
       expect(actualSha256, equals(_expectedFixtureSha256));
     });
@@ -281,7 +281,7 @@ void main() {
     );
   });
 
-  group('WP-15 G04 T15-ENERGY-FORMULA (Independent Dart Verification)', () {
+  group('T15-ENERGY-FORMULA (Independent Dart Verification)', () {
     test(
       'unrounded kcal <= 1e-9 tolerance, exact integer rounding, zero gender sensitivity, zero-distance/moving policy',
       () {

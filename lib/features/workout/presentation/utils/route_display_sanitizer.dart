@@ -20,52 +20,9 @@ double routeDisplayDeviationMeters(String activityType) =>
 List<List<LatLng>> measurementDisplaySegments({
   required List<LatLng> routePoints,
   required List<List<LatLng>> routeSegments,
-}) {
-  final input = routeSegments.isNotEmpty ? routeSegments : [routePoints];
-  final result = <List<LatLng>>[];
-  for (final segment in input) {
-    final valid = segment.every(_validCoordinate)
-        ? segment
-        : segment.where(_validCoordinate).toList(growable: false);
-    if (valid.isNotEmpty) result.add(valid);
-  }
-  return result;
-}
-
-bool _validCoordinate(LatLng point) =>
-    point.latitude.isFinite &&
-    point.longitude.isFinite &&
-    point.latitude.abs() <= 90 &&
-    point.longitude.abs() <= 180;
-
-/// Display only. Never use these joins for distance or stored segments.
-List<List<LatLng>> continuousRouteLines(
-  List<List<LatLng>> segments, {
-  double maxBridgeMeters = 2000,
-}) {
-  final limit = maxBridgeMeters.isFinite && maxBridgeMeters >= 0
-      ? maxBridgeMeters
-      : 2000.0;
-  const bridgeDistance = Distance(roundResult: false);
-  final lines = <List<LatLng>>[];
-  var line = <LatLng>[];
-  for (final segment in segments) {
-    for (final point in segment) {
-      if (!_validCoordinate(point)) continue;
-      if (line.isNotEmpty) {
-        if (line.last == point) continue;
-        final gap = bridgeDistance.distance(line.last, point);
-        if (!gap.isFinite || gap > limit) {
-          if (line.length > 1) lines.add(line);
-          line = <LatLng>[];
-        }
-      }
-      line.add(point);
-    }
-  }
-  if (line.length > 1) lines.add(line);
-  return lines;
-}
+}) => routeSegments.isNotEmpty
+    ? routeSegments.where((segment) => segment.isNotEmpty).toList()
+    : [if (routePoints.isNotEmpty) routePoints];
 
 List<LatLng> sanitizeRouteForDisplay(
   List<LatLng> points, {

@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/app/app_refresh_providers.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/services/app_refresh_coordinator.dart';
 import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';

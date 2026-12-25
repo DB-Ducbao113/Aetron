@@ -26,14 +26,14 @@ class RadioFingerprintPoint {
   });
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'state': state.code,
-        'latitude': latitude,
-        'longitude': longitude,
-        'wifiRssiDbm': wifiRssiDbm,
-        'bleRssiDbm': bleRssiDbm,
-      };
+    'id': id,
+    'name': name,
+    'state': state.code,
+    'latitude': latitude,
+    'longitude': longitude,
+    'wifiRssiDbm': wifiRssiDbm,
+    'bleRssiDbm': bleRssiDbm,
+  };
 
   factory RadioFingerprintPoint.fromJson(Map<String, dynamic> json) {
     return RadioFingerprintPoint(
@@ -42,11 +42,13 @@ class RadioFingerprintPoint {
       state: IndoorOutdoorState.fromCode(json['state'] as String? ?? 'unknown'),
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
-      wifiRssiDbm: (json['wifiRssiDbm'] as Map<String, dynamic>?)?.map(
+      wifiRssiDbm:
+          (json['wifiRssiDbm'] as Map<String, dynamic>?)?.map(
             (k, v) => MapEntry(k, (v as num).toDouble()),
           ) ??
           const {},
-      bleRssiDbm: (json['bleRssiDbm'] as Map<String, dynamic>?)?.map(
+      bleRssiDbm:
+          (json['bleRssiDbm'] as Map<String, dynamic>?)?.map(
             (k, v) => MapEntry(k, (v as num).toDouble()),
           ) ??
           const {},
@@ -71,17 +73,21 @@ class RadioMap {
   bool get isNotEmpty => points.isNotEmpty;
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'buildingName': buildingName,
-        'points': points.map((p) => p.toJson()).toList(),
-      };
+    'id': id,
+    'buildingName': buildingName,
+    'points': points.map((p) => p.toJson()).toList(),
+  };
 
   factory RadioMap.fromJson(Map<String, dynamic> json) {
     return RadioMap(
       id: json['id'] as String,
       buildingName: json['buildingName'] as String? ?? '',
-      points: (json['points'] as List<dynamic>?)
-              ?.map((p) => RadioFingerprintPoint.fromJson(p as Map<String, dynamic>))
+      points:
+          (json['points'] as List<dynamic>?)
+              ?.map(
+                (p) =>
+                    RadioFingerprintPoint.fromJson(p as Map<String, dynamic>),
+              )
               .toList() ??
           const [],
     );

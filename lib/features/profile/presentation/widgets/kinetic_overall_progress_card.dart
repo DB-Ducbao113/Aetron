@@ -1,16 +1,12 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/tabular_text_span_helper.dart';
+import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show Theme;
+import 'package:flutter/widgets.dart';
 
 class KineticOverallProgressCard extends StatelessWidget {
-  final AppLanguage currentLang;
-  final int unlockedCount;
-  final int totalCount;
-  final double overallProgress;
-  final int totalWorkouts;
-  final int longestStreak;
-  final double totalDistanceKm;
-
   const KineticOverallProgressCard({
     super.key,
     required this.currentLang,
@@ -20,187 +16,242 @@ class KineticOverallProgressCard extends StatelessWidget {
     required this.totalWorkouts,
     required this.longestStreak,
     required this.totalDistanceKm,
+    this.useMetricUnits = true,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final progressPercent = (overallProgress * 100).round();
+  final AppLanguage currentLang;
+  final int unlockedCount;
+  final int totalCount;
+  final double overallProgress;
+  final int totalWorkouts;
+  final int longestStreak;
+  final double totalDistanceKm;
+  final bool useMetricUnits;
 
-    return KineticCard(
-      useLiquidGlass: true,
-      borderRadius: 21,
-      padding: const EdgeInsets.all(17),
+  double _safeProgress() {
+    if (!overallProgress.isFinite) {
+      return 0.0;
+    }
+    return overallProgress.clamp(0.0, 1.0).toDouble();
+  }
+
+  String _formatDistanceLabel() {
+    final safeKm = totalDistanceKm.isFinite && totalDistanceKm > 0
+        ? totalDistanceKm
+        : 0.0;
+    final converted = useMetricUnits
+        ? safeKm
+        : WorkoutFormatters.kmToMi(safeKm);
+    final display = converted.isFinite && converted > 0 ? converted : 0.0;
+    final unit = WorkoutFormatters.distanceUnitLabel(useMetric: useMetricUnits);
+    return '${display.toStringAsFixed(1)} $unit';
+  }
+
+  Widget _buildHeader({
+    required KineticColors colors,
+    required TargetPlatform platform,
+    required bool isVi,
+    required int progressPercent,
+    required bool stacked,
+  }) {
+    final title = Text(
+      isVi ? 'Tiến trình danh hiệu' : 'Achievement progress',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: KineticTypography.pageEyebrow.copyWith(
+        color: colors.textSecondary,
+      ),
+    );
+    final summary = buildTabularMixedText(
+      '$progressPercent%',
+      baseStyle: KineticTypography.headlineSmall.copyWith(
+        color: colors.textPrimary,
+        fontWeight: FontWeight.w800,
+      ),
+      platform: platform,
+    );
+    if (stacked) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [title, const SizedBox(height: 4), summary],
+      );
+    }
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(child: title),
+        const SizedBox(width: KineticTokens.spaceXS),
+        Flexible(child: summary),
+      ],
+    );
+  }
+
+  Widget _buildMiniStat({
+    required KineticColors colors,
+    required TargetPlatform platform,
+    required BladeIconName icon,
+    required String label,
+    required String value,
+    required Color iconColor,
+    required bool compactHorizontal,
+  }) {
+    final valueText = buildTabularMixedText(
+      value,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      baseStyle: KineticTypography.label.copyWith(
+        fontWeight: FontWeight.w800,
+        color: colors.textPrimary,
+      ),
+      platform: platform,
+    );
+    final labelText = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: KineticTypography.caption.copyWith(color: colors.textMuted),
+    );
+    if (compactHorizontal) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            BladeIcon(icon, size: 15, color: iconColor),
+            const SizedBox(width: KineticTokens.spaceXS),
+            Expanded(child: labelText),
+            const SizedBox(width: KineticTokens.spaceXS),
+            Flexible(child: valueText),
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: KineticTokens.spaceXS),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  currentLang == AppLanguage.vi
-                      ? 'Tiến trình danh hiệu'
-                      : 'Achievement progress',
-                  maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
-                      ? null
-                      : 1,
-                  overflow: MediaQuery.textScalerOf(context).scale(14) > 21
-                      ? TextOverflow.visible
-                      : TextOverflow.ellipsis,
-                  style: KineticTypography.pageEyebrow.copyWith(
-                    color: colors.primary,
-                  ),
-                ),
-              ),
-              const SizedBox(width: KineticTokens.spaceXS),
-              Text(
-                '$progressPercent%',
-                style: KineticTypography.headlineSmall.copyWith(
-                  color: colors.primary,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: KineticTokens.spaceXS),
-
-          // Progress Bar
-          ClipRRect(
-            borderRadius: BorderRadius.circular(KineticTokens.radiusXS),
-            child: LinearProgressIndicator(
-              value: overallProgress.clamp(0.0, 1.0),
-              minHeight: 8,
-              backgroundColor: colors.surface3,
-              valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
-            ),
-          ),
-          const SizedBox(height: KineticTokens.spaceMD),
-          Divider(height: 1, thickness: 1, color: colors.borderSubtle),
-          const SizedBox(height: KineticTokens.spaceSM),
-
-          // 3 Telemetry Metrics — flat row, hairline separated
-          if (MediaQuery.textScalerOf(context).scale(14) > 21)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildMiniStat(
-                  context: context,
-                  icon: Icons.directions_run_rounded,
-                  label: currentLang == AppLanguage.vi
-                      ? 'Buổi tập'
-                      : 'Sessions',
-                  value: '$totalWorkouts',
-                  color: colors.primary,
-                ),
-                _buildMiniStat(
-                  context: context,
-                  icon: Icons.local_fire_department_rounded,
-                  label: currentLang == AppLanguage.vi
-                      ? 'Chuỗi max'
-                      : 'Best Streak',
-                  value:
-                      '$longestStreak ${currentLang == AppLanguage.vi ? 'ngày' : 'd'}',
-                  color: colors.tertiary,
-                ),
-                _buildMiniStat(
-                  context: context,
-                  icon: Icons.route_rounded,
-                  label: currentLang == AppLanguage.vi
-                      ? 'Quãng đường'
-                      : 'Distance',
-                  value: '${totalDistanceKm.toStringAsFixed(1)} km',
-                  color: colors.secondary,
-                ),
-              ],
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  child: _buildMiniStat(
-                    context: context,
-                    icon: Icons.directions_run_rounded,
-                    label: currentLang == AppLanguage.vi
-                        ? 'Buổi tập'
-                        : 'Sessions',
-                    value: '$totalWorkouts',
-                    color: colors.primary,
-                  ),
-                ),
-                Container(width: 1, height: 40, color: colors.borderSubtle),
-                Expanded(
-                  child: _buildMiniStat(
-                    context: context,
-                    icon: Icons.local_fire_department_rounded,
-                    label: currentLang == AppLanguage.vi
-                        ? 'Chuỗi max'
-                        : 'Best Streak',
-                    value:
-                        '$longestStreak ${currentLang == AppLanguage.vi ? 'ngày' : 'd'}',
-                    color: colors.tertiary,
-                  ),
-                ),
-                Container(width: 1, height: 40, color: colors.borderSubtle),
-                Expanded(
-                  child: _buildMiniStat(
-                    context: context,
-                    icon: Icons.route_rounded,
-                    label: currentLang == AppLanguage.vi
-                        ? 'Quãng đường'
-                        : 'Distance',
-                    value: '${totalDistanceKm.toStringAsFixed(1)} km',
-                    color: colors.secondary,
-                  ),
-                ),
-              ],
-            ),
+          BladeIcon(icon, size: 14, color: iconColor),
+          const SizedBox(height: KineticTokens.spaceXXS),
+          valueText,
+          labelText,
         ],
       ),
     );
   }
 
-  Widget _buildMiniStat({
-    required BuildContext context,
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
+  List<Widget> _buildStatItems({
+    required KineticColors colors,
+    required TargetPlatform platform,
+    required bool isVi,
+    required bool compactHorizontal,
   }) {
-    final colors = context.kinetic;
+    final streakValue = isVi ? '$longestStreak ngày' : '${longestStreak}d';
+    return [
+      _buildMiniStat(
+        colors: colors,
+        platform: platform,
+        icon: BladeIconName.run,
+        label: isVi ? 'Buổi tập' : 'Sessions',
+        value: '$totalWorkouts',
+        iconColor: colors.primary,
+        compactHorizontal: compactHorizontal,
+      ),
+      _buildMiniStat(
+        colors: colors,
+        platform: platform,
+        icon: BladeIconName.flame,
+        label: isVi ? 'Chuỗi dài nhất' : 'Best streak',
+        value: streakValue,
+        iconColor: colors.tertiaryText,
+        compactHorizontal: compactHorizontal,
+      ),
+      _buildMiniStat(
+        colors: colors,
+        platform: platform,
+        icon: BladeIconName.route,
+        label: isVi ? 'Quãng đường' : 'Distance',
+        value: _formatDistanceLabel(),
+        iconColor: colors.goalTealText,
+        compactHorizontal: compactHorizontal,
+      ),
+    ];
+  }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: KineticTokens.spaceSM),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildStatsSection(List<Widget> stats, bool stackStats) {
+    if (stackStats) {
+      return Column(
         children: [
-          Icon(icon, size: 14, color: color),
-          const SizedBox(height: KineticTokens.spaceXXS),
-          Text(
-            value,
-            maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
-                ? null
-                : 1,
-            overflow: MediaQuery.textScalerOf(context).scale(14) > 21
-                ? TextOverflow.visible
-                : TextOverflow.ellipsis,
-            style: KineticTypography.label.copyWith(
-              fontWeight: FontWeight.w800,
-              color: colors.textPrimary,
-              fontFeatures: KineticTypography.tabularFigures,
-            ),
-          ),
-          Text(
-            label,
-            maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
-                ? null
-                : 1,
-            overflow: MediaQuery.textScalerOf(context).scale(14) > 21
-                ? TextOverflow.visible
-                : TextOverflow.ellipsis,
-            style: KineticTypography.caption.copyWith(color: colors.textMuted),
-          ),
+          stats[0],
+          const KineticHairline(thickness: 0.5),
+          stats[1],
+          const KineticHairline(thickness: 0.5),
+          stats[2],
         ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: stats[0]),
+        const KineticHairline(axis: Axis.vertical, thickness: 0.5, length: 40),
+        Expanded(child: stats[1]),
+        const KineticHairline(axis: Axis.vertical, thickness: 0.5, length: 40),
+        Expanded(child: stats[2]),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.kinetic;
+    final platform = Theme.of(context).platform;
+    final isVi = currentLang == AppLanguage.vi;
+    final progress = _safeProgress();
+    final progressPercent = (progress * 100.0).round();
+    final rawScale = MediaQuery.textScalerOf(context).scale(1.0);
+    final textScale = rawScale.isFinite ? rawScale : 1.0;
+
+    return KineticCard(
+      useLiquidGlass: false,
+      borderRadius: KineticTokens.radiusCard,
+      padding: const EdgeInsets.all(KineticTokens.spaceMD),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final maxWidth = constraints.maxWidth.isFinite
+              ? constraints.maxWidth
+              : 320.0;
+          final stackHeader = textScale >= 1.55 || maxWidth < 250;
+          final stackStats = textScale >= 1.6 && maxWidth < 340;
+          final stats = _buildStatItems(
+            colors: colors,
+            platform: platform,
+            isVi: isVi,
+            compactHorizontal: stackStats,
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _buildHeader(
+                colors: colors,
+                platform: platform,
+                isVi: isVi,
+                progressPercent: progressPercent,
+                stacked: stackHeader,
+              ),
+              const SizedBox(height: KineticTokens.spaceXS),
+              KineticProgressTrack(
+                progress: progress,
+                height: 8.0,
+                fillColor: colors.accentFill,
+              ),
+              const SizedBox(height: KineticTokens.spaceMD),
+              const KineticHairline(thickness: 0.5),
+              const SizedBox(height: KineticTokens.spaceSM),
+              _buildStatsSection(stats, stackStats),
+            ],
+          );
+        },
       ),
     );
   }

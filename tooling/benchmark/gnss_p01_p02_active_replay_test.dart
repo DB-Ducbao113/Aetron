@@ -21,8 +21,8 @@ typedef Replay = ({
   List<List<LatLng>> displaySegments,
   double liveDistanceMeters,
   int accepted,
-  int p01Rejected,
-  int p02Rejected,
+  int preprocessedRejected,
+  int correctionRejected,
   int unordered,
   int breaks,
   double pathMeters,
@@ -31,11 +31,11 @@ typedef Replay = ({
 
 Replay replay(
   List<data.Fix> rows, {
-  required bool p01,
-  required bool p02,
+  required bool admission,
+  required bool enableCorrection,
   required bool course,
   String activityType = 'walking',
-  GpsFilterAlgorithm algorithm = GpsFilterAlgorithm.ekf4State,
+  GpsSmoothingMode algorithm = GpsSmoothingMode.ekf4State,
   Map<int, ({double altitude, double headingAccuracy})> nativeFixMetadata =
       const {},
   Map<int, double> speedAccuracyByTime = const {},
@@ -56,10 +56,10 @@ Replay replay(
   final filter = GpsSmoothingService(
     ekf: estimator,
     algorithm: algorithm,
-    enableGnssCorrection: p02,
+    enableGnssCorrection: enableCorrection,
     gnssCorrectionEngine: correction,
     enableShadowMode: false,
-    p02BearingLedger: bearingLedger,
+    bearingLedger: bearingLedger,
   );
   final continuity = GpsRawSignalContinuity(gapThresholdSec: 5);
   final route = <LatLng>[];
@@ -69,8 +69,8 @@ Replay replay(
   final displaySegments = <List<LatLng>>[];
   LatLng? anchor, smoothed, display, preview;
   DateTime? last;
-  var accepted = 0, p01Rejected = 0, breaks = 0;
-  var p02Rejected = 0, unordered = 0;
+  var accepted = 0, preprocessedRejected = 0, breaks = 0;
+  var correctionRejected = 0, unordered = 0;
   var resetNextAnchor = false;
   var path = 0.0;
   var liveDistance = 0.0;
@@ -111,7 +111,7 @@ Replay replay(
       rawGpsGapDurationSec: continuity.pendingGapDurationSec,
       shouldResetAnchorOnResume: resetNextAnchor,
     );
-    final processed = p01
+    final processed = admission
         ? pre.processSample(data.sample(r, i, timestamp: t))
         : null;
     final decision = processed == null
@@ -124,7 +124,7 @@ Replay replay(
           );
     preview = decision.previewPoint;
     if (decision.type == TrackingGpsDecisionType.skip) {
-      if (legacy.type != TrackingGpsDecisionType.skip) p01Rejected++;
+      if (legacy.type != TrackingGpsDecisionType.skip) preprocessedRejected++;
       if (smoothed != null) out[r.$1] = smoothed;
       continue;
     }
@@ -150,7 +150,7 @@ Replay replay(
       resetAnchor: gap,
     );
     if (!result.isMeasurementApplied) {
-      p02Rejected++;
+      correctionRejected++;
       resetNextAnchor = true;
       filter.reset();
       if (smoothed != null) out[r.$1] = smoothed;
@@ -204,8 +204,8 @@ Replay replay(
     displaySegments: displaySegments,
     liveDistanceMeters: liveDistance,
     accepted: accepted,
-    p01Rejected: p01Rejected,
-    p02Rejected: p02Rejected,
+    preprocessedRejected: preprocessedRejected,
+    correctionRejected: correctionRejected,
     unordered: unordered,
     breaks: breaks,
     pathMeters: path,
@@ -245,8 +245,8 @@ void main() {
             for (final guard in [false, true])
               replay(
                 fixes,
-                p01: true,
-                p02: true,
+                admission: true,
+                enableCorrection: true,
                 course: false,
                 speedAccuracyByTime: uncertainty,
                 applyStationaryDistanceGuard: guard,
@@ -302,7 +302,7 @@ void main() {
       ),
     },
   };
-  test('P01 and P02 active pipeline replay on TU Wien phase RTK', () {
+  test('trajectory admission and adaptive GNSS correction active pipeline replay on TU Wien phase RTK', () {
     final base =
         Platform.environment['TU_WIEN_DATA'] ?? '../../tu_wien_scientific';
     final errors = <String, List<double>>{
@@ -332,20 +332,20 @@ void main() {
               name: _MeasuredCorrection(name),
         };
         final results = {
-          'legacy_ekf': replay(rows, p01: false, p02: false, course: false),
-          'p01_ekf': replay(rows, p01: true, p02: false, course: false),
+          'legacy_ekf': replay(rows, admission: false, enableCorrection: false, course: false),
+          'p01_ekf': replay(rows, admission: true, enableCorrection: false, course: false),
           for (final arm in admissionFactors.entries)
             arm.key: replay(
               rows,
-              p01: true,
-              p02: false,
+              admission: true,
+              enableCorrection: false,
               course: false,
               preprocessingLimits: arm.value,
             ),
           'p01_p02': replay(
             rows,
-            p01: true,
-            p02: true,
+            admission: true,
+            enableCorrection: true,
             course: false,
             correction: measured['p01_p02'],
           ),
@@ -353,12 +353,12 @@ void main() {
             for (final name in factorNames)
               name: replay(
                 rows,
-                p01: true,
-                p02: true,
+                admission: true,
+                enableCorrection: true,
                 course: false,
                 correction: measured[name],
               ),
-          'p01_p02_course': replay(rows, p01: true, p02: true, course: true),
+          'p01_p02_course': replay(rows, admission: true, enableCorrection: true, course: true),
         };
         final positions = {
           'raw': {for (final r in rows) r.$1: r.$2},
@@ -389,7 +389,7 @@ void main() {
                 : null,
             if (r != null) ...{
               'accepted': r.accepted,
-              'p01_extra_rejects': r.p01Rejected,
+              'p01_extra_rejects': r.preprocessedRejected,
               'route_breaks': r.breaks,
               'display_path_m': r.pathMeters,
             },
@@ -408,7 +408,7 @@ void main() {
     }
     final result = {
       'scope':
-          'Shared production validation, P01 decision resolver, smoothing service; walking public data; route buffers updated on every accepted sample, no app lifecycle/indoor/backend replay. Held last output on rejects. GPS course branch assumes exported course is usable; native heading accuracy unavailable. Distance only contiguous matched timestamps.',
+          'Shared production validation, trajectory admission resolver, smoothing service; walking public data; route buffers updated on every accepted sample, no app lifecycle/indoor/backend replay. Held last output on rejects. GPS course branch assumes exported course is usable; native heading accuracy unavailable. Distance only contiguous matched timestamps.',
       'source_doi': '10.48436/y6gxm-6mg51',
       'models': {
         for (final k in errors.keys)

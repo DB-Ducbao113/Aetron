@@ -1,11 +1,12 @@
-import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_section.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_top_bar.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_toggle.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,7 +62,12 @@ void main() {
 
       // Header uses KineticSettingsTopBar without version pill
       expect(find.byType(KineticSettingsTopBar), findsOneWidget);
-      expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is BladeIcon && w.name == BladeIconName.chevL,
+        ),
+        findsOneWidget,
+      );
       expect(find.text('Thông báo'), findsOneWidget);
       expect(find.text('Nhắc nhở luyện tập'), findsOneWidget);
       expect(find.text('THÔNG BÁO'), findsNothing);
@@ -78,7 +84,7 @@ void main() {
               matching: find.byType(KineticCard),
             ),
           )
-          .where((c) => c.useLiquidGlass)
+          .where((c) => !c.useLiquidGlass)
           .toList();
       expect(sectionCards.length, greaterThanOrEqualTo(2));
 
@@ -112,13 +118,13 @@ void main() {
 
       // iOS-style CupertinoSwitch verification (Dark mode)
       expect(find.byType(Switch), findsNothing);
+      expect(find.byType(CupertinoSwitch), findsNothing);
       final switches = tester
-          .widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch))
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
           .toList();
       expect(switches.length, equals(4));
       for (final s in switches) {
-        expect(s.activeTrackColor, equals(const Color(0xFF34C759)));
-        expect(s.inactiveTrackColor, equals(KineticColors.dark.surface3));
+        expect(s.activeColor, isNull);
       }
     });
 
@@ -160,18 +166,18 @@ void main() {
               matching: find.byType(KineticCard),
             ),
           )
-          .where((c) => c.useLiquidGlass)
+          .where((c) => !c.useLiquidGlass)
           .toList();
       expect(sectionCards.length, greaterThanOrEqualTo(2));
 
       expect(find.byType(Switch), findsNothing);
+      expect(find.byType(CupertinoSwitch), findsNothing);
       final switches = tester
-          .widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch))
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
           .toList();
       expect(switches.length, equals(4));
       for (final s in switches) {
-        expect(s.activeTrackColor, equals(const Color(0xFF34C759)));
-        expect(s.inactiveTrackColor, equals(KineticColors.light.surface3));
+        expect(s.activeColor, isNull);
       }
     });
 
@@ -196,7 +202,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final initialSwitches = tester
-          .widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch))
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
           .toList();
       expect(initialSwitches.length, equals(4));
       for (final s in initialSwitches) {
@@ -206,7 +212,7 @@ void main() {
       expect(find.text('Giờ nhắc tập mỗi ngày'), findsOneWidget);
       expect(find.text('Thời gian nghỉ ngơi'), findsOneWidget);
 
-      final masterSwitch = find.byType(CupertinoSwitch).first;
+      final masterSwitch = find.byType(KineticToggle).first;
       await tester.tap(masterSwitch);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
@@ -217,7 +223,7 @@ void main() {
 
       // Master switch turns OFF (still interactive); all 3 sub-switches become OFF and disabled
       final disabledSwitches = tester
-          .widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch))
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
           .toList();
       expect(disabledSwitches.length, equals(4));
       expect(disabledSwitches[0].value, isFalse);
@@ -245,7 +251,7 @@ void main() {
 
       expect(prefs.getBool('settings.notifications.enabled'), true);
       final reenabledSwitches = tester
-          .widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch))
+          .widgetList<KineticToggle>(find.byType(KineticToggle))
           .toList();
       for (final s in reenabledSwitches) {
         expect(s.value, isTrue);
@@ -288,7 +294,11 @@ void main() {
 
       expect(find.byType(NotificationSettingsScreen), findsOneWidget);
 
-      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is BladeIcon && w.name == BladeIconName.chevL,
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(NotificationSettingsScreen), findsNothing);
@@ -312,7 +322,12 @@ void main() {
         );
         expect(find.text('Cài đặt'), findsOneWidget);
         expect(find.text('v1.2.3 (4)'), findsOneWidget);
-        expect(find.byIcon(Icons.arrow_back_ios_new_rounded), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (w) => w is BladeIcon && w.name == BladeIconName.chevL,
+          ),
+          findsOneWidget,
+        );
 
         await tester.pumpWidget(
           MaterialApp(
@@ -505,7 +520,7 @@ void main() {
         await tester.tap(find.text('08:00'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('18:00'));
-        await tapSelectionItem(tester, find.text('18:00'));
+        await tester.tap(find.text('18:00'));
         await tester.pump();
         await tester.tap(find.text('Xác nhận'));
         await tester.pumpAndSettle();
@@ -519,7 +534,7 @@ void main() {
         await tester.tap(find.text('22:00'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('20:00'));
-        await tapSelectionItem(tester, find.text('20:00'));
+        await tester.tap(find.text('20:00'));
         await tester.pump();
         await tester.tap(find.text('Xác nhận'));
         await tester.pumpAndSettle();
@@ -536,7 +551,7 @@ void main() {
         await tester.tap(find.text('07:00'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('06:00'));
-        await tapSelectionItem(tester, find.text('06:00'));
+        await tester.tap(find.text('06:00'));
         await tester.pump();
         await tester.tap(find.text('Xác nhận'));
         await tester.pumpAndSettle();
@@ -549,7 +564,7 @@ void main() {
         );
 
         // Sub-switches hide/show their corresponding time rows
-        final switches = find.byType(CupertinoSwitch);
+        final switches = find.byType(KineticToggle);
         // Switch 1 is Workouts & Streak
         await tester.tap(switches.at(1));
         await tester.pumpAndSettle();
@@ -603,10 +618,7 @@ void main() {
           textScale: 1.3,
           osPermissionOverride: false,
         );
-        expect(
-          find.text('Notifications disabled in OS Settings'),
-          findsOneWidget,
-        );
+        expect(find.text('Notifications are off in Settings'), findsOneWidget);
         expect(find.text('Open'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },

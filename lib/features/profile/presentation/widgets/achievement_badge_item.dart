@@ -1,22 +1,26 @@
-import 'achievement_medallion.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/achievement_badge.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievement_medallion.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievements/achievement_tier_palette.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:flutter/widgets.dart';
 
 class AchievementBadgeItem extends StatefulWidget {
-  final AchievementBadge badge;
-  final AppLanguage currentLang;
-  final VoidCallback onTap;
-
   const AchievementBadgeItem({
     super.key,
     required this.badge,
     required this.currentLang,
     required this.onTap,
+    this.useMetricUnits = true,
+    this.heroTag,
   });
+
+  final AchievementBadge badge;
+  final AppLanguage currentLang;
+  final VoidCallback onTap;
+  final bool useMetricUnits;
+  final String? heroTag;
 
   @override
   State<AchievementBadgeItem> createState() => _AchievementBadgeItemState();
@@ -25,168 +29,147 @@ class AchievementBadgeItem extends StatefulWidget {
 class _AchievementBadgeItemState extends State<AchievementBadgeItem> {
   bool _pressed = false;
 
+  Color? _resolveCardBorder(
+    KineticColors colors,
+    bool highContrast,
+    bool isUnlocked,
+    BadgeTier tier,
+  ) {
+    if (highContrast) {
+      return isUnlocked ? colors.primary : colors.borderControl;
+    }
+    if (isUnlocked && colors.isDark) {
+      return tierMetalPaletteFor(tier).primary.withValues(alpha: 0.36);
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final badge = widget.badge;
     final currentLang = widget.currentLang;
     final colors = context.kinetic;
-    final tier = badge.tier;
+    final highContrast = isAchievementHighContrast(context, colors);
+    final reduceMotion = NativeLiquidGlass.reduceMotionOf(context);
     final isUnlocked = badge.isUnlocked;
-    final primaryColor = isUnlocked ? colors.textPrimary : colors.textMuted;
+    final remaining = formatBadgeRemaining(
+      badge,
+      currentLang,
+      useMetricUnits: widget.useMetricUnits,
+    );
+    final radius = BorderRadius.circular(KineticTokens.radiusCard);
+    final cardBorder = _resolveCardBorder(
+      colors,
+      highContrast,
+      isUnlocked,
+      badge.tier,
+    );
 
     return Semantics(
       button: true,
-      label:
-          '${badge.title(currentLang)} - ${badge.remainingText(currentLang)}',
-      child: InkWell(
+      label: '${badge.title(currentLang)} - $remaining',
+      excludeSemantics: true,
+      onTap: widget.onTap,
+      child: KineticPressable(
         onTap: widget.onTap,
-        onHighlightChanged: (pressed) => setState(() => _pressed = pressed),
-        splashFactory: NoSplash.splashFactory,
-        borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
+        haptic: true,
+        onHighlightChanged: (pressed) {
+          if (mounted && _pressed != pressed) {
+            setState(() => _pressed = pressed);
+          }
+        },
+        pressedOpacity: 0.96,
+        borderRadius: radius,
         child: AnimatedScale(
-          scale: _pressed && !KineticTokens.reduceMotionOf(context) ? .95 : 1,
-          duration: KineticTokens.respectingReduceMotion(
-            context,
-            KineticTokens.motionPress,
-          ),
+          scale: _pressed && !reduceMotion ? 0.95 : 1.0,
+          duration: reduceMotion ? Duration.zero : KineticTokens.motionPress,
           curve: KineticTokens.motionPressCurve,
-          child: Container(
+          child: KineticCard(
+            useLiquidGlass: false,
+            borderRadius: KineticTokens.radiusCard,
+            borderColor: cardBorder,
             padding: const EdgeInsets.symmetric(
               horizontal: KineticTokens.spaceSM,
               vertical: 10,
             ),
-            decoration: BoxDecoration(
-              gradient: colors.isDark
-                  ? LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isUnlocked
-                          ? const [Color(0x9C2C4666), Color(0x881A2C44)]
-                          : const [Color(0x6621354D), Color(0x55162438)],
-                    )
-                  : LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: isUnlocked
-                          ? const [Color(0xD8FFFFFF), Color(0xB8EEF6FF)]
-                          : const [Color(0x99FFFFFF), Color(0x78EAF2FA)],
-                    ),
-              borderRadius: BorderRadius.circular(21),
-              border: Border.all(
-                color: isUnlocked
-                    ? (colors.isDark
-                          ? tier.primaryColor.withValues(alpha: 0.42)
-                          : Colors.white.withValues(alpha: 0.92))
-                    : (colors.isDark
-                          ? const Color(0x2EB6DCFF)
-                          : Colors.white.withValues(alpha: 0.72)),
-                width: 1.0,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: colors.isDark
-                      ? const Color(0x3800091C)
-                      : const Color(0x14235189),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                // Top Row: Emblem Circle & Tier Tag
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    AchievementMedallion(badge: badge, size: 60),
-
-                    // Tier Tag
+                    AchievementMedallion(
+                      badge: badge,
+                      size: 54,
+                      heroTag: widget.heroTag,
+                    ),
+                    const SizedBox(width: KineticTokens.spaceXXS),
                     Flexible(
                       child: Container(
                         padding: const EdgeInsets.symmetric(
                           horizontal: KineticTokens.spaceXS,
                           vertical: 3,
                         ),
-                        decoration: BoxDecoration(
+                        decoration: ShapeDecoration(
                           color: colors.surface2,
-                          borderRadius: BorderRadius.circular(
+                          shape: KineticTokens.squircleBorder(
                             KineticTokens.radiusSM,
+                            side: BorderSide(
+                              color: highContrast
+                                  ? colors.borderControl
+                                  : colors.borderSubtle,
+                              width: highContrast ? 1.5 : 0.5,
+                            ),
                           ),
-                          border: Border.all(color: colors.borderSubtle),
                         ),
                         child: Text(
-                          tier.label(currentLang),
-                          style: KineticTypography.unitLabel.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: primaryColor,
-                            letterSpacing: 0.2,
-                          ),
+                          badge.tier.label(currentLang),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
+                          style: KineticTypography.unitLabel.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: isUnlocked
+                                ? colors.textPrimary
+                                : colors.textSecondary,
+                            letterSpacing: 0.2,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-
-                // Title
+                const SizedBox(height: 8),
                 Text(
                   badge.title(currentLang),
-                  maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
-                      ? null
-                      : 2,
-                  overflow: MediaQuery.textScalerOf(context).scale(14) > 21
-                      ? TextOverflow.visible
-                      : TextOverflow.ellipsis,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: KineticTypography.label.copyWith(
                     fontSize: 12.5,
                     letterSpacing: 0,
                     fontWeight: FontWeight.w700,
-                    color: isUnlocked
-                        ? colors.textPrimary
-                        : colors.textMuted.withValues(alpha: 0.75),
+                    color: isUnlocked ? colors.textPrimary : colors.textMuted,
                   ),
                 ),
                 const SizedBox(height: 2),
-
-                // Status / Remaining
                 Text(
-                  isUnlocked
-                      ? (currentLang == AppLanguage.vi
-                            ? 'Đã đạt được'
-                            : 'Unlocked')
-                      : badge.remainingText(currentLang),
-                  maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
-                      ? null
-                      : 1,
-                  overflow: MediaQuery.textScalerOf(context).scale(14) > 21
-                      ? TextOverflow.visible
-                      : TextOverflow.ellipsis,
+                  remaining,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: KineticTypography.unitLabel.copyWith(
                     fontWeight: FontWeight.w700,
                     color: isUnlocked ? colors.primary : colors.textMuted,
-                    letterSpacing: isUnlocked ? 0.6 : 0.0,
+                    letterSpacing: isUnlocked ? 0.4 : 0.0,
                   ),
                 ),
-                const SizedBox(height: 6),
-
-                // Bottom Progress Bar
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(KineticTokens.radiusXS),
-                  child: LinearProgressIndicator(
-                    value: badge.progress.clamp(0.0, 1.0),
-                    minHeight: 4,
-                    backgroundColor: colors.surface3,
-                    valueColor: AlwaysStoppedAnimation<Color>(
-                      isUnlocked
-                          ? colors.primary
-                          : colors.textMuted.withValues(alpha: 0.35),
-                    ),
+                if (!isUnlocked) ...[
+                  const Spacer(),
+                  const SizedBox(height: 4),
+                  KineticProgressTrack(
+                    progress: safeBadgeProgress(badge),
+                    height: 5.0,
+                    fillColor: colors.textMuted,
                   ),
-                ),
+                ],
               ],
             ),
           ),

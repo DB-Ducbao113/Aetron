@@ -217,7 +217,9 @@ class ImmStopDetector implements StopDetector {
         for (int c = 0; c < 4; c++) {
           s += tmp[i * 4 + c] * ikh[j * 4 + c];
         }
-        s += k[i * 2 + 0] * rVar * k[j * 2 + 0] + k[i * 2 + 1] * rVar * k[j * 2 + 1];
+        s +=
+            k[i * 2 + 0] * rVar * k[j * 2 + 0] +
+            k[i * 2 + 1] * rVar * k[j * 2 + 1];
         p[i * 4 + j] = s;
         p[j * 4 + i] = s;
       }
@@ -233,7 +235,9 @@ class ImmStopDetector implements StopDetector {
     required double accuracyMeters,
     double? speedMs,
   }) {
-    final acc = accuracyMeters.isFinite && accuracyMeters > 0 ? accuracyMeters : 5.0;
+    final acc = accuracyMeters.isFinite && accuracyMeters > 0
+        ? accuracyMeters
+        : 5.0;
     if (_origin == null || _lastTime == null) {
       _init(point, timestamp, acc);
       return const StopDetectionUpdate(
@@ -278,8 +282,14 @@ class ImmStopDetector implements StopDetector {
     final mu01 = (p01 * _mu0) / c1;
     final mu11 = (p11 * _mu1) / c1;
 
-    final mixX0 = List<double>.generate(4, (i) => mu00 * _x0[i] + mu10 * _x1[i]);
-    final mixX1 = List<double>.generate(4, (i) => mu01 * _x0[i] + mu11 * _x1[i]);
+    final mixX0 = List<double>.generate(
+      4,
+      (i) => mu00 * _x0[i] + mu10 * _x1[i],
+    );
+    final mixX1 = List<double>.generate(
+      4,
+      (i) => mu01 * _x0[i] + mu11 * _x1[i],
+    );
 
     List<double> mixCov(double w0, double w1, List<double> mx) {
       final res = List<double>.filled(16, 0.0);
@@ -290,7 +300,8 @@ class ImmStopDetector implements StopDetector {
           final d1i = _x1[i] - mx[i];
           final d1j = _x1[j] - mx[j];
           res[i * 4 + j] =
-              w0 * (_p0[i * 4 + j] + d0i * d0j) + w1 * (_p1[i * 4 + j] + d1i * d1j);
+              w0 * (_p0[i * 4 + j] + d0i * d0j) +
+              w1 * (_p1[i * 4 + j] + d1i * d1j);
         }
       }
       return res;

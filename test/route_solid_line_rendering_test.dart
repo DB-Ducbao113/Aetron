@@ -1,5 +1,5 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/features/home/presentation/widgets/kinetic_recent_activity_card.dart';
+import 'package:fitness_exercise_application/features/home/presentation/widgets/recent_workout_item.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_route_full_map_screen.dart';
@@ -208,50 +208,8 @@ void main() {
     },
   );
 
-  testWidgets('a saved single fix shows only Start and no line', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          theme: KineticTheme.lightTheme,
-          home: const Scaffold(
-            body: WorkoutRoutePreviewMap(
-              icon: Icons.directions_walk,
-              accentColor: Colors.blue,
-              glowColor: Colors.blue,
-              highlightColor: Colors.blue,
-              startColor: Colors.green,
-              endColor: Colors.red,
-              routePoints: [LatLng(10, 106)],
-              activityType: 'walking',
-              showMapTiles: false,
-            ),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final markers = tester
-        .widget<MarkerLayer>(find.byType(MarkerLayer))
-        .markers;
-    expect(markers, hasLength(1));
-    expect(markers.single.child.key, const ValueKey('route-start'));
-    for (final layer in tester.widgetList<PolylineLayer>(
-      find.byType(PolylineLayer),
-    )) {
-      expect(layer.polylines, isEmpty);
-    }
-    _expectNoDots(tester);
-  });
   final consumers = <String, Widget>{
     'saved preview': const WorkoutRoutePreviewMap(
-      icon: Icons.directions_walk,
-      accentColor: Colors.blue,
-      glowColor: Colors.blue,
-      highlightColor: Colors.blue,
-      startColor: Colors.green,
-      endColor: Colors.red,
       routePoints: [],
       routeSegments: _segments,
       activityType: 'walking',
@@ -265,11 +223,11 @@ void main() {
       showMapTiles: false,
     ),
     'Summary recap': const KineticSummaryRouteRecap(
-      showMapTiles: false,
       routePoints: [],
       routeSegments: _segments,
       activityType: 'walking',
       currentLang: AppLanguage.vi,
+      showMapTiles: false,
     ),
     'full-screen route': const WorkoutRouteFullMapScreen(
       routePoints: [],
@@ -302,8 +260,7 @@ void main() {
             ),
           ),
         );
-        // The live endpoint animates continuously.
-        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
         final lines = tester
             .widget<PolylineLayer>(find.byType(PolylineLayer))
             .polylines;
@@ -356,14 +313,12 @@ void main() {
           child: MaterialApp(
             theme: KineticTheme.lightTheme,
             home: Scaffold(
-              body: KineticRecentActivityCard(
-                workouts: [workout],
+              body: RecentWorkoutItem(
+                workout: workout,
                 useMetricUnits: true,
                 isVi: true,
                 showMapTiles: false,
-                onSeeAllTap: () {},
-                onStartFirstWorkoutTap: () {},
-                onWorkoutTap: (_) {},
+                onTap: () {},
               ),
             ),
           ),

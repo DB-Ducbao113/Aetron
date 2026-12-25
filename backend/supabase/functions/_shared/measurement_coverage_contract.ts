@@ -54,13 +54,12 @@ export type V1MovingAvailability = Exclude<
 
 export const MOVING_SUPPORT_SOURCE_VALUES = [
   "oak_estimated_positive_intervals",
+  "native_pedometer_gait",
   "gps_accepted_edge_ticks",
   "legacy_step_ticker_heuristic",
   "none",
 ] as const;
-export type MovingSupportSource =
-  | (typeof MOVING_SUPPORT_SOURCE_VALUES)[number]
-  | "native_pedometer_gait";
+export type MovingSupportSource = (typeof MOVING_SUPPORT_SOURCE_VALUES)[number];
 
 export const STATIONARY_EVIDENCE_BASIS_VALUES = [
   "gps_stationary_sensor_policy",
@@ -425,8 +424,7 @@ export function buildLegacyCoverageView(options?: {
  */
 export function extractMeasurementCoverage(
   container: unknown,
-  options?: {
-    allowNativePedometerGait?: boolean;
+  legacyOptions?: {
     storedDurationSec?: number | null;
     storedMovingTimeSec?: number | null;
     activityType?: string | null;
@@ -436,7 +434,7 @@ export function extractMeasurementCoverage(
     return {
       status: "legacy_absent",
       coverage: null,
-      legacyView: buildLegacyCoverageView(options),
+      legacyView: buildLegacyCoverageView(legacyOptions),
       errors: [],
       isClaimValidationAllowed: false,
       canUpgradeToVerified: false,
@@ -468,16 +466,13 @@ export function extractMeasurementCoverage(
     return {
       status: "legacy_absent",
       coverage: null,
-      legacyView: buildLegacyCoverageView(options),
+      legacyView: buildLegacyCoverageView(legacyOptions),
       errors: [],
       isClaimValidationAllowed: false,
       canUpgradeToVerified: false,
     };
   }
-  return parseMeasurementCoverage(
-    container[MEASUREMENT_COVERAGE_KEY],
-    options?.allowNativePedometerGait,
-  );
+  return parseMeasurementCoverage(container[MEASUREMENT_COVERAGE_KEY]);
 }
 
 /**
@@ -488,7 +483,6 @@ export function extractMeasurementCoverage(
  */
 export function parseMeasurementCoverage(
   raw: unknown,
-  allowNativePedometerGait = false,
 ): MeasurementCoverageResolution {
   if (!isPlainObject(raw)) {
     return malformed([
@@ -676,9 +670,7 @@ export function parseMeasurementCoverage(
       for (let i = 0; i < rawSources.length; i++) {
         const item = rawSources[i];
         if (
-          typeof item !== "string" ||
-          (!MOVING_SUPPORT_SOURCE_SET.has(item) &&
-            !(allowNativePedometerGait && item === "native_pedometer_gait"))
+          typeof item !== "string" || !MOVING_SUPPORT_SOURCE_SET.has(item)
         ) {
           errors.push({
             code: COVERAGE_ERROR_CODES.invalidEnumValue,
@@ -801,8 +793,8 @@ export function parseMeasurementCoverage(
       if (movingSources !== null && supportedMovingMs !== null) {
         const hasGpsTicks = movingSources.includes("gps_accepted_edge_ticks");
         const hasStepSupport =
-          movingSources.includes("oak_estimated_positive_intervals") ||
           movingSources.includes("native_pedometer_gait") ||
+          movingSources.includes("oak_estimated_positive_intervals") ||
           movingSources.includes("legacy_step_ticker_heuristic");
         if (
           alignment === "aligned_gps_edges" &&

@@ -10,7 +10,7 @@ class XuRunningStepDetector {
   static const periodUs = 20000;
   static const _maxGapUs = 250000;
   static const _window = 50;
-  // WP08/WP09 fixed FIR-minus-mean bound for low-amplitude sensor noise.
+  // Fixed FIR-minus-mean bound for low-amplitude sensor noise.
   static const _minNoiseContrastMs2 = 0.08174224971368503;
 
   static final _fir = _coefficients();

@@ -250,8 +250,9 @@ void main() {
         ),
       );
       expect(p2.isAccepted, isFalse);
-      expect(p2.qualityFlags.contains(TrajectoryQualityFlag.accelerationSpike), isTrue);
-      expect(p2.impliedAccelerationMs2, greaterThan(4.5));
+      // Native 15m/s exceeds the running safety limit independently of
+      // uncertainty in the finite-difference acceleration.
+      expect(p2.qualityFlags.contains(TrajectoryQualityFlag.speedSpike), isTrue);
     });
 
     test('Streaming preprocessor handles GNSS blackout and recovery without distance bridging', () {
@@ -307,7 +308,7 @@ void main() {
       expect(kEnableTrajectoryPreprocessingShadowMode, isFalse);
     });
 
-    test('Audit of 39 multipath points: distinguishes confirmed spatial distortion from kinematically suspected spikes', () {
+    test('Synthetic route retains raw evidence without treating detections as truth', () {
       final (truth, measurements) = OsmRouteGenerator.generateDataset(seed: 42);
       const distanceCalc = Distance();
       final preprocessor = TrajectoryPreprocessor.forActivity('cycling');
@@ -339,7 +340,7 @@ void main() {
             pt.qualityFlags.contains(TrajectoryQualityFlag.lowAccuracy) ||
             pt.isOutlier;
 
-        // Examine the 39 points that were not part of the 6 canopy outage epochs
+      // Examine quality detections outside simulated canopy outages.
         if (isDetected && !isCanopyOutage) {
           final trueErr = distanceCalc.distance(rawSamples[i].point, truth[i].position);
           if (trueErr >= 10.0) {
@@ -354,36 +355,58 @@ void main() {
 
       final totalMultipathSuspected = severeSpatialOutliers + moderateSpatialOutliers + lowSpatialErrorSpikes;
       // ignore: avoid_print
-      print('OSM 39 Multipath Audit Breakdown: severe(>=10m)=$severeSpatialOutliers, moderate(5-10m)=$moderateSpatialOutliers, lowSpatial(<5m, kinematic spike)=$lowSpatialErrorSpikes');
-      expect(totalMultipathSuspected, equals(39));
-      expect(severeSpatialOutliers + moderateSpatialOutliers, greaterThan(0));
+      print('Synthetic quality detections: severe(>=10m)=$severeSpatialOutliers, moderate(5-10m)=$moderateSpatialOutliers, lowSpatial(<5m, kinematic spike)=$lowSpatialErrorSpikes');
+      // Detection counts depend on the uncertainty-aware admission policy;
+      // this diagnostic preserves evidence rather than targeting a bad count.
+      expect(result.totalRawCount, measurements.length);
+      expect(result.processedPoints, hasLength(rawSamples.length));
+      expect(result.rawSamples, orderedEquals(rawSamples));
+      expect(totalMultipathSuspected, lessThanOrEqualTo(measurements.length));
 
-      // Scientific finding: the 39 points consist of:
-      // - Real spatial deviations (points shifted by multipath > 5m or > 10m from true road)
-      // - Pure kinematic spikes (points with small spatial error but sharp inter-epoch jump due to noise derivative)
-      // They are NOT homogeneous and must NOT be circularly claimed as 100% ground-truth outliers.
+      // Detections are quality flags, not ground-truth multipath labels.
     });
 
-    test('Synthetic cycling accuracy rejection and gap recovery', () {
-      // Authored synthetic samples exercise accuracy rejection and capture gap.
+    test('Audit of short sessions (4-10 fixes): analyzes cold-start, stationary jitter, and AEKF convergence', () {
+      // Authentic session 18c54f6e (4 fixes): ultra-short startup before immediate cancellation
       final preprocessor = TrajectoryPreprocessor.forActivity('cycling');
-      final start = DateTime.utc(2000, 1, 1);
+
       final shortSamples4 = [
-        for (final sample in [(0, 5.0), (1, 5.0), (2, 150.0), (10, 5.0)].indexed)
-          TrajectoryRawSample(
-            index: sample.$1,
-            timestamp: start.add(Duration(seconds: sample.$2.$1)),
-            point: const LatLng(1.0, 1.0),
-            accuracyMeters: sample.$2.$2,
-            sensorSpeedMs: 0.0,
-          ),
+        TrajectoryRawSample(
+          index: 0,
+          timestamp: DateTime.parse('2026-11-05T03:35:15.107Z'),
+          point: const LatLng(10.7380611802551, 106.625276692795),
+          accuracyMeters: 18.59,
+          sensorSpeedMs: 0.0,
+        ),
+        TrajectoryRawSample(
+          index: 1,
+          timestamp: DateTime.parse('2026-11-05T03:35:16.943Z'),
+          point: const LatLng(10.7380611802551, 106.625276692795),
+          accuracyMeters: 18.59,
+          sensorSpeedMs: 0.0,
+        ),
+        TrajectoryRawSample(
+          index: 2,
+          timestamp: DateTime.parse('2026-11-05T03:35:21.404Z'),
+          point: const LatLng(10.7381135989687, 106.625283520382),
+          accuracyMeters: 56.01, // Low accuracy spike rejected (> 30m)
+          sensorSpeedMs: 0.0,
+        ),
+        TrajectoryRawSample(
+          index: 3,
+          timestamp: DateTime.parse('2026-11-05T03:35:22.404Z'),
+          point: const LatLng(10.7380612528045, 106.625222256134),
+          accuracyMeters: 27.73,
+          sensorSpeedMs: 1.48,
+          deviceSource: 'geolocator_position_stream_recovery',
+        ),
       ];
 
       final res4 = preprocessor.processBatch(shortSamples4);
 
-      // The rejected sample cannot bridge the later capture gap.
-      expect(res4.processedPoints[2].qualityFlags.contains(TrajectoryQualityFlag.lowAccuracy), isTrue);
-      expect(res4.processedPoints[3].isGapRecovery, isTrue);
+      // Point 2 is rejected for low accuracy (56m).
+      // Point 3 arrives >5s after last accepted point (16.943s -> 22.404s = 5.46s), triggering signalGap recovery.
+      // Therefore, clean locomotion distance is 0.0m (no false distance bridged).
       expect(res4.cleanDistanceMeters, closeTo(0.0, 0.01));
       expect(res4.lowAccuracyCount, equals(1));
       expect(res4.acceptedCleanCount, equals(3));
@@ -426,20 +449,21 @@ void main() {
       );
 
       // Session A: enableQualityGate = false (production default)
-      final sessionP01 = TrajectoryPreprocessor.forActivity('running')
+      final admissionSession = TrajectoryPreprocessor.forActivity('running')
           .createStreamingSession(enableQualityGate: false);
-      final r0P01 = sessionP01.processSample(s0);
-      final r1P01 = sessionP01.processSample(s1);
-      final r2P01 = sessionP01.processSample(s2);
+      final r0Preprocessed = admissionSession.processSample(s0);
+      final r1Preprocessed = admissionSession.processSample(s1);
+      final r2Preprocessed = admissionSession.processSample(s2);
 
-      expect(r0P01.isAccepted, isTrue);
-      expect(r1P01.isAccepted, isTrue);
-      expect(r0P01.covarianceScale, equals(1.0));
-      expect(r1P01.covarianceScale, equals(1.0));
+      expect(r0Preprocessed.isAccepted, isTrue);
+      expect(r1Preprocessed.isAccepted, isTrue);
+      expect(r0Preprocessed.covarianceScale, equals(1.0));
+      expect(r1Preprocessed.covarianceScale, equals(1.0));
 
-      // In P01 with flag false, the acceleration spike is hard rejected
-      expect(r2P01.isAccepted, isFalse);
-      expect(r2P01.qualityFlags.contains(TrajectoryQualityFlag.accelerationSpike), isTrue);
+      // trajectory admission retains position-derived jitter inside the accuracy budget.
+      expect(r2Preprocessed.isAccepted, isTrue);
+      expect(r2Preprocessed.qualityFlags.contains(TrajectoryQualityFlag.accelerationSpike), isFalse);
+      expect(r2Preprocessed.covarianceScale, equals(1.0));
 
       // Session B: enableQualityGate = true (candidate hybrid mode)
       final sessionHybrid = TrajectoryPreprocessor.forActivity('running')

@@ -106,8 +106,8 @@ class GpsDbscanService {
 
       final endIndex = j - 1;
       final pointCount = endIndex - i + 1;
-      final durationSec = points[endIndex]
-              .timestamp
+      final durationSec =
+          points[endIndex].timestamp
               .difference(points[i].timestamp)
               .inMilliseconds /
           1000.0;

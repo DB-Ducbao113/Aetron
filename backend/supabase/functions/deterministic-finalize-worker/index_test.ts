@@ -886,7 +886,7 @@ Deno.test("recorded GPS kcal are carried through sync even when the profile weig
   assertEquals(result.caloriesKcal, 7);
 });
 
-Deno.test("clean bounded client AEKF distance is retained; P03 is archived only", () => {
+Deno.test("clean bounded client AEKF distance is retained; trajectory reconstruction is archived only", () => {
   const result = replayScientific(scientificResult());
   assertEquals(result.distanceKm, clientDistance);
   assertEquals(result.routeMatchStatus, "not_requested");
@@ -902,7 +902,7 @@ Deno.test("clean bounded client AEKF distance is retained; P03 is archived only"
   assert(Number(audit.server_raw_distance_km) > result.distanceKm);
 });
 
-Deno.test("unverified remote P03 geometry is never promoted by a clean AEKF claim", () => {
+Deno.test("unverified remote trajectory reconstruction geometry is never promoted by a clean AEKF claim", () => {
   const result = replayScientific(scientificResult({
     reconstructed_route: [[{ lat: 80, lng: 150 }, { lat: 81, lng: 151 }]],
   }));
@@ -1250,4 +1250,26 @@ Deno.test("raw paging reads all samples and empty terminal page", async () => {
   }, 2);
   assertEquals(JSON.stringify(result), JSON.stringify(rows));
   assertEquals(JSON.stringify(calls), "[0,2,4,6]");
+});
+
+Deno.test("raw paging stops on a short page without requesting another", async () => {
+  const calls: string[] = [];
+  const rows = await collectRawPages((from, to) => {
+    calls.push(`${from}-${to}`);
+    return Promise.resolve(from === 0 ? [1, 2] : [3]);
+  }, 2);
+  assertEquals(JSON.stringify(rows), "[1,2,3]");
+  assertEquals(JSON.stringify(calls), '["0-1","2-3"]');
+});
+
+Deno.test("raw paging propagates a failed later page without returning partial rows", async () => {
+  const failure = new Error("page failed");
+  let caught: unknown;
+  try {
+    await collectRawPages((from) =>
+      from === 0 ? Promise.resolve([1, 2]) : Promise.reject(failure), 2);
+  } catch (error) {
+    caught = error;
+  }
+  assertEquals(caught, failure);
 });

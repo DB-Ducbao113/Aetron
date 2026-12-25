@@ -1,0 +1,8 @@
+"NSCameraUsageDescription" = "Aetron uses the camera when you choose to take a new profile photo.";
+"NSLocalNetworkUsageDescription" = "Aetron uses your local network to connect to the workout sync server during field testing.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Aetron uses your location during an active workout to keep recording your route when the screen is locked or the app is in the background.";
+"NSLocationAlwaysUsageDescription" = "Aetron uses background location to continue recording your route during an active outdoor workout.";
+"NSLocationWhenInUseUsageDescription" = "Aetron uses your location to record outdoor workout routes, distance and pace.";
+"NSMotionUsageDescription" = "Aetron uses motion and fitness data to count steps and measure your activity during workouts.";
+"NSPhotoLibraryAddUsageDescription" = "Aetron saves workout images to your photo library when you choose to export them.";
+"NSPhotoLibraryUsageDescription" = "Aetron accesses the photos you allow so you can choose a profile photo.";

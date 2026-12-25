@@ -1,8 +1,14 @@
 import 'dart:io';
+import 'dart:async';
+// Supabase's transport exposes ClientException from its pinned HTTP dependency.
+// ignore: depend_on_referenced_packages
+import 'package:http/http.dart' as http;
+import 'package:fitness_exercise_application/core/services/session_revocation_guard.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/features/profile/data/models/user_profile_model.dart';
 import 'package:fitness_exercise_application/core/constants/db_tables.dart';
+import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 
 /// Definite zero-side-effect mismatch detected before avatar storage or RPC
 /// deletion begins. Subclasses [StateError] to preserve existing contracts.
@@ -14,6 +20,44 @@ class UserProfileRemoteDataSource {
   final SupabaseClient _supabase;
 
   UserProfileRemoteDataSource(this._supabase);
+
+  static final _preDeletionFailures = Expando<bool>();
+  static final _rpcFailures = Expando<bool>();
+
+  /// Transport admission failures and failures before the destructive RPC.
+  static bool isDefinitePreDeletionFailure(Object error) =>
+      error is! TimeoutException &&
+      _rpcFailures[error] != true &&
+      (_preDeletionFailures[error] == true ||
+          error is SocketException ||
+          error is http.ClientException);
+
+  Future<void> handleSessionError(
+    Object error,
+    String userId, {
+    Future<void> Function(String)? onDeleted,
+  }) => SessionRevocationGuard(
+    _supabase.auth,
+    onDeleted: onDeleted,
+  ).rethrowIfRevoked(error, userId);
+
+  Future<void> verifyActiveSession(
+    String userId, {
+    Future<void> Function(String)? onDeleted,
+  }) => SessionRevocationGuard(
+    _supabase.auth,
+    onDeleted: onDeleted,
+  ).verifyActiveSession(userId);
+
+  Future<void> verifyActiveUser(String userId) async {
+    final response = await _supabase.auth.getUser().timeout(
+      SessionRevocationGuard.verificationTimeout,
+    );
+    if (_supabase.auth.currentUser?.id != userId ||
+        response.user?.id != userId) {
+      throw StateError('Profile lifecycle requires a verified account');
+    }
+  }
 
   Future<UserProfileModel?> getProfile(String userId) async {
     final response = await _supabase
@@ -29,7 +73,9 @@ class UserProfileRemoteDataSource {
     final heightCm = rawHeightCm != null
         ? (rawHeightCm as num).toDouble()
         : ((rawHeightM as num?)?.toDouble() ?? 0) * 100.0;
-    final dateOfBirth = _parseDate(response['date_of_birth']);
+    final dateOfBirth = DateTimeHelper.tryParseIsoDate(
+      response['date_of_birth'],
+    );
     final legacyAge = (response['age'] as num?)?.toInt() ?? 0;
     final storedAvatar = response['avatar_url'] as String?;
     final avatarPath = avatarStoragePathFromValue(storedAvatar);
@@ -64,7 +110,7 @@ class UserProfileRemoteDataSource {
       'user_id': profile.userId,
       'weight_kg': profile.weightKg,
       'height_cm': profile.heightCm,
-      'date_of_birth': _serializeDate(profile.dateOfBirth),
+      'date_of_birth': DateTimeHelper.toIsoDateOnly(profile.dateOfBirth),
       'gender': profile.gender,
       'avatar_url': avatarStoragePathFromValue(profile.avatarUrl),
       'created_at': profile.createdAt.toIso8601String(),
@@ -73,17 +119,24 @@ class UserProfileRemoteDataSource {
   }
 
   Future<void> updateProfile(UserProfileModel profile) async {
-    await _supabase
+    final updated = await _supabase
         .from(DbTables.userProfiles)
         .update({
           'weight_kg': profile.weightKg,
           'height_cm': profile.heightCm,
-          'date_of_birth': _serializeDate(profile.dateOfBirth),
+          'date_of_birth': DateTimeHelper.toIsoDateOnly(profile.dateOfBirth),
           'gender': profile.gender,
           'avatar_url': avatarStoragePathFromValue(profile.avatarUrl),
           'updated_at': DateTime.now().toIso8601String(),
         })
-        .eq('user_id', profile.userId);
+        .eq('user_id', profile.userId)
+        .select('user_id')
+        .maybeSingle();
+    if (updated == null || updated['user_id'] != profile.userId) {
+      throw ProfileUpdateRowMissingError(
+        'Profile update did not return the requested user row.',
+      );
+    }
   }
 
   /// Upload [imageBytes] or [imageFile] to a fresh Supabase Storage object.
@@ -125,7 +178,7 @@ class UserProfileRemoteDataSource {
 
   /// Remove the current stored avatar object when storage allows it.
   Future<void> deleteAvatarObject(String userId, {String? avatarUrl}) async {
-    try {
+    {
       final bucket = _supabase.storage.from('avatars');
       final storagePath = avatarStoragePathFromValue(avatarUrl);
       if (storagePath != null) {
@@ -140,15 +193,13 @@ class UserProfileRemoteDataSource {
           path: userId,
           searchOptions: const SearchOptions(limit: 100),
         );
-        if (objects.isEmpty) break;
+        if (objects.isEmpty) return;
         await bucket.remove(
           objects.map((object) => '$userId/${object.name}').toList(),
         );
-        if (objects.length < 100) break;
+        if (objects.length < 100) return;
       }
-    } catch (_) {
-      // The profile should still fall back to the default avatar even if the
-      // stored object was already missing or storage deletion is blocked.
+      throw StateError('Avatar cleanup exceeded its batch limit');
     }
   }
 
@@ -171,24 +222,46 @@ class UserProfileRemoteDataSource {
 
   /// Delete the requested owner's data atomically through the canonical RPC.
   Future<void> deleteAllUserData(String userId) async {
-    final session = assertPreDeleteSession(userId);
+    late final Session session;
+    try {
+      session = assertPreDeleteSession(userId);
 
-    await deleteAvatarObject(userId);
-    if (_supabase.auth.currentUser?.id != userId) {
-      throw StateError('Account changed during deletion');
+      await deleteAvatarObject(userId);
+      if (_supabase.auth.currentUser?.id != userId) {
+        throw StateError('Account changed during deletion');
+      }
+    } catch (error) {
+      _preDeletionFailures[error] = true;
+      rethrow;
     }
 
     // The RPC deletes auth.uid(). Pin its credential to the initiating owner,
     // including an account change while the HTTP auth client awaits a token.
     // A missing RPC/network error must never become a partial table-only wipe.
-    await _supabase
-        .rpc('delete_user_account')
-        .setHeader('Authorization', 'Bearer ${session.accessToken}');
+    try {
+      await _supabase
+          .rpc('delete_user_account')
+          .setHeader('Authorization', 'Bearer ${session.accessToken}');
+    } catch (error) {
+      if (error is PostgrestException &&
+          const {
+            'PGRST202',
+            'PGRST301',
+            '42883',
+            '42501',
+          }.contains(error.code)) {
+        _preDeletionFailures[error] = true;
+      } else {
+        // A transport failure after RPC admission cannot establish rollback.
+        _rpcFailures[error] = true;
+      }
+      rethrow;
+    }
   }
 
   Future<void> signOutIfCurrentUser(String userId) async {
     if (_supabase.auth.currentUser?.id == userId) {
-      await _supabase.auth.signOut();
+      await _supabase.auth.signOut(scope: SignOutScope.local);
     }
   }
 }
@@ -223,14 +296,4 @@ String? avatarStoragePathFromValue(String? value) {
     return null;
   }
   return candidate;
-}
-
-DateTime? _parseDate(dynamic value) {
-  if (value is! String || value.isEmpty) return null;
-  return DateTime.tryParse(value);
-}
-
-String? _serializeDate(DateTime? value) {
-  if (value == null) return null;
-  return value.toIso8601String().split('T').first;
 }

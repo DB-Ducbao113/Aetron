@@ -1,6 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
-import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/providers/refresh_lane_providers.dart';
 import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
 import 'package:fitness_exercise_application/features/profile/domain/repositories/user_profile_repository.dart';

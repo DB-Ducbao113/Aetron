@@ -68,7 +68,8 @@ class DeepIodBaselineClassifier {
     final normalizedGpsWeight = gpsResult.weight / totalWeight;
 
     // Fused probability of Outdoor environment
-    final outdoorProbability = (imuResult.outdoorScore * normalizedImuWeight) +
+    final outdoorProbability =
+        (imuResult.outdoorScore * normalizedImuWeight) +
         (lightResult.outdoorScore * normalizedLightWeight) +
         (gpsResult.outdoorScore * normalizedGpsWeight);
 
@@ -84,7 +85,10 @@ class DeepIodBaselineClassifier {
       confidence = (((1.0 - outdoorProbability) - 0.5) * 2.0).clamp(0.0, 1.0);
     } else {
       resolvedState = IndoorOutdoorState.transition;
-      confidence = (1.0 - (outdoorProbability - 0.5).abs() * 4.0).clamp(0.0, 1.0);
+      confidence = (1.0 - (outdoorProbability - 0.5).abs() * 4.0).clamp(
+        0.0,
+        1.0,
+      );
     }
 
     stopwatch.stop();
@@ -127,7 +131,8 @@ class DeepIodBaselineClassifier {
       // High magnetic disturbance from structural steel / indoor appliances
       outdoorScore = 0.20;
     } else {
-      final ratio = (magVar - kMagVarianceOutdoorThreshold) /
+      final ratio =
+          (magVar - kMagVarianceOutdoorThreshold) /
           (kMagVarianceIndoorThreshold - kMagVarianceOutdoorThreshold);
       outdoorScore = 0.75 - (ratio * 0.55);
     }
@@ -180,7 +185,8 @@ class DeepIodBaselineClassifier {
       outdoorScore = math.max(0.05, (lux / kLuxIndoorTypicalMax) * 0.30);
     } else {
       // Intermediate (covered outdoor, large window, or twilight)
-      final t = (lux - kLuxIndoorTypicalMax) /
+      final t =
+          (lux - kLuxIndoorTypicalMax) /
           (kLuxOutdoorOvercastThreshold - kLuxIndoorTypicalMax);
       outdoorScore = 0.30 + (t * 0.45);
       weight = 0.30;
@@ -228,7 +234,8 @@ class DeepIodBaselineClassifier {
         outdoorScore = 0.35;
         weight = 0.25;
       } else {
-        final t = (acc - kGpsAccuracyOutdoorMeters) /
+        final t =
+            (acc - kGpsAccuracyOutdoorMeters) /
             (kGpsAccuracyIndoorMeters - kGpsAccuracyOutdoorMeters);
         outdoorScore = 0.80 - (t * 0.45);
       }

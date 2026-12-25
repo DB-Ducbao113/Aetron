@@ -11,15 +11,15 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
-  test('refinement candidate is P02 bearing with ledger distance for all sports', () {
+  test('refinement candidate is adaptive GNSS correction bearing with ledger distance for all sports', () {
     for (final activity in ['Walking', 'Running', 'Cycling']) {
       final service = GpsSmoothingService.forActivity(
         activity,
         useDecemberBaseline: false,
       );
-      expect(service.algorithm, GpsFilterAlgorithm.ekf4State);
+      expect(service.algorithm, GpsSmoothingMode.ekf4State);
       expect(service.enableGnssCorrection, isTrue);
-      expect(service.usesP02BearingLedger, isTrue);
+      expect(service.usesBearingLedger, isTrue);
       expect(service.usesSelectedDistance, isTrue);
       expect(service.algorithmName, 'aekf_4state_p02_bearing_ledger_v1');
       final baseline = GpsSmoothingService.forActivity(
@@ -27,12 +27,12 @@ void main() {
         useDecemberBaseline: true,
       );
       expect(baseline.enableGnssCorrection, isFalse);
-      expect(baseline.usesP02BearingLedger, isFalse);
+      expect(baseline.usesBearingLedger, isFalse);
       expect(baseline.usesSelectedDistance, isTrue);
     }
   });
 
-  test('P02 bearing candidate ignores native course and preserves stop and break', () {
+  test('adaptive GNSS correction bearing candidate ignores native course and preserves stop and break', () {
     final a = GpsSmoothingService.forActivity(
       'Walking',
       useDecemberBaseline: false,
@@ -135,7 +135,7 @@ void main() {
     }
   });
 
-  test('research defaults activate P01 and P02 in the live pipeline', () {
+  test('research defaults activate trajectory admission and adaptive GNSS correction in the live pipeline', () {
     expect(kEnableTrajectoryPreprocessing, true);
     expect(kEnableTrajectoryPreprocessingShadowMode, false);
     expect(kEnableGnssCorrection, true);
@@ -145,7 +145,7 @@ void main() {
     expect(kTrajectoryReconstructionMethod, 'fritschCarlsonS2');
   });
   test(
-    'P02 active does not freeze real 1 Hz walking and resets on route break',
+    'adaptive GNSS correction active does not freeze real 1 Hz walking and resets on route break',
     () {
       final s = GpsSmoothingService();
       expect(s.algorithmName, 'aekf_4state');
@@ -195,7 +195,7 @@ void main() {
     },
   );
   test(
-    'P01 retains bearing history and cannot accept a rejected recovery fix',
+    'trajectory admission retains bearing history and cannot accept a rejected recovery fix',
     () {
       final pre = TrajectoryPreprocessor.forActivity(
         'walking',
@@ -232,14 +232,14 @@ void main() {
       expect(merged.reason, GpsRejectReason.lowAccuracy);
     },
   );
-  test('P02 service shadow leaves all live outputs identical', () {
+  test('adaptive GNSS correction service shadow leaves all live outputs identical', () {
     final off = GpsSmoothingService(
-      algorithm: GpsFilterAlgorithm.ekf4State,
+      algorithm: GpsSmoothingMode.ekf4State,
       enableGnssCorrection: false,
       enableShadowMode: false,
     );
     final shadow = GpsSmoothingService(
-      algorithm: GpsFilterAlgorithm.ekf4State,
+      algorithm: GpsSmoothingMode.ekf4State,
       enableGnssCorrection: false,
       enableShadowMode: true,
     );

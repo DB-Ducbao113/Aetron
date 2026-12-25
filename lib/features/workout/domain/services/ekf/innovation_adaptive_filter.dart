@@ -70,7 +70,8 @@ class InnovationAdaptiveKalmanFilter {
   final List<double> _p = List<double>.filled(16, 0.0);
 
   // Sliding window of 2D innovations (ve, vn) for IAE
-  final ListQueue<(double, double)> _innovations = ListQueue<(double, double)>();
+  final ListQueue<(double, double)> _innovations =
+      ListQueue<(double, double)>();
   double _lastREast = 9.0;
   double _lastRNorth = 9.0;
 
@@ -359,7 +360,8 @@ class InnovationAdaptiveKalmanFilter {
           sum += tmp[i * 4 + c] * ikh[j * 4 + c];
         }
         // + K R K^T (diagonal R)
-        sum += k[i * 2 + 0] * rE * k[j * 2 + 0] + k[i * 2 + 1] * rN * k[j * 2 + 1];
+        sum +=
+            k[i * 2 + 0] * rE * k[j * 2 + 0] + k[i * 2 + 1] * rN * k[j * 2 + 1];
         pNew[i * 4 + j] = sum;
       }
     }

@@ -75,6 +75,9 @@ void main() {
         trackingEngine: const WorkoutTrackingEngine(),
         rawGpsPositions: const [],
         filteredRouteSegments: const [],
+        motionDistanceSources: const {
+          'android_rbds_height_cadence_running_development_estimate': 250,
+        },
       );
       final audit = jsonDecode(result.session.routeMatchMetricsJson);
       expect(result.session.distanceKm, closeTo(.25, 1e-9));

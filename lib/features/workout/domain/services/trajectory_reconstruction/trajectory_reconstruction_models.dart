@@ -40,7 +40,7 @@ enum ReconstructionMethod {
   fritschCarlsonS2,
 }
 
-/// A trajectory point resulting from the P03 reconstruction stage.
+/// Display-only reconstructed trajectory point.
 class ReconstructedPoint {
   final LatLng point;
   final DateTime timestamp;
@@ -48,7 +48,7 @@ class ReconstructedPoint {
   final double? impliedHeadingDeg;
   final double elevationMeters;
 
-  /// True if this point was synthesized by P03 interpolation; false if original observed EKF point.
+  /// True for an interpolated point; false for an observed EKF point.
   final bool isInterpolated;
 
   /// Nature of the gap that preceded or generated this point.
@@ -77,7 +77,7 @@ class ReconstructedPoint {
       'interpolated=$isInterpolated, gap=$gapType)';
 }
 
-/// Comprehensive metrics and telemetry produced by the P03 Trajectory Reconstruction Engine.
+/// Display reconstruction metrics and telemetry.
 class TrajectoryReconstructionResult {
   /// The complete ordered sequence of reconstructed trajectory points.
   final List<ReconstructedPoint> points;
@@ -104,8 +104,9 @@ class TrajectoryReconstructionResult {
   final ReconstructionMethod method;
 
   /// Ratio of synthesized points to total output points.
-  double get interpolationRatio =>
-      reconstructedPointCount > 0 ? interpolatedPointCount / reconstructedPointCount : 0.0;
+  double get interpolationRatio => reconstructedPointCount > 0
+      ? interpolatedPointCount / reconstructedPointCount
+      : 0.0;
 
   const TrajectoryReconstructionResult({
     required this.points,
@@ -118,4 +119,3 @@ class TrajectoryReconstructionResult {
     this.method = ReconstructionMethod.monotonePchip,
   });
 }
-

@@ -4,24 +4,18 @@ import 'package:fitness_exercise_application/features/workout/domain/services/gn
 import 'package:fitness_exercise_application/features/workout/domain/services/gnss_correction/gnss_correction_models.dart';
 import 'package:latlong2/latlong.dart';
 
-/// Phase 2 (P02) — Adaptive GNSS Correction Engine.
-///
-/// Implements research-grounded error correction techniques derived from:
-/// - Sukhenko et al. (Applied Sciences 2025; DOI: 10.3390/app152212304)
-/// - Groves (2013, Artech House, "Principles of GNSS, Inertial, and Multisensor Integrated Navigation Systems", Sec. 11.4)
-/// - Bar-Shalom, Li & Kirubarajan (2001, Wiley, "Estimation with Applications to Tracking and Navigation", Sec. 2.3 & 3.2)
-/// - Rong Li & Jilkov (2003, IEEE TAES, "Survey of Maneuvering Target Tracking. Part I: Dynamic Models")
+/// Gates innovations, adapts covariance and reanchors consecutive outliers.
 class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
   static const double _earthRadiusMeters = 6378137.0;
   static const double _degToRad = math.pi / 180.0;
 
-  /// Chi-square 2-DOF 95% threshold: gamma_1 = 5.991 [Published: Bar-Shalom 2001; Groves 2013]
+  /// 2-DOF chi-square 95% gate.
   final double gammaNominal;
 
-  /// Chi-square 2-DOF 99.9% critical gate threshold: gamma_2 = 13.816 [Published: Bar-Shalom 2001; Sukhenko 2025]
+  /// 2-DOF chi-square 99.9% rejection gate.
   final double gammaCritical;
 
-  /// Ablation feature flags (default true for production P02)
+  /// Ablation switches; enabled by default.
   final bool enableInnovationGating;
   final bool enableAdaptiveCovarianceInflation;
   final bool enableTurnRateNoiseScaling;
@@ -67,7 +61,8 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     required String activityType,
   }) {
     // Robust input validation and numerical sanitization
-    if (!measurementPoint.latitude.isFinite || !measurementPoint.longitude.isFinite) {
+    if (!measurementPoint.latitude.isFinite ||
+        !measurementPoint.longitude.isFinite) {
       return GnssCorrectionResult(
         position: measurementPoint,
         effectiveAccuracyMeters: 50.0,
@@ -83,14 +78,18 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     final dt = (timeDeltaSec.isFinite && timeDeltaSec > 0.0)
         ? timeDeltaSec.clamp(0.05, 5.0)
         : 1.0;
-    final safeAcc = (reportedAccuracyMeters.isFinite && reportedAccuracyMeters > 0.0)
+    final safeAcc =
+        (reportedAccuracyMeters.isFinite && reportedAccuracyMeters > 0.0)
         ? reportedAccuracyMeters.clamp(1.0, 500.0)
         : 10.0;
     final safeSpeed = (reportedSpeedMs.isFinite && reportedSpeedMs >= 0.0)
         ? reportedSpeedMs
         : 0.0;
-    final safeHeading = (reportedHeadingDeg != null && reportedHeadingDeg.isFinite)
-        ? reportedHeadingDeg
+    final safeHeading =
+        (reportedHeadingDeg != null &&
+            reportedHeadingDeg.isFinite &&
+            reportedHeadingDeg >= 0.0)
+        ? reportedHeadingDeg % 360.0
         : null;
 
     // Initial fix: no prediction available, accept nominally
@@ -113,27 +112,37 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     }
 
     // 1. Calculate Local ENU Spatial Innovation Vector y = z - x_pred
-    final dLatRad = (measurementPoint.latitude - predictedPosition.latitude) * _degToRad;
-    final dLngRad = (measurementPoint.longitude - predictedPosition.longitude) * _degToRad;
-    final meanLatRad = (measurementPoint.latitude + predictedPosition.latitude) * 0.5 * _degToRad;
+    final dLatRad =
+        (measurementPoint.latitude - predictedPosition.latitude) * _degToRad;
+    final dLngRad =
+        (measurementPoint.longitude - predictedPosition.longitude) * _degToRad;
+    final meanLatRad =
+        (measurementPoint.latitude + predictedPosition.latitude) *
+        0.5 *
+        _degToRad;
 
     final yNorth = dLatRad * _earthRadiusMeters;
     final yEast = dLngRad * math.cos(meanLatRad) * _earthRadiusMeters;
 
-    // 2. Full 2x2 Innovation Covariance Matrix: S = H P^- H^T + R [Published: Bar-Shalom 2001, Eq. 1.4-12]
+    // Innovation covariance: S = H P Hᵀ + R.
     // Android documents a 68% horizontal radius; Apple reports a radius of
     // uncertainty. Aetron uses the reported radius as an isotropic per-axis
     // scale for R on both platforms.
     final rMeas = math.max(2.25, safeAcc * safeAcc);
     final rawPEast = predictedPosVarianceEast ?? predictedPosVariance;
     final rawPNorth = predictedPosVarianceNorth ?? predictedPosVariance;
-    final pEast = (rawPEast.isFinite && rawPEast > 0.0 ? rawPEast : 4.0).clamp(0.5, 10000.0);
-    final pNorth = (rawPNorth.isFinite && rawPNorth > 0.0 ? rawPNorth : 4.0).clamp(0.5, 10000.0);
+    final pEast = (rawPEast.isFinite && rawPEast > 0.0 ? rawPEast : 4.0).clamp(
+      0.5,
+      10000.0,
+    );
+    final pNorth = (rawPNorth.isFinite && rawPNorth > 0.0 ? rawPNorth : 4.0)
+        .clamp(0.5, 10000.0);
 
     // Cauchy-Schwarz inequality constraint: |P_EN| <= 0.99 * sqrt(P_EE * P_NN)
     // Mathematically guarantees det(S) >= (1 - 0.99^2)*P_EE*P_NN + rMeas^2 >= 5.0625 > 0 strictly positive.
     final maxCov = math.sqrt(pEast * pNorth);
-    final rawCov = (predictedPosCovarianceEN != null && predictedPosCovarianceEN.isFinite)
+    final rawCov =
+        (predictedPosCovarianceEN != null && predictedPosCovarianceEN.isFinite)
         ? predictedPosCovarianceEN
         : 0.0;
     final pCov = rawCov.clamp(-0.99 * maxCov, 0.99 * maxCov);
@@ -148,11 +157,15 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
     final safeDet = detS > 1e-4 ? detS : (rMeas * rMeas);
 
     // 3. Normalized Innovation Squared (NIS / Mahalanobis Distance Squared d_M^2)
-    // Piché (doi:10.1002/acs.2571), Eq. 7; see also Bar-Shalom (2001).
+    // NIS: yᵀ S⁻¹ y.
     // Closed-form exact 2D quadratic form: y^T S^-1 y = (yE^2 * S_NN - 2 * yE * yN * S_EN + yN^2 * S_EE) / det(S)
-    final dMSq = ((yEast * yEast * s11) - (2.0 * yEast * yNorth * s01) + (yNorth * yNorth * s00)) / safeDet;
+    final dMSq =
+        ((yEast * yEast * s11) -
+            (2.0 * yEast * yNorth * s01) +
+            (yNorth * yNorth * s00)) /
+        safeDet;
 
-    // Mode-specific kinematic thresholds [Aetron-Adapted]
+    // Activity-specific engineering thresholds.
     final mode = activityType.toLowerCase();
     final double deadbandSpeedMs;
     final double turnRateThresholdDegPerSec;
@@ -173,7 +186,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
       maxTurnNoiseMultiplier = 5.0;
     }
 
-    // 4. Low-speed heading deadband stabilization [Aetron-Adapted]
+    // Low-speed heading deadband.
     final bool isHeadingDeadbandActive =
         enableHeadingDeadband && (safeSpeed < deadbandSpeedMs);
     double? effectiveHeading = safeHeading;
@@ -182,20 +195,23 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
       effectiveHeading = null;
     }
 
-    // 5. Turn-Rate Centripetal Process Noise Scaling [Aetron-Adapted heuristic inspired by Rong Li & Jilkov 2003]
+    // Turn-rate heading process noise.
     // Heading wrap-around across 359° -> 1° handled via circular shortest difference.
     double headingMultiplier = 1.0;
     bool isTurnAdapted = false;
 
-    if (enableTurnRateNoiseScaling && !isHeadingDeadbandActive && safeHeading != null) {
-      final baselineHeading = predictedHeadingDeg ?? _prevAcceptedHeadingDeg ?? safeHeading;
+    if (enableTurnRateNoiseScaling &&
+        !isHeadingDeadbandActive &&
+        safeHeading != null) {
+      final baselineHeading =
+          predictedHeadingDeg ?? _prevAcceptedHeadingDeg ?? safeHeading;
       var headingDiff = (safeHeading - baselineHeading).abs();
       if (headingDiff > 180.0) headingDiff = 360.0 - headingDiff;
 
       final turnRate = headingDiff / dt;
       if (turnRate > turnRateThresholdDegPerSec) {
         final ratio = turnRate / turnRateThresholdDegPerSec;
-        // [Aetron-Adapted] Damping factor 0.8 prevents arm-swing oscillation from over-inflating noise.
+        // Damping: cap arm-swing inflation.
         headingMultiplier = math.min(
           maxTurnNoiseMultiplier,
           1.0 + 0.8 * (ratio * ratio),
@@ -206,8 +222,10 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
 
     // 6. Innovation Testing & Measurement Covariance Inflation
     final isGatedOutlier = enableInnovationGating && (dMSq > gammaCritical);
-    final isInflated = enableAdaptiveCovarianceInflation &&
-        (dMSq > gammaNominal && (!enableInnovationGating || dMSq <= gammaCritical));
+    final isInflated =
+        enableAdaptiveCovarianceInflation &&
+        (dMSq > gammaNominal &&
+            (!enableInnovationGating || dMSq <= gammaCritical));
 
     if (!isGatedOutlier && !isInflated) {
       // Nominal observation: within 95% confidence ellipsoid
@@ -224,16 +242,16 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
         quality: isTurnAdapted
             ? GnssCorrectionQuality.turnAdapted
             : (isHeadingDeadbandActive
-                ? GnssCorrectionQuality.headingDeadbandApplied
-                : GnssCorrectionQuality.nominal),
+                  ? GnssCorrectionQuality.headingDeadbandApplied
+                  : GnssCorrectionQuality.nominal),
         isAccepted: true,
         headingProcessNoiseMultiplier: headingMultiplier,
       );
     } else if (isInflated) {
-      // Degraded observation: inflate measurement covariance R adaptively [Aetron-Adapted heuristic inspired by Groves 2013, Sec 11.4]
+      // Degraded fix: inflate R.
       _consecutiveOutlierCount = 0;
       final inflationFactor = math.sqrt(dMSq / gammaNominal);
-      final effectiveAcc = safeAcc * inflationFactor;
+      final effectiveAcc = math.max(1.5, safeAcc) * inflationFactor;
 
       if (effectiveHeading != null) {
         _prevAcceptedHeadingDeg = effectiveHeading;
@@ -254,7 +272,8 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
 
       // If user took a genuine abrupt motion that sustained for >= consecutiveOutlierThreshold consecutive points,
       // re-anchor rather than perpetually rejecting
-      if (enableConsecutiveReanchor && _consecutiveOutlierCount >= consecutiveOutlierThreshold) {
+      if (enableConsecutiveReanchor &&
+          _consecutiveOutlierCount >= consecutiveOutlierThreshold) {
         _consecutiveOutlierCount = 0;
         if (effectiveHeading != null) {
           _prevAcceptedHeadingDeg = effectiveHeading;
@@ -268,6 +287,7 @@ class AdaptiveGnssCorrectionEngine implements IGnssCorrectionEngine {
           quality: GnssCorrectionQuality.inflatedVariance,
           isAccepted: true,
           headingProcessNoiseMultiplier: headingMultiplier,
+          shouldReanchor: true,
         );
       }
 

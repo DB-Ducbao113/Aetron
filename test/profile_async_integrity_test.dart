@@ -1,8 +1,6 @@
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
 import 'dart:io';
-import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
-import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
@@ -22,27 +20,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Auth extends Fake implements GoTrueClient {
-  String userId = 'owner-a';
-  Session? _session;
-
-  @override
-  Session get currentSession {
-    if (_session?.user.id != userId) {
-      _session = Session(
-        accessToken: 'synthetic',
-        tokenType: 'bearer',
-        user: currentUser,
-      );
-    }
-    return _session!;
+  String _userId = 'owner-a';
+  String get userId => _userId;
+  set userId(String value) {
+    _userId = value;
+    _cachedSession = null;
   }
 
+  Session? _cachedSession;
   @override
   Stream<AuthState> get onAuthStateChange => const Stream.empty();
-
+  @override
+  Session get currentSession => _cachedSession ??= Session(
+    accessToken: 'token-$_userId',
+    tokenType: 'bearer',
+    user: currentUser,
+  );
   @override
   User get currentUser => User(
-    id: userId,
+    id: _userId,
     appMetadata: const {},
     userMetadata: const {},
     aud: 'authenticated',
@@ -70,8 +66,6 @@ class _Local extends UserProfileLocalDataSource {
   _Local() : super(DatabaseHelper.instance);
   @override
   Future<bool> hasProfile(String userId) async => exists;
-  @override
-  Future<UserProfileModel?> readDurableProfile(String userId) async => null;
 }
 
 class _Remote extends UserProfileRemoteDataSource {
@@ -115,16 +109,7 @@ void main() {
       addTearDown(client.dispose);
       final remote = _Remote(client)
         ..fetchError = const SocketException('offline');
-      final sampler = LiveDataViewSampler(
-        () => client.auth.currentSession,
-        () => client.auth.currentUser?.id,
-      );
-      final repository = UserProfileRepositoryImpl(
-        _Local(),
-        remote,
-        sampler: sampler,
-        lane: SharedOwnerDomainLane(sampler),
-      );
+      final repository = UserProfileRepositoryImpl(_Local(), remote);
       await expectLater(
         repository.hasProfile('owner-a'),
         throwsA(isA<SocketException>()),

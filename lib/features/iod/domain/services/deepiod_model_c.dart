@@ -47,8 +47,9 @@ class DeepIodModelC {
   });
 
   factory DeepIodModelC.fromJson(Map<String, dynamic> json) {
-    List<List<double>> parse2d(dynamic data) =>
-        (data as List).map((row) => (row as List).map((v) => (v as num).toDouble()).toList()).toList();
+    List<List<double>> parse2d(dynamic data) => (data as List)
+        .map((row) => (row as List).map((v) => (v as num).toDouble()).toList())
+        .toList();
 
     List<double> parse1d(dynamic data) =>
         (data as List).map((v) => (v as num).toDouble()).toList();
@@ -79,7 +80,10 @@ class DeepIodModelC {
   double predict(List<List<double>> window) {
     assert(window.length == 10, 'Window must have 10 temporal steps');
     final int width = window[0].length;
-    assert(width == 8 || width == 4, 'Window width must be 8 (complete) or 4 (mobile)');
+    assert(
+      width == 8 || width == 4,
+      'Window width must be 8 (complete) or 4 (mobile)',
+    );
 
     // Layer 1: DWS Conv2D (3x3), in_ch=1, out_ch=1, pad=1
     final h1 = List.generate(10, (_) => Float64List(width));
@@ -100,7 +104,10 @@ class DeepIodModelC {
     }
 
     // Layer 2: Pointwise Conv2D (32, 1x1) with folded BN
-    final h2 = List.generate(32, (_) => List.generate(10, (_) => Float64List(width)));
+    final h2 = List.generate(
+      32,
+      (_) => List.generate(10, (_) => Float64List(width)),
+    );
     for (int c = 0; c < 32; c++) {
       final wc = dws1PointW[c];
       final bc = dws1PointB[c];
@@ -113,7 +120,10 @@ class DeepIodModelC {
     }
 
     // Layer 3: DWS Conv2D (3x3), 32 channels, groups=32, pad=1
-    final h3 = List.generate(32, (_) => List.generate(10, (_) => Float64List(width)));
+    final h3 = List.generate(
+      32,
+      (_) => List.generate(10, (_) => Float64List(width)),
+    );
     for (int c = 0; c < 32; c++) {
       final bc = dws2DepthB[c];
       final kw = dws2DepthW[c];
@@ -135,7 +145,10 @@ class DeepIodModelC {
     }
 
     // Layer 4: Pointwise Conv2D (32, 1x1, in_channels 32) with folded BN
-    final h4 = List.generate(32, (_) => List.generate(10, (_) => Float64List(width)));
+    final h4 = List.generate(
+      32,
+      (_) => List.generate(10, (_) => Float64List(width)),
+    );
     for (int c = 0; c < 32; c++) {
       final bc = dws2PointB[c];
       final wRow = dws2PointW[c];

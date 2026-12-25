@@ -1,7 +1,7 @@
 import '../trajectory_preprocessing/trajectory_sample.dart';
 import 'trajectory_reconstruction_models.dart';
 
-/// Contract for Phase 3 (P03) Trajectory Reconstruction Engines.
+/// Contract for Trajectory Reconstruction Engines.
 ///
 /// Literature Grounding:
 /// - Czerwiński et al. (2026). "A Multi-Stage Framework for GPS Trajectory Reconstruction Using Consumer-Grade Wearable Devices."
@@ -21,4 +21,3 @@ abstract class ITrajectoryReconstructionEngine {
     ReconstructionMethod method = ReconstructionMethod.monotonePchip,
   });
 }
-

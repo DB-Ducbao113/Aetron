@@ -1,16 +1,12 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_visual_spec.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
 
 class KineticDetailsHeader extends StatelessWidget {
-  final WorkoutSession workout;
-  final String? dateLabel;
-  final AppLanguage currentLang;
-
   const KineticDetailsHeader({
     super.key,
     required this.workout,
@@ -18,80 +14,104 @@ class KineticDetailsHeader extends StatelessWidget {
     required this.currentLang,
   });
 
-  IconData _activityIcon(String type) {
-    switch (type.toLowerCase()) {
-      case 'running':
-        return Icons.directions_run_rounded;
-      case 'cycling':
-        return Icons.directions_bike_rounded;
-      case 'walking':
-        return Icons.directions_walk_rounded;
-      default:
-        return Icons.bolt_rounded;
-    }
-  }
-
-  Color _activityColor(String type, KineticColors colors) {
-    switch (type.toLowerCase()) {
-      case 'running':
-        return colors.primary;
-      case 'cycling':
-        return colors.tertiary;
-      case 'walking':
-        return colors.secondary;
-      default:
-        return colors.primary;
-    }
-  }
+  final WorkoutSession workout;
+  final String? dateLabel;
+  final AppLanguage currentLang;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final sportColor = _activityColor(workout.activityType, colors);
+    final platform = Theme.of(context).platform;
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
+    final spec = ActivityVisualSpec.resolve(
+      workout.activityType,
+      colors: colors,
+      lang: currentLang,
+      highContrast: highContrast,
+    );
+    final modeLabel = formatTrackingModeBadge(workout.mode, currentLang);
+    final timestamp = dateLabel;
+    final orbBorder = highContrast
+        ? Border.all(color: spec.accentColor, width: 1.5)
+        : Border.all(
+            color: spec.accentColor.withValues(alpha: 0.24),
+            width: 0.5,
+          );
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Sport Orb
         Container(
-          width: 48,
-          height: 48,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            color: sportColor.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
-            border: Border.all(
-              color: sportColor.withValues(alpha: 0.35),
-              width: 1,
-            ),
+            color: spec.surfaceTint,
+            shape: BoxShape.circle,
+            border: orbBorder,
           ),
-          child: Icon(
-            _activityIcon(workout.activityType),
-            color: sportColor,
-            size: 24,
+          child: Center(
+            child: BladeIcon(spec.icon, color: spec.accentColor, size: 22),
           ),
         ),
         const SizedBox(width: 12),
-
-        // Sport Title and Date
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                WorkoutFormatters.formatActivityType(
-                  workout.activityType,
-                  currentLang,
-                ),
-                style: KineticTypography.headlineMedium.copyWith(
-                  color: colors.textPrimary,
-                  fontWeight: FontWeight.w800,
-                ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    spec.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: KineticTypography.headlineMedium.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (modeLabel != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surface2,
+                        borderRadius: BorderRadius.circular(
+                          KineticTokens.radiusPill,
+                        ),
+                        border: highContrast
+                            ? Border.all(color: colors.borderControl, width: 1)
+                            : null,
+                      ),
+                      child: Text(
+                        modeLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: KineticTypography.caption.copyWith(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                ],
               ),
-              if (dateLabel != null && dateLabel!.isNotEmpty) ...[
+              if (timestamp != null && timestamp.isNotEmpty) ...[
                 const SizedBox(height: 2),
                 Text(
-                  dateLabel!,
-                  style: KineticTypography.bodySmall.copyWith(
-                    color: colors.textMuted,
+                  timestamp,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: KineticTypography.tabular(
+                    KineticTypography.bodySmall.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                    platform: platform,
                   ),
                 ),
               ],

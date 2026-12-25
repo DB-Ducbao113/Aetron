@@ -1,4 +1,3 @@
-import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/kinetic_activity_mix_bento.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/kinetic_analytics_header.dart';
@@ -95,7 +94,7 @@ void main() {
       expect(find.text('30 ngày qua'), findsOneWidget);
       expect(find.text('Năm nay'), findsOneWidget);
 
-      await tapSelectionItem(tester, find.text('30 ngày qua'));
+      await tester.tap(find.text('30 ngày qua'));
       await tester.pump();
 
       expect(selected, equals(TimePeriod.month));
@@ -390,7 +389,7 @@ void main() {
 
       // Distance: 25.5 + 5.2 + 3.1 = 33.8
       expect(find.text('33.8'), findsOneWidget);
-      expect(find.text('KM'), findsOneWidget);
+      expect(find.text('km'), findsOneWidget);
       // Calories: 520 + 310 + 140 = 970
       expect(find.text('970'), findsOneWidget);
       // Sessions: 3

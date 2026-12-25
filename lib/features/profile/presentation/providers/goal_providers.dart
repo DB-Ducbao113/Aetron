@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
-import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
-import 'package:fitness_exercise_application/core/providers/current_date_provider.dart';
+import 'package:fitness_exercise_application/core/providers/refresh_lane_providers.dart';
+import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
 import 'package:fitness_exercise_application/core/services/app_refresh_coordinator.dart';
 import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
 import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
@@ -20,9 +20,6 @@ import 'package:fitness_exercise_application/features/workout/presentation/provi
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 
-// The lane is shared by providers; attach one ordered remote-write queue to it.
-// Local persistence admission swallows transport errors and quarantines stale
-// completions, so remote mutations retain their own error-preserving queue.
 final _goalMutationQueues = Expando<_GoalMutationQueue>();
 
 class _GoalMutationQueue {
@@ -60,11 +57,12 @@ userGoalProvider =
     StateNotifierProvider<UserGoalNotifier, AsyncValue<UserGoal?>>((ref) {
       try {
         final client = ref.watch(supabaseClientProvider);
+        final hub = ref.read(refreshMutationHubProvider);
         final notifier = UserGoalNotifier(
           client,
           sampler: ref.watch(refreshDataViewSamplerProvider),
           lane: ref.watch(refreshOwnerDomainLaneProvider),
-          coordinator: () => ref.read(appRefreshCoordinatorProvider),
+          onMutation: hub.notify,
         );
         final subscription = client.auth.onAuthStateChange.listen(
           (_) => notifier.observeAuth(),
@@ -82,6 +80,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
     DataViewSampler? sampler,
     OwnerDomainLane? lane,
     AppRefreshCoordinator Function()? coordinator,
+    void Function(OperationStamp)? onMutation,
   }) : _sampler =
            sampler ??
            LiveDataViewSampler(
@@ -89,6 +88,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
              () => _supabase?.auth.currentUser?.id,
            ),
        _coordinator = coordinator,
+       _onMutation = onMutation,
        super(const AsyncValue.loading()) {
     _lane = lane ?? SharedOwnerDomainLane(_sampler);
     _load();
@@ -98,6 +98,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
   final DataViewSampler _sampler;
   late final OwnerDomainLane _lane;
   final AppRefreshCoordinator Function()? _coordinator;
+  final void Function(OperationStamp)? _onMutation;
   DataView? _publishedView;
 
   _GoalMutationQueue get _goalWrites =>
@@ -121,7 +122,6 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
       _publishedView = null;
       state = const AsyncValue.data(null);
     } else {
-      // A renewed session for the same owner retains its last valid value.
       _publishedView = current;
     }
   }
@@ -242,6 +242,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
         rethrow;
       } finally {
         _lane.finishMutation(stamp, outcome);
+        _onMutation?.call(stamp);
         coordinator?.afterMutation(stamp);
       }
     });
@@ -272,6 +273,7 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
         rethrow;
       } finally {
         _lane.finishMutation(stamp, outcome);
+        _onMutation?.call(stamp);
         coordinator?.afterMutation(stamp);
       }
     });
@@ -293,11 +295,13 @@ class GoalProgress {
     required this.target,
     required this.unit,
     this.available = true,
-    this.includesPartialEstimates = false,
+    bool estimated = false,
+    bool? includesPartialEstimates,
     this.subOneCalorieWorkouts = 0,
     this.singleWorkoutLessThanOne = false,
-  });
+  }) : includesPartialEstimates = includesPartialEstimates ?? estimated;
 
+  bool get estimated => includesPartialEstimates;
   double get ratio => target > 0 ? (current / target).clamp(0.0, 1.0) : 0;
   int get percent => (ratio * 100).round();
   bool get isAchieved => available && current >= target;
@@ -365,6 +369,7 @@ class GoalProgress {
 
 /// Computes goal progress from cached workouts.
 final goalProgressProvider = Provider<GoalProgress?>((ref) {
+  final today = ref.watch(localDateProvider);
   final goalAsync = ref.watch(userGoalProvider);
   final workoutsAsync = ref.watch(workoutListProvider);
   final useMetricUnits = ref.watch(metricUnitsPreferenceProvider).value ?? true;
@@ -375,9 +380,9 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
   if (goal == null || workouts == null) return null;
 
   // Period start
-  final now = DateTimeHelper.localDateOnly(ref.watch(calendarNowProvider)());
+  final now = today;
   final periodStart = goal.period == GoalPeriod.weekly
-      ? now.subtract(Duration(days: now.weekday - 1))
+      ? DateTime(now.year, now.month, now.day - now.weekday + 1)
       : DateTime(now.year, now.month, 1);
 
   final creditMetric = switch (goal.goalType) {
@@ -406,7 +411,7 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
         workouts,
         ownerId: _calorieOwner(ref),
         startLocalDate: periodStart,
-        endLocalDate: now,
+        endLocalDate: today,
         resolveDisplay: (w) => SavedCalorieProjection.resolve(
           w,
           proof: LocalCalorieProofStore.resolveForWorkout(w),

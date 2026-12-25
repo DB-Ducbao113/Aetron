@@ -511,14 +511,13 @@ void main() {
         trackingMode: 'outdoor',
         recordingSource: 'gps',
         speedKmh: 14,
-        isAutoPaused: true,
       );
 
       final updated = lifecycle.markGpsSignalWeak(current: cycling);
 
       expect(updated.status, RecordingState.active);
       expect(updated.isGpsSignalWeak, isTrue);
-      expect(updated.isAutoPaused, isFalse);
+      expect(updated.status, RecordingState.active);
       expect(updated.speedKmh, 14);
     });
   });

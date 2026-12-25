@@ -76,11 +76,11 @@ class FitnessCreditContract {
       if (flag is! bool) return null;
       flags[entry.key] = flag;
     }
-    // SQL Valid is always backed by distance and a credited workout. Energy
-    // cannot be independently corroborated yet. A PR also needs time support.
-    if (flags[FitnessCreditMetric.distance] != true ||
-        flags[FitnessCreditMetric.workout] != true ||
-        flags[FitnessCreditMetric.calories] != false ||
+    // Every valid decision credits a workout. Each numeric metric is bound
+    // independently, including canonical energy estimates. PR needs duration.
+    if (flags[FitnessCreditMetric.workout] != true ||
+        (flags[FitnessCreditMetric.distance] != true &&
+            flags[FitnessCreditMetric.steps] != true) ||
         (flags[FitnessCreditMetric.personalRecords] == true &&
             flags[FitnessCreditMetric.duration] != true)) {
       return null;

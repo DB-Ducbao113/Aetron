@@ -21,9 +21,7 @@ void main() {
         nativeDistanceDeltaMeters: metres,
       );
   test('native custody survives active GPS handover but not Resume', () {
-    final authority = NativeStepDistanceAuthority(
-      retainActiveCaptureForLedger: true,
-    );
+    final authority = NativeStepDistanceAuthority();
     authority.changeLane('gps', at(0));
     authority.accept(
       batch(0, 0),
@@ -98,7 +96,8 @@ void main() {
       motionAvailable: true,
     );
     expect(
-      ledger.creditMotionGap(
+      ledger.credit(
+        DistanceSource.motion,
         startUs: 10000000,
         endUs: 15000000,
         meters: 7,
@@ -232,27 +231,58 @@ void main() {
       expect(ledger.distanceMeters, 21);
     },
   );
-  test('successive gap captures export compact source epochs with valid custody', () {
-    final ledger=AdaptiveDistanceLedger(activityType:'walking');
-    ledger.updateSources(atUs:0,gpsAvailable:true,motionAvailable:true);
-    expect(ledger.credit(DistanceSource.gps,startUs:0,endUs:10000000,
-      meters:14,receivedAtUs:10000000,continuousCapture:true),isTrue);
-    expect(ledger.creditMotionGap(startUs:10000000,endUs:15000000,
-      meters:7,receivedAtUs:15100000),isTrue);
-    expect(ledger.creditMotionGap(startUs:15000000,endUs:20000000,
-      meters:7,receivedAtUs:20100000),isTrue);
-    final saved=ledger.snapshot(sessionId:'synthetic',endUs:21000000,
-      elapsedActiveMs:21000,steps:40,caloriesKcal:0);
-    final epochs=saved['epochs'] as List;
-    for(var i=1;i<epochs.length-1;i++){
-      expect(epochs[i]['end_us'],greaterThan(epochs[i]['start_us']));
-    }
-    for(final interval in saved['intervals'] as List){
-      final epoch=epochs[interval['epoch']];
-      expect(interval['source'],epoch['source']);
-      expect(interval['start_us'],greaterThanOrEqualTo(epoch['start_us']));
-      expect(interval['end_us'],lessThanOrEqualTo(epoch['end_us']));
-    }
-    expect(saved['distance_m'],28);
-  });
+  test(
+    'successive gap captures export compact source epochs with valid custody',
+    () {
+      final ledger = AdaptiveDistanceLedger(activityType: 'walking');
+      ledger.updateSources(atUs: 0, gpsAvailable: true, motionAvailable: true);
+      expect(
+        ledger.credit(
+          DistanceSource.gps,
+          startUs: 0,
+          endUs: 10000000,
+          meters: 14,
+          receivedAtUs: 10000000,
+          continuousCapture: true,
+        ),
+        isTrue,
+      );
+      expect(
+        ledger.creditMotionGap(
+          startUs: 10000000,
+          endUs: 15000000,
+          meters: 7,
+          receivedAtUs: 15100000,
+        ),
+        isTrue,
+      );
+      expect(
+        ledger.creditMotionGap(
+          startUs: 15000000,
+          endUs: 20000000,
+          meters: 7,
+          receivedAtUs: 20100000,
+        ),
+        isTrue,
+      );
+      final saved = ledger.snapshot(
+        sessionId: 'synthetic',
+        endUs: 21000000,
+        elapsedActiveMs: 21000,
+        steps: 40,
+        caloriesKcal: 0,
+      );
+      final epochs = saved['epochs'] as List;
+      for (var i = 1; i < epochs.length - 1; i++) {
+        expect(epochs[i]['end_us'], greaterThan(epochs[i]['start_us']));
+      }
+      for (final interval in saved['intervals'] as List) {
+        final epoch = epochs[interval['epoch']];
+        expect(interval['source'], epoch['source']);
+        expect(interval['start_us'], greaterThanOrEqualTo(epoch['start_us']));
+        expect(interval['end_us'], lessThanOrEqualTo(epoch['end_us']));
+      }
+      expect(saved['distance_m'], 28);
+    },
+  );
 }

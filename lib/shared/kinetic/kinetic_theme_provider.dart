@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 const String kThemeModePrefKey = 'settings.appearance.theme_mode';
 
 class ThemeModeNotifier extends StateNotifier<ThemeMode> {
-  ThemeModeNotifier() : super(ThemeMode.light) {
+  ThemeModeNotifier() : super(ThemeMode.system) {
     _loadPreference();
   }
 
@@ -15,13 +15,13 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
       final saved = prefs.getString(kThemeModePrefKey);
       if (saved == 'dark') {
         state = ThemeMode.dark;
-      } else if (saved == 'system') {
-        state = ThemeMode.system;
-      } else {
+      } else if (saved == 'light') {
         state = ThemeMode.light;
+      } else {
+        state = ThemeMode.system;
       }
     } catch (_) {
-      state = ThemeMode.light;
+      state = ThemeMode.system;
     }
   }
 
@@ -39,7 +39,8 @@ class ThemeModeNotifier extends StateNotifier<ThemeMode> {
   }
 }
 
-final themeModeProvider =
-    StateNotifierProvider<ThemeModeNotifier, ThemeMode>((ref) {
+final themeModeProvider = StateNotifierProvider<ThemeModeNotifier, ThemeMode>((
+  ref,
+) {
   return ThemeModeNotifier();
 });

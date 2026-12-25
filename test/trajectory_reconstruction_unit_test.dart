@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
-  group('KinematicTrajectoryReconstructionEngine (P03) Unit Tests', () {
+  group('KinematicTrajectoryReconstructionEngine (trajectory reconstruction) Unit Tests', () {
     late KinematicTrajectoryReconstructionEngine engine;
 
     setUp(() {

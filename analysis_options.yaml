@@ -21,6 +21,9 @@ analyzer:
     - macos/**
     - linux/**
     - tooling/**
+    - tasks/**
+    - .worktrees/**
+    - .chat-on-steroids-worktrees/**
   errors:
     invalid_annotation_target: ignore
 

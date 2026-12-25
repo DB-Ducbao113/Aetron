@@ -213,7 +213,7 @@ class WorkoutTrackingEngine {
       return legacyDecision;
     }
 
-    // A lifecycle/source boundary cannot authorize a P01-rejected fix.
+    // A lifecycle/source boundary cannot authorize a rejected trajectory fix.
     // Only a suitable observation can establish the next distance anchor.
     if (legacyDecision.type == TrackingGpsDecisionType.resetAnchor &&
         processedSample.isAccepted) {
@@ -333,6 +333,7 @@ class WorkoutTrackingEngine {
     required bool shouldResetAnchorOnResume,
     bool wasGpsSignalWeak = false,
     bool debugLocationMode = false,
+    bool? usesSpeedDistance,
   }) {
     final livePoint = LatLng(position.latitude, position.longitude);
     // An unavailable/non-finite platform accuracy is not a usable covariance.
@@ -482,8 +483,12 @@ class WorkoutTrackingEngine {
       );
     }
 
+    final activeUsesSpeedDistance =
+        usesSpeedDistance ?? (activityType.toLowerCase() == 'running');
     final hasRunningSpeed =
-        activityType.toLowerCase() == 'running' && position.speed >= 0;
+        activeUsesSpeedDistance &&
+        activityType.toLowerCase() == 'running' &&
+        position.speed >= 0;
     if (segmentMeters < minSegmentMeters && !hasRunningSpeed) {
       return TrackingGpsDecision(
         type: TrackingGpsDecisionType.skip,
@@ -549,12 +554,28 @@ class WorkoutTrackingEngine {
       );
       final currentBearing = computeBearing(lastPoint, livePoint);
       final delta = bearingDelta(previousBearing, currentBearing);
-      // A precise short Walking turn can be real movement. This uncertainty
+      // A precise short Walking/Running turn can be real movement when
+      // displacement rather than speed drives distance. This uncertainty
       // envelope is an engineering heuristic, not a statistical guarantee.
-      final preciseWalkingTurn =
-          activityType.toLowerCase() == 'walking' &&
+      final activityLower = activityType.toLowerCase();
+      final precisePedestrianTurn =
+          (activityLower == 'walking' ||
+              (activityLower == 'running' && !activeUsesSpeedDistance)) &&
           rawSegmentMeters > 2 * position.accuracy;
-      if (delta > 120.0 && rawSegmentMeters < 20.0 && !preciseWalkingTurn) {
+      final cyclingBearingResolved =
+          activityLower != 'cycling' ||
+          (rawSegmentMeters > 2 * position.accuracy &&
+              Geolocator.distanceBetween(
+                    routePoints[routePoints.length - 2].latitude,
+                    routePoints[routePoints.length - 2].longitude,
+                    lastPoint.latitude,
+                    lastPoint.longitude,
+                  ) >
+                  2 * position.accuracy);
+      if (delta > 120.0 &&
+          rawSegmentMeters < 20.0 &&
+          !precisePedestrianTurn &&
+          cyclingBearingResolved) {
         return TrackingGpsDecision(
           type: TrackingGpsDecisionType.skip,
           livePoint: livePoint,
@@ -703,7 +724,7 @@ class WorkoutTrackingEngine {
   /// Step counts are a valid distance fallback only for activities whose
   /// distance model is based on strides. Cycling must remain GPS-based: a
   /// noisy pedalling/phone-motion step count must never switch it to indoor
-  /// fallback and falsely auto-pause the session.
+  /// fallback and falsely expire movement support.
   bool supportsStepFallback(String activityType) {
     switch (activityType.toLowerCase()) {
       case 'running':
@@ -1150,7 +1171,8 @@ class WorkoutTrackingEngine {
       case 'cycling':
         return const SegmentThreshold(
           minPaceSecPerKm: 45,
-          maxPaceSecPerKm: 600,
+          // Traffic, climbs and dwell have no physically invalid slow pace.
+          maxPaceSecPerKm: double.infinity,
         );
       case 'hiking':
         return const SegmentThreshold(
@@ -1218,7 +1240,16 @@ class WorkoutTrackingEngine {
           LatLng(next.latitude, next.longitude),
         ),
       );
-      if (delta > 120.0 && distancePrevCurr < 20.0) {
+      final distanceCurrNext = Geolocator.distanceBetween(
+        curr.latitude,
+        curr.longitude,
+        next.latitude,
+        next.longitude,
+      );
+      if (delta > 120.0 &&
+          distancePrevCurr < 20.0 &&
+          distancePrevCurr > prev.accuracy + curr.accuracy &&
+          distanceCurrNext > curr.accuracy + next.accuracy) {
         continue;
       }
       result.add(curr);
@@ -1256,16 +1287,20 @@ class WorkoutTrackingEngine {
     final avgAccuracy = pointCount <= 0 ? 999.0 : accuracySum / pointCount;
     final paceSecPerKm = durationSec / (distanceM / 1000.0);
     final avgSpeedMs = distanceM / durationSec;
+    // Pace needs at least two seconds and displacement beyond endpoint noise.
+    // This is analysis support policy; raw points and canonical metres persist.
+    final paceSupported =
+        durationSec >= 2 && distanceM > start.accuracy + end.accuracy;
 
     WorkoutSegmentStatus status;
     String reason;
     if (avgAccuracy > 50.0) {
       status = WorkoutSegmentStatus.invalid;
       reason = 'low_gps_accuracy';
-    } else if (paceSecPerKm < thresholds.minPaceSecPerKm) {
+    } else if (paceSupported && paceSecPerKm < thresholds.minPaceSecPerKm) {
       status = WorkoutSegmentStatus.suspicious;
       reason = 'pace_too_fast';
-    } else if (paceSecPerKm > thresholds.maxPaceSecPerKm) {
+    } else if (paceSupported && paceSecPerKm > thresholds.maxPaceSecPerKm) {
       status = WorkoutSegmentStatus.invalid;
       reason = 'pace_too_slow';
     } else {

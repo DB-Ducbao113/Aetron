@@ -88,7 +88,10 @@ void main() {
         expect(maxLogitDiff, lessThanOrEqualTo(1e-5));
         expect(maxProbDiff, lessThanOrEqualTo(1e-5));
         expect(classMatches, vectors.length);
-      });
+      },
+      skip: !File('tooling/data/cap_alstm_weights/parity_$name.json').existsSync()
+          ? 'Optional gitignored external benchmark dataset not present'
+          : false);
     }
   });
 

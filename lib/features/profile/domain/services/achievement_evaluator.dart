@@ -3,7 +3,6 @@ import 'package:fitness_exercise_application/features/profile/domain/entities/ac
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
-import 'package:flutter/material.dart';
 
 class AchievementEvaluator {
   const AchievementEvaluator._();
@@ -90,7 +89,10 @@ class AchievementEvaluator {
 
     final maxSingleCalories = calorieCredits.fold<double>(
       0,
-      (highest, w) => math.max(highest, w.displayCaloriesKcal ?? 0),
+      // Credit binds the saved scalar; projection only controls availability.
+      (highest, w) => w.displayCaloriesKcal == null
+          ? highest
+          : math.max(highest, w.caloriesKcal),
     );
 
     final maxSingleDurationSec = durationCredits.isEmpty
@@ -127,7 +129,6 @@ class AchievementEvaluator {
         descriptionEn: 'Complete your first recorded workout session.',
         quoteVi: 'Hành trình vạn dặm bắt đầu từ bước chạy đầu tiên.',
         quoteEn: 'A thousand-mile journey begins with a single stride.',
-        icon: Icons.bolt_rounded,
         currentValue: totalWorkouts.toDouble(),
         targetValue: 1,
         unitVi: 'buổi',
@@ -146,7 +147,6 @@ class AchievementEvaluator {
             'Record your first outdoor activity with GPS satellite tracking.',
         quoteVi: 'Vẽ nên những lộ trình rực sáng đầu tiên trên bản đồ Aetron.',
         quoteEn: 'Carving your first glowing telemetry route on the map.',
-        icon: Icons.gps_fixed_rounded,
         currentValue: hasGpsWorkout ? 1 : 0,
         targetValue: 1,
         unitVi: 'buổi',
@@ -165,7 +165,6 @@ class AchievementEvaluator {
             'Cột mốc 5.000 mét chính thức mở ra tiềm năng thể lực không giới hạn.',
         quoteEn:
             '5,000 meters unlocked. Your limitless endurance journey begins.',
-        icon: Icons.directions_run_rounded,
         currentValue: math.min(maxSingleDistance, 5.0),
         targetValue: 5.0,
         unitVi: 'km',
@@ -184,7 +183,6 @@ class AchievementEvaluator {
         descriptionEn: 'Build and sustain a 3-day consecutive workout streak.',
         quoteVi: 'Tia lửa rèn luyện đầu tiên đã được thắp sáng trong kỷ luật.',
         quoteEn: 'The first spark of discipline is ignited.',
-        icon: Icons.local_fire_department_rounded,
         currentValue: math.min(effectiveStreak.toDouble(), 3.0),
         targetValue: 3.0,
         unitVi: 'ngày',
@@ -202,7 +200,6 @@ class AchievementEvaluator {
         descriptionEn: 'Maintain an unbroken 7-day training streak.',
         quoteVi: '1 tuần kiên định — Bạn đã biến tập luyện thành nhịp thở.',
         quoteEn: '7 days of relentless focus — Training is now your rhythm.',
-        icon: Icons.workspace_premium_rounded,
         currentValue: math.min(effectiveStreak.toDouble(), 7.0),
         targetValue: 7.0,
         unitVi: 'ngày',
@@ -220,7 +217,6 @@ class AchievementEvaluator {
         quoteVi:
             'Thói quen đã chuyển hóa thành sức mạnh ý chí không thể lay chuyển.',
         quoteEn: 'Habit has transformed into unbreakable willpower.',
-        icon: Icons.military_tech_rounded,
         currentValue: math.min(effectiveStreak.toDouble(), 14.0),
         targetValue: 14.0,
         unitVi: 'ngày',
@@ -239,7 +235,6 @@ class AchievementEvaluator {
             'Kỷ luật tối thượng — Bạn là biểu tượng của tinh thần bất khả chiến bại.',
         quoteEn:
             'Supreme discipline — You are the embodiment of pure resilience.',
-        icon: Icons.whatshot_rounded,
         currentValue: math.min(effectiveStreak.toDouble(), 30.0),
         targetValue: 30.0,
         unitVi: 'ngày',
@@ -259,7 +254,6 @@ class AchievementEvaluator {
         quoteVi:
             'Mỗi kilômét tích lũy là một bước tiến gần hơn đến phiên bản mạnh nhất.',
         quoteEn: 'Every kilometer logged is a step closer to your peak self.',
-        icon: Icons.route_rounded,
         currentValue: math.min(totalDistanceKm, 25.0),
         targetValue: 25.0,
         unitVi: 'km',
@@ -276,7 +270,6 @@ class AchievementEvaluator {
         descriptionEn: 'Complete a single workout of 10.0 km or more.',
         quoteVi: 'Vượt ngưỡng 10.000m — Cột mốc chứng minh thể lực vượt trội.',
         quoteEn: 'Past the 10,000m threshold — Proof of elite stamina.',
-        icon: Icons.speed_rounded,
         currentValue: math.min(maxSingleDistance, 10.0),
         targetValue: 10.0,
         unitVi: 'km',
@@ -294,7 +287,6 @@ class AchievementEvaluator {
         quoteVi:
             'Gia nhập câu lạc bộ 100km — Dấu ấn của những chiến binh thực thụ.',
         quoteEn: 'Joined the 100km club — The hallmark of a dedicated athlete.',
-        icon: Icons.explore_rounded,
         currentValue: math.min(totalDistanceKm, 100.0),
         targetValue: 100.0,
         unitVi: 'km',
@@ -313,7 +305,6 @@ class AchievementEvaluator {
             '21.0975 km kiên cường — Đỉnh cao của sự bền bỉ cơ thể và tâm trí.',
         quoteEn:
             '21.0975 km conquered — The triumph of endurance and willpower.',
-        icon: Icons.emoji_events_rounded,
         currentValue: math.min(maxRunningDistance, 21.0975),
         targetValue: 21.0975,
         unitVi: 'km',
@@ -331,7 +322,6 @@ class AchievementEvaluator {
         quoteVi:
             'Quãng đường đủ để băng qua nhiều thành phố — Đẳng cấp Cyber Athlete.',
         quoteEn: 'A journey spanning cities — True Cyber Athlete supremacy.',
-        icon: Icons.public_rounded,
         currentValue: math.min(totalDistanceKm, 500.0),
         targetValue: 500.0,
         unitVi: 'km',
@@ -351,7 +341,6 @@ class AchievementEvaluator {
         descriptionEn: 'Run at 5:00 min/km pace or faster over at least 3 km.',
         quoteVi: 'Tốc độ thần tốc xé gió bứt phá khỏi mọi giới hạn an toàn.',
         quoteEn: 'Lightning speed surging beyond comfort zones.',
-        icon: Icons.electric_bolt_rounded,
         currentValue: hasPaceBreaker ? 1 : 0,
         targetValue: 1,
         unitVi: 'buổi',
@@ -368,7 +357,6 @@ class AchievementEvaluator {
         descriptionEn: 'Burn over 500 kcal in a single workout.',
         quoteVi: 'Giải phóng nguồn năng lượng nhiệt hạch dũng mãnh.',
         quoteEn: 'Unleashing immense metabolic power in one session.',
-        icon: Icons.local_fire_department_outlined,
         currentValue: math.min(maxSingleCalories, 500.0),
         targetValue: 500.0,
         unitVi: 'kcal',
@@ -387,7 +375,6 @@ class AchievementEvaluator {
         quoteVi: 'Ý chí kiên định chiến thắng sự mệt mỏi theo từng nhịp tim.',
         quoteEn:
             'Unwavering stamina prevailing over fatigue with every heartbeat.',
-        icon: Icons.timer_rounded,
         currentValue: math.min((maxSingleDurationSec / 60).toDouble(), 60.0),
         targetValue: 60.0,
         unitVi: 'phút',
@@ -407,7 +394,6 @@ class AchievementEvaluator {
         quoteVi:
             'Thức dậy trước bình minh để kiến tạo chiến thắng cho ngày mới.',
         quoteEn: 'Awakening before the sun to conquer the day ahead.',
-        icon: Icons.wb_sunny_rounded,
         currentValue: hasDawnWorkout ? 1 : 0,
         targetValue: 1,
         unitVi: 'buổi',
@@ -424,7 +410,6 @@ class AchievementEvaluator {
         descriptionEn: 'Complete a workout session after 8:00 PM.',
         quoteVi: 'Màn đêm tĩnh lặng là sàn đấu của những sải chân kiên cường.',
         quoteEn: 'The quiet night is the arena for relentless strides.',
-        icon: Icons.nightlight_round,
         currentValue: hasNightWorkout ? 1 : 0,
         targetValue: 1,
         unitVi: 'buổi',
@@ -443,7 +428,6 @@ class AchievementEvaluator {
             'Rèn luyện kỷ luật theo giáo trình để chinh phục đỉnh cao phong độ.',
         quoteEn:
             'Disciplined training structure to reach peak athletic performance.',
-        icon: Icons.military_tech_rounded,
         // Guided-program completion currently exists only as ephemeral UI state
         // in RecordScreen. WorkoutSession/Isar/remote sync persist neither the
         // program identity nor a verified completion event. Ordinary lap splits

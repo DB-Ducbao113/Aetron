@@ -34,8 +34,9 @@ const Duration _kEmitThrottle = Duration(milliseconds: 300);
 /// cumulative counts rather than per-step timestamps. When a delayed batch arrives
 /// near a pause/resume transition, individual steps within the batch cannot be
 /// strictly partitioned between paused and active states with sub-second accuracy.
-/// In such cases, the service allocates the steps to the state active when the event
-/// is processed and documents this inherent hardware limitation.
+/// Native totals remain observational candidates. A first unpartitionable batch
+/// after Resume has no capture support; Record retains it as uncertain and uses
+/// its real capture time as the anchor for the next batch.
 class StepTrackingService {
   final DateTime Function() _now;
   final StepSensorAdapter _osAdapter;
@@ -68,6 +69,7 @@ class StepTrackingService {
   double? _lastRawDistanceMeters;
   DateTime? _lastRawDistanceAt;
   DateTime? _resumeCaptureBoundary;
+  DateTime? _sessionCaptureBoundary;
 
   /// Total steps taken while paused (offset deducted from session total).
   int _pausedStepsOffset = 0;
@@ -210,6 +212,11 @@ class StepTrackingService {
     _lastReceivedTime = null;
     _lastEmit = null;
     _activeTrackingStartTime = _now();
+    // Native capture timestamps are represented in whole milliseconds.
+    _sessionCaptureBoundary = DateTime.fromMillisecondsSinceEpoch(
+      _activeTrackingStartTime!.millisecondsSinceEpoch,
+      isUtc: true,
+    );
     _lastResumeTime = _activeTrackingStartTime;
     _accumulatedActiveDurationMs = 0;
 
@@ -362,6 +369,7 @@ class StepTrackingService {
     _lastReceivedTime = null;
     _lastEmit = null;
     _activeTrackingStartTime = null;
+    _sessionCaptureBoundary = null;
     _lastResumeTime = null;
     _accumulatedActiveDurationMs = 0;
     _cadenceCalculator.reset();
@@ -401,6 +409,18 @@ class StepTrackingService {
 
   void _onSensorSample(StepSensorSample sample) {
     if (!_isTracking) return;
+    final capture = sample.capturedAt;
+    final start = _sessionCaptureBoundary;
+    final isNative =
+        sample.source == StepSensorSource.androidStepCounter ||
+        sample.source == StepSensorSource.iosCoreMotion;
+    if (isNative &&
+        capture != null &&
+        start != null &&
+        capture.isBefore(start)) {
+      return;
+    }
+
     if (sample.observedXuSteps > 0) {
       if (!_isPaused) {
         _emitUpdate(
@@ -422,6 +442,24 @@ class StepTrackingService {
         ? sample.nativeDistanceMeters
         : null;
     _lastReceivedTime = sample.receivedTimestamp ?? _now();
+
+    // Core Motion is cumulative from session start, unlike Android's boot count.
+    // https://developer.apple.com/documentation/coremotion/cmpedometer/startupdates(from:withhandler:)
+    if (!_hasBaseline &&
+        sample.source == StepSensorSource.iosCoreMotion &&
+        rawSteps > 0 &&
+        capture != null &&
+        start != null &&
+        !capture.isAfter(_lastReceivedTime!)) {
+      _hasBaseline = true;
+      _baselineSteps = 0;
+      _lastRawSteps = 0;
+      _lastEventTime = start;
+      if (!_isPaused && !beforeResume && nativeDistance != null) {
+        _lastRawDistanceMeters = 0;
+        _lastRawDistanceAt = start;
+      }
+    }
 
     // 1. Initial baseline capture
     if (!_hasBaseline) {
@@ -530,6 +568,7 @@ class StepTrackingService {
       final hasNativeDistanceDelta =
           !_isPaused && distanceDeltaMeters != null && distanceDeltaMeters >= 0;
       if (_activeResearchAdapter != null ||
+          isNative ||
           hasNativeDistanceDelta ||
           (!_isPaused && sample.nativeCadenceStepsPerSec != null)) {
         _emitUpdate(
@@ -586,7 +625,12 @@ class StepTrackingService {
       _pausedStepsOffset += rawDelta;
       _currentCadenceSpm = 0;
       _hasInstantCadence = false;
-      _emitUpdate(delta: 0, timestamp: now, source: sample.source);
+      _emitUpdate(
+        delta: 0,
+        timestamp: now,
+        source: sample.source,
+        capturedAt: sample.capturedAt,
+      );
       return;
     }
 

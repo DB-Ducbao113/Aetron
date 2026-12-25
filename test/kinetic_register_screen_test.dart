@@ -61,7 +61,7 @@ void main() {
         await tester.pump();
 
         // Enter a valid username and matching passwords
-        final textFields = find.byType(TextFormField);
+        final textFields = find.byType(KineticFormField);
         await tester.enterText(textFields.at(0), 'runner01');
         await tester.enterText(textFields.at(1), 'Password123!');
         await tester.enterText(textFields.at(2), 'Password123!');
@@ -73,7 +73,10 @@ void main() {
         await tester.tap(regBtn);
         await tester.pumpAndSettle();
 
-        expect(find.textContaining('Điều khoản'), findsWidgets);
+        expect(
+          find.text('Vui lòng đồng ý với Điều khoản & Chính sách bảo mật.'),
+          findsOneWidget,
+        );
       },
     );
 
@@ -88,7 +91,7 @@ void main() {
       await tester.pump();
 
       // Enter username "user1" and matching passwords
-      final textFields = find.byType(TextFormField);
+      final textFields = find.byType(KineticFormField);
       await tester.enterText(textFields.at(0), 'user1');
       await tester.enterText(textFields.at(1), 'Password123!');
       await tester.enterText(textFields.at(2), 'Password123!');
@@ -100,7 +103,10 @@ void main() {
       await tester.pumpAndSettle();
 
       // It should proceed past username field validation to terms check
-      expect(find.textContaining('Điều khoản'), findsWidgets);
+      expect(
+        find.text('Vui lòng đồng ý với Điều khoản & Chính sách bảo mật.'),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
@@ -113,7 +119,7 @@ void main() {
         await tester.pumpWidget(buildTestApp(const RegisterScreen()));
         await tester.pump();
 
-        final textFields = find.byType(TextFormField);
+        final textFields = find.byType(KineticFormField);
         await tester.enterText(textFields.at(0), 'runner@gmail.com');
         await tester.enterText(textFields.at(1), 'Password123!');
         await tester.enterText(textFields.at(2), 'Password123!');
@@ -137,7 +143,7 @@ void main() {
         await tester.pumpWidget(buildTestApp(const RegisterScreen()));
         await tester.pump();
 
-        final textFields = find.byType(TextFormField);
+        final textFields = find.byType(KineticFormField);
         await tester.enterText(textFields.at(0), 'runner99');
         await tester.enterText(textFields.at(1), 'Runner99!Pass');
         await tester.enterText(textFields.at(2), 'Runner99!Pass');

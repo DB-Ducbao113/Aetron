@@ -115,6 +115,7 @@ dev_dependencies:
   # Testing
   mockito: ^5.4.4
 
+  http: any
 dependency_overrides:
   path_provider_foundation: 2.5.1
 

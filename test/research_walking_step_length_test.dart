@@ -94,10 +94,14 @@ void main() {
         trackingEngine: const WorkoutTrackingEngine(),
         rawGpsPositions: const [],
         filteredRouteSegments: const [],
+        motionDistanceSources: const {
+          'android_pratama_population_estimate': 157,
+        },
       );
       expect(result.session.distanceKm, closeTo(.157, 1e-9));
       final audit = jsonDecode(result.session.routeMatchMetricsJson);
       expect(audit['adaptive_step_count'], 180);
+      expect(audit['step_length_model'], 'pratama2012_height_ratio');
       expect(
         audit['distance_selection_policy'],
         'live_accumulated_adaptive_walk_steps',

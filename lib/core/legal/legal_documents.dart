@@ -4,10 +4,7 @@ class LegalDocumentSection {
   final String title;
   final String content;
 
-  const LegalDocumentSection({
-    required this.title,
-    required this.content,
-  });
+  const LegalDocumentSection({required this.title, required this.content});
 }
 
 class LegalDocuments {

@@ -1,4 +1,5 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum HistoryRange { all, week, month, year }
 
@@ -16,3 +17,9 @@ extension HistoryRangeX on HistoryRange {
     }
   }
 }
+
+final historyRangeProvider = StateProvider<HistoryRange>(
+  (ref) => HistoryRange.all,
+);
+
+final historyActivityFilterProvider = StateProvider<String>((ref) => 'all');

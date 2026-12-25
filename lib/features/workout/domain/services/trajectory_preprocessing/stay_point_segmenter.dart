@@ -64,7 +64,7 @@ class TrajectorySegment {
 ///   Electronics, 14(23), 4694. DOI: 10.3390/electronics14234694 (Section 3.3).
 class StayPointSegmenter {
   final KinematicLimits limits;
-  static const Distance _distance = Distance();
+  static const Distance _distance = Distance(roundResult: false);
 
   const StayPointSegmenter({required this.limits});
 
@@ -105,15 +105,15 @@ class StayPointSegmenter {
 
       while (j < n) {
         // If an outage gap occurs between j-1 and j, stay point cannot span across the blackout
-        final dtConsecutive = points[j]
-                .timestamp
+        final dtConsecutive =
+            points[j].timestamp
                 .difference(points[j - 1].timestamp)
                 .inMilliseconds /
             1000.0;
 
         if (dtConsecutive > gapSec) {
-          final dtTotal = points[j - 1]
-                  .timestamp
+          final dtTotal =
+              points[j - 1].timestamp
                   .difference(points[i].timestamp)
                   .inMilliseconds /
               1000.0;
@@ -134,8 +134,8 @@ class StayPointSegmenter {
 
         final dist = _distance.distance(points[i].point, points[j].point);
         if (dist > dMax) {
-          final dtTotal = points[j]
-                  .timestamp
+          final dtTotal =
+              points[j].timestamp
                   .difference(points[i].timestamp)
                   .inMilliseconds /
               1000.0;
@@ -160,8 +160,8 @@ class StayPointSegmenter {
       if (!tokenHandled) {
         if (j >= n) {
           // Reached end of trajectory
-          final dtTotal = points[n - 1]
-                  .timestamp
+          final dtTotal =
+              points[n - 1].timestamp
                   .difference(points[i].timestamp)
                   .inMilliseconds /
               1000.0;
@@ -208,14 +208,17 @@ class StayPointSegmenter {
           );
         }).toList();
 
-        segments.add(TrajectorySegment(
-          type: TrajectorySegmentType.stay,
-          points: stayPoints,
-          startTime: stayPoints.first.timestamp,
-          endTime: stayPoints.last.timestamp,
-          centroid: centroid,
-          distanceMeters: 0.0, // Stationary dwell has 0 true movement distance
-        ));
+        segments.add(
+          TrajectorySegment(
+            type: TrajectorySegmentType.stay,
+            points: stayPoints,
+            startTime: stayPoints.first.timestamp,
+            endTime: stayPoints.last.timestamp,
+            centroid: centroid,
+            distanceMeters:
+                0.0, // Stationary dwell has 0 true movement distance
+          ),
+        );
 
         cursor = endIndex + 1;
         continue;
@@ -223,13 +226,16 @@ class StayPointSegmenter {
 
       // Check for outage gap at cursor
       if (cursor > 0 && points[cursor].isGapRecovery) {
-        segments.add(TrajectorySegment(
-          type: TrajectorySegmentType.outage,
-          points: [points[cursor - 1], points[cursor]],
-          startTime: points[cursor - 1].timestamp,
-          endTime: points[cursor].timestamp,
-          distanceMeters: 0.0, // Never interpolate or accumulate distance across outages!
-        ));
+        segments.add(
+          TrajectorySegment(
+            type: TrajectorySegmentType.outage,
+            points: [points[cursor - 1], points[cursor]],
+            startTime: points[cursor - 1].timestamp,
+            endTime: points[cursor].timestamp,
+            distanceMeters:
+                0.0, // Never interpolate or accumulate distance across outages!
+          ),
+        );
       }
 
       // Accumulate move segment until next stay point or outage gap
@@ -252,13 +258,15 @@ class StayPointSegmenter {
       }
 
       if (movePoints.isNotEmpty) {
-        segments.add(TrajectorySegment(
-          type: TrajectorySegmentType.move,
-          points: movePoints,
-          startTime: movePoints.first.timestamp,
-          endTime: movePoints.last.timestamp,
-          distanceMeters: moveDistM,
-        ));
+        segments.add(
+          TrajectorySegment(
+            type: TrajectorySegmentType.move,
+            points: movePoints,
+            startTime: movePoints.first.timestamp,
+            endTime: movePoints.last.timestamp,
+            distanceMeters: moveDistM,
+          ),
+        );
       }
     }
 

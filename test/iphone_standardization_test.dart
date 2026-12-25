@@ -1,4 +1,3 @@
-import 'selection_test_actions.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -81,18 +80,34 @@ Future<void> _loadAppFonts() async {
     'fonts/BeVietnamPro-Bold.ttf',
     'fonts/BeVietnamPro-ExtraBold.ttf',
   ];
-  final beLoader = FontLoader('BeVietnamPro');
-  var loadedBe = false;
+  final beBytes = <Uint8List>[];
   for (final path in beVietnamPaths) {
     final f = File(path);
     if (f.existsSync()) {
-      beLoader.addFont(
-        Future.value(ByteData.sublistView(await f.readAsBytes())),
-      );
-      loadedBe = true;
+      beBytes.add(await f.readAsBytes());
     }
   }
-  if (loadedBe) await beLoader.load();
+  if (beBytes.isNotEmpty) {
+    for (final family in const [
+      'BeVietnamPro',
+      'CupertinoSystemText',
+      'CupertinoSystemDisplay',
+    ]) {
+      final loader = FontLoader(family);
+      for (final bytes in beBytes) {
+        loader.addFont(Future.value(ByteData.sublistView(bytes)));
+      }
+      await loader.load();
+    }
+  }
+
+  final spaceGrotesk = File('fonts/SpaceGrotesk-Variable.ttf');
+  if (spaceGrotesk.existsSync()) {
+    final sgBytes = await spaceGrotesk.readAsBytes();
+    final sgLoader = FontLoader('SpaceGrotesk');
+    sgLoader.addFont(Future.value(ByteData.sublistView(sgBytes)));
+    await sgLoader.load();
+  }
 
   final home = Platform.environment['HOME'] ?? '';
   final lucidePaths = [
@@ -375,14 +390,12 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          final lens = find
-              .byKey(const ValueKey('kinetic-selection-lens'))
-              .first;
+          final lens = find.byKey(const ValueKey('kinetic-sliding-lens')).first;
           final start = tester.getCenter(lens).dx;
           final tab = find.text(label).first;
           final target = tester.getCenter(tab).dx;
           await _maybeCaptureScreenshot(tester, key, '$name-slide-00.png');
-          await tapSelectionItem(tester, tab);
+          await tester.tap(tab);
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 65));
           final mid = tester.getCenter(lens).dx;
@@ -581,10 +594,10 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final indicator = find.byKey(const ValueKey('kinetic-selection-lens'));
+        final indicator = find.byKey(const ValueKey('glass-tab-indicator'));
         final initialX = tester.getCenter(indicator).dx;
         await _maybeCaptureScreenshot(tester, key, 'dock-motion-00.png');
-        await tapSelectionItem(tester, find.text('Phân tích').last);
+        await tester.tap(find.text('Phân tích').last);
         await tester.pump();
         for (var i = 1; i <= 10; i++) {
           await tester.pump(const Duration(milliseconds: 40));
@@ -625,11 +638,11 @@ void main() {
           'achievements_3d_${isDark ? 'dark' : 'light'}_iphone15.png',
         );
 
-        await tapSelectionItem(tester, find.text('Kỷ lục'));
+        await tester.tap(find.text('Kỷ lục'));
         await tester.pumpAndSettle();
         expect(find.byType(PersonalRecordsTrophyWall), findsOneWidget);
         expect(find.text('1K Bứt Tốc'), findsOneWidget);
-        await tapSelectionItem(tester, find.text('Đạp xe'));
+        await tester.tap(find.text('Đạp xe'));
         await tester.pumpAndSettle();
         expect(find.text('1K Bứt Tốc'), findsNothing);
         expect(find.text('22.0 km/h'), findsOneWidget);
@@ -661,7 +674,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(BackdropFilter), findsOneWidget);
         expect(find.byIcon(CupertinoIcons.house), findsOneWidget);
-        await tapSelectionItem(tester, find.text('Phân tích'));
+        await tester.tap(find.text('Phân tích'));
         await tester.pumpAndSettle();
         expect(selected, 3);
         expect(tester.takeException(), isNull);

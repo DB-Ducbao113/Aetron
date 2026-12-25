@@ -1,4 +1,3 @@
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_pull_to_refresh.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -10,13 +9,13 @@ import 'package:fitness_exercise_application/features/history/presentation/scree
 import 'package:fitness_exercise_application/features/home/presentation/screens/home_screen.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/screens/profile_screen.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
-import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_floating_sidebar.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/widgets/shell_fade_indexed_stack.dart';
+import 'package:fitness_exercise_application/features/shell/presentation/widgets/shell_minimize_dock_host.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/tracking_map_widget.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme_provider.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -31,15 +30,17 @@ class MainShell extends ConsumerStatefulWidget {
   ConsumerState<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends ConsumerState<MainShell> {
+class _MainShellState extends ConsumerState<MainShell>
+    with WidgetsBindingObserver {
   // Keep tab indices [0..4] stable for cross-tab callers across the app:
   // 0 = Home, 1 = Record/Activity (center CTA), 2 = History, 3 = Analytics, 4 = Profile.
-  static const _screens = [
-    HomeScreen(),
-    ActivityScreen(),
-    CalendarScreen(),
-    StatsScreen(),
-    ProfileScreen(),
+  final _profileScrollController = ScrollController();
+  late final _screens = [
+    const HomeScreen(),
+    const ActivityScreen(),
+    const CalendarScreen(),
+    const StatsScreen(),
+    ProfileScreen(scrollController: _profileScrollController),
   ];
   final Set<int> _visitedTabs = {};
   HttpServer? _debugServer;
@@ -47,13 +48,16 @@ class _MainShellState extends ConsumerState<MainShell> {
   @override
   void initState() {
     super.initState();
+    _visitedTabs.add(ref.read(mainTabControllerProvider));
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(NativeLiquidGlass.syncAccessibilityState());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         ref.read(mainTabControllerProvider.notifier).state =
             widget.initialIndex;
       }
     });
-    if (kDebugMode && kDebugBypassAuth) {
+    if (!kIsWeb && kDebugMode && kDebugBypassAuth) {
       _startDebugServer();
     }
   }
@@ -127,146 +131,170 @@ class _MainShellState extends ConsumerState<MainShell> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      unawaited(NativeLiquidGlass.syncAccessibilityState());
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _debugServer?.close(force: true);
+    _profileScrollController.dispose();
     super.dispose();
   }
 
-  void _onTabSelected(int index, {bool feedback = true}) {
+  void _onTabSelected(int index, {bool fromNative = false}) {
     if (ref.read(mainTabControllerProvider) != index) {
-      if (feedback) HapticFeedback.selectionClick();
+      if (!fromNative) {
+        HapticFeedback.selectionClick();
+      }
       ref.read(mainTabControllerProvider.notifier).state = index;
+      return;
     }
+    _scrollActiveTabToTop();
+  }
+
+  void _scrollActiveTabToTop() {
+    final controller = ref.read(mainTabControllerProvider) == 4
+        ? _profileScrollController
+        : PrimaryScrollController.maybeOf(context);
+    if (controller == null || controller.positions.length != 1) {
+      return;
+    }
+    if (controller.offset <= 0.0) {
+      return;
+    }
+    if (NativeLiquidGlass.reduceMotionOf(context)) {
+      controller.jumpTo(0.0);
+      return;
+    }
+    unawaited(
+      controller.animateTo(
+        0.0,
+        duration: KineticTokens.animSlow,
+        curve: KineticTokens.animCurve,
+      ),
+    );
   }
 
   DateTime? _lastBackPressTime;
 
-  @override
-  Widget build(BuildContext context) {
-    final currentIndex = ref.watch(mainTabControllerProvider);
-    _visitedTabs.add(currentIndex);
-    // History and Analytics refresh on activation. On the first visit their
-    // own listeners are not mounted yet, so preserve that refresh here.
-    ref.listen<int>(mainTabControllerProvider, (previous, next) {
-      if (!hasCurrentPendingRefresh(ref) &&
-          previous != next &&
-          !_visitedTabs.contains(next) &&
-          (next == historyTabIndex || next == analyticsTabIndex)) {
-        unawaited(ref.read(workoutListProvider.notifier).refresh());
-      }
-    });
-    final colors = context.kinetic;
-    final currentLang = ref.watch(appLanguageProvider);
+  void _handlePopInvoked(bool didPop, int currentIndex, AppLanguage lang) {
+    if (didPop) return;
+    if (currentIndex != 0) {
+      _onTabSelected(0);
+      return;
+    }
+    final now = DateTime.now();
+    final elapsed = _lastBackPressTime == null
+        ? null
+        : now.difference(_lastBackPressTime!);
+    if (elapsed == null || elapsed > const Duration(seconds: 2)) {
+      _lastBackPressTime = now;
+      final message = lang == AppLanguage.vi
+          ? 'Nhấn lần nữa để thoát ứng dụng'
+          : 'Press back again to exit';
+      KineticToast.show(context, message, duration: const Duration(seconds: 2));
+      return;
+    }
+    SystemNavigator.pop();
+  }
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (currentIndex != 0) {
-          _onTabSelected(0);
-          return;
-        }
+  void _handleTabChange(int? previous, int next) {
+    final isFirstVisit = !_visitedTabs.contains(next);
+    _visitedTabs.add(next);
+    final needsRefresh = next == historyTabIndex || next == analyticsTabIndex;
+    if (previous != next && isFirstVisit && needsRefresh) {
+      unawaited(ref.read(workoutListProvider.notifier).refresh());
+    }
+  }
 
-        final now = DateTime.now();
-        if (_lastBackPressTime == null ||
-            now.difference(_lastBackPressTime!) > const Duration(seconds: 2)) {
-          _lastBackPressTime = now;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              duration: const Duration(seconds: 2),
-              backgroundColor: colors.surface1,
-              content: Text(
-                currentLang == AppLanguage.vi
-                    ? 'Nhấn lần nữa để thoát ứng dụng'
-                    : 'Press back again to exit',
-                style: KineticTypography.bodySmall.copyWith(
-                  color: colors.textPrimary,
-                ),
+  Widget _buildTabStack(int currentIndex) {
+    return ShellFadeIndexedStack(
+      index: currentIndex,
+      children: [
+        for (var i = 0; i < _screens.length; i++)
+          TickerMode(
+            enabled: i == currentIndex,
+            child: _visitedTabs.contains(i) || i == currentIndex
+                ? _screens[i]
+                : const SizedBox.expand(),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildAdaptiveScaffold(
+    BuildContext context,
+    BoxConstraints constraints,
+    int currentIndex,
+    EdgeInsets viewPadding,
+    Widget tabStack,
+  ) {
+    final features = MediaQuery.maybeDisplayFeaturesOf(context) ?? const [];
+    final useSidebar = KineticAdaptiveLayout.resolve(
+      size: constraints.biggest,
+      viewPadding: viewPadding,
+      displayFeatures: features,
+    ).isSplitHorizontal;
+    final leftInset = useSidebar
+        ? AetronFloatingSidebar.reservedLeftInset(viewPadding)
+        : 0.0;
+    return ShellMinimizeDockHost(
+      backgroundColor: context.kinetic.background,
+      useSidebar: useSidebar,
+      currentIndex: currentIndex,
+      onChanged: _onTabSelected,
+      onNativeChanged: (i) => _onTabSelected(i, fromNative: true),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Padding(
+            padding: EdgeInsets.only(left: leftInset),
+            child: MediaQuery.removePadding(
+              context: context,
+              removeLeft: useSidebar,
+              child: tabStack,
+            ),
+          ),
+          if (useSidebar)
+            Positioned(
+              left: 0.0,
+              top: 0.0,
+              bottom: 0.0,
+              child: AetronFloatingSidebar(
+                currentIndex: currentIndex,
+                onChanged: _onTabSelected,
               ),
             ),
-          );
-          return;
-        }
-
-        SystemNavigator.pop();
-      },
-      child: Scaffold(
-        backgroundColor: colors.background,
-        extendBody: true,
-        body: _FadeIndexedStack(
-          index: currentIndex,
-          children: [
-            for (var i = 0; i < _screens.length; i++)
-              TickerMode(
-                enabled: i == currentIndex,
-                child: _visitedTabs.contains(i)
-                    ? _screens[i]
-                    : const SizedBox.expand(),
-              ),
-          ],
-        ),
-        bottomNavigationBar: AetronBottomBar(
-          currentIndex: currentIndex,
-          changedOnly: true,
-          onChanged: (index) => _onTabSelected(index, feedback: false),
-        ),
+        ],
       ),
     );
   }
-}
-
-class _FadeIndexedStack extends StatefulWidget {
-  final int index;
-  final List<Widget> children;
-
-  const _FadeIndexedStack({required this.index, required this.children});
-
-  @override
-  State<_FadeIndexedStack> createState() => _FadeIndexedStackState();
-}
-
-class _FadeIndexedStackState extends State<_FadeIndexedStack>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: KineticTokens.motionTab,
-      value: 1.0,
-    );
-  }
-
-  @override
-  void didUpdateWidget(_FadeIndexedStack oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.index != oldWidget.index) {
-      if (Platform.environment.containsKey('FLUTTER_TEST')) {
-        _controller.value = 1.0;
-      } else {
-        _controller.forward(from: 0.0);
-      }
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
-    if (Platform.environment.containsKey('FLUTTER_TEST') ||
-        KineticTokens.reduceMotionOf(context)) {
-      return IndexedStack(index: widget.index, children: widget.children);
-    }
+    final currentIndex = ref.watch(mainTabControllerProvider);
+    ref.listen<int>(mainTabControllerProvider, _handleTabChange);
+    final currentLang = ref.watch(appLanguageProvider);
+    final viewPadding = MediaQuery.viewPaddingOf(context);
+    final tabStack = _buildTabStack(currentIndex);
 
-    return FadeTransition(
-      opacity: _controller.drive(CurveTween(curve: Curves.easeOutCubic)),
-      child: IndexedStack(index: widget.index, children: widget.children),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) =>
+          _handlePopInvoked(didPop, currentIndex, currentLang),
+      child: LayoutBuilder(
+        builder: (ctx, constraints) => _buildAdaptiveScaffold(
+          ctx,
+          constraints,
+          currentIndex,
+          viewPadding,
+          tabStack,
+        ),
+      ),
     );
   }
 }

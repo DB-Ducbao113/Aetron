@@ -3,6 +3,7 @@ import 'motion_validation_test.dart' show observations;
 import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_motion_accounting.dart';
 
+// Owner 2026-12-15: native trust; stationary GPS is a terminal veto.
 void main() {
   final t = DateTime.utc(2026);
   DateTime at(int ms) => t.add(Duration(milliseconds: ms));

@@ -17,7 +17,8 @@ void main() {
         await tester.pumpWidget(
           ProviderScope(
             child: MaterialApp(
-              theme: isDark ? KineticTheme.darkTheme : KineticTheme.lightTheme,
+              theme: (isDark ? KineticTheme.darkTheme : KineticTheme.lightTheme)
+                  .copyWith(platform: TargetPlatform.iOS),
               home: Scaffold(
                 body: Builder(
                   builder: (context) => Center(

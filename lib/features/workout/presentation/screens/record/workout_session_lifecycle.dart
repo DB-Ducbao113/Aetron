@@ -53,9 +53,45 @@ class RecordingPersistence<T> {
   }
 }
 
-class WorkoutSessionLifecycle {
+/// Pure state-transition boundary: no sensor, persistence or widget access.
+abstract interface class WorkoutSessionLifecyclePort {
+  WorkoutSessionState createInitializingState({
+    required String sessionId,
+    required String activityType,
+    required String trackingMode,
+    required String environmentHint,
+    required String recordingSource,
+    required bool modeDecisionLocked,
+    required double strideLengthMeters,
+    required DateTime startedAt,
+  });
+
+  WorkoutSessionState activate({
+    required WorkoutSessionState current,
+    required String recordingSource,
+  });
+
+  WorkoutSessionState pause({
+    required WorkoutSessionState current,
+    required int pauseAutoStopRemainingSeconds,
+  });
+
+  WorkoutSessionState resume(WorkoutSessionState current);
+  WorkoutSessionState markGpsSignalWeak({required WorkoutSessionState current});
+  WorkoutSessionState stopping(WorkoutSessionState current);
+  WorkoutSessionState finish({
+    required WorkoutSessionState current,
+    required int caloriesBurned,
+    required double avgSpeedKmh,
+    required String sessionId,
+    required WorkoutGpsAnalysis gpsAnalysis,
+  });
+}
+
+class WorkoutSessionLifecycle implements WorkoutSessionLifecyclePort {
   const WorkoutSessionLifecycle();
 
+  @override
   WorkoutSessionState createInitializingState({
     required String sessionId,
     required String activityType,
@@ -81,6 +117,7 @@ class WorkoutSessionLifecycle {
     );
   }
 
+  @override
   WorkoutSessionState activate({
     required WorkoutSessionState current,
     required String recordingSource,
@@ -100,12 +137,12 @@ class WorkoutSessionLifecycle {
       stepCount: 0,
       caloriesBurned: 0,
       lapSplits: const [],
-      isAutoPaused: false,
       pausedAutoStopRemainingSeconds: 0,
       recordingSource: recordingSource,
     );
   }
 
+  @override
   WorkoutSessionState pause({
     required WorkoutSessionState current,
     required int pauseAutoStopRemainingSeconds,
@@ -113,16 +150,15 @@ class WorkoutSessionLifecycle {
     return current.copyWith(
       status: RecordingState.paused,
       speedKmh: 0,
-      isAutoPaused: false,
       pausedAutoStopRemainingSeconds: pauseAutoStopRemainingSeconds,
     );
   }
 
+  @override
   WorkoutSessionState resume(WorkoutSessionState current) {
     return current.copyWith(
       status: RecordingState.active,
       speedKmh: 0,
-      isAutoPaused: false,
       pausedAutoStopRemainingSeconds: 0,
     );
   }
@@ -130,21 +166,23 @@ class WorkoutSessionLifecycle {
   /// A missing or rejected GPS fix means signal quality is unknown, not that
   /// the athlete stopped moving. Keep the workout active and preserve the last
   /// confirmed speed until a later GPS update can revise it.
+  @override
   WorkoutSessionState markGpsSignalWeak({
     required WorkoutSessionState current,
   }) {
-    return current.copyWith(isGpsSignalWeak: true, isAutoPaused: false);
+    return current.copyWith(isGpsSignalWeak: true);
   }
 
+  @override
   WorkoutSessionState stopping(WorkoutSessionState current) {
     return current.copyWith(
       status: RecordingState.stopping,
       speedKmh: 0,
-      isAutoPaused: false,
       pausedAutoStopRemainingSeconds: 0,
     );
   }
 
+  @override
   WorkoutSessionState finish({
     required WorkoutSessionState current,
     required int caloriesBurned,

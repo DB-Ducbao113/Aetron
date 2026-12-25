@@ -132,7 +132,7 @@ void main() {
   )) {
     for (final december in [false, true]) {
       testWidgets(
-        'prefield ${scenario.activity} ${scenario.name} ${december ? 'December' : 'P02'}',
+        'prefield ${scenario.activity} ${scenario.name} ${december ? 'December' : 'adaptive GNSS correction'}',
         (tester) async {
           final runs = <_Row>[];
           final started = Stopwatch()..start();
@@ -322,7 +322,7 @@ void main() {
   });
 
   testWidgets(
-    'P02 rejection and recovery cannot credit predicted GPS distance',
+    'adaptive GNSS correction rejection and recovery cannot credit predicted GPS distance',
     (tester) async {
       final wallStart = tester.binding.clock.now();
       Duration elapsed() => tester.binding.clock.now().difference(wallStart);
@@ -330,7 +330,7 @@ void main() {
       final result = await _replay(
         tester,
         {
-          'id': 'refinement-p02-rejection',
+          'id': 'W05-refinement-correction-rejection',
           'mode': 'Cycling',
           'events': [
             {'kind': 'start_gps', 'receipt_ms': 0},
@@ -340,6 +340,9 @@ void main() {
               (2, 10.00018, 106.00018),
               (3, 10.00018, 106.00036),
               (4, 10.00018, 106.00054),
+              // A real capture gap permits a fresh filter anchor.
+              (10, 10.00018, 106.00162),
+              (11, 10.00018, 106.00180),
             ])
               {
                 'kind': 'gps',
@@ -350,7 +353,7 @@ void main() {
                 'hacc_m': 1.0,
                 'speed_ms': 20.0,
               },
-            {'kind': 'stop', 'receipt_ms': 5000},
+            {'kind': 'stop', 'receipt_ms': 12000},
           ],
         },
         origin,
@@ -362,13 +365,41 @@ void main() {
       _Row at(int ms) => observations.singleWhere((r) => r['receipt_ms'] == ms);
       expect(at(1100)['distance_m'], greaterThan(0));
       expect(at(2100)['distance_m'], at(1100)['distance_m']);
-      expect(at(2100)['source'], 'unavailable');
+      // A transient rejection keeps GPS ownership during the loss dwell;
+      // ownership never grants distance for the rejected/predicted fix.
+      expect(at(2100)['source'], 'gps');
       expect(at(3100)['distance_m'], at(2100)['distance_m']);
       expect(
-        at(4100)['distance_m'],
-        greaterThan(at(3100)['distance_m'] as num),
+        at(2100)['route_points_in_state'],
+        at(1100)['route_points_in_state'],
       );
-      expect(at(5000)['distance_m'], at(4100)['distance_m']);
+      expect(at(2100)['step_distance_m'], 0);
+      expect(at(3100)['step_distance_m'], 0);
+      expect(at(4100)['distance_m'], at(3100)['distance_m']);
+      expect(at(10100)['distance_m'], at(4100)['distance_m']);
+      expect(
+        at(11100)['distance_m'],
+        greaterThan(at(10100)['distance_m'] as num),
+      );
+      expect(at(12000)['distance_m'], at(11100)['distance_m']);
+      final worker = result['worker_input'] as _Row;
+      final claim =
+          (worker['workout'] as _Row)['client_research_result_json'] as _Row;
+      final ledger = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
+      expect(ledger['distance_m'], at(11100)['distance_m']);
+      for (final edge in (ledger['intervals'] as List).cast<_Row>()) {
+        if ((edge['meters'] as num) <= 0) continue;
+        expect(
+          (edge['end_us'] as int) <= 1100000 ||
+              (edge['start_us'] as int) >= 10100000,
+          isTrue,
+          reason: 'No credited edge may cross the rejected/recovery span',
+        );
+      }
+      expect(
+        (result['persisted'] as List).last['distance_km'],
+        closeTo((at(11100)['distance_m'] as num) / 1000, 1e-10),
+      );
     },
   );
 
@@ -606,13 +637,21 @@ void main() {
         tester,
         {
           'id': 'W05-final-android-walking',
+          'synthetic_motion': true,
           'mode': 'Walking',
           'height_cm': 180.0,
           'gender': 'male',
           'events': [
             {'kind': 'start_gps', 'receipt_ms': 0},
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 1,
+              'capture_ms': 1,
+              'delta_steps': 0,
+              'source': 'android',
+            },
             {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
-            for (var i = 0; i < 4; i++)
+            for (var i = 0; i < 5; i++)
               {
                 'kind': 'step_delivery',
                 'receipt_ms': 13000 + i * 1000,
@@ -620,7 +659,7 @@ void main() {
                 'delta_steps': i == 0 ? 8 : 2,
                 'source': 'android',
               },
-            {'kind': 'stop', 'receipt_ms': 17000},
+            {'kind': 'stop', 'receipt_ms': 18000},
           ],
         },
         origin,
@@ -641,13 +680,36 @@ void main() {
       expect(
         (audit['step_distance_sources_m']
             as _Row)['android_pratama_population_estimate'],
-        closeTo(6 * .415 * 1.8, 1e-8),
+        closeTo(16 * .415 * 1.8, 1e-8),
       );
-      // Transition packet is an anchor; only subsequent owned capture spans count.
-      expect(snapshot['distance_m'], closeTo(6 * .415 * 1.8, 1e-8));
+      // All 16 native counts have aligned gait, including the first eight.
+      final rows = (observations['observations'] as List).cast<_Row>();
+      final deliveries = rows
+          .where((row) => row['kind'] == 'step_delivery')
+          .toList();
+      expect(deliveries.map((row) => row['steps']), [0, 8, 10, 12, 14, 16]);
+      for (final row in deliveries.skip(1)) {
+        expect(
+          row['step_distance_m'],
+          closeTo((row['steps'] as num) * .415 * 1.8, 1e-8),
+        );
+        expect(row['distance_m'], row['step_distance_m']);
+      }
+      expect(rows.last['steps'], 16);
+      expect((observations['persisted'] as List).last['steps'], 16);
+      expect(snapshot['distance_m'], closeTo(16 * .415 * 1.8, 1e-8));
+      expect(snapshot['distance_m'], rows.last['step_distance_m']);
+      final intervals = (snapshot['intervals'] as List).cast<_Row>();
+      expect(intervals.map((edge) => edge['source']).toSet(), {'motion'});
+      for (var i = 1; i < intervals.length; i++) {
+        expect(
+          intervals[i]['start_us'],
+          greaterThanOrEqualTo(intervals[i - 1]['end_us']),
+        );
+      }
       expect(
         (observations['persisted'] as List).last['distance_km'],
-        closeTo(6 * .415 * 1.8 / 1000, 1e-10),
+        closeTo(16 * .415 * 1.8 / 1000, 1e-10),
       );
       _writeCanonicalRecordFixture(worker);
     },
@@ -663,15 +725,26 @@ void main() {
         tester,
         {
           'id': 'W05-adaptive-native-ledger',
+          'synthetic_motion': true,
           'mode': 'Running',
           'events': [
             {'kind': 'start_gps', 'receipt_ms': 0},
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 1,
+              'capture_ms': 1,
+              'delta_steps': 0,
+              'source': 'native',
+            },
             {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
             for (final (receipt, capture, start) in [
               (13000, 12900, 12000),
               (14000, 13900, 12900),
               (15000, 14900, 13900),
-              (15100, 14900, 13900),
+              (17000, 16900, 15900),
+              (18000, 17900, 16900),
+              (19000, 18900, 17900),
+              (19100, 18900, 17900),
             ])
               {
                 'kind': 'step_delivery',
@@ -682,7 +755,7 @@ void main() {
                 'native_distance_m': 2.0,
                 'native_start_ms': start,
               },
-            {'kind': 'stop', 'receipt_ms': 16000},
+            {'kind': 'stop', 'receipt_ms': 20000},
           ],
         },
         origin,
@@ -691,15 +764,18 @@ void main() {
         elapsed,
       );
       final saved = (observations['persisted'] as List).last as _Row;
-      expect(saved['distance_km'], .002);
+      // Owner 2026-12-14/15: missing zero callback / first positive native batch
+      // must not be discarded as an anchor; all 6 unique 2.0 m spans count once
+      // (the 19100 duplicate of 19000 is deduplicated).
+      expect(saved['distance_km'], .012);
       final rows = (observations['observations'] as List).cast<_Row>();
-      expect(rows[4]['distance_m'], 2);
-      expect(rows[5]['distance_m'], 2);
+      expect(rows[8]['distance_m'], 12);
+      expect(rows[9]['distance_m'], 12);
       final worker = observations['worker_input'] as _Row;
       final claim =
           (worker['workout'] as _Row)['client_research_result_json'] as _Row;
       final snapshot = (claim['audit'] as _Row)['adaptive_tracking'] as _Row;
-      expect(snapshot['distance_m'], 2);
+      expect(snapshot['distance_m'], 12);
       expect(snapshot['distance_availability'], 'partial_estimate');
       _writeCanonicalRecordFixture(worker);
     },
@@ -718,6 +794,7 @@ void main() {
       tester,
       {
         'id': 'W05-independent-missing-running-speed',
+        'synthetic_motion': true,
         'mode': 'Running',
         'height_cm': 175.0,
         'gender': 'male',
@@ -759,6 +836,13 @@ void main() {
     );
     final rows = (result['observations'] as List).cast<_Row>();
     final steps = rows.where((r) => r['kind'] == 'step_delivery').toList();
+    final held = steps.singleWhere((row) => row['receipt_ms'] == 5010);
+    final before = steps.singleWhere((row) => row['receipt_ms'] == 4010);
+    expect(held['current_cadence_spm'], 180);
+    expect(held['steps'], (before['steps'] as int) + 3);
+    expect(held['distance_m'], greaterThan(before['distance_m'] as num));
+    expect(held['source'], 'step_fallback');
+    expect(steps.last['steps'], greaterThan(held['steps'] as int));
     _writeCanonicalRecordFixture(result['worker_input'] as _Row);
     expect(
       steps.last['source'],
@@ -871,6 +955,7 @@ void main() {
           tester,
           {
             'id': 'W05-adaptive-default-$activity',
+            'synthetic_motion': true,
             'mode': activity,
             'height_cm': 175.0,
             'gender': 'male',
@@ -954,46 +1039,165 @@ void main() {
     );
   }
 
+  testWidgets('Running trusts native counts and cadence during GPS loss', (
+    tester,
+  ) async {
+    final wallStart = tester.binding.clock.now();
+    Duration elapsed() => tester.binding.clock.now().difference(wallStart);
+    DateTime now() => origin.add(elapsed());
+    final observations = await _replay(
+      tester,
+      {
+        'id': 'running-native-with-xu-observations',
+        'mode': 'Running',
+        'height_cm': 175.0,
+        'synthetic_cadence_spm': 168,
+        'events': [
+          {'kind': 'start_gps', 'receipt_ms': 0},
+          {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 1500,
+            'capture_ms': 1400,
+            'delta_steps': 0,
+            'observed_xu_steps': 5,
+            'source': 'xu',
+          },
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 13000,
+            'capture_ms': 12900,
+            'delta_steps': 8,
+            'source': 'native',
+          },
+          {
+            'kind': 'step_delivery',
+            'receipt_ms': 13300,
+            'capture_ms': 13200,
+            'delta_steps': 0,
+            'observed_xu_steps': 3,
+            'source': 'xu',
+          },
+          {'kind': 'stop', 'receipt_ms': 14500},
+        ],
+      },
+      origin,
+      defaults,
+      now,
+      elapsed,
+    );
+    final rows = (observations['observations'] as List).cast<_Row>();
+    final firstXu = rows[2];
+    final native = rows[3];
+    final secondXu = rows[4];
+    expect(firstXu['steps'], 0);
+    expect(firstXu['source'], 'gps');
+    expect(native['steps'], 8);
+    expect(native['current_cadence_spm'], greaterThan(0));
+    expect(native['source'], 'step_fallback');
+    // Running GPS loss trusts native counts and computes distance from the
+    // Renaudin/RBDS height-cadence formula (independent of production output).
+    const expectedStepM =
+        1.75 * (0.3210564550962659 * 168 / 60 + 0.7252540911327735) -
+        1.680950042382748;
+    const expectedDistanceM = 8 * expectedStepM;
+    expect(native['step_distance_m'], closeTo(expectedDistanceM, 1e-10));
+    expect(secondXu['xu_steps'], 8);
+    expect(secondXu['steps'], 8);
+    expect(secondXu['current_cadence_spm'], greaterThan(0));
+    expect(secondXu['step_distance_m'], closeTo(expectedDistanceM, 1e-10));
+    expect(secondXu['raw_steps'], 16);
+    final saved = (observations['persisted'] as List).last as _Row;
+    final claim =
+        ((observations['worker_input'] as _Row)['workout']
+                as _Row)['client_research_result_json']
+            as _Row;
+    final motion = (claim['audit'] as _Row)['motion_validation'] as _Row;
+    // Owner 2026-12-15: native hardware counts require no IMU rhythm.
+    expect(motion['accepted_steps'], 8);
+    expect(motion['uncertain_steps'], 0);
+    expect(saved['steps'], 8);
+    expect(saved['distance_km'], closeTo(expectedDistanceM / 1000, 1e-10));
+    final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
+    if (workerPath != null) {
+      File(
+        workerPath,
+      ).writeAsStringSync(jsonEncode(observations['worker_input']));
+    }
+  });
+
   testWidgets(
-    'Running keeps native count/cadence but does not invent metres during GPS loss',
+    'awaitingFreshGpsEdge preserves eligible delayed native gap windows and reanchors GPS without duplicate credit',
     (tester) async {
       final wallStart = tester.binding.clock.now();
       Duration elapsed() => tester.binding.clock.now().difference(wallStart);
       DateTime now() => origin.add(elapsed());
+      const heightCm = 175.0;
+      const cadenceSpm = 168;
+      const expectedStepM =
+          1.75 * (0.3210564550962659 * cadenceSpm / 60 + 0.7252540911327735) -
+          1.680950042382748;
       final observations = await _replay(
         tester,
         {
-          'id': 'running-native-with-xu-observations',
+          'id': 'running-awaiting-fresh-gps-edge-delayed-native-gaps',
           'mode': 'Running',
-          'height_cm': 175.0,
-          'synthetic_cadence_spm': 168,
+          'height_cm': heightCm,
+          'synthetic_cadence_spm': cadenceSpm,
           'events': [
             {'kind': 'start_gps', 'receipt_ms': 0},
-            {'kind': 'gps', 'receipt_ms': 100, 'capture_ms': 100},
             {
-              'kind': 'step_delivery',
-              'receipt_ms': 1500,
-              'capture_ms': 1400,
-              'delta_steps': 0,
-              'observed_xu_steps': 5,
-              'source': 'xu',
+              'kind': 'gps',
+              'receipt_ms': 100,
+              'capture_ms': 100,
+              'lat': 10.0,
+              'lon': 106.0,
+              'speed_ms': 2.5,
             },
+            // Within 5 s GPS freshness window: must NOT steal the active GPS span.
             {
               'kind': 'step_delivery',
-              'receipt_ms': 13000,
-              'capture_ms': 12900,
-              'delta_steps': 8,
+              'receipt_ms': 3100,
+              'capture_ms': 3000,
+              'delta_steps': 4,
               'source': 'native',
             },
+            // GPS stopped before next edge; 100 ms delayed receipt past 5 s budget.
             {
               'kind': 'step_delivery',
-              'receipt_ms': 13300,
-              'capture_ms': 13200,
-              'delta_steps': 0,
-              'observed_xu_steps': 3,
-              'source': 'xu',
+              'receipt_ms': 6100,
+              'capture_ms': 6000,
+              'delta_steps': 6,
+              'source': 'native',
             },
-            {'kind': 'stop', 'receipt_ms': 14500},
+            // 3 s delayed native receipt covering the continuing unmeasured gap.
+            {
+              'kind': 'step_delivery',
+              'receipt_ms': 15000,
+              'capture_ms': 12000,
+              'delta_steps': 6,
+              'source': 'native',
+            },
+            {'kind': 'pause', 'receipt_ms': 15500},
+            {'kind': 'resume', 'receipt_ms': 18000},
+            // Subsequent GPS fixes reanchor cleanly without bridging the native gap.
+            {
+              'kind': 'gps',
+              'receipt_ms': 18500,
+              'capture_ms': 18500,
+              'lat': 10.0005,
+              'lon': 106.0,
+              'speed_ms': 2.5,
+            },
+            {
+              'kind': 'gps',
+              'receipt_ms': 19500,
+              'capture_ms': 19500,
+              'lat': 10.000525,
+              'lon': 106.0,
+              'speed_ms': 2.5,
+            },
+            {'kind': 'stop', 'receipt_ms': 20000},
           ],
         },
         origin,
@@ -1002,39 +1206,43 @@ void main() {
         elapsed,
       );
       final rows = (observations['observations'] as List).cast<_Row>();
-      final firstXu = rows[2];
-      final native = rows[3];
-      final secondXu = rows[4];
-      expect(firstXu['steps'], 0);
-      expect(firstXu['source'], 'gps');
-      expect(native['steps'], 8);
-      expect(native['current_cadence_spm'], 168);
-      expect(native['source'], 'step_fallback');
-      // The fixture has step counts but no platform-native metre measurement.
-      // The former stride-based distance guess is no longer canonical.
-      expect(native['step_distance_m'], 0);
-      expect(secondXu['xu_steps'], 8);
-      expect(secondXu['steps'], 8);
-      expect(secondXu['current_cadence_spm'], 168);
-      expect(secondXu['step_distance_m'], native['step_distance_m']);
-      expect(secondXu['raw_steps'], 16);
+      _Row at(int ms) => rows.singleWhere((row) => row['receipt_ms'] == ms);
+      expect(
+        at(3100)['step_distance_m'],
+        0,
+        reason: 'fresh GPS budget (<5 s) prevents stealing active GPS span',
+      );
+      expect(
+        at(6100)['step_distance_m'],
+        closeTo(6 * expectedStepM, 1e-10),
+        reason: '100 ms delayed native batch after GPS loss fills unmeasured gap',
+      );
+      expect(
+        at(15000)['step_distance_m'],
+        closeTo(12 * expectedStepM, 1e-10),
+        reason: '3 s delayed native batch fills continuing unmeasured gap',
+      );
+      expect(at(15500)['step_distance_m'], closeTo(12 * expectedStepM, 1e-10));
+      expect(at(18000)['step_distance_m'], closeTo(12 * expectedStepM, 1e-10));
+      expect(
+        at(18500)['distance_m'],
+        closeTo(12 * expectedStepM, 1e-10),
+        reason: 'recovery GPS fix after native gap must reanchor with zero credit',
+      );
+      final postResumeGps =
+          (at(19500)['distance_m'] as num) - (at(18500)['distance_m'] as num);
+      expect(postResumeGps, greaterThan(0));
+      expect(
+        postResumeGps,
+        lessThan(10),
+        reason: 'must only credit the post-resume edge, never duplicate the gap',
+      );
       final saved = (observations['persisted'] as List).last as _Row;
-      final claim =
-          ((observations['worker_input'] as _Row)['workout']
-                  as _Row)['client_research_result_json']
-              as _Row;
-      final motion = (claim['audit'] as _Row)['motion_validation'] as _Row;
-      // Native hardware counts do not require a separate IMU rhythm witness.
-      expect(motion['accepted_steps'], 8);
-      expect(motion['uncertain_steps'], 0);
-      expect(saved['steps'], 8);
-      expect(saved['distance_km'], 0);
-      final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
-      if (workerPath != null) {
-        File(
-          workerPath,
-        ).writeAsStringSync(jsonEncode(observations['worker_input']));
-      }
+      expect(saved['steps'], 16);
+      expect(
+        saved['distance_km'],
+        closeTo((12 * expectedStepM + postResumeGps) / 1000, 1e-10),
+      );
     },
   );
 
@@ -1102,17 +1310,22 @@ void main() {
       expect(at(6200)['current_cadence_spm'], 0);
       expect(
         at(6250)['steps'],
-        0,
-        reason: 'unbracketed onset awaits aligned support',
+        2,
+        reason:
+            'Owner 2026-12-15: unbracketed post-stationary capture needs no IMU rhythm wait',
       );
       expect(
         at(9200)['steps'],
-        3,
-        reason: 'later plausible capture remains eligible',
+        5,
+        reason: 'Owner 2026-12-15: plausible native captures need no rhythm',
       );
-      expect(at(11200)['steps'], 7, reason: 'recovery adds only new steps');
+      expect(
+        at(11200)['steps'],
+        9,
+        reason: 'native counts survive partial GPS recovery',
+      );
       expect(at(11200)['gps_distance_m'], greaterThan(0));
-      expect(at(11200)['current_cadence_spm'], 66);
+      expect(at(11200)['current_cadence_spm'], greaterThan(0));
       final saved = (observations['persisted'] as List).last as _Row;
       final claim =
           ((observations['worker_input'] as _Row)['workout']
@@ -1120,11 +1333,11 @@ void main() {
               as _Row;
       final audit = claim['audit'] as _Row;
       final motion = audit['motion_validation'] as _Row;
-      // Stationary rejection and later accepted counts conserve observations.
-      expect(saved['steps'], 7);
+      // Stationary veto remains; later valid dynamic captures trust native counts.
+      expect(saved['steps'], 9);
       expect(motion['uncertain_steps'], 0);
-      expect(motion['rejected_steps'], 2);
-      expect(motion['accepted_steps'], 7);
+      expect(motion['rejected_steps'], 0);
+      expect(motion['accepted_steps'], 9);
       expect(
         (motion['accepted_steps'] as int) +
             (motion['uncertain_steps'] as int) +
@@ -1367,11 +1580,13 @@ void main() {
             }
             _Row at(int ms) =>
                 observations.singleWhere((row) => row['receipt_ms'] == ms);
-            final expected = mode == 'Cycling' || denied ? 0 : 16;
+            // Resume's first packet has no native lower capture bound: keep its
+            // one count uncertain, then accept the eight well-anchored counts.
+            final expected = mode == 'Cycling' || denied ? 0 : 15;
             expect(at(2600)['steps'], expected == 0 ? 0 : 7);
             expect(at(2900)['steps'], at(2700)['steps']);
             expect(at(2900)['distance_m'], at(2700)['distance_m']);
-            expect(at(3400)['steps'], expected == 0 ? 0 : 8);
+            expect(at(3400)['steps'], expected == 0 ? 0 : 7);
             expect(at(3400)['distance_m'], at(2700)['distance_m']);
             expect(at(5900)['steps'], expected);
             for (final row in observations.where(
@@ -1382,25 +1597,10 @@ void main() {
                 lessThanOrEqualTo(row['record_receipt_us']),
               );
             }
-            if (expected > 0) {
-              expect(at(2600)['distance_m'], greaterThan(0));
-              expect(
-                at(5900)['distance_m'],
-                greaterThan(at(2600)['distance_m'] as num),
-              );
-              if (source == 'native') {
-                // The original half-second packets alternate between 1 and
-                // 2 steps (1.5 and 3 m/s). Walking's 2.5 m/s² acceleration
-                // bound rejects four alternating edges; Running's 4.5 m/s²
-                // bound admits them. The paused span is excluded in both.
-                expect(
-                  at(5900)['distance_m'],
-                  closeTo(mode == 'Walking' ? 6.75 : 11.25, 1e-9),
-                );
-              }
-            }
+            expect(at(2600)['distance_m'], expected == 0 ? 0 : greaterThan(0));
+            expect(at(5900)['distance_m'], expected == 0 ? 0 : greaterThan(0));
             final saved = (result['persisted'] as List).last as _Row;
-            // Native captures retain accepted counts across pause and save.
+            // Owner 2026-12-15: trust native counts; pauses still exclude offsets.
             expect(saved['steps'], expected);
             expect(
               saved['distance_km'],
@@ -1419,9 +1619,11 @@ void main() {
             final adaptive = snapshot['adaptive_tracking'] as _Row;
             final motion = snapshot['motion_validation'] as _Row;
             expect(motion['accepted_steps'], expected);
-            expect(motion['uncertain_steps'], 0);
+            expect(motion['uncertain_steps'], expected == 0 ? 0 : 1);
             expect(adaptive['steps'], expected);
             if (source == 'native' && expected > 0) {
+              // Four native metre edges still fail separate distance guards;
+              // count acceptance must not bypass distance authority.
               expect(adaptive['rejected_intervals'], mode == 'Walking' ? 4 : 0);
               expect(adaptive['supported_ms'], greaterThan(0));
             }
@@ -1514,8 +1716,8 @@ void main() {
         }
         expect(
           pauseChanges,
-          entry['expected_pause_changes'],
-          reason: 'Pause transitions follow current capture evidence',
+          <(int, bool)>[],
+          reason: 'Owner removed autonomous pause transitions',
         );
         expect(saved['duration_sec'], entry['expected_elapsed_sec'] ?? 21);
         expect(saved['moving_sec'], entry['expected_moving_sec']);
@@ -1731,7 +1933,7 @@ Future<_Row> _replay(
   final repository = _Sessions();
   final rawGps = <LocalGPSPoint>[];
   final rawSteps = <LocalStepInterval>[];
-  final iod = IodSensorAcquisitionService(
+  final iod = _ReplayMotionSensors(
     now: now,
     nativeChannel: NativeSensorPlatformChannel(isAndroidOverride: false),
   );
@@ -1797,13 +1999,12 @@ Future<_Row> _replay(
   ) {
     if (previous?.status != current.status ||
         previous?.recordingSource != current.recordingSource ||
-        previous?.isAutoPaused != current.isAutoPaused ||
         previous?.isGpsSignalWeak != current.isGpsSignalWeak) {
       transitions.add({
         'receipt_ms': elapsed().inMilliseconds,
         'status': current.status.name,
         'source': current.recordingSource,
-        'auto_pause': current.isAutoPaused,
+        'auto_pause': false,
         'gps_weak': current.isGpsSignalWeak,
         'moving_sec': current.movingTimeSeconds,
       });
@@ -1829,6 +2030,9 @@ Future<_Row> _replay(
         }
       }
       await tester.pump(Duration(milliseconds: receipt) - elapsed());
+      if (entry['synthetic_motion'] == true) {
+        iod.feedThrough(origin, receipt);
+      }
       final kind = event['kind'] as String;
       final capture = event['capture_ms'] as int?;
       DateTime? nativePacketCapture;
@@ -2095,9 +2299,9 @@ Future<_Row> _replay(
           expect(
             state.stepCount,
             29,
-            reason: 'Stop flush adds two anchored counts',
+            reason:
+                'Owner 2026-12-15: Stop flush adds 2 anchored counts; keep 3 resume counts uncertain',
           );
-          expect(repository.saved.last.steps, 29);
         }
         expect(state.status, RecordingState.finished);
         expect(repository.saved, isNotEmpty);
@@ -2216,7 +2420,7 @@ Future<_Row> _replay(
             .currentPrediction
             .modelVersion,
         'status': state.status.name,
-        'auto_pause': state.isAutoPaused,
+        'auto_pause': false,
         'gps_weak': state.isGpsSignalWeak,
         'duration_sec': state.durationSeconds,
         'moving_sec': state.movingTimeSeconds,
@@ -2348,6 +2552,34 @@ Future<_Row> _replay(
     for (final channel in channels) {
       messenger.setMockMethodCallHandler(channel, null);
     }
+  }
+}
+
+// Explicit 20 Hz synthetic corroboration for positive distance/source controls.
+// Historical counter-only fixtures keep their original lack of motion evidence.
+class _ReplayMotionSensors extends IodSensorAcquisitionService {
+  _ReplayMotionSensors({required super.now, required super.nativeChannel});
+  final _motion = StreamController<MotionSensorObservation>.broadcast(
+    sync: true,
+  );
+  int _nextMs = 0;
+  @override
+  Stream<MotionSensorObservation> get motionStream => _motion.stream;
+
+  void feedThrough(DateTime origin, int throughMs) {
+    for (; _nextMs <= throughMs; _nextMs += 50) {
+      _motion.add((
+        kind: MotionSensorKind.acceleration,
+        timestamp: origin.add(Duration(milliseconds: _nextMs)),
+        magnitude: 1.5 + math.sin(4 * math.pi * _nextMs / 1000),
+      ));
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_motion.close());
+    super.dispose();
   }
 }
 

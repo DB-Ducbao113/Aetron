@@ -13,7 +13,7 @@ typedef _WindowOutput = ({
 });
 
 void _registerFixedFusionReplay(String dataset, String pvt) {
-  test('WP-14 approved 28-window projection and matched scoring', () {
+  test('approved 28-window projection and matched scoring', () {
     final bytes = File(_membership).readAsBytesSync();
     expect(sha256.convert(bytes).toString(), _membershipSha);
     final membership =

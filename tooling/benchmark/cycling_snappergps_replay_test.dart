@@ -152,22 +152,22 @@ void main() {
         final replays = {
           'legacy_ekf': active.replay(
             rows,
-            p01: false,
-            p02: false,
+            admission: false,
+            enableCorrection: false,
             course: false,
             activityType: 'cycling',
           ),
           'p01_ekf': active.replay(
             rows,
-            p01: true,
-            p02: false,
+            admission: true,
+            enableCorrection: false,
             course: false,
             activityType: 'cycling',
           ),
           'p01_p02': active.replay(
             rows,
-            p01: true,
-            p02: true,
+            admission: true,
+            enableCorrection: true,
             course: false,
             activityType: 'cycling',
           ),
@@ -216,7 +216,7 @@ void main() {
                 : null,
             if (replays.containsKey(e.key)) ...{
               'accepted': replays[e.key]!.accepted,
-              'p01_extra_rejects': replays[e.key]!.p01Rejected,
+              'p01_extra_rejects': replays[e.key]!.preprocessedRejected,
               'route_breaks': replays[e.key]!.breaks,
             },
           };

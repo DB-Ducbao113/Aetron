@@ -1,7 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
-import 'admitted_gps_travel_evidence.dart';
 import 'adaptive_distance_ledger.dart';
+import 'admitted_gps_travel_evidence.dart';
 
 /// Shared Walking/Running source policy. Labels are evidence, never credits.
 /// Capture ownership and metre accumulation remain exclusively in the ledger.
@@ -15,9 +15,11 @@ class AdaptiveSourceArbiter {
   final bool _cycling;
   final AdmittedGpsTravelEvidence _travel;
   DateTime? _lastObservation;
+  DateTime? _degradedSince;
   DateTime? _lastValid;
   bool _valid = false;
   bool _strong = false;
+  bool _stationaryImprecise = false;
   int _recoveryFixes = 0;
   bool _hasUsedGps = false;
   DistanceSource _source = DistanceSource.unavailable;
@@ -36,12 +38,13 @@ class AdaptiveSourceArbiter {
       now.difference(_lastValid!) <= gpsFreshness;
 
   void reset() {
-    _travel.reset();
-    _lastObservation = _lastValid = null;
+    _lastObservation = _lastValid = _degradedSince = null;
     _valid = _strong = false;
+    _stationaryImprecise = false;
     _recoveryFixes = 0;
     _hasUsedGps = false;
     _source = DistanceSource.unavailable;
+    _travel.reset();
   }
 
   void observeGps({
@@ -49,6 +52,7 @@ class AdaptiveSourceArbiter {
     required DateTime receivedAt,
     required bool valid,
     required bool strong,
+    bool stationaryImprecise = false,
     LatLng? point,
     double? accuracyMeters,
     double? speedMs,
@@ -65,17 +69,17 @@ class AdaptiveSourceArbiter {
     _lastObservation = capturedAt;
     _valid = valid;
     _strong = strong && valid;
-    if (!_cycling) {
-      _travel.observe(
-        capturedAt: capturedAt,
-        dwell: gpsFreshness,
-        valid: valid,
-        point: point,
-        accuracyMeters: accuracyMeters,
-        speedMs: speedMs,
-        speedAccuracyMs: speedAccuracyMs,
-      );
-    }
+    _stationaryImprecise = stationaryImprecise;
+    if (stationaryImprecise) _travel.reset();
+    _travel.observe(
+      capturedAt: capturedAt,
+      dwell: gpsFreshness,
+      valid: valid && !stationaryImprecise,
+      point: point,
+      accuracyMeters: accuracyMeters,
+      speedMs: speedMs,
+      speedAccuracyMs: speedAccuracyMs,
+    );
     if (!valid) {
       _recoveryFixes = 0;
     } else {
@@ -99,17 +103,44 @@ class AdaptiveSourceArbiter {
         last != null &&
         !now.isBefore(last) &&
         now.difference(last) <= gpsFreshness;
-    // Indoor evidence tightens quality to the existing first-fix accuracy
-    // gate (supplied as strong). A strong valid fix remains usable indoors.
+    // Scene advice cannot veto sustained admitted travel. Accuracy alone
+    // cannot establish that travel or take ownership from indoor motion.
+    final reliableRecovery =
+        _hasUsedGps &&
+        _strong &&
+        _recoveryFixes >= 2 &&
+        _travel.currentMovingFix;
+    final preferIndoorMotion =
+        !_cycling &&
+        (environment == MeasurementEnvironment.indoor ||
+            (environment != MeasurementEnvironment.outdoor &&
+                _stationaryImprecise)) &&
+        motionAvailable &&
+        !((_travel.sustained && _travel.currentMovingFix) || reliableRecovery);
+    // Without motion, preserve the existing strong-fix indoor fallback.
     final quality =
         _valid &&
+        !preferIndoorMotion &&
         (environment != MeasurementEnvironment.indoor ||
             _strong ||
             _cycling ||
             _travel.confirmedAt(now, gpsFreshness));
-    // Losing usable support invalidates the recovery generation. A later
-    // label change cannot recycle old captures to reopen GPS ownership.
-    if (!fresh || !quality) _recoveryFixes = 0;
+    // Reuse the acquisition freshness budget as a loss dwell, not an
+    // accuracy threshold. Scene flicker alone cannot tear down a GPS lock.
+    if (quality) {
+      _degradedSince = null;
+    } else {
+      _degradedSince ??= _lastObservation ?? now;
+    }
+    final holdingGps =
+        _source == DistanceSource.gps &&
+        !(preferIndoorMotion && _stationaryImprecise) &&
+        fresh &&
+        !quality &&
+        now.difference(_degradedSince!) < gpsFreshness;
+    if (holdingGps) return DistanceSource.gps;
+    // A lost lock must recover with new admitted captures, not label changes.
+    if (!fresh || (!quality && !_travel.building)) _recoveryFixes = 0;
     // Two consecutive admitted captures re-establish pedestrian GPS after
     // an interruption. Cycling remains direct GPS-only processing.
     final recovered =

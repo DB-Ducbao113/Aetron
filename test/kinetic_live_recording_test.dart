@@ -1,3 +1,9 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/iod/presentation/widgets/workout_environment_badge.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/screen/record_bottom_panel.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_control_dock.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_metrics_hud.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/kinetic_live_top_bar.dart';
@@ -15,6 +21,64 @@ void main() {
     );
   }
 
+  group('W14 clean record status', () {
+    setUpAll(() async {
+      SharedPreferences.setMockInitialValues({});
+      await Supabase.initialize(
+        url: 'http://127.0.0.1:9',
+        publishableKey: 'qa-placeholder',
+        authOptions: const FlutterAuthClientOptions(
+          localStorage: EmptyLocalStorage(),
+        ),
+      );
+    });
+    tearDownAll(() async => Supabase.instance.dispose());
+    testWidgets('unknown source shows activity without an explainer', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestable(
+          KineticLiveTopBar(
+            activityType: 'running',
+            isOutdoor: false,
+            isGpsWeak: false,
+            distanceSource: 'unavailable',
+            environmentHint: 'unknown',
+            isPaused: false,
+            isLargeMetricsMode: false,
+            isVi: false,
+            onToggleMetricsMode: () {},
+          ),
+        ),
+      );
+      expect(find.text('Running'), findsOneWidget);
+      expect(find.textContaining('Detecting'), findsNothing);
+      expect(find.textContaining('No distance'), findsNothing);
+      await tester.tap(find.text('Running'));
+      await tester.pumpAndSettle();
+      expect(find.text('Recording status'), findsNothing);
+    });
+
+    testWidgets('normal utility row has no environment badge', (tester) async {
+      expect(kFieldBenchmarkMode, isFalse);
+      await tester.pumpWidget(
+        ProviderScope(
+          child: buildTestable(
+            RecordMapUtilityRow(
+              isVi: false,
+              hasTileError: false,
+              onLocatePressed: () {},
+              showLocate: false,
+            ),
+          ),
+        ),
+      );
+      expect(find.byType(WorkoutEnvironmentBadge), findsNothing);
+      expect(find.textContaining('Determining'), findsNothing);
+      expect(find.textContaining('Đang xác định'), findsNothing);
+    });
+  });
+
   group('KineticLiveTopBar Widget Tests', () {
     for (final (source, label) in [
       ('step_fallback', 'Pedometer'),
@@ -30,7 +94,6 @@ void main() {
                 isOutdoor: false,
                 distanceSource: source,
                 isGpsWeak: true,
-                isAutoPaused: false,
                 isPaused: false,
                 isLargeMetricsMode: false,
                 isVi: false,
@@ -54,7 +117,6 @@ void main() {
             activityType: 'running',
             isOutdoor: true,
             isGpsWeak: false,
-            isAutoPaused: false,
             isPaused: false,
             isLargeMetricsMode: false,
             isVi: true,
@@ -73,27 +135,27 @@ void main() {
       expect(toggled, isTrue);
     });
 
-    testWidgets('renders auto-paused indicator when paused by algorithm', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestable(
-          KineticLiveTopBar(
-            activityType: 'cycling',
-            isOutdoor: true,
-            isGpsWeak: false,
-            isAutoPaused: true,
-            isPaused: false,
-            isLargeMetricsMode: true,
-            isVi: true,
-            onToggleMetricsMode: () {},
+    testWidgets(
+      'renders active Cycling without an autonomous pause indicator',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticLiveTopBar(
+              activityType: 'cycling',
+              isOutdoor: true,
+              isGpsWeak: false,
+              isPaused: false,
+              isLargeMetricsMode: true,
+              isVi: true,
+              onToggleMetricsMode: () {},
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Tự động dừng'), findsOneWidget);
-      expect(find.text('Xem bản đồ'), findsOneWidget);
-    });
+        expect(find.text('Tự động dừng'), findsNothing);
+        expect(find.text('Xem bản đồ'), findsOneWidget);
+      },
+    );
   });
 
   group('KineticLiveMetricsHud Widget Tests', () {
@@ -164,8 +226,14 @@ void main() {
                   .value,
               contains('Avg: 5:05/km'),
             );
-            expect(find.bySemanticsLabel(RegExp(r'^Steps')), findsNothing);
-            expect(find.textContaining('spm'), findsNothing);
+            expect(
+              tester
+                  .getSemantics(find.bySemanticsLabel(RegExp(r'^Steps')))
+                  .getSemanticsData()
+                  .value,
+              '1000 steps, 168 spm',
+            );
+            expect(find.textContaining('168 spm'), findsOneWidget);
           }
         } finally {
           semantics.dispose();
@@ -205,8 +273,9 @@ void main() {
       expect(find.text('Nhịp độ tức thì'), findsOneWidget);
       expect(find.text('Thời gian'), findsOneWidget);
       expect(find.text('Calo'), findsOneWidget);
-      expect(find.text('Bước chân'), findsNothing);
-      expect(find.text('Tốc độ TB'), findsOneWidget);
+      expect(find.text('Bước chân'), findsOneWidget);
+      expect(find.text('4200'), findsOneWidget);
+      expect(find.text('Tốc độ TB'), findsNothing);
     });
 
     testWidgets('renders cycling cadence/speed correctly without step count', (
@@ -235,7 +304,9 @@ void main() {
       expect(find.text('15.80'), findsOneWidget);
       expect(find.text('Tốc độ tức thì'), findsOneWidget);
       // Cycling does not render step count
-      expect(find.text('Số bước chân'), findsNothing);
+      expect(find.text('Bước chân'), findsNothing);
+      expect(find.text('Tốc độ TB'), findsOneWidget);
+      expect(find.text('23.5'), findsOneWidget);
     });
   });
 

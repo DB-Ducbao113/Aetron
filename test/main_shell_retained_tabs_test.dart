@@ -108,6 +108,8 @@ void main() {
       expect(workouts.refreshes, 2);
       expect(history, findsNothing);
       expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      container.dispose();
     },
   );
 
@@ -173,15 +175,7 @@ void main() {
         expect(recordSurface, findsOneWidget);
         expect(tester.getSize(recordSurface), const Size(44, 44));
         for (final item in items) {
-          final action = find
-              .ancestor(
-                of: item,
-                matching: find.byType(FocusableActionDetector),
-              )
-              .first
-              .hitTestable();
-          expect(action, findsOneWidget);
-          await tester.tap(action);
+          await tester.tap(item);
           await tester.pumpAndSettle();
         }
         expect(calls, orderedEquals([0, 2, 1, 3, 4]));
@@ -191,52 +185,51 @@ void main() {
     },
   );
 
-  testWidgets(
-    'Android dock targets clear gesture and button navigation insets',
-    (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 3;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      for (final bottomInset in [24.0, 48.0]) {
-        await tester.pumpWidget(
-          ProviderScope(
-            key: ValueKey(bottomInset),
-            overrides: [appLanguageProvider.overrideWith((_) => _Language())],
-            child: MaterialApp(
-              theme: KineticTheme.buildTheme(
-                Brightness.light,
-                platform: TargetPlatform.android,
+  testWidgets('Android dock targets clear gesture and button navigation insets', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final bottomInset in [24.0, 48.0]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          key: ValueKey(bottomInset),
+          overrides: [appLanguageProvider.overrideWith((_) => _Language())],
+          child: MaterialApp(
+            theme: KineticTheme.buildTheme(
+              Brightness.light,
+              platform: TargetPlatform.android,
+            ),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                viewPadding: EdgeInsets.only(bottom: bottomInset),
+                padding: EdgeInsets.only(bottom: bottomInset),
               ),
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  viewPadding: EdgeInsets.only(bottom: bottomInset),
-                  padding: EdgeInsets.only(bottom: bottomInset),
-                ),
-                child: child!,
-              ),
-              home: Scaffold(
-                extendBody: true,
-                bottomNavigationBar: AetronBottomBar(
-                  currentIndex: 0,
-                  onChanged: (_) {},
-                ),
+              child: child!,
+            ),
+            home: Scaffold(
+              extendBody: true,
+              bottomNavigationBar: AetronBottomBar(
+                currentIndex: 0,
+                onChanged: (_) {},
               ),
             ),
           ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final label in ['Trang chủ', 'Lịch sử', 'Phân tích', 'Hồ sơ']) {
+        expect(
+          tester.getBottomRight(find.text(label)).dy,
+          lessThanOrEqualTo(800 - bottomInset),
+          reason: '$label must be above the system navigation area',
         );
-        await tester.pumpAndSettle();
-        for (final label in ['Trang chủ', 'Lịch sử', 'Phân tích', 'Hồ sơ']) {
-          expect(
-            tester.getBottomRight(find.text(label)).dy,
-            lessThanOrEqualTo(800 - bottomInset),
-            reason: '$label must be above the system navigation area',
-          );
-        }
-        expect(tester.takeException(), isNull);
       }
-    },
-  );
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   testWidgets('high contrast dock removes backdrop blur', (tester) async {
     for (final highContrast in [false, true]) {
@@ -269,10 +262,7 @@ void main() {
         ),
         highContrast ? findsNothing : findsOneWidget,
       );
-      expect(
-        find.byKey(const ValueKey('kinetic-selection-lens')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const ValueKey('glass-tab-indicator')), findsOneWidget);
     }
   });
 }

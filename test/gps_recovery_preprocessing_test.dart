@@ -6,7 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 void main() {
   test(
-    'resume and source recovery cannot bypass a P01 kinematic rejection',
+    'resume and source recovery cannot bypass a trajectory admission kinematic rejection',
     () {
       final preprocessor = TrajectoryPreprocessor.forActivity(
         'Walking',

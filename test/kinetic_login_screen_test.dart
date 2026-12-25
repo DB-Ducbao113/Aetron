@@ -1,9 +1,9 @@
-import 'selection_test_actions.dart';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
+import 'package:fitness_exercise_application/features/auth/presentation/widgets/auth_google_button.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -106,7 +106,7 @@ void main() {
         await tester.pumpWidget(buildTestApp(const LoginScreen()));
         await tester.pump();
 
-        await tapSelectionItem(tester, find.text('EN'));
+        await tester.tap(find.text('EN'));
         await tester.pump();
 
         expect(find.text('Sign in'), findsWidgets);
@@ -142,7 +142,7 @@ void main() {
       await tester.pumpWidget(buildTestApp(const LoginScreen()));
       await tester.pump();
 
-      final textFields = find.byType(TextFormField);
+      final textFields = find.byType(KineticFormField);
       await tester.enterText(textFields.at(0), 'runner@gmail.com');
       await tester.enterText(textFields.at(1), 'Password123!');
       await tester.tap(find.text('Đăng nhập').last);
@@ -155,7 +155,7 @@ void main() {
     });
 
     testWidgets(
-      'wraps GoogleLogo.jpg in circular white badge with ClipOval in Dark Mode',
+      'renders crisp vector Google mark inside AuthGoogleButton in Dark Mode',
       (WidgetTester tester) async {
         tester.view.physicalSize = const Size(800, 1400);
         tester.view.devicePixelRatio = 1.0;
@@ -164,31 +164,28 @@ void main() {
         await tester.pumpWidget(buildTestApp(const LoginScreen()));
         await tester.pump();
 
-        final googleImageFinder = find.byWidgetPredicate(
+        final googleButtonFinder = find.byType(AuthGoogleButton);
+        expect(googleButtonFinder, findsOneWidget);
+
+        final vectorMarkFinder = find.descendant(
+          of: googleButtonFinder,
+          matching: find.byType(AuthGoogleMark),
+        );
+        expect(vectorMarkFinder, findsOneWidget);
+
+        final customPaintFinder = find.descendant(
+          of: vectorMarkFinder,
+          matching: find.byType(CustomPaint),
+        );
+        expect(customPaintFinder, findsOneWidget);
+
+        final legacyJpegFinder = find.byWidgetPredicate(
           (w) =>
               w is Image &&
               w.image is AssetImage &&
               (w.image as AssetImage).assetName == 'assets/GoogleLogo.jpg',
         );
-        expect(googleImageFinder, findsOneWidget);
-
-        final clipOvalAncestor = find.ancestor(
-          of: googleImageFinder,
-          matching: find.byType(ClipOval),
-        );
-        expect(clipOvalAncestor, findsOneWidget);
-
-        final badgeContainerFinder = find.ancestor(
-          of: clipOvalAncestor,
-          matching: find.byWidgetPredicate((w) {
-            if (w is! Container) return false;
-            final dec = w.decoration;
-            return dec is BoxDecoration &&
-                dec.color == Colors.white &&
-                dec.shape == BoxShape.circle;
-          }),
-        );
-        expect(badgeContainerFinder, findsOneWidget);
+        expect(legacyJpegFinder, findsNothing);
       },
     );
 
@@ -203,7 +200,7 @@ void main() {
         await tester.pump();
 
         final dividerBottom = tester
-            .getBottomLeft(find.byType(Divider).first)
+            .getBottomLeft(find.byType(KineticHairline).first)
             .dy;
         final cardRect = tester.getRect(find.byType(KineticCard).first);
         final topGap = cardRect.top - dividerBottom;

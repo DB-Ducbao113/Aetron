@@ -1,13 +1,4 @@
-import 'package:flutter/material.dart';
-
-enum ProgramPhaseType {
-  warmup,
-  run,
-  walk,
-  tempo,
-  sprint,
-  cooldown,
-}
+enum ProgramPhaseType { warmup, run, walk, tempo, sprint, cooldown }
 
 class ProgramStep {
   final String id;
@@ -39,38 +30,6 @@ class ProgramStep {
     required this.tipEn,
     required this.tipVi,
   }) : isWalking = isWalking ?? phaseType == ProgramPhaseType.walk;
-
-  Color get phaseColor {
-    switch (phaseType) {
-      case ProgramPhaseType.warmup:
-        return const Color(0xFFB388FF); // Soft Violet Warmup
-      case ProgramPhaseType.run:
-      case ProgramPhaseType.tempo:
-        return const Color(0xFFA8DCE7); // Electric Cyan Run
-      case ProgramPhaseType.sprint:
-        return const Color(0xFFFF5E1E); // Radiant Orange Sprint
-      case ProgramPhaseType.walk:
-        return const Color(0xFF00E676); // Mint Green Recovery Walk
-      case ProgramPhaseType.cooldown:
-        return const Color(0xFF40C4FF); // Cool Blue
-    }
-  }
-
-  IconData get phaseIcon {
-    switch (phaseType) {
-      case ProgramPhaseType.warmup:
-        return Icons.accessibility_new_rounded;
-      case ProgramPhaseType.run:
-      case ProgramPhaseType.tempo:
-        return Icons.directions_run_rounded;
-      case ProgramPhaseType.sprint:
-        return Icons.bolt_rounded;
-      case ProgramPhaseType.walk:
-        return Icons.directions_walk_rounded;
-      case ProgramPhaseType.cooldown:
-        return Icons.self_improvement_rounded;
-    }
-  }
 }
 
 class StructuredRunningProgram {

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import '../models/measurement_coverage_contract.dart';
 
 const captureCalorieScope = 'accepted_capture_edges_under_tick_budget_v1';
+const nativeCalorieScope = 'supported_step_intervals_only';
 
 /// Validates the additive capture disclosure without changing the original audit.
 bool captureCalorieEvidenceValid(
@@ -11,6 +12,41 @@ bool captureCalorieEvidenceValid(
   double? distanceKm,
 ) {
   final scope = audit['calorie_scope'];
+  if (scope == nativeCalorieScope) {
+    final distance = audit['calorie_supported_step_distance_m'];
+    final moving = audit['calorie_supported_step_moving_ms'];
+    final stepDistance = audit['step_distance_m'];
+    final snapshot = audit['adaptive_tracking'];
+    return !audit.containsKey('calorie_evidence') &&
+        snapshot is Map &&
+        snapshot['calories_available'] == true &&
+        coverage != null &&
+        distance is num &&
+        distance.isFinite &&
+        distance > 0 &&
+        stepDistance is num &&
+        stepDistance.isFinite &&
+        distance <= stepDistance &&
+        distanceKm != null &&
+        distanceKm.isFinite &&
+        distance <= distanceKm * 1000 + 1e-9 &&
+        moving is int &&
+        moving > 0 &&
+        moving <= coverage.supportedMovingMs &&
+        moving <= kMeasurementMaxSafeInteger &&
+        coverage.movingSupportSources.contains(
+          MovingSupportSource.nativePedometerGait,
+        ) &&
+        coverage.energyBasis == EnergyBasis.grossCompendium2024_1kcalPerKgH &&
+        coverage.weightKgUsed != null &&
+        (coverage.metricAvailability.calories ==
+                MetricAvailabilityStatus.available ||
+            coverage.metricAvailability.calories ==
+                MetricAvailabilityStatus.partialEstimate) &&
+        coverage.clockBasis.captureClockMapping ==
+            CaptureClockMapping.compatibleUtcWall &&
+        !coverage.clockBasis.wallClockReversalObserved;
+  }
   if (scope != captureCalorieScope && !audit.containsKey('calorie_evidence')) {
     return true;
   }

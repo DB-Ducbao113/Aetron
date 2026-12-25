@@ -1,7 +1,6 @@
-/// Renaudin et al., Sensors 2012, Eq. (8), DOI: 10.3390/s120708507.
-/// Independently fitted on SLEDataset2 walking recordings, not the authors'
-/// parameters. See tooling/benchmark/renaudin_step_length_replay.py.
-/// Returns metres per individual step (not a two-step gait cycle).
+/// Walking models return metres per individual step.
+/// Record uses Pratama's height ratio. The Renaudin-form SLEDataset2 fit
+/// remains available for research replays, not the active Record fallback.
 class ResearchWalkingStepLength {
   const ResearchWalkingStepLength._();
 
@@ -15,7 +14,7 @@ class ResearchWalkingStepLength {
     };
   }
 
-  // Full-cohort fit after leave-one-subject-out evaluation.
+  // Research-only SLEDataset2 fit of Renaudin (2012), Eq. 8.
   static const double a = 0.13276343484996747;
   static const double b = 0.02165970371270505;
   static const double c = 0.27545807799439775;

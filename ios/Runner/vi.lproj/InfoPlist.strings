@@ -1,0 +1,8 @@
+"NSCameraUsageDescription" = "Aetron dùng máy ảnh khi bạn chọn chụp ảnh đại diện mới.";
+"NSLocalNetworkUsageDescription" = "Aetron dùng mạng cục bộ để kết nối với máy chủ đồng bộ buổi tập khi kiểm thử thực địa.";
+"NSLocationAlwaysAndWhenInUseUsageDescription" = "Aetron dùng vị trí trong buổi tập đang diễn ra để tiếp tục ghi lộ trình khi khóa màn hình hoặc ứng dụng chạy nền.";
+"NSLocationAlwaysUsageDescription" = "Aetron dùng vị trí khi chạy nền để tiếp tục ghi lộ trình trong buổi tập ngoài trời đang diễn ra.";
+"NSLocationWhenInUseUsageDescription" = "Aetron dùng vị trí của bạn để ghi lộ trình, quãng đường và nhịp độ khi tập ngoài trời.";
+"NSMotionUsageDescription" = "Aetron dùng dữ liệu chuyển động và thể chất để đếm bước chân và đo hoạt động trong buổi tập.";
+"NSPhotoLibraryAddUsageDescription" = "Aetron lưu ảnh buổi tập vào thư viện ảnh khi bạn chọn xuất ảnh.";
+"NSPhotoLibraryUsageDescription" = "Aetron truy cập những ảnh bạn cho phép để bạn chọn ảnh đại diện.";

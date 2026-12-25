@@ -1,4 +1,4 @@
-import 'helpers/motion_audit/replay.dart' show signals;
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/screen/record_state_layers.dart';
 import 'package:fitness_exercise_application/features/iod/presentation/widgets/workout_environment_badge.dart';
 import 'package:fitness_exercise_application/core/services/environment_detector.dart';
 import 'package:latlong2/latlong.dart';
@@ -114,6 +114,7 @@ class _Repo implements WorkoutRepository {
 
 class _Coordinator implements WorkoutRecordingCoordinator {
   final healthEvents = <String>[];
+  @override
   Future<Map<String, dynamic>> captureCheckpointEvidence() async => {
     'version': 1,
     'gps_max_local_id': 0,
@@ -254,13 +255,7 @@ class _Harness {
   void indoor() => notifier.replayEnvironmentEvent(
     const ClassifierEvent(TrackingEnvironment.indoor, 'repeated_sensor_hint'),
   );
-  int sampleIndex = 0;
-  final samples = signals('gait', seconds: 40);
   Future<void> batch(WidgetTester tester, int total) async {
-    while (sampleIndex < samples.length && samples[sampleIndex].us <= nowUs) {
-      acquisition.events.add(samples[sampleIndex++].observation);
-    }
-    await tester.pump();
     steps.events.add(
       WorkoutStepUpdate(
         totalSessionSteps: total,
@@ -308,9 +303,19 @@ void main() {
                   body: Consumer(
                     builder: (context, ref, _) {
                       final state = ref.watch(workoutSessionProvider);
-                      return WorkoutEnvironmentBadge(
-                        environmentHint: state.environmentHint,
-                        isVi: true,
+                      return Column(
+                        children: [
+                          RecordTopBarLayer(
+                            activityType: activity,
+                            isLargeMetricsMode: false,
+                            isVi: true,
+                            onToggleMetricsMode: () {},
+                          ),
+                          WorkoutEnvironmentBadge(
+                            environmentHint: state.environmentHint,
+                            isVi: true,
+                          ),
+                        ],
                       );
                     },
                   ),

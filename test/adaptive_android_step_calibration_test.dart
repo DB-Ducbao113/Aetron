@@ -365,7 +365,7 @@ void main() {
           receivedAtUs: first.receivedAt.difference(started).inMicroseconds,
           meters: first.distanceMeters,
         ),
-        isFalse, // 4 m/s exceeds P01 Walking limits.
+        isFalse, // 4 m/s exceeds trajectory preprocessing Walking limits.
       );
       expect(
         ledger.credit(

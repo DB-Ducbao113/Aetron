@@ -235,8 +235,10 @@ Map<String, Object?> replay(
       }
     }
     var credited = 0.0;
-    if (result.decision == MotionDecision.rejected) {
-      if (batch.steps > 0) firstRejectedUs ??= batch.receiptUs;
+    if (result.decision != MotionDecision.accepted) {
+      if (result.decision == MotionDecision.rejected && batch.steps > 0) {
+        firstRejectedUs ??= batch.receiptUs;
+      }
       authority.reset();
     } else {
       if (batch.genuine) {
@@ -258,8 +260,7 @@ Map<String, Object?> replay(
         receivedAt: at(batch.receiptUs),
       );
       final start = authority.acceptedStart;
-      if (result.decision == MotionDecision.accepted &&
-          native != null &&
+      if (native != null &&
           start != null &&
           ledger.credit(
             DistanceSource.motion,

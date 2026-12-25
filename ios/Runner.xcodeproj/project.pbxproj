@@ -7,7 +7,17 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A3E720261215000000000001 /* AetronCompassHeadingPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3E720261215000000000002 /* AetronCompassHeadingPlugin.swift */; };
+		F3A320261214000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = F3A320261214000000000002 /* InfoPlist.strings */; };
 		B031AC002026112100000002 /* AetronLiquidGlassPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026112100000001 /* AetronLiquidGlassPlugin.swift */; };
+		B031AC002026120900000201 /* GlassPlatformControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000101 /* GlassPlatformControl.swift */; };
+		B031AC002026120900000202 /* GlassOpticsPrimitives.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000102 /* GlassOpticsPrimitives.swift */; };
+		B031AC002026120900000203 /* GlassControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000103 /* GlassControlView.swift */; };
+		B031AC002026120900000204 /* GlassControlAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000104 /* GlassControlAppearance.swift */; };
+		B031AC002026120900000205 /* GlassControlBuilders.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000105 /* GlassControlBuilders.swift */; };
+		B031AC002026120900000206 /* GlassControlUpdaters.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000106 /* GlassControlUpdaters.swift */; };
+		B031AC002026120900000207 /* GlassControlLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000107 /* GlassControlLayout.swift */; };
+		B031AC002026120900000208 /* GlassControlGestures.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031AC002026120900000108 /* GlassControlGestures.swift */; };
 		0397C5EB5C0DB9A764164828 /* ActivityKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 17150D3B6C2D6297426DADBA /* ActivityKit.framework */; };
 		0F44402A4251C68C363D3118 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CC652ABDFFF505431922B3F3 /* Foundation.framework */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
@@ -70,7 +80,18 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A3E720261215000000000002 /* AetronCompassHeadingPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AetronCompassHeadingPlugin.swift; sourceTree = "<group>"; };
+		F3A320261214000000000003 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F3A320261214000000000004 /* vi */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		B031AC002026112100000001 /* AetronLiquidGlassPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AetronLiquidGlassPlugin.swift; sourceTree = "<group>"; };
+		B031AC002026120900000101 /* GlassPlatformControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassPlatformControl.swift; path = LiquidGlass/GlassPlatformControl.swift; sourceTree = "<group>"; };
+		B031AC002026120900000102 /* GlassOpticsPrimitives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassOpticsPrimitives.swift; path = LiquidGlass/GlassOpticsPrimitives.swift; sourceTree = "<group>"; };
+		B031AC002026120900000103 /* GlassControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassControlView.swift; path = LiquidGlass/GlassControlView.swift; sourceTree = "<group>"; };
+		B031AC002026120900000104 /* GlassControlAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassControlAppearance.swift; path = LiquidGlass/GlassControlAppearance.swift; sourceTree = "<group>"; };
+		B031AC002026120900000105 /* GlassControlBuilders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassControlBuilders.swift; path = LiquidGlass/GlassControlBuilders.swift; sourceTree = "<group>"; };
+		B031AC002026120900000106 /* GlassControlUpdaters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassControlUpdaters.swift; path = LiquidGlass/GlassControlUpdaters.swift; sourceTree = "<group>"; };
+		B031AC002026120900000107 /* GlassControlLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassControlLayout.swift; path = LiquidGlass/GlassControlLayout.swift; sourceTree = "<group>"; };
+		B031AC002026120900000108 /* GlassControlGestures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = GlassControlGestures.swift; path = LiquidGlass/GlassControlGestures.swift; sourceTree = "<group>"; };
 		0AF6A5EBE99D83F04EDCEE9A /* ActivityKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ActivityKit.framework; path = System/Library/Frameworks/ActivityKit.framework; sourceTree = SDKROOT; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
@@ -228,6 +249,7 @@
 		97C146F01CF9000F007C117D /* Runner */ = {
 			isa = PBXGroup;
 			children = (
+				F3A320261214000000000002 /* InfoPlist.strings */,
 				97C146FA1CF9000F007C117D /* Main.storyboard */,
 				97C146FD1CF9000F007C117D /* Assets.xcassets */,
 				97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */,
@@ -236,6 +258,15 @@
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				B031AC002026112100000001 /* AetronLiquidGlassPlugin.swift */,
+				B031AC002026120900000101 /* GlassPlatformControl.swift */,
+				B031AC002026120900000102 /* GlassOpticsPrimitives.swift */,
+				B031AC002026120900000103 /* GlassControlView.swift */,
+				B031AC002026120900000104 /* GlassControlAppearance.swift */,
+				B031AC002026120900000105 /* GlassControlBuilders.swift */,
+				B031AC002026120900000106 /* GlassControlUpdaters.swift */,
+				B031AC002026120900000107 /* GlassControlLayout.swift */,
+				B031AC002026120900000108 /* GlassControlGestures.swift */,
+				A3E720261215000000000002 /* AetronCompassHeadingPlugin.swift */,
 				A3E720261120000000000002 /* AetronStepSensorPlugin.swift */,
 				A3E720261120000000000004 /* AetronPedometerDriver.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
@@ -362,6 +393,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				vi,
 				Base,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
@@ -399,6 +431,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F3A320261214000000000001 /* InfoPlist.strings in Resources */,
 				97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
@@ -518,6 +551,15 @@
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
 				B031AC002026112100000002 /* AetronLiquidGlassPlugin.swift in Sources */,
+				B031AC002026120900000201 /* GlassPlatformControl.swift in Sources */,
+				B031AC002026120900000202 /* GlassOpticsPrimitives.swift in Sources */,
+				B031AC002026120900000203 /* GlassControlView.swift in Sources */,
+				B031AC002026120900000204 /* GlassControlAppearance.swift in Sources */,
+				B031AC002026120900000205 /* GlassControlBuilders.swift in Sources */,
+				B031AC002026120900000206 /* GlassControlUpdaters.swift in Sources */,
+				B031AC002026120900000207 /* GlassControlLayout.swift in Sources */,
+				B031AC002026120900000208 /* GlassControlGestures.swift in Sources */,
+				A3E720261215000000000001 /* AetronCompassHeadingPlugin.swift in Sources */,
 				A3E720261120000000000001 /* AetronStepSensorPlugin.swift in Sources */,
 				A3E720261120000000000003 /* AetronPedometerDriver.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
@@ -548,6 +590,15 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		F3A320261214000000000002 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				F3A320261214000000000003 /* en */,
+				F3A320261214000000000004 /* vi */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
 		97C146FA1CF9000F007C117D /* Main.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (

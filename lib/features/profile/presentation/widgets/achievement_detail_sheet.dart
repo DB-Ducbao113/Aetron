@@ -1,72 +1,195 @@
-import 'achievement_medallion.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/achievement_badge.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievement_medallion.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievements/achievement_detail_progress_box.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/achievements/achievement_tier_palette.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/setup/profile_setup_helpers.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:flutter/material.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:flutter/material.dart' show Colors;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 class AchievementDetailSheet extends StatelessWidget {
-  final AchievementBadge badge;
-  final AppLanguage currentLang;
-
   const AchievementDetailSheet({
     super.key,
     required this.badge,
     required this.currentLang,
+    this.useMetricUnits = true,
+    this.heroTag,
   });
+
+  final AchievementBadge badge;
+  final AppLanguage currentLang;
+  final bool useMetricUnits;
+  final String? heroTag;
 
   static Future<void> show(
     BuildContext context, {
     required AchievementBadge badge,
     required AppLanguage currentLang,
+    bool useMetricUnits = true,
+    String? heroTag,
   }) {
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) {
+      return Future<void>.value();
+    }
     HapticFeedback.lightImpact();
-    return showModalBottomSheet<void>(
+    return showKineticGlassSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
-      sheetAnimationStyle: KineticTokens.reduceMotionOf(context)
-          ? AnimationStyle.noAnimation
-          : null,
-      builder: (_) =>
-          AchievementDetailSheet(badge: badge, currentLang: currentLang),
+      builder: (_) => AchievementDetailSheet(
+        badge: badge,
+        currentLang: currentLang,
+        useMetricUnits: useMetricUnits,
+        heroTag: heroTag,
+      ),
+    );
+  }
+
+  BorderSide _innerBorderSide(
+    BuildContext context,
+    KineticColors colors,
+    bool highContrast,
+  ) => BorderSide(
+    color: highContrast
+        ? colors.borderControl
+        : colors.glassInnerBorder(context),
+    width: highContrast ? 1.2 : 0.5,
+  );
+
+  Widget _buildMetaPill({
+    required BuildContext context,
+    required KineticColors colors,
+    required bool highContrast,
+    required BladeIconName icon,
+    required Color iconColor,
+    required String label,
+  }) {
+    final border = _innerBorderSide(context, colors, highContrast);
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: KineticTokens.spaceSM,
+        vertical: 5,
+      ),
+      decoration: ShapeDecoration(
+        color: colors.glassInnerSurface(context, subtle: true),
+        shape: StadiumBorder(side: border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          BladeIcon(icon, size: 13, color: iconColor),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: KineticTypography.unitLabel.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colors.textPrimary,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildQuoteBox(
+    BuildContext context,
+    KineticColors colors,
+    bool highContrast,
+  ) {
+    final isUnlocked = badge.isUnlocked;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: KineticTokens.spaceMD,
+        vertical: KineticTokens.spaceSM,
+      ),
+      decoration: ShapeDecoration(
+        color: colors.glassInnerSurface(context, subtle: true),
+        shape: KineticTokens.squircleBorder(
+          KineticTokens.radiusMD,
+          side: _innerBorderSide(context, colors, highContrast),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: BladeIcon(
+              BladeIconName.doc,
+              size: 16,
+              color: isUnlocked ? colors.primary : colors.textSecondary,
+            ),
+          ),
+          const SizedBox(width: KineticTokens.spaceXS),
+          Expanded(
+            child: Text(
+              badge.quote(currentLang),
+              style: KineticTypography.bodySmall.copyWith(
+                fontStyle: FontStyle.italic,
+                color: isUnlocked ? colors.textPrimary : colors.textSecondary,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final tier = badge.tier;
+    final highContrast = isAchievementHighContrast(context, colors);
+    final reduceMotion = NativeLiquidGlass.reduceMotionOf(context);
+    final isVi = currentLang == AppLanguage.vi;
     final isUnlocked = badge.isUnlocked;
-    final primaryColor = isUnlocked ? colors.primary : colors.textMuted;
+    final palette = tierMetalPaletteFor(badge.tier);
+    final sheetSummary = formatBadgeSheetSemantics(
+      badge,
+      currentLang,
+      useMetricUnits: useMetricUnits,
+    );
 
-    return KineticGlassBottomSheet(
-      floating: true,
-      borderRadius: 28,
-      borderColor: isUnlocked ? colors.borderAccent : null,
-      padding: const EdgeInsets.fromLTRB(
-        KineticTokens.spaceXL,
-        KineticTokens.spaceMD,
-        KineticTokens.spaceXL,
-        KineticTokens.spaceXL,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: KineticTokens.spaceSM),
-
-            Stack(
+    return Semantics(
+      container: true,
+      label: sheetSummary,
+      child: KineticGlassBottomSheet(
+        floating: true,
+        showCloseButton: true,
+        borderRadius: KineticTokens.radiusPartialSheet,
+        onClose: () => trySafeMaybePop(context),
+        padding: const EdgeInsets.fromLTRB(
+          KineticTokens.spaceXL,
+          10,
+          KineticTokens.spaceXL,
+          KineticTokens.spaceXL,
+        ),
+        child: Builder(
+          builder: (sheetContext) => SingleChildScrollView(
+            primary: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
                   alignment: Alignment.center,
                   children: [
                     if (isUnlocked)
                       SizedBox.square(
-                        dimension: 190,
+                        dimension: 186,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: RadialGradient(
-                              colors: [tier.glowColor, Colors.transparent],
+                              colors: [palette.glow, Colors.transparent],
                             ),
                           ),
                         ),
@@ -75,247 +198,88 @@ class AchievementDetailSheet extends StatelessWidget {
                       badge: badge,
                       size: 156,
                       animateEntrance: true,
+                      heroTag: heroTag,
                     ),
                   ],
                 ),
-                if (isUnlocked && !KineticTokens.reduceMotionOf(context)) ...[
+                if (isUnlocked && !reduceMotion) ...[
                   const SizedBox(height: 4),
                   Text(
-                    currentLang == AppLanguage.vi
+                    isVi
                         ? 'Kéo để nghiêng huy chương'
                         : 'Drag to tilt the medal',
+                    textAlign: TextAlign.center,
                     style: KineticTypography.caption.copyWith(
-                      color: colors.textSecondary,
+                      color: colors.textMutedOnGlass,
                     ),
                   ),
                 ],
-                const SizedBox(height: KineticTokens.spaceLG),
-
-                // Tier & Category Chips Row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                const SizedBox(height: KineticTokens.spaceMD),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: KineticTokens.spaceXS,
+                  runSpacing: 6,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: KineticTokens.spaceSM,
-                        vertical: KineticTokens.spaceXXS,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surface2,
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusPill,
-                        ),
-                        border: Border.all(color: colors.borderSubtle),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(tier.tierIcon, size: 13, color: primaryColor),
-                          const SizedBox(width: 4),
-                          Text(
-                            tier.label(currentLang),
-                            style: KineticTypography.unitLabel.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: primaryColor,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                        ],
-                      ),
+                    _buildMetaPill(
+                      context: sheetContext,
+                      colors: colors,
+                      highContrast: highContrast,
+                      icon: tierIconFor(badge.tier),
+                      iconColor: isUnlocked
+                          ? colors.primary
+                          : colors.textSecondary,
+                      label: badge.tier.label(currentLang),
                     ),
-                    const SizedBox(width: KineticTokens.spaceXS),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: KineticTokens.spaceSM,
-                        vertical: KineticTokens.spaceXXS,
-                      ),
-                      decoration: BoxDecoration(
-                        color: colors.surface2,
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusPill,
-                        ),
-                        border: Border.all(color: colors.borderSubtle),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            badge.category.icon,
-                            size: 13,
-                            color: colors.secondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            badge.category.label(currentLang),
-                            style: KineticTypography.unitLabel.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: colors.secondary,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ],
-                      ),
+                    _buildMetaPill(
+                      context: sheetContext,
+                      colors: colors,
+                      highContrast: highContrast,
+                      icon: categoryIconFor(badge.category),
+                      iconColor: colors.goalTealText,
+                      label: badge.category.label(currentLang),
                     ),
                   ],
                 ),
                 const SizedBox(height: KineticTokens.spaceSM),
-
-                // Badge Title
-                Text(
-                  badge.title(currentLang),
-                  textAlign: TextAlign.center,
-                  style: KineticTypography.cardTitle.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colors.textPrimary,
+                Semantics(
+                  header: true,
+                  child: Text(
+                    badge.title(currentLang),
+                    textAlign: TextAlign.center,
+                    style: KineticTypography.cardTitle.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: colors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: KineticTokens.spaceXS),
-
-                // Description
                 Text(
                   badge.description(currentLang),
                   textAlign: TextAlign.center,
                   style: KineticTypography.bodyMedium.copyWith(
-                    color: colors.textSecondary,
+                    color: colors.textMutedOnGlass,
                     height: 1.4,
                   ),
                 ),
                 const SizedBox(height: KineticTokens.spaceMD),
-
-                // Quote Box
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: KineticTokens.spaceMD,
-                    vertical: KineticTokens.spaceSM,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.surface2,
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-                    border: Border.all(color: colors.borderSubtle),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.format_quote_rounded,
-                        size: 20,
-                        color: isUnlocked ? colors.primary : colors.textMuted,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          badge.quote(currentLang),
-                          style: KineticTypography.bodySmall.copyWith(
-                            fontStyle: FontStyle.italic,
-                            color: isUnlocked
-                                ? colors.textPrimary
-                                : colors.textSecondary,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                _buildQuoteBox(sheetContext, colors, highContrast),
+                const SizedBox(height: KineticTokens.spaceMD),
+                AchievementDetailProgressBox(
+                  badge: badge,
+                  currentLang: currentLang,
+                  useMetricUnits: useMetricUnits,
                 ),
                 const SizedBox(height: KineticTokens.spaceLG),
-
-                // Progress Section
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(KineticTokens.spaceMD),
-                  decoration: BoxDecoration(
-                    color: colors.surface2,
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
-                    border: Border.all(color: colors.borderSubtle),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            isUnlocked
-                                ? (currentLang == AppLanguage.vi
-                                      ? 'Trạng thái'
-                                      : 'Status')
-                                : (currentLang == AppLanguage.vi
-                                      ? 'Tiến độ thực hiện'
-                                      : 'Progress'),
-                            style: KineticTypography.unitLabel.copyWith(
-                              color: isUnlocked
-                                  ? colors.secondary
-                                  : colors.primary,
-                              letterSpacing: 1.0,
-                            ),
-                          ),
-                          Text(
-                            isUnlocked
-                                ? (currentLang == AppLanguage.vi
-                                      ? '100% HOÀN THÀNH'
-                                      : '100% CONQUERED')
-                                : '${badge.progressPercent}%',
-                            style: KineticTypography.bodySmall.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: isUnlocked
-                                  ? colors.secondary
-                                  : colors.primary,
-                              fontFeatures: KineticTypography.tabularFigures,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Progress Bar
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: badge.progress.clamp(0.0, 1.0),
-                          minHeight: 8,
-                          backgroundColor: colors.surface3,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            isUnlocked ? colors.secondary : colors.primary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            badge.formattedProgress(currentLang),
-                            style: KineticTypography.bodySmall.copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: colors.textPrimary,
-                              fontFeatures: KineticTypography.tabularFigures,
-                            ),
-                          ),
-                          Text(
-                            badge.remainingText(currentLang),
-                            style: KineticTypography.caption.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: isUnlocked
-                                  ? colors.secondary
-                                  : colors.textSecondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: KineticTokens.spaceLG),
-
-                // Action Button
                 KineticButton(
-                  label: currentLang == AppLanguage.vi ? 'Đóng' : 'Close',
-                  icon: Icons.check_circle_outline_rounded,
-                  onPressed: () => Navigator.of(context).pop(),
+                  label: isVi ? 'Đóng' : 'Close',
+                  variant: KineticButtonVariant.secondary,
+                  onPressed: () => trySafeMaybePop(sheetContext),
                 ),
               ],
             ),
           ),
+        ),
+      ),
     );
   }
 }

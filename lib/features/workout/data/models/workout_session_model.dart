@@ -37,16 +37,10 @@ class WorkoutSessionModel with _$WorkoutSessionModel {
     )
     @Default(WorkoutGpsAnalysis())
     WorkoutGpsAnalysis gpsAnalysis,
-    @JsonKey(
-      name: 'filtered_route_json',
-      fromJson: _jsonFieldToString,
-    )
+    @JsonKey(name: 'filtered_route_json', fromJson: _jsonFieldToString)
     @Default('[]')
     String filteredRouteJson,
-    @JsonKey(
-      name: 'matched_route_json',
-      fromJson: _jsonFieldToString,
-    )
+    @JsonKey(name: 'matched_route_json', fromJson: _jsonFieldToString)
     @Default('[]')
     String matchedRouteJson,
     @JsonKey(name: 'route_match_status')

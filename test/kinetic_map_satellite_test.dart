@@ -1,4 +1,6 @@
-import 'selection_test_actions.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/screen/record_map_layer.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/activity/presentation/screens/activity_screen.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_route_full_map_screen.dart';
@@ -25,6 +27,76 @@ void main() {
     SharedPreferences.setMockInitialValues({kAppLanguagePrefKey: 'vi'});
   });
 
+  test(
+    'heading guards reject inactive stationary stale inaccurate and invalid fixes',
+    () {
+      final now = DateTime(2026, 12, 14);
+      Position position({
+        double heading = 450,
+        double speed = 1.2,
+        double accuracy = 5,
+        DateTime? timestamp,
+      }) => Position(
+        latitude: 10,
+        longitude: 106,
+        timestamp: timestamp ?? now,
+        accuracy: 5,
+        altitude: 0,
+        altitudeAccuracy: 5,
+        heading: heading,
+        headingAccuracy: accuracy,
+        speed: speed,
+        speedAccuracy: .5,
+      );
+      double? resolve(
+        Position? fix, {
+        RecordingState status = RecordingState.active,
+        String source = 'gps',
+        bool weak = false,
+        bool stationary = false,
+      }) => resolveRecordMapHeading(
+        position: fix,
+        status: status,
+        recordingSource: source,
+        isGpsSignalWeak: weak,
+        isStationary: stationary,
+        now: now,
+      );
+      expect(resolve(position()), 90);
+      expect(resolve(position(heading: 0)), 0);
+      expect(resolve(null), isNull);
+      for (final state in RecordingState.values.where(
+        (state) => state != RecordingState.active,
+      )) {
+        expect(resolve(position(), status: state), isNull);
+      }
+      expect(resolve(position(), source: 'steps'), isNull);
+      expect(resolve(position(), weak: true), isNull);
+      expect(resolve(position(), stationary: true), isNull);
+      for (final fix in [
+        position(heading: double.nan),
+        position(heading: -1),
+        position(speed: 0),
+        position(speed: double.infinity),
+        position(accuracy: 46),
+        position(accuracy: -1),
+        position(accuracy: double.nan),
+        position(timestamp: now.subtract(const Duration(seconds: 7))),
+        position(timestamp: now.add(const Duration(seconds: 7))),
+      ]) {
+        expect(resolve(fix), isNull);
+      }
+      expect(
+        resolve(
+          position(
+            accuracy: 45,
+            timestamp: now.subtract(const Duration(seconds: 6)),
+          ),
+        ),
+        90,
+      );
+    },
+  );
   group('Satellite Map & Layer Switcher Tests', () {
     test(
       'buildAetronMapTileLayers returns satellite imagery + boundaries and streets',
@@ -80,8 +152,9 @@ void main() {
     );
 
     test(
-      'buildAetronRoutePolylines joins display gaps without changing measurement segments',
+      'buildAetronRoutePolylines joins sequential segments with solid strokes',
       () {
+        // Joining is display-only and includes singleton observations.
         const segA = <LatLng>[
           LatLng(10.77690, 106.70090),
           LatLng(10.77696, 106.70095),
@@ -103,6 +176,7 @@ void main() {
           expect(line.points, [...segA, ...orphan, ...segB]);
         }
 
+        // The existing 2 km display budget also permits this ~280 m gap.
         const farSeg = <LatLng>[
           LatLng(10.77950, 106.70115),
           LatLng(10.78010, 106.70140),
@@ -149,49 +223,56 @@ void main() {
       },
     );
 
-    testWidgets('Record map shows movement direction only when provided', (
-      tester,
-    ) async {
-      Widget mapWithHeading(double? heading) => ProviderScope(
-        child: MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: Scaffold(
-            body: TrackingMapWidget(
-              routePoints: const [],
-              activityType: 'running',
-              initialPosition: const LatLng(10.7769, 106.7009),
-              headingDegrees: heading,
-              showMapTiles: false,
+    testWidgets(
+      'Record map shows movement direction or the North reset control',
+      (tester) async {
+        Widget mapWithHeading(double? heading) => ProviderScope(
+          child: MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: Scaffold(
+              body: TrackingMapWidget(
+                routePoints: const [],
+                activityType: 'running',
+                initialPosition: const LatLng(10.7769, 106.7009),
+                headingDegrees: heading,
+                showMapTiles: false,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpWidget(mapWithHeading(0));
-      expect(find.byKey(const Key('record-direction-compass')), findsOneWidget);
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Semantics &&
-              widget.properties.label == 'Hướng di chuyển: 0°',
-        ),
-        findsOneWidget,
-      );
+        await tester.pumpWidget(mapWithHeading(0));
+        expect(
+          find.byKey(const Key('record-direction-compass')),
+          findsOneWidget,
+        );
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics &&
+                widget.properties.label == 'Hướng di chuyển: 0°',
+          ),
+          findsOneWidget,
+        );
 
-      await tester.pumpWidget(mapWithHeading(90));
-      expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Semantics &&
-              widget.properties.label == 'Hướng di chuyển: 90°',
-        ),
-        findsOneWidget,
-      );
+        await tester.pumpWidget(mapWithHeading(90));
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Semantics &&
+                widget.properties.label == 'Hướng di chuyển: 90°',
+          ),
+          findsOneWidget,
+        );
 
-      await tester.pumpWidget(mapWithHeading(null));
-      expect(find.byKey(const Key('record-direction-compass')), findsNothing);
-      expect(tester.takeException(), isNull);
-    });
+        await tester.pumpWidget(mapWithHeading(null));
+        expect(
+          find.byKey(const Key('record-direction-compass')),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
 
     test(
       'appMapTypeProvider defaults to satellite and persists changes',
@@ -249,10 +330,7 @@ void main() {
         expect(find.text('Ảnh vệ tinh 3D'), findsOneWidget);
         expect(find.text('Đường phố rõ nét'), findsOneWidget);
 
-        await tapSelectionItem(
-          tester,
-          find.byKey(const Key('map-style-option-streets')),
-        );
+        await tester.tap(find.byKey(const Key('map-style-option-streets')));
         await tester.pumpAndSettle();
 
         expect(container.read(appMapTypeProvider), AppMapType.streets);
@@ -260,10 +338,7 @@ void main() {
         // Open again and switch back to Satellite
         await tester.tap(find.byKey(const Key('activity-map-layer-btn')));
         await tester.pumpAndSettle();
-        await tapSelectionItem(
-          tester,
-          find.byKey(const Key('map-style-option-satellite')),
-        );
+        await tester.tap(find.byKey(const Key('map-style-option-satellite')));
         await tester.pumpAndSettle();
 
         expect(container.read(appMapTypeProvider), AppMapType.satellite);
@@ -300,10 +375,7 @@ void main() {
           find.byKey(const Key('map-style-option-streets')),
           findsOneWidget,
         );
-        await tapSelectionItem(
-          tester,
-          find.byKey(const Key('map-style-option-streets')),
-        );
+        await tester.tap(find.byKey(const Key('map-style-option-streets')));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       },

@@ -241,7 +241,7 @@ class OsmRouteGenerator {
     }
 
     // -------------------------------------------------------------------------
-    // Phase 1: Le Duan Boulevard straight cruising (60 seconds: t = 0..60)
+    // Le Duan Boulevard straight cruising (60 seconds: t = 0..60)
     // Distance 0.0m -> 359.1m (Pasteur to Hai Ba Trung intersection)
     // -------------------------------------------------------------------------
     for (var i = 0; i <= 60; i++) {
@@ -258,7 +258,7 @@ class OsmRouteGenerator {
     }
 
     // -------------------------------------------------------------------------
-    // Phase 2: Sharp 90° Right Turn into Hai Ba Trung Street (10 seconds: t = 61..70)
+    // Sharp 90° Right Turn into Hai Ba Trung Street (10 seconds: t = 61..70)
     // Distance 359.1m -> 405.0m (Rounding corner onto Hai Ba Trung)
     // -------------------------------------------------------------------------
     for (var i = 61; i <= 70; i++) {
@@ -276,7 +276,7 @@ class OsmRouteGenerator {
     }
 
     // -------------------------------------------------------------------------
-    // Phase 3: Traffic Light Pause (Stationary Dwell on Hai Ba Trung, 45 seconds: t = 71..115)
+    // Traffic Light Pause (Stationary Dwell on Hai Ba Trung, 45 seconds: t = 71..115)
     // Stopped at s = 405.0m. Speed = 0. True distance added = 0m. Sensor jitter ~ 1.8m.
     // -------------------------------------------------------------------------
     final statPoint = pointAtDistance(405.0);

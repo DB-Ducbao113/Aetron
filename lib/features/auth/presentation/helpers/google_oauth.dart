@@ -8,13 +8,15 @@ const authCallbackUrl = 'io.supabase.flutter://callback';
 /// Google Web Client ID (from Google Cloud Console -> Clients -> Web application)
 const kGoogleWebClientId = String.fromEnvironment(
   'GOOGLE_WEB_CLIENT_ID',
-  defaultValue: '741155040974-vj5atqn3ev6ehnnd15k1a93hi2thkj0o.apps.googleusercontent.com',
+  defaultValue:
+      '741155040974-vj5atqn3ev6ehnnd15k1a93hi2thkj0o.apps.googleusercontent.com',
 );
 
 /// Google iOS Client ID (from Google Cloud Console -> Clients -> iOS)
 const kGoogleIosClientId = String.fromEnvironment(
   'GOOGLE_IOS_CLIENT_ID',
-  defaultValue: '741155040974-jvfb8ca41otk67f9pp1st5aqcp3mdqn9.apps.googleusercontent.com',
+  defaultValue:
+      '741155040974-jvfb8ca41otk67f9pp1st5aqcp3mdqn9.apps.googleusercontent.com',
 );
 
 Map<String, dynamic>? _decodeJwtPayload(String token) {
@@ -48,7 +50,9 @@ Future<AuthResponse> _signInWithIdTokenSafe({
     );
   } on AuthException catch (e) {
     if (e.message.toLowerCase().contains('nonce')) {
-      debugPrint('⚠️ Nonce check failed (${e.message}). Attempting automatic nonce retry...');
+      debugPrint(
+        '⚠️ Nonce check failed (${e.message}). Attempting automatic nonce retry...',
+      );
       return await Supabase.instance.client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
         idToken: idToken,
@@ -112,5 +116,3 @@ Future<bool> startGoogleOAuthSignIn({
     rethrow;
   }
 }
-
-

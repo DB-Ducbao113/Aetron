@@ -1,0 +1,89 @@
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/hud/record_hud_formatters.dart';
+import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:flutter/widgets.dart';
+
+String resolveRecordActivityLabel(String activityType, {required bool isVi}) =>
+    switch (activityType.toLowerCase()) {
+      'cycling' => isVi ? 'Đang đạp xe' : 'Cycling',
+      'running' => isVi ? 'Đang chạy bộ' : 'Running',
+      'walking' => isVi ? 'Đang đi bộ' : 'Walking',
+      _ => isVi ? 'Đang tập luyện' : 'Workout',
+    };
+
+String resolveShortRecordSourceLabel({
+  required String source,
+  required bool isGpsWeak,
+  required bool isVi,
+}) {
+  if (source == 'step_fallback') {
+    return isVi ? 'Bước chân' : 'Steps';
+  }
+  if (source == 'unavailable') {
+    return isVi ? 'Chưa đo' : 'No distance';
+  }
+  if (isGpsWeak) {
+    return isVi ? 'GPS yếu' : 'Weak GPS';
+  }
+  return 'GPS';
+}
+
+BladeIconName? resolveRecordEnvironmentIcon({
+  required String? environmentHint,
+  required bool isPaused,
+}) {
+  if (environmentHint == null || isPaused) {
+    return null;
+  }
+  return switch (environmentHint.trim().toLowerCase()) {
+    'outdoor' => BladeIconName.sun,
+    'indoor' => BladeIconName.home,
+    _ => BladeIconName.pulse,
+  };
+}
+
+String _pausedStatusText({
+  required bool isVi,
+  required int? pausedCountdownSeconds,
+}) {
+  final base = isVi ? 'Tạm dừng' : 'Paused';
+  if (pausedCountdownSeconds == null || pausedCountdownSeconds <= 0) {
+    return base;
+  }
+  return '$base ${WorkoutFormatters.formatElapsedClock(pausedCountdownSeconds)}';
+}
+
+String resolveRecordTopStatusText({
+  required String activityType,
+  required String source,
+  required String? environmentHint,
+  required bool isPaused,
+  required bool isGpsWeak,
+  required bool isVi,
+  required int? pausedCountdownSeconds,
+}) {
+  if (isPaused) {
+    return _pausedStatusText(
+      isVi: isVi,
+      pausedCountdownSeconds: pausedCountdownSeconds,
+    );
+  }
+  return resolveRecordActivityLabel(activityType, isVi: isVi);
+}
+
+Color resolveRecordSourceColor({
+  required String source,
+  required bool isOutdoor,
+  required bool isGpsWeak,
+  required KineticColors colors,
+  required bool highContrast,
+}) {
+  if (source == 'unavailable' || !isOutdoor) {
+    return colors.textSecondary;
+  }
+  if (isGpsWeak) {
+    return resolveRecordWarningInk(colors, highContrast: highContrast);
+  }
+  return colors.primary;
+}

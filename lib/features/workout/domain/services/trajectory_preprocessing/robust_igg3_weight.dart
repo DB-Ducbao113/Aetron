@@ -62,7 +62,8 @@ class RobustIgg3Weight {
     final inv00 = s11 / det;
     final inv01 = -s01 / det;
     final inv11 = s00 / det;
-    final mahalSq = ve * (inv00 * ve + inv01 * vn) + vn * (inv01 * ve + inv11 * vn);
+    final mahalSq =
+        ve * (inv00 * ve + inv01 * vn) + vn * (inv01 * ve + inv11 * vn);
     if (!mahalSq.isFinite || mahalSq < 0) return 0.0;
     return math.sqrt(mahalSq / 2.0);
   }

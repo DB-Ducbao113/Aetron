@@ -59,7 +59,7 @@ def audit_mode(registry, mode):
     correction_state = sum(c in correction_kind(e) for c, e in product(levels["correction"], levels["estimator"]))
     compatible = right // (len(levels["correction"]) * len(levels["estimator"])) * correction_state
     excluded["correction_estimator_interface"] = {
-        "count": right - compatible, "reason": "P02 needs heading innovation/covariance and Q/R injection; "
+        "count": right - compatible, "reason": "Adaptive GNSS correction needs heading innovation/covariance and Q/R injection; "
         "Cartesian CV owns its own update; Fixed Alpha and Raw Display expose no innovation state.",
     }
     # The second count includes choices with structurally valid runtime paths, but no data

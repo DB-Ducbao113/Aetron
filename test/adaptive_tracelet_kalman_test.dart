@@ -206,7 +206,7 @@ void main() {
       () {
         for (final activity in ['Walking', 'Running', 'Cycling']) {
           final service = GpsSmoothingService(
-            algorithm: GpsFilterAlgorithm.traceletCv,
+            algorithm: GpsSmoothingMode.traceletCv,
             enableGnssCorrection: false,
             enableShadowMode: false,
           );

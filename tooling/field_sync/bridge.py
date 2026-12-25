@@ -151,8 +151,7 @@ class SupabaseSide:
 
 
 def _identity(row: dict[str, Any], keys: tuple[str, ...]) -> tuple[Any, ...]:
-    # Archive and PostgREST timestamps can encode the same UTC instant differently.
-    return tuple(_normalized_timestamp(row.get(key)) for key in keys)
+    return tuple(row.get(key) for key in keys)
 
 
 def _normalized_timestamp(value: Any) -> Any:

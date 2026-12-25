@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_cell.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/data/models/workout_session_model.dart';
@@ -165,9 +166,21 @@ void main() {
         ),
       );
       final label = restored.caloriesKcal.round() == 0
-          ? '<1 kcal'
-          : '~${restored.caloriesKcal.round()} kcal';
-      expect(find.text(label), findsWidgets);
+          ? '<1'
+          : '~${restored.caloriesKcal.round()}';
+      final calories = find.byWidgetPredicate(
+        (widget) =>
+            widget is KineticTelemetryMetricCell && widget.label == 'Calo',
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text(label)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('kcal')),
+        findsOneWidget,
+      );
+      expect(find.text('Chỉ phần GPS đủ dữ liệu'), findsOneWidget);
       final noWeight = finalize(null).session;
       expect(noWeight.displayCaloriesKcal, isNull);
       await tester.pumpWidget(
@@ -183,7 +196,14 @@ void main() {
           ),
         ),
       );
-      expect(find.text('--'), findsWidgets);
+      expect(
+        find.descendant(of: calories, matching: find.text('—')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('kcal')),
+        findsNothing,
+      );
       final oldUnavailable = noWeight.copyWith(caloriesKcal: 0);
       final oldRestored = WorkoutSessionModel.fromJson(
         WorkoutSessionModel.fromEntity(oldUnavailable).toJson(),

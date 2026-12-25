@@ -1,18 +1,11 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_profile.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_button.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/widgets/profile/profile_biometric_tile.dart';
+import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:flutter/widgets.dart';
 
 class KineticBiometricsBento extends StatelessWidget {
-  final UserProfile? profile;
-  final bool useMetricUnits;
-  final VoidCallback onEdit;
-  final AppLanguage currentLang;
-
   const KineticBiometricsBento({
     super.key,
     required this.profile,
@@ -21,260 +14,261 @@ class KineticBiometricsBento extends StatelessWidget {
     required this.currentLang,
   });
 
+  final UserProfile? profile;
+  final bool useMetricUnits;
+  final VoidCallback onEdit;
+  final AppLanguage currentLang;
+
   String _formatWeight(double kg) {
+    if (!kg.isFinite || kg <= 0) {
+      return '--';
+    }
     if (useMetricUnits) {
       return '${kg.toStringAsFixed(1)} kg';
     }
     final lb = kg * 2.20462;
+    if (!lb.isFinite) {
+      return '--';
+    }
     return '${lb.toStringAsFixed(1)} lb';
   }
 
   String _formatHeight(double heightM) {
+    if (!heightM.isFinite || heightM <= 0) {
+      return '--';
+    }
     if (useMetricUnits) {
       return '${heightM.toStringAsFixed(2)} m';
     }
-    final totalInches = (heightM * 39.3701).round();
+    final rawInches = heightM * 39.3701;
+    if (!rawInches.isFinite) {
+      return '--';
+    }
+    final totalInches = rawInches.round();
     final feet = totalInches ~/ 12;
     final inches = totalInches % 12;
     return '$feet\'$inches"';
   }
 
   String _formatGender(String gender) {
+    final isVi = currentLang == AppLanguage.vi;
     switch (gender.toLowerCase()) {
       case 'male':
-        return currentLang == AppLanguage.vi ? 'Nam' : 'Male';
+        return isVi ? 'Nam' : 'Male';
       case 'female':
-        return currentLang == AppLanguage.vi ? 'Nữ' : 'Female';
+        return isVi ? 'Nữ' : 'Female';
       default:
-        return gender;
+        return gender.trim().isEmpty ? '--' : gender;
     }
+  }
+
+  String _formatAgeAndGender(int age, String gender) {
+    final ageText = age > 0 ? '$age' : '--';
+    return '$ageText • ${_formatGender(gender)}';
+  }
+
+  (String, String?, Color?) _resolveBmi(double bmiVal, KineticColors colors) {
+    if (!bmiVal.isFinite || bmiVal <= 0) {
+      return ('--', null, null);
+    }
+    final isVi = currentLang == AppLanguage.vi;
+    final formatted = bmiVal.toStringAsFixed(1);
+    if (bmiVal < 18.5) {
+      return (formatted, isVi ? 'Hơi gầy' : 'Underweight', colors.primary);
+    }
+    if (bmiVal < 24.9) {
+      return (formatted, isVi ? 'Chuẩn' : 'Normal', colors.successText);
+    }
+    if (bmiVal < 29.9) {
+      return (
+        formatted,
+        isVi ? 'Hơi thừa cân' : 'Overweight',
+        colors.tertiaryText,
+      );
+    }
+    return (formatted, isVi ? 'Cần cải thiện' : 'High', colors.dangerText);
+  }
+
+  Widget _buildEmptyCard(KineticColors colors, bool isVi) {
+    return KineticCard(
+      useLiquidGlass: false,
+      padding: const EdgeInsets.all(KineticTokens.spaceMD),
+      borderRadius: KineticTokens.radiusHero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: ShapeDecoration(
+              color: colors.primary.withValues(
+                alpha: colors.isDark ? 0.18 : 0.11,
+              ),
+              shape: KineticTokens.squircleBorder(KineticTokens.radiusMD),
+            ),
+            child: Center(
+              child: BladeIcon(
+                BladeIconName.heart,
+                size: 20,
+                color: colors.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: KineticTokens.spaceSM),
+          Text(
+            isVi ? 'Thêm chỉ số cơ thể' : 'Add body measurements',
+            style: KineticTypography.headlineSmall.copyWith(
+              color: colors.textPrimary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: KineticTokens.spaceXXS),
+          Text(
+            isVi
+                ? 'Giúp ước tính bước trong nhà và calo.'
+                : 'For indoor stride and calorie estimates.',
+            style: KineticTypography.bodySmall.copyWith(
+              color: colors.textMuted,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: KineticTokens.spaceMD),
+          KineticButton(
+            label: isVi ? 'Thiết lập chỉ số' : 'Set up biometrics',
+            icon: BladeIcon.iconDataFor(BladeIconName.plus),
+            isFullWidth: false,
+            height: KineticTokens.buttonHeight,
+            onPressed: onEdit,
+          ),
+        ],
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-
-    if (profile == null) {
-      return KineticCard(
-        useLiquidGlass: true,
-        padding: const EdgeInsets.all(17),
-        borderRadius: 21,
-        child: Column(
-          children: [
-            Icon(Icons.monitor_weight_outlined, size: 36, color: colors.primary),
-            const SizedBox(height: KineticTokens.spaceXS),
-            Text(
-              currentLang == AppLanguage.vi
-                  ? 'Chưa thiết lập chỉ số cơ thể'
-                  : 'Biometrics not set up',
-              style: KineticTypography.headlineSmall.copyWith(
-                color: colors.textPrimary,
-              ),
-            ),
-            const SizedBox(height: KineticTokens.spaceXXS),
-            Text(
-              currentLang == AppLanguage.vi
-                  ? 'Thiết lập chiều cao, cân nặng để tính toán chính xác lượng calo tiêu hao.'
-                  : 'Add your height and weight for accurate calorie telemetry.',
-              style: KineticTypography.bodySmall.copyWith(
-                color: colors.textMuted,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: KineticTokens.spaceSM),
-            KineticButton(
-              label: currentLang == AppLanguage.vi
-                  ? 'Thiết lập chỉ số'
-                  : 'Set up biometrics',
-              icon: Icons.add_rounded,
-              isFullWidth: false,
-              height: 40,
-              onPressed: onEdit,
-            ),
-          ],
-        ),
-      );
+    final isVi = currentLang == AppLanguage.vi;
+    final currentProfile = profile;
+    if (currentProfile == null) {
+      return _buildEmptyCard(colors, isVi);
     }
-
-    final p = profile!;
-    final weightStr = _formatWeight(p.weightKg);
-    final heightStr = _formatHeight(p.heightM);
-    final genderStr = _formatGender(p.gender);
-    final bmiVal = p.bmi;
-
-    final String bmiLabel;
-    if (bmiVal < 18.5) {
-      bmiLabel = currentLang == AppLanguage.vi ? 'Hơi gầy' : 'Underweight';
-    } else if (bmiVal < 24.9) {
-      bmiLabel = currentLang == AppLanguage.vi ? 'Chuẩn' : 'Normal';
-    } else if (bmiVal < 29.9) {
-      bmiLabel = currentLang == AppLanguage.vi ? 'Hơi thừa cân' : 'Overweight';
-    } else {
-      bmiLabel = currentLang == AppLanguage.vi ? 'Cần cải thiện' : 'High';
-    }
+    final hasValidBodySize =
+        currentProfile.weightKg.isFinite &&
+        currentProfile.weightKg > 0 &&
+        currentProfile.heightM.isFinite &&
+        currentProfile.heightM > 0;
+    final (bmiText, bmiBadge, bmiColor) = hasValidBodySize
+        ? _resolveBmi(currentProfile.bmi, colors)
+        : ('--', null, null);
+    final footnote = isVi
+        ? 'Hỗ trợ ước tính sải chân trong nhà và calo.'
+        : 'Used to estimate indoor stride length and calories.';
 
     return KineticCard(
-      useLiquidGlass: true,
-      padding: const EdgeInsets.all(17),
-      borderRadius: 21,
+      useLiquidGlass: false,
+      padding: const EdgeInsets.fromLTRB(
+        KineticTokens.spaceMD,
+        KineticTokens.spaceXS,
+        KineticTokens.spaceMD,
+        KineticTokens.spaceMD,
+      ),
+      borderRadius: KineticTokens.radiusHero,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          // Header Row
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(Icons.favorite_rounded, size: 14, color: colors.primary),
-                  const SizedBox(width: 6),
-                  Text(
-                    AppTranslations.get('biometric_data', currentLang),
-                    style: KineticTypography.cardEyebrowOf(
-                      colors,
-                      color: colors.textPrimary,
+              Expanded(
+                child: Row(
+                  children: [
+                    BladeIcon(
+                      BladeIconName.heart,
+                      size: 14,
+                      color: colors.primary,
                     ),
-                  ),
-                ],
-              ),
-              Semantics(
-                button: true,
-                label: currentLang == AppLanguage.vi ? 'Chỉnh sửa chỉ số' : 'Edit biometrics',
-                child: InkWell(
-                  onTap: onEdit,
-                  borderRadius: BorderRadius.circular(4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                    child: Row(
-                      children: [
-                        Icon(Icons.edit_outlined, size: 12, color: colors.primary),
-                        const SizedBox(width: 4),
-                        Text(
-                          currentLang == AppLanguage.vi ? 'Chỉnh sửa' : 'Edit',
-                          style: KineticTypography.linkActionOf(colors),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        AppTranslations.get('biometric_data', currentLang),
+                        style: KineticTypography.cardEyebrowOf(
+                          colors,
+                          color: colors.textPrimary,
                         ),
-                      ],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
+              ),
+              KineticTextAction(
+                label: isVi ? 'Chỉnh sửa' : 'Edit',
+                leadingIcon: BladeIconName.edit,
+                fontSize: 13,
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+                semanticsLabel: isVi ? 'Chỉnh sửa chỉ số' : 'Edit biometrics',
+                onPressed: onEdit,
               ),
             ],
           ),
-          const SizedBox(height: KineticTokens.spaceSM),
-
-          // 2x2 Bento Grid
+          const SizedBox(height: KineticTokens.spaceXXS),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Weight
               Expanded(
-                child: _BiometricTile(
-                  icon: Icons.monitor_weight_outlined,
+                child: ProfileBiometricTile(
+                  icon: BladeIconName.sliders,
                   label: AppTranslations.get('weight', currentLang),
-                  value: weightStr,
+                  value: _formatWeight(currentProfile.weightKg),
                 ),
               ),
               const SizedBox(width: KineticTokens.spaceXS),
-              // Height
               Expanded(
-                child: _BiometricTile(
-                  icon: Icons.straighten_rounded,
+                child: ProfileBiometricTile(
+                  icon: BladeIconName.units,
                   label: AppTranslations.get('height', currentLang),
-                  value: heightStr,
+                  value: _formatHeight(currentProfile.heightM),
                 ),
               ),
             ],
           ),
           const SizedBox(height: KineticTokens.spaceXS),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Age & Gender
               Expanded(
-                child: _BiometricTile(
-                  icon: Icons.cake_outlined,
+                child: ProfileBiometricTile(
+                  icon: BladeIconName.user,
                   label: AppTranslations.get('age', currentLang),
-                  value: '${p.age} • $genderStr',
+                  value: _formatAgeAndGender(
+                    currentProfile.age,
+                    currentProfile.gender,
+                  ),
                 ),
               ),
               const SizedBox(width: KineticTokens.spaceXS),
-              // BMI
               Expanded(
-                child: _BiometricTile(
-                  icon: Icons.speed_rounded,
+                child: ProfileBiometricTile(
+                  icon: BladeIconName.pulse,
                   label: 'BMI',
-                  value: '${bmiVal.toStringAsFixed(1)} ($bmiLabel)',
+                  value: bmiText,
+                  badgeLabel: bmiBadge,
+                  badgeColor: bmiColor,
                 ),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BiometricTile extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-
-  const _BiometricTile({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
-
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: KineticTokens.spaceSM,
-        vertical: KineticTokens.spaceXS,
-      ),
-      decoration: BoxDecoration(
-        color: isIOS
-            ? (colors.isDark ? const Color(0x28314B6B) : const Color(0x66FFFFFF))
-            : colors.surface2,
-        borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-        border: Border.all(
-          color: isIOS
-              ? (colors.isDark
-                  ? const Color(0x38B6DCFF)
-                  : Colors.white.withValues(alpha: 0.85))
-              : colors.borderSubtle,
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, size: 13, color: colors.textMuted),
-              const SizedBox(width: 5),
-              Flexible(
-                child: Text(
-                  label,
-                  style: KineticTypography.unitLabel.copyWith(
-                    color: colors.textMuted,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
+          const SizedBox(height: KineticTokens.spaceSM),
           Text(
-            value,
-            style: KineticTypography.bodyMedium.copyWith(
-              color: colors.textPrimary,
-              fontWeight: FontWeight.w700,
-              fontFeatures: KineticTypography.tabularFigures,
+            footnote,
+            style: KineticTypography.caption.copyWith(
+              color: colors.textMuted,
+              fontSize: 11,
+              height: 1.38,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),

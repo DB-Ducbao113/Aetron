@@ -22,7 +22,8 @@ typedef _SplineInterval = ({
 /// - F. N. Fritsch and R. E. Carlson (1980).
 ///   "Monotone Piecewise Cubic Interpolation."
 ///   SIAM Journal on Numerical Analysis, 17(2), pp. 238–246. DOI: 10.1137/0717021.
-class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructionEngine {
+class KinematicTrajectoryReconstructionEngine
+    implements ITrajectoryReconstructionEngine {
   static const double _earthRadiusMeters = 6378137.0;
   static const double _degToRad = math.pi / 180.0;
   static const double _radToDeg = 180.0 / math.pi;
@@ -79,34 +80,40 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
 
     // 1. Initial point
     final p0 = validPoints.first;
-    reconstructedList.add(ReconstructedPoint(
-      point: p0.point,
-      timestamp: p0.timestamp,
-      impliedSpeedMs: p0.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
-      impliedHeadingDeg: p0.forwardBearingDeg,
-      elevationMeters: p0.rawSample.altitudeMeters ?? 0.0,
-      isInterpolated: false,
-      gapType: ReconstructionGapType.nominalDense,
-    ));
+    reconstructedList.add(
+      ReconstructedPoint(
+        point: p0.point,
+        timestamp: p0.timestamp,
+        impliedSpeedMs: p0.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
+        impliedHeadingDeg: p0.forwardBearingDeg,
+        elevationMeters: p0.rawSample.altitudeMeters ?? 0.0,
+        isInterpolated: false,
+        gapType: ReconstructionGapType.nominalDense,
+      ),
+    );
 
     // 2. Iterate adjacent pairs
     for (var i = 0; i < validPoints.length - 1; i++) {
       final curr = validPoints[i];
       final next = validPoints[i + 1];
 
-      final dtSec = next.timestamp.difference(curr.timestamp).inMilliseconds / 1000.0;
+      final dtSec =
+          next.timestamp.difference(curr.timestamp).inMilliseconds / 1000.0;
       if (dtSec <= 0) continue;
       // A stay annotation must not override a severe blackout.
-      if (dtSec <= maxRecoverableGapSec && (curr.isStayPoint || next.isStayPoint)) {
-        reconstructedList.add(ReconstructedPoint(
-          point: next.point,
-          timestamp: next.timestamp,
-          impliedSpeedMs: 0.0,
-          impliedHeadingDeg: null,
-          elevationMeters: next.rawSample.altitudeMeters ?? 0.0,
-          isInterpolated: false,
-          gapType: ReconstructionGapType.stationaryDwell,
-        ));
+      if (dtSec <= maxRecoverableGapSec &&
+          (curr.isStayPoint || next.isStayPoint)) {
+        reconstructedList.add(
+          ReconstructedPoint(
+            point: next.point,
+            timestamp: next.timestamp,
+            impliedSpeedMs: 0.0,
+            impliedHeadingDeg: null,
+            elevationMeters: next.rawSample.altitudeMeters ?? 0.0,
+            isInterpolated: false,
+            gapType: ReconstructionGapType.stationaryDwell,
+          ),
+        );
         continue;
       }
 
@@ -115,16 +122,19 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
       if (dtSec <= minInterpolationGapSec) {
         // Nominal high-frequency stream: append directly
         totalReconstructedDist += stepDist;
-        reconstructedList.add(ReconstructedPoint(
-          point: next.point,
-          timestamp: next.timestamp,
-          impliedSpeedMs: next.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
-          impliedHeadingDeg: next.forwardBearingDeg,
-          elevationMeters: next.rawSample.altitudeMeters ?? 0.0,
-          isInterpolated: false,
-          gapType: ReconstructionGapType.nominalDense,
-        ));
-      } else if (dtSec > minInterpolationGapSec && dtSec <= maxRecoverableGapSec) {
+        reconstructedList.add(
+          ReconstructedPoint(
+            point: next.point,
+            timestamp: next.timestamp,
+            impliedSpeedMs: next.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
+            impliedHeadingDeg: next.forwardBearingDeg,
+            elevationMeters: next.rawSample.altitudeMeters ?? 0.0,
+            isInterpolated: false,
+            gapType: ReconstructionGapType.nominalDense,
+          ),
+        );
+      } else if (dtSec > minInterpolationGapSec &&
+          dtSec <= maxRecoverableGapSec) {
         // Recoverable sparse gap; synthetic points are display geometry.
         final intermediatePoints = method == ReconstructionMethod.monotonePchip
             ? _interpolatePchip(
@@ -153,32 +163,39 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
         }
 
         // Append actual endpoint
-        final lastSegmentDist = distanceCalculator.distance(prevInterpPoint, next.point);
+        final lastSegmentDist = distanceCalculator.distance(
+          prevInterpPoint,
+          next.point,
+        );
         totalReconstructedDist += lastSegmentDist;
-        reconstructedList.add(ReconstructedPoint(
-          point: next.point,
-          timestamp: next.timestamp,
-          impliedSpeedMs: next.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
-          impliedHeadingDeg: next.forwardBearingDeg,
-          elevationMeters: next.rawSample.altitudeMeters ?? 0.0,
-          isInterpolated: false,
-          gapType: ReconstructionGapType.sparseRecoverable,
-        ));
+        reconstructedList.add(
+          ReconstructedPoint(
+            point: next.point,
+            timestamp: next.timestamp,
+            impliedSpeedMs: next.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
+            impliedHeadingDeg: next.forwardBearingDeg,
+            elevationMeters: next.rawSample.altitudeMeters ?? 0.0,
+            isInterpolated: false,
+            gapType: ReconstructionGapType.sparseRecoverable,
+          ),
+        );
       } else {
         // Indeterminate severe blackout (dt > 15s)
         indeterminateGapCount++;
         totalIndeterminateChordDist += stepDist;
 
         // Isolate discontinuity: do NOT synthesize fictitious coordinates across unknown territory
-        reconstructedList.add(ReconstructedPoint(
-          point: next.point,
-          timestamp: next.timestamp,
-          impliedSpeedMs: next.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
-          impliedHeadingDeg: next.forwardBearingDeg,
-          elevationMeters: next.rawSample.altitudeMeters ?? 0.0,
-          isInterpolated: false,
-          gapType: ReconstructionGapType.indeterminateOutage,
-        ));
+        reconstructedList.add(
+          ReconstructedPoint(
+            point: next.point,
+            timestamp: next.timestamp,
+            impliedSpeedMs: next.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
+            impliedHeadingDeg: next.forwardBearingDeg,
+            elevationMeters: next.rawSample.altitudeMeters ?? 0.0,
+            isInterpolated: false,
+            gapType: ReconstructionGapType.indeterminateOutage,
+          ),
+        );
       }
     }
 
@@ -224,10 +241,9 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
           for (final point in knots)
             point.timestamp.difference(origin).inMilliseconds / 1000,
         ];
-        final latitudes = FritschCarlsonSpline(
-          times,
-          [for (final point in knots) point.latitude],
-        );
+        final latitudes = FritschCarlsonSpline(times, [
+          for (final point in knots) point.latitude,
+        ]);
         final longitudeValues = <double>[knots.first.longitude];
         for (var i = 1; i < knots.length; i++) {
           final delta = knots[i].longitude - knots[i - 1].longitude;
@@ -265,23 +281,30 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
 
     for (var s = 1; s < steps; s++) {
       final tau = (s * stepSec) / dtSec;
-      final lat = spline?.latitudes.evaluateInterval(spline.index, tau) ??
+      final lat =
+          spline?.latitudes.evaluateInterval(spline.index, tau) ??
           pStart.latitude + (pEnd.latitude - pStart.latitude) * tau;
       final lng = spline == null
           ? pStart.longitude + (pEnd.longitude - pStart.longitude) * tau
-          : (spline.longitudes.evaluateInterval(spline.index, tau) + 540) % 360 - 180;
+          : (spline.longitudes.evaluateInterval(spline.index, tau) + 540) %
+                    360 -
+                180;
       final alt = alt0 + (alt1 - alt0) * tau;
-      final t = pStart.timestamp.add(Duration(milliseconds: (s * stepSec * 1000).round()));
+      final t = pStart.timestamp.add(
+        Duration(milliseconds: (s * stepSec * 1000).round()),
+      );
 
-      intermediate.add(ReconstructedPoint(
-        point: LatLng(lat, lng),
-        timestamp: t,
-        impliedSpeedMs: pStart.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
-        impliedHeadingDeg: pStart.forwardBearingDeg,
-        elevationMeters: alt,
-        isInterpolated: true,
-        gapType: ReconstructionGapType.sparseRecoverable,
-      ));
+      intermediate.add(
+        ReconstructedPoint(
+          point: LatLng(lat, lng),
+          timestamp: t,
+          impliedSpeedMs: pStart.impliedSpeedMs.clamp(0.0, limits.maxSpeedMs),
+          impliedHeadingDeg: pStart.forwardBearingDeg,
+          elevationMeters: alt,
+          isInterpolated: true,
+          gapType: ReconstructionGapType.sparseRecoverable,
+        ),
+      );
     }
     return intermediate;
   }
@@ -301,8 +324,13 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
     final cosMeanLat = math.cos(meanLatRad);
 
     // Project endpoint coordinates relative to pStart in meters
-    final dxTotal = (pEnd.longitude - pStart.longitude) * _degToRad * cosMeanLat * _earthRadiusMeters;
-    final dyTotal = (pEnd.latitude - pStart.latitude) * _degToRad * _earthRadiusMeters;
+    final dxTotal =
+        (pEnd.longitude - pStart.longitude) *
+        _degToRad *
+        cosMeanLat *
+        _earthRadiusMeters;
+    final dyTotal =
+        (pEnd.latitude - pStart.latitude) * _degToRad * _earthRadiusMeters;
 
     // Secant slope velocities (average velocity across gap)
     final secantVx = dxTotal / dtSec;
@@ -376,8 +404,10 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
       final h11 = u3 - u2;
 
       // Position evaluation
-      final xInterp = (h10 * dtSec * vx0) + (h01 * dxTotal) + (h11 * dtSec * vx1);
-      final yInterp = (h10 * dtSec * vy0) + (h01 * dyTotal) + (h11 * dtSec * vy1);
+      final xInterp =
+          (h10 * dtSec * vx0) + (h01 * dxTotal) + (h11 * dtSec * vx1);
+      final yInterp =
+          (h10 * dtSec * vy0) + (h01 * dyTotal) + (h11 * dtSec * vy1);
 
       // Derivative evaluation for instantaneous speed and heading
       final dh10 = (3.0 * u2) - (4.0 * u) + 1.0;
@@ -387,25 +417,34 @@ class KinematicTrajectoryReconstructionEngine implements ITrajectoryReconstructi
       final vxInterp = (dh10 * vx0) + (dh01 * dxTotal) + (dh11 * vx1);
       final vyInterp = (dh10 * vy0) + (dh01 * dyTotal) + (dh11 * vy1);
 
-      final interpSpeed = math.sqrt(vxInterp * vxInterp + vyInterp * vyInterp).clamp(0.0, limits.maxSpeedMs);
+      final interpSpeed = math
+          .sqrt(vxInterp * vxInterp + vyInterp * vyInterp)
+          .clamp(0.0, limits.maxSpeedMs);
       var interpHeadingDeg = math.atan2(vxInterp, vyInterp) * _radToDeg;
       if (interpHeadingDeg < 0) interpHeadingDeg += 360.0;
 
       // Unproject back to geodetic WGS-84
-      final latInterp = pStart.latitude + (yInterp / _earthRadiusMeters) * _radToDeg;
-      final lngInterp = pStart.longitude + (xInterp / (_earthRadiusMeters * cosMeanLat)) * _radToDeg;
+      final latInterp =
+          pStart.latitude + (yInterp / _earthRadiusMeters) * _radToDeg;
+      final lngInterp =
+          pStart.longitude +
+          (xInterp / (_earthRadiusMeters * cosMeanLat)) * _radToDeg;
       final altInterp = alt0 + (alt1 - alt0) * u;
-      final timeInterp = pStart.timestamp.add(Duration(milliseconds: (t * 1000).round()));
+      final timeInterp = pStart.timestamp.add(
+        Duration(milliseconds: (t * 1000).round()),
+      );
 
-      results.add(ReconstructedPoint(
-        point: LatLng(latInterp, lngInterp),
-        timestamp: timeInterp,
-        impliedSpeedMs: interpSpeed,
-        impliedHeadingDeg: interpHeadingDeg,
-        elevationMeters: altInterp,
-        isInterpolated: true,
-        gapType: ReconstructionGapType.sparseRecoverable,
-      ));
+      results.add(
+        ReconstructedPoint(
+          point: LatLng(latInterp, lngInterp),
+          timestamp: timeInterp,
+          impliedSpeedMs: interpSpeed,
+          impliedHeadingDeg: interpHeadingDeg,
+          elevationMeters: altInterp,
+          isInterpolated: true,
+          gapType: ReconstructionGapType.sparseRecoverable,
+        ),
+      );
     }
 
     return results;

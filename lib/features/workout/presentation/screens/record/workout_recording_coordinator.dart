@@ -66,6 +66,8 @@ class WorkoutRecordingCoordinator {
   // local durability retain their independent five-second flush cadence.
   static const Duration _kLiveRouteSnapshotInterval = Duration(seconds: 30);
 
+  final List<LocalGPSPoint> _sessionGps = [];
+  final List<LocalStepInterval> _sessionSteps = [];
   final List<_BufferedRawGpsPoint> _pendingRawGpsPoints = [];
   final List<_BufferedRawStepInterval> _pendingRawStepIntervals = [];
 
@@ -127,6 +129,44 @@ class WorkoutRecordingCoordinator {
     }
   }
 
+  /// Capture admission order now; later callbacks cannot join this checkpoint.
+  Future<Map<String, dynamic>> captureCheckpointEvidence() async {
+    final epoch = _lifecycleEpoch;
+    final gps = List<LocalGPSPoint>.of(_sessionGps);
+    final steps = List<LocalStepInterval>.of(_sessionSteps);
+    await drainLocalWrites();
+    if (epoch != _lifecycleEpoch) {
+      throw StateError('Recording changed during checkpoint');
+    }
+    int maxId(Iterable<int> ids) => ids.fold(0, (a, b) => a > b ? a : b);
+    final stepIdentities = <(int, int), LocalStepInterval>{};
+    for (final step in steps) {
+      stepIdentities.putIfAbsent((
+        step.intervalStart.microsecondsSinceEpoch,
+        step.intervalEnd.microsecondsSinceEpoch,
+      ), () => step);
+    }
+    return {
+      'version': 1,
+      'gps_max_local_id': maxId(gps.map((p) => p.id)),
+      'step_max_local_id': maxId(steps.map((s) => s.id)),
+      'gps': {
+        for (final p in gps)
+          (p.timestamp.microsecondsSinceEpoch, p.latitude, p.longitude),
+      }.map((p) => [p.$1, p.$2, p.$3]).toList(),
+      'steps': stepIdentities.values
+          .map(
+            (s) => [
+              s.intervalStart.microsecondsSinceEpoch,
+              s.intervalEnd.microsecondsSinceEpoch,
+              s.stepsCount,
+              s.deviceSource,
+            ],
+          )
+          .toList(),
+    };
+  }
+
   void reset() {
     _lifecycleEpoch++;
     if (_pendingRawGpsPoints.isNotEmpty ||
@@ -138,6 +178,8 @@ class WorkoutRecordingCoordinator {
         '(local persistence may still be in flight).',
       );
     }
+    _sessionGps.clear();
+    _sessionSteps.clear();
     _pendingRawGpsPoints.clear();
     _pendingRawStepIntervals.clear();
     _pendingLiveRouteSnapshot = null;
@@ -222,6 +264,7 @@ class WorkoutRecordingCoordinator {
         position.accuracy >= 0 ? position.accuracy : null,
       );
 
+    _sessionGps.add(localPoint);
     final buffered = _BufferedRawGpsPoint(
       workoutId: workoutId,
       timestamp: position.timestamp.toUtc(),
@@ -295,6 +338,7 @@ class WorkoutRecordingCoordinator {
       ..intervalEnd = intervalEnd
       ..stepsCount = stepsCount
       ..deviceSource = deviceSource;
+    _sessionSteps.add(localInterval);
     final buffered = _BufferedRawStepInterval(
       workoutId: workoutId,
       intervalStart: intervalStart,

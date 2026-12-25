@@ -1,5 +1,5 @@
-import 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:latlong2/latlong.dart';
 
@@ -50,6 +50,7 @@ class WorkoutSessionState {
   final int xuDetectedSteps;
   final int caloriesBurned;
   final bool? liveCaloriesAvailable;
+  final bool liveCaloriesLessThanOne;
   final String? finalRouteMatchMetricsJson;
   final List<LatLng> filteredRoutePoints;
   final List<LatLng> smoothedRoutePoints;
@@ -68,7 +69,6 @@ class WorkoutSessionState {
   final LatLng? gpsGapMarker;
   final List<GpsGapSegment> gpsGapSegments;
   final bool followUser;
-  final bool isAutoPaused;
   final bool isGpsSignalWeak;
   final bool isStationaryByGps;
   final GpsConfidence gpsConfidence;
@@ -111,6 +111,7 @@ class WorkoutSessionState {
     this.xuDetectedSteps = 0,
     this.caloriesBurned = 0,
     this.liveCaloriesAvailable,
+    this.liveCaloriesLessThanOne = false,
     this.finalRouteMatchMetricsJson,
     this.filteredRoutePoints = const [],
     this.smoothedRoutePoints = const [],
@@ -128,7 +129,6 @@ class WorkoutSessionState {
     this.gpsGapMarker,
     this.gpsGapSegments = const [],
     this.followUser = true,
-    this.isAutoPaused = false,
     this.isGpsSignalWeak = false,
     this.isStationaryByGps = false,
     this.gpsConfidence = GpsConfidence.high,
@@ -167,6 +167,7 @@ class WorkoutSessionState {
     int? xuDetectedSteps,
     int? caloriesBurned,
     bool? liveCaloriesAvailable,
+    bool? liveCaloriesLessThanOne,
     String? finalRouteMatchMetricsJson,
     List<LatLng>? filteredRoutePoints,
     List<LatLng>? smoothedRoutePoints,
@@ -184,7 +185,6 @@ class WorkoutSessionState {
     LatLng? gpsGapMarker,
     List<GpsGapSegment>? gpsGapSegments,
     bool? followUser,
-    bool? isAutoPaused,
     bool? isGpsSignalWeak,
     bool? isStationaryByGps,
     GpsConfidence? gpsConfidence,
@@ -227,6 +227,8 @@ class WorkoutSessionState {
       caloriesBurned: caloriesBurned ?? this.caloriesBurned,
       liveCaloriesAvailable:
           liveCaloriesAvailable ?? this.liveCaloriesAvailable,
+      liveCaloriesLessThanOne:
+          liveCaloriesLessThanOne ?? this.liveCaloriesLessThanOne,
       finalRouteMatchMetricsJson:
           finalRouteMatchMetricsJson ?? this.finalRouteMatchMetricsJson,
       filteredRoutePoints: filteredRoutePoints ?? this.filteredRoutePoints,
@@ -249,7 +251,6 @@ class WorkoutSessionState {
       gpsGapMarker: gpsGapMarker ?? this.gpsGapMarker,
       gpsGapSegments: gpsGapSegments ?? this.gpsGapSegments,
       followUser: followUser ?? this.followUser,
-      isAutoPaused: isAutoPaused ?? this.isAutoPaused,
       isGpsSignalWeak: isGpsSignalWeak ?? this.isGpsSignalWeak,
       isStationaryByGps: isStationaryByGps ?? this.isStationaryByGps,
       gpsConfidence: gpsConfidence ?? this.gpsConfidence,

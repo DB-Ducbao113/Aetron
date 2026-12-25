@@ -13,6 +13,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:isar/isar.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show StorageException;
 
 import 'support/custody_repro_harness.dart';
 
@@ -143,13 +144,14 @@ void main() {
       expect(lane.isQuarantined(kOwnerA, RefreshDomain.profile), isTrue);
     });
 
-    test('C06c swallowed avatar 500 followed by RPC error retains fence/quarantine for A', () async {
+    test('C06c strict avatar 500 propagation stops before RPC and retains fence/quarantine for A', () async {
       final temp = await createCustodyTempDir('aetron-qa-c06c-');
       addTearDown(() => closeAndCleanTemp(temp));
       await openIsolatedLocalDb(temp);
       await writeLegacyOwnerMarker(temp, kSessionA, kOwnerA);
 
       final avatarCalls = <String>[];
+      final rpcCalls = <String>[];
       final client = FakeSupabaseClient(
         MockClient((req) async {
           if (req.url.path.contains('/storage/')) {
@@ -157,6 +159,7 @@ void main() {
             return jsonResponse(req, {'error': 'storage failed'}, 500);
           }
           if (req.url.path.endsWith('/rpc/delete_user_account')) {
+            rpcCalls.add('${req.method} ${req.url.path}');
             throw http.ClientException('synthetic network drop');
           }
           return jsonResponse(req, null);
@@ -182,10 +185,12 @@ void main() {
 
       await expectLater(
         repo.deleteAccount(kOwnerA),
-        throwsA(isA<http.ClientException>()),
+        throwsA(isA<StorageException>()),
       );
-      // Proves avatar deletion ran and could have caused partial effects despite swallowing.
+      // deleteAvatarObject propagates HTTP 500 strictly instead of swallowing it,
+      // stopping before RPC while keeping owner quarantine/fence enforced.
       expect(avatarCalls, isNotEmpty);
+      expect(rpcCalls, isEmpty);
       expect(client.fakeAuth.signOuts, 0);
       expect(lane.isQuarantined(kOwnerA, RefreshDomain.profile), isTrue);
     });

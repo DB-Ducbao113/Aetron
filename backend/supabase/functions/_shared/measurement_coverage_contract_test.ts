@@ -425,18 +425,3 @@ Deno.test("mutually exclusive enum derivations cover all 5 non-legacy states cle
         fl.unknown_active_sec !== fl.elapsed_active_sec,
   );
 });
-
-Deno.test("native gait requires explicit opt-in and valid step coverage", () => {
-  const coverage = deepCloneRecord(
-    validById.get("V08_complete_positive_aligned_oak_max_safe_int")!,
-  );
-  coverage.moving_support_sources = ["native_pedometer_gait"];
-  const options = { allowNativePedometerGait: true };
-  assertEquals(extractMeasurementCoverage({ coverage }).status, "malformed");
-  assertEquals(extractMeasurementCoverage({ coverage }, options).status, "valid");
-  coverage.moving_support_sources = ["native_pedometer_gait", "none"];
-  assertEquals(
-    extractMeasurementCoverage({ coverage }, options).status,
-    "malformed",
-  );
-});

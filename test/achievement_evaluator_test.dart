@@ -277,7 +277,6 @@ void main() {
         descriptionEn: 'Conquer 100 km',
         quoteVi: '100 km kiên cường',
         quoteEn: '100 km conquered',
-        icon: BadgeTier.gold.tierIcon,
         currentValue: 45.5,
         targetValue: 100.0,
         unitVi: 'km',

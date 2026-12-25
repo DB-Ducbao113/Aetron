@@ -1,5 +1,10 @@
-import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/providers/refresh_lane_providers.dart';
 import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart'
+    hide AsyncSerialQueue;
+import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/workout_evidence_window.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -8,11 +13,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
-import 'package:fitness_exercise_application/core/providers/current_date_provider.dart';
+import 'package:fitness_exercise_application/core/providers/local_date_provider.dart';
+import 'package:fitness_exercise_application/core/utils/async_serial_queue.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
-import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
@@ -51,7 +54,7 @@ class WorkoutList extends _$WorkoutList {
 
   void _notifyWorkoutMutation(OperationStamp? stamp) {
     if (stamp != null) {
-      ref.read(appRefreshCoordinatorProvider).afterMutation(stamp);
+      ref.read(refreshMutationHubProvider).notify(stamp);
     }
   }
 
@@ -61,21 +64,103 @@ class WorkoutList extends _$WorkoutList {
   final Map<String, List<WorkoutSession>> _pendingLocalSessionsByUser = {};
   bool _reconnectSyncInFlight = false;
   bool _disposed = false;
+  bool _lifetimeBound = false;
   int _remoteRequestGeneration = 0;
   String? _observedOwnerId;
   int _ownerEpoch = 0;
-  Future<void> _cacheWriteBarrier = Future<void>.value();
+  int _publishedOwnerEpoch = -1;
+  final AsyncSerialQueue _cacheWriteQueue = AsyncSerialQueue();
+  Timer? _foregroundRefreshTimer;
+  int _scheduleGeneration = 0;
+  int _verdictPollAttempts = 0;
+  static const _maxVerdictPollAttempts = 60;
+
+  void _bindLifetime() {
+    if (_lifetimeBound) return;
+    _lifetimeBound = true;
+    _disposed = false;
+    ref.onDispose(() {
+      _lifetimeBound = false;
+      _disposed = true;
+      _cancelForegroundRefresh();
+    });
+  }
+
+  void _cancelForegroundRefresh() {
+    ++_scheduleGeneration;
+    _foregroundRefreshTimer?.cancel();
+    _foregroundRefreshTimer = null;
+  }
+
+  Future<void> _scheduleForegroundRefresh() async {
+    if (_disposed) return;
+    _cancelForegroundRefresh();
+    final schedule = _scheduleGeneration;
+    final owner = ref.read(currentUserIdProvider);
+    final epoch = _ownerEpoch;
+    if (owner == null || ref.read(appConnectionProvider).valueOrNull == false) {
+      return;
+    }
+    final repository = ref.read(workoutRepositoryProvider);
+    DateTime? deadline;
+    try {
+      if (repository is PendingSyncScheduleReader) {
+        deadline = await (repository as PendingSyncScheduleReader)
+            .nextPendingSyncAttempt(owner);
+      }
+    } catch (error) {
+      debugPrint('[WorkoutList] Retry deadline unavailable: $error');
+    }
+    if (!_isOriginalOwnerSession(owner, epoch) ||
+        schedule != _scheduleGeneration) {
+      return;
+    }
+    final awaitingVerdict = (state.valueOrNull ?? const <WorkoutSession>[]).any(
+      (session) =>
+          session.userId == owner &&
+          WorkoutRepository.hasUploadableMetrics(session) &&
+          WorkoutEligibility.status(session) ==
+              WorkoutEligibilityStatus.pending,
+    );
+    final pollVerdict =
+        awaitingVerdict && _verdictPollAttempts < _maxVerdictPollAttempts;
+    if (pollVerdict) {
+      final pollInterval = _verdictPollAttempts < 10
+          ? const Duration(milliseconds: 1500)
+          : const Duration(seconds: 5);
+      final pollAt = DateTime.now().add(pollInterval);
+      if (deadline == null || pollAt.isBefore(deadline)) {
+        deadline = pollAt;
+      }
+    }
+    if (deadline == null) return;
+    final delay = deadline.difference(DateTime.now());
+    // Clamp overdue operations to avoid a tight retry loop during storage errors.
+    _foregroundRefreshTimer = Timer(
+      delay < const Duration(milliseconds: 100)
+          ? const Duration(milliseconds: 100)
+          : delay,
+      () {
+        if (!_isOriginalOwnerSession(owner, epoch) ||
+            schedule != _scheduleGeneration ||
+            ref.read(appConnectionProvider).valueOrNull == false) {
+          return;
+        }
+        if (pollVerdict) _verdictPollAttempts++;
+        unawaited(refresh());
+      },
+    );
+  }
 
   // A→B→A is a new authentication lifecycle even though the final user ID
   // matches the first one. Token renewal for the same user leaves this epoch
   // unchanged, so queued local edits can still complete.
   void _observeOwner(String? userId) {
     if (_observedOwnerId == userId) return;
-    if (_observedOwnerId != null) {
-      _pendingLocalSessionsByUser.remove(_observedOwnerId);
-    }
     _observedOwnerId = userId;
     ++_ownerEpoch;
+    _verdictPollAttempts = 0;
+    _cancelForegroundRefresh();
   }
 
   bool _isOriginalOwnerSession(String? ownerId, int ownerEpoch) =>
@@ -90,16 +175,8 @@ class WorkoutList extends _$WorkoutList {
       generation == _remoteRequestGeneration &&
       ref.read(currentUserIdProvider) == userId;
 
-  Future<T> _serializeCacheOperation<T>(Future<T> Function() operation) {
-    final write = _cacheWriteBarrier.then((_) => operation());
-    // A failed earlier write must not permanently block subsequent cache or
-    // delete operations. Callers still receive the original failure.
-    _cacheWriteBarrier = write.then<void>(
-      (_) {},
-      onError: (Object error, StackTrace trace) {},
-    );
-    return write;
-  }
+  Future<T> _serializeCacheOperation<T>(Future<T> Function() operation) =>
+      _cacheWriteQueue.run(operation);
 
   /// Serialized writes prevent an older, slow Isar replacement from completing
   /// after a fresh replacement and rolling the durable cache backward.
@@ -117,20 +194,27 @@ class WorkoutList extends _$WorkoutList {
 
   @override
   Future<List<WorkoutSession>> build() async {
+    _bindLifetime();
     final generation = ++_remoteRequestGeneration;
     if (kDebugBypassAuth) {
       return _generateDebugWorkouts();
     }
     final user = ref.watch(currentUserIdProvider);
     _observeOwner(user);
+    if (_publishedOwnerEpoch != _ownerEpoch) {
+      _publishedOwnerEpoch = _ownerEpoch;
+      // Clear previous data during this provider's own build. Owner listeners
+      // can run inside another provider's initialization and may not publish.
+      state = const AsyncData<List<WorkoutSession>>([]);
+      state = const AsyncLoading<List<WorkoutSession>>();
+    }
     ref.listen<String?>(currentUserIdProvider, (previous, next) {
       _observeOwner(next);
     });
-    _disposed = false;
-    ref.onDispose(() => _disposed = true);
     if (user == null) return const [];
 
     ref.listen(appConnectionProvider, (previous, next) {
+      if (next.valueOrNull == false) _cancelForegroundRefresh();
       if (previous?.valueOrNull == false && next.valueOrNull == true) {
         unawaited(_syncAfterReconnect());
       }
@@ -139,9 +223,7 @@ class WorkoutList extends _$WorkoutList {
     final repository = ref.read(workoutRepositoryProvider);
 
     // 1. Immediately load local cache so UI renders in 0ms without waiting for network
-    final localSessions = (await repository.getSessionsLocal(
-      user,
-    )).where((session) => session.userId == user).toList();
+    final localSessions = await repository.getSessionsLocal(user);
     final initialSessions = _mergePendingLocalSessions(
       await _includePersistedPending(repository, user, localSessions),
       userId: user,
@@ -185,6 +267,10 @@ class WorkoutList extends _$WorkoutList {
       }
     } catch (e) {
       debugPrint('[WorkoutList] Background sync notice: $e');
+    } finally {
+      if (_isLatestRemoteRequest(user, generation)) {
+        unawaited(_scheduleForegroundRefresh());
+      }
     }
   }
 
@@ -230,6 +316,16 @@ class WorkoutList extends _$WorkoutList {
     }
     if (!rawCustodyUnavailable && pendingIds.isEmpty && rawPendingIds.isEmpty) {
       return remote;
+    }
+    for (final session in remote.where((s) => rawPendingIds.contains(s.id))) {
+      final window = WorkoutEvidenceWindow(session);
+      final gps = await LocalDB.getUnsyncedGpsPointsForSession(session.id);
+      final steps = await LocalDB.getUnsyncedStepIntervalsForSession(
+        session.id,
+      );
+      if (!gps.any(window.includesGps) && !steps.any(window.includesSteps)) {
+        rawPendingIds.remove(session.id);
+      }
     }
     final merged = {for (final s in remote) s.id: s};
     for (final session in remote) {
@@ -368,6 +464,7 @@ class WorkoutList extends _$WorkoutList {
   /// for its background remote save (which can take tens of seconds; a plain
   /// refetch would race the save and leave the list stale on web).
   void insertLocalSession(WorkoutSession session) {
+    _bindLifetime();
     final activeUserId = ref.read(currentUserIdProvider);
     if (activeUserId == null || session.userId != activeUserId) {
       debugPrint(
@@ -382,7 +479,6 @@ class WorkoutList extends _$WorkoutList {
       () => [],
     );
     if (pending.any((s) => s.id == session.id)) return;
-    final mutationStamp = _beginWorkoutMutation(activeUserId);
     pending.insert(0, session);
     state = AsyncData<List<WorkoutSession>>(
       _mergePendingLocalSessions(
@@ -390,7 +486,8 @@ class WorkoutList extends _$WorkoutList {
         userId: activeUserId,
       ),
     );
-    _notifyWorkoutMutation(mutationStamp);
+    _verdictPollAttempts = 0;
+    unawaited(_scheduleForegroundRefresh());
   }
 
   List<WorkoutSession> _mergePendingLocalSessions(
@@ -440,6 +537,7 @@ class WorkoutList extends _$WorkoutList {
 
   /// Refresh workout list without blanking existing state
   Future<void> refresh() async {
+    _bindLifetime();
     final user = ref.read(currentUserIdProvider);
     if (user == null) return;
     final generation = ++_remoteRequestGeneration;
@@ -480,20 +578,20 @@ class WorkoutList extends _$WorkoutList {
       debugPrint(
         '[WorkoutList.refresh] Remote fetch error, maintaining local: $e',
       );
-      if (state.valueOrNull?.isNotEmpty ?? false) return;
-      try {
-        final local = await repository.getSessionsLocal(user);
-        if (_isLatestRemoteRequest(user, generation)) {
-          state = AsyncData(_mergePendingLocalSessions(local, userId: user));
-        }
-      } catch (error) {
-        debugPrint('[WorkoutList.refresh] Local cache unavailable: $error');
+      final local = await repository.getSessionsLocal(user);
+      if (_isLatestRemoteRequest(user, generation)) {
+        state = AsyncData(_mergePendingLocalSessions(local, userId: user));
+      }
+    } finally {
+      if (_isLatestRemoteRequest(user, generation)) {
+        unawaited(_scheduleForegroundRefresh());
       }
     }
   }
 
   /// Delete a workout
   Future<void> deleteWorkout(String workoutId) async {
+    _bindLifetime();
     final ownerAtStart = ref.read(currentUserIdProvider);
     if (ownerAtStart == null) throw WorkoutMutationCancelled();
     final ownerEpoch = _ownerEpoch;
@@ -525,6 +623,7 @@ class WorkoutList extends _$WorkoutList {
 
   /// Delete all workouts
   Future<void> deleteAllWorkouts() async {
+    _bindLifetime();
     final user = ref.read(currentUserIdProvider);
     if (user == null) throw WorkoutMutationCancelled();
 
@@ -551,6 +650,7 @@ class WorkoutList extends _$WorkoutList {
 
   /// Persist locally before attempting network sync, even if the upload fails.
   Future<void> saveSession(WorkoutSession session) async {
+    _bindLifetime();
     session = WorkoutEligibility.ensurePending(session);
     final ownerAtStart = ref.read(currentUserIdProvider);
     final ownerEpoch = _ownerEpoch;
@@ -569,6 +669,7 @@ class WorkoutList extends _$WorkoutList {
         ++_remoteRequestGeneration;
       }
     });
+    _notifyWorkoutMutation(mutationStamp);
     try {
       await repository.saveSessionRemote(session);
       await _serializeCacheOperation(() async {
@@ -578,7 +679,6 @@ class WorkoutList extends _$WorkoutList {
     } catch (e) {
       debugPrint('[WorkoutList] saveSession remote failed: $e');
     }
-    _notifyWorkoutMutation(mutationStamp);
     if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
       ref.invalidateSelf();
     }
@@ -594,7 +694,9 @@ class WorkoutList extends _$WorkoutList {
     double? caloriesKcal,
     String mode = 'indoor',
   }) async {
+    _bindLifetime();
     final user = ref.read(currentUserIdProvider);
+    final ownerEpoch = _ownerEpoch;
     if (user == null) throw Exception('No user logged in');
 
     final durationSec = (durationMinutes * 60).round();
@@ -610,6 +712,10 @@ class WorkoutList extends _$WorkoutList {
             durationSec: durationSec,
           );
         })();
+
+    if (!_isOriginalOwnerSession(user, ownerEpoch)) {
+      throw WorkoutMutationCancelled();
+    }
 
     // Quick Add -> Generate UUID -> Save immediately
     final endedAt = DateTime.now().toUtc();
@@ -726,6 +832,24 @@ class WorkoutRoutePresentation {
   }
 }
 
+/// Empty canonical geometry is an explicit decision, never raw GPS approval.
+bool hasCanonicalRouteContract(WorkoutSession workout) {
+  final metadata = ScientificResultMetadata.decode(
+    workout.routeMatchMetricsJson,
+  );
+  final summary = metadata['client_research_summary'];
+  final audit = summary is Map ? summary['audit'] : null;
+  bool modern(Map data) =>
+      data.containsKey('coverage') ||
+      data.containsKey('distance_selection_policy') ||
+      data.containsKey('raw_gps_fix_count') ||
+      data.containsKey('scientific_result_version');
+  return modern(metadata) ||
+      (summary is Map) ||
+      (audit is Map && modern(audit)) ||
+      ScientificResultMetadata.hasFinalServerVerdict(metadata);
+}
+
 final workoutRoutePresentationProvider =
     FutureProvider.family<WorkoutRoutePresentation, String>((ref, id) async {
       final workout = await ref.watch(workoutProvider(id).future);
@@ -743,9 +867,7 @@ final workoutRoutePresentationProvider =
 
       final fromSession = WorkoutRoutePresentation.fromWorkout(workout);
       if (fromSession.routePoints.isNotEmpty ||
-          ScientificResultMetadata.hasFinalServerVerdict(
-            workout.routeMatchMetricsJson,
-          )) {
+          hasCanonicalRouteContract(workout)) {
         return fromSession;
       }
 
@@ -883,7 +1005,8 @@ final timerProvider =
 class TodayStats {
   final double distanceKm;
   final int durationSec;
-  final int caloriesKcal;
+  final int? caloriesKcal;
+  final bool caloriesEstimated;
   final int steps;
   final int workoutCount;
   final bool available;
@@ -895,13 +1018,15 @@ class TodayStats {
     required this.distanceKm,
     required this.durationSec,
     required this.caloriesKcal,
+    bool caloriesEstimated = false,
+    bool? includesPartialEstimates,
     required this.steps,
     required this.workoutCount,
     this.available = true,
-    this.includesPartialEstimates = false,
     this.subOneCalorieWorkouts = 0,
     this.singleWorkoutLessThanOne = false,
-  });
+  }) : includesPartialEstimates = includesPartialEstimates ?? caloriesEstimated,
+       caloriesEstimated = includesPartialEstimates ?? caloriesEstimated;
 
   static const empty = TodayStats(
     distanceKm: 0,
@@ -914,7 +1039,7 @@ class TodayStats {
 
 final todayStatsProvider = Provider<TodayStats>((ref) {
   final workouts = ref.watch(workoutListProvider).valueOrNull ?? [];
-  final today = DateTimeHelper.localDateOnly(ref.watch(calendarNowProvider)());
+  final today = ref.watch(localDateProvider);
 
   List<WorkoutSession> todayCredited(FitnessCreditMetric metric) =>
       WorkoutEligibility.credited(workouts, metric: metric)
@@ -922,6 +1047,7 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
           .toList();
 
   final creditedWorkouts = todayCredited(FitnessCreditMetric.workout);
+
   final calories = PersonalCalories.summarize(
     workouts,
     ownerId: _calorieOwner(ref),
@@ -932,7 +1058,6 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
       proof: LocalCalorieProofStore.resolveForWorkout(w),
     ),
   );
-
   return TodayStats(
     distanceKm: todayCredited(
       FitnessCreditMetric.distance,
@@ -941,6 +1066,7 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
       FitnessCreditMetric.duration,
     ).fold(0, (sum, workout) => sum + workout.durationSec),
     caloriesKcal: calories.totalKcal,
+    caloriesEstimated: calories.includesPartialEstimates,
     available: calories.available,
     includesPartialEstimates: calories.includesPartialEstimates,
     subOneCalorieWorkouts: calories.subOneCalorieWorkouts,
@@ -951,6 +1077,14 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
     workoutCount: creditedWorkouts.length,
   );
 });
+
+String _calorieOwner(Ref ref) {
+  try {
+    return ref.watch(currentUserIdProvider) ?? '';
+  } catch (_) {
+    return '';
+  }
+}
 
 /// Interrupted checkpoint recovery is explicit, not an automatic final upload.
 /// Keep recoverable progress regardless of age; never offer an active recording.
@@ -980,11 +1114,3 @@ final recoverableInterruptedSessionProvider =
       }
       return null;
     });
-
-String _calorieOwner(Ref ref) {
-  try {
-    return ref.watch(currentUserIdProvider) ?? '';
-  } catch (_) {
-    return '';
-  }
-}

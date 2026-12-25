@@ -115,7 +115,8 @@ void main() {
           scale: scale,
         );
         expect(tester.takeException(), isNull);
-        expect(find.text('6.0 km/h'), findsOneWidget);
+        expect(find.text('6.0'), findsOneWidget);
+        expect(find.text('km/h'), findsOneWidget);
         expect(find.text(isVi ? 'Tốc độ TB' : 'Avg Speed'), findsOneWidget);
       });
 

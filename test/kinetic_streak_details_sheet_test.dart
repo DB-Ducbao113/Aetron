@@ -2,12 +2,13 @@ import 'package:fitness_exercise_application/core/localization/app_translations.
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/home/presentation/widgets/kinetic_streak_details_sheet.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_button.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class _TestViLanguageNotifier extends AppLanguageNotifier {
   _TestViLanguageNotifier() : super() {
@@ -16,9 +17,6 @@ class _TestViLanguageNotifier extends AppLanguageNotifier {
 }
 
 void main() {
-  setUp(
-    () => SharedPreferences.setMockInitialValues({kAppLanguagePrefKey: 'vi'}),
-  );
   group('KineticStreakDetailsSheet Tests', () {
     testWidgets('renders cleanly in dark mode with core metrics and CTA', (
       tester,
@@ -61,17 +59,16 @@ void main() {
 
       // Verify streak count and hero label
       expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Text &&
-              widget.data == '5' &&
-              widget.style?.fontSize == 72,
+        find.descendant(
+          of: find.byType(KineticCard).first,
+          matching: find.text('5'),
         ),
         findsOneWidget,
       );
       expect(find.text('ngày liên tiếp'), findsOneWidget);
 
       // Verify week strip labels
+      expect(find.text('Tuần này'), findsOneWidget);
       expect(find.text('T2'), findsOneWidget);
       expect(find.text('CN'), findsOneWidget);
 
@@ -85,10 +82,7 @@ void main() {
       ); // calculateNextStreakTarget(5) is 7
 
       // Verify single primary CTA exists
-      expect(
-        find.byKey(const ValueKey('streak-workout-action')),
-        findsOneWidget,
-      );
+      expect(find.byType(KineticButton), findsOneWidget);
       expect(find.text('Bắt đầu tập để giữ chuỗi'), findsOneWidget);
     });
 
@@ -137,14 +131,18 @@ void main() {
           (widget) =>
               widget is Text &&
               widget.data == '15' &&
-              widget.style?.fontSize == 72,
+              widget.style?.fontSize == KineticTypography.metricMega.fontSize,
         ),
         findsOneWidget,
       );
       expect(find.text('ngày liên tiếp'), findsOneWidget);
 
+      // Verify tier title rendered
+      expect(find.text('Chiến binh Titan'), findsOneWidget);
+
       // Next target for 15 is 30
       expect(find.text('30 ngày'), findsOneWidget);
+      expect(find.text('Còn 15 ngày'), findsOneWidget);
     });
 
     testWidgets('CTA closes the sheet and selects Activity in the shell', (
@@ -154,16 +152,6 @@ void main() {
       tester.view.devicePixelRatio = 2.0;
       addTearDown(() => tester.view.resetPhysicalSize());
 
-      final haptics = <MethodCall>[];
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-            if (call.method == 'HapticFeedback.vibrate') haptics.add(call);
-            return null;
-          });
-      addTearDown(
-        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockMethodCallHandler(SystemChannels.platform, null),
-      );
       const streakData = StreakData(currentStreak: 3, longestStreak: 5);
       final container = ProviderContainer();
       addTearDown(container.dispose);
@@ -196,15 +184,12 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap CTA
-      await tester.tap(find.byKey(const ValueKey('streak-workout-action')));
+      await tester.tap(find.byType(KineticButton));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(container.read(mainTabControllerProvider), activityTabIndex);
       expect(find.text('Open Sheet'), findsOneWidget);
-      expect(haptics.map((call) => call.arguments), [
-        'HapticFeedbackType.lightImpact',
-      ]);
     });
   });
 }

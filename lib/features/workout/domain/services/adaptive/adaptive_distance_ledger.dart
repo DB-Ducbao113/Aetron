@@ -30,7 +30,7 @@ class _MeasuredInterval {
 }
 
 /// Exclusive source ownership on captured intervals, independent of I/O labels.
-/// Only this ledger sums distance; no source can backfill an earlier epoch.
+/// Only this ledger sums distance. Motion may cover uncredited capture gaps.
 class AdaptiveDistanceLedger {
   AdaptiveDistanceLedger({required String activityType})
     : activityType = activityType.toLowerCase() {
@@ -80,7 +80,7 @@ class AdaptiveDistanceLedger {
     _lastSpeed = null;
   }
 
-  /// Consistency only, never proof of physical activity. The existing P01
+  /// Consistency only, never proof of physical activity. The existing trajectory admission
   /// outage duration allows initial anchor acquisition, not distance backfill.
   String verificationFor(int elapsedActiveMs) => supportedMilliseconds == 0
       ? 'unverified'
@@ -114,8 +114,10 @@ class AdaptiveDistanceLedger {
 
   bool _change(DistanceSource next, int atUs, {bool force = false}) {
     if (atUs < _lastControlUs || atUs < _lastReceiptUs) return false;
-    _lastControlUs = atUs;
+    // An unchanged source is a presentation heartbeat, not a control boundary.
+    // Its monotonic stamp must not invalidate the next UTC capture receipt.
     if (next == source && !force) return false;
+    _lastControlUs = atUs;
     _epochs.last.endUs = atUs;
     _epochs.add(_SourceEpoch(next, atUs, _paused));
     return true;
@@ -155,9 +157,16 @@ class AdaptiveDistanceLedger {
     return _change(DistanceSource.unavailable, atUs, force: true);
   }
 
-  bool _crossesPausedEpoch(int startUs, int endUs) => _epochs.any((e) =>
-      e.paused && startUs < (e.endUs ?? endUs) && endUs > e.startUs);
+  bool _crossesPausedEpoch(int startUs, int endUs) => _epochs.any(
+    (epoch) =>
+        epoch.paused &&
+        startUs < (epoch.endUs ?? endUs) &&
+        endUs > epoch.startUs,
+  );
 
+  // Accepted capture can own an uncredited source gap. Move ownership
+  // boundaries, never capture times or metres. Empty control generations stay
+  // stable during capture and are omitted/remapped in the canonical snapshot.
   void _anchorCurrentEpoch(int startUs) {
     if (startUs >= _epochs.last.startUs) return;
     _epochs.last.startUs = startUs;
@@ -178,21 +187,32 @@ class AdaptiveDistanceLedger {
   double _motionAcceleration(int startUs, int endUs, double speed) {
     final prior = _lastMotionSpeed;
     final midpoint = startUs + (endUs - startUs) ~/ 2;
-    return prior != null && prior.endUs == startUs && midpoint > prior.midpointUs
-        ? (speed - prior.speed).abs() * 1000000 / (midpoint - prior.midpointUs) : 0;
+    return prior != null &&
+            prior.endUs == startUs &&
+            midpoint > prior.midpointUs
+        ? (speed - prior.speed).abs() * 1000000 / (midpoint - prior.midpointUs)
+        : 0;
   }
 
-  bool hasGpsMeasurementAfter(int atUs) => _intervals.any((i) =>
-      i.source == DistanceSource.gps && i.meters > 0 && i.endUs > atUs);
+  bool hasGpsMeasurementAfter(int atUs) => _intervals.any(
+    (i) => i.source == DistanceSource.gps && i.meters > 0 && i.endUs > atUs,
+  );
 
-  List<({DistanceSource source, int startUs, int endUs, bool paused})> _snapshotEpochs(int endUs) {
-    final result = <({DistanceSource source, int startUs, int endUs, bool paused})>[];
+  List<({DistanceSource source, int startUs, int endUs, bool paused})>
+  _snapshotEpochs(int endUs) {
+    final result =
+        <({DistanceSource source, int startUs, int endUs, bool paused})>[];
     for (var index = 0; index < _epochs.length; index++) {
       final epoch = _epochs[index];
       final end = epoch.endUs ?? endUs;
       if (end == epoch.startUs) {
         if (index == 0 || index == _epochs.length - 1) {
-          result.add((source: epoch.source, startUs: epoch.startUs, endUs: end, paused: epoch.paused));
+          result.add((
+            source: epoch.source,
+            startUs: epoch.startUs,
+            endUs: end,
+            paused: epoch.paused,
+          ));
         }
         continue;
       }
@@ -207,53 +227,107 @@ class AdaptiveDistanceLedger {
       }
       final ordered = cuts.toList()..sort();
       for (var i = 1; i < ordered.length; i++) {
-        final a = ordered[i-1], b = ordered[i];
-        final source = _motionGaps.any((gap) => gap.startUs <= a && gap.endUs >= b)
-            ? DistanceSource.motion : epoch.source;
-        if (_motionGaps.isNotEmpty && source == DistanceSource.motion && result.isNotEmpty &&
-            result.last.source == source && result.last.paused == epoch.paused &&
-            result.last.endUs == a && result.last.startUs < a) {
+        final a = ordered[i - 1], b = ordered[i];
+        final source =
+            _motionGaps.any((gap) => gap.startUs <= a && gap.endUs >= b)
+            ? DistanceSource.motion
+            : epoch.source;
+        if (_motionGaps.isNotEmpty &&
+            source == DistanceSource.motion &&
+            result.isNotEmpty &&
+            result.last.source == source &&
+            result.last.paused == epoch.paused &&
+            result.last.endUs == a &&
+            result.last.startUs < a) {
           final prior = result.removeLast();
-          result.add((source: source, startUs: prior.startUs, endUs: b, paused: epoch.paused));
+          result.add((
+            source: source,
+            startUs: prior.startUs,
+            endUs: b,
+            paused: epoch.paused,
+          ));
         } else {
-          result.add((source: source, startUs: a, endUs: b, paused: epoch.paused));
+          result.add((
+            source: source,
+            startUs: a,
+            endUs: b,
+            paused: epoch.paused,
+          ));
         }
       }
     }
     return result;
   }
 
-  bool canCreditMotionGap({required int startUs, required int endUs,
-      required int receivedAtUs}) =>
+  bool canCreditMotionGap({
+    required int startUs,
+    required int endUs,
+    required int receivedAtUs,
+  }) =>
       (source == DistanceSource.gps || source == DistanceSource.motion) &&
-      !_paused && activityType != 'cycling' && startUs >= 0 && endUs > startUs &&
-      endUs <= receivedAtUs && receivedAtUs >= _lastControlUs &&
-      receivedAtUs >= _lastReceiptUs && !_crossesPausedEpoch(startUs, receivedAtUs) &&
+      !_paused &&
+      activityType != 'cycling' &&
+      startUs >= 0 &&
+      endUs > startUs &&
+      endUs <= receivedAtUs &&
+      receivedAtUs >= _lastControlUs &&
+      receivedAtUs >= _lastReceiptUs &&
+      !_crossesPausedEpoch(startUs, receivedAtUs) &&
       startUs >= (_rejectedUntilUs[DistanceSource.motion] ?? 0) &&
       !_measuredIntervals.any((i) => i.startUs < endUs && i.endUs > startUs);
 
-  bool creditMotionGap({required int startUs, required int endUs,
-      required double meters, required int receivedAtUs, bool supported = true}) {
-    if (!canCreditMotionGap(startUs: startUs, endUs: endUs, receivedAtUs: receivedAtUs) ||
-        !meters.isFinite || meters <= 0 || !(distanceMeters + meters).isFinite) { return false; }
+  bool creditMotionGap({
+    required int startUs,
+    required int endUs,
+    required double meters,
+    required int receivedAtUs,
+    bool supported = true,
+  }) {
+    if (!canCreditMotionGap(
+          startUs: startUs,
+          endUs: endUs,
+          receivedAtUs: receivedAtUs,
+        ) ||
+        !meters.isFinite ||
+        meters <= 0 ||
+        !(distanceMeters + meters).isFinite) {
+      return false;
+    }
     final seconds = (endUs - startUs) / 1000000;
     final speed = meters / seconds;
     final limits = KinematicLimits.forActivity(activityType);
-    if (!speed.isFinite || speed > limits.maxSpeedMs ||
-        _motionAcceleration(startUs, endUs, speed) > limits.maxAccelerationMs2) {
+    if (!speed.isFinite ||
+        speed > limits.maxSpeedMs ||
+        _motionAcceleration(startUs, endUs, speed) >
+            limits.maxAccelerationMs2) {
       _rejectedUntilUs[DistanceSource.motion] = endUs;
       rejectedIntervals++;
       return false;
     }
-    _motionGaps.add(_MeasuredInterval(DistanceSource.motion, -1,
-        startUs, endUs, meters, receivedAtUs));
+    _motionGaps.add(
+      _MeasuredInterval(
+        DistanceSource.motion,
+        -1,
+        startUs,
+        endUs,
+        meters,
+        receivedAtUs,
+      ),
+    );
     _lastReceiptUs = receivedAtUs;
-    _lastMotionSpeed = (endUs: endUs,
-        midpointUs: startUs + (endUs - startUs) ~/ 2, speed: speed);
+    _lastMotionSpeed = (
+      endUs: endUs,
+      midpointUs: startUs + (endUs - startUs) ~/ 2,
+      speed: speed,
+    );
     if (supported) {
-      supportedMilliseconds += (endUs-startUs) ~/ 1000;
-      if (maxValidatedSpeedMs == null || speed > maxValidatedSpeedMs!) { maxValidatedSpeedMs = speed; }
-    } else { unsupportedIntervals++; }
+      supportedMilliseconds += (endUs - startUs) ~/ 1000;
+      if (maxValidatedSpeedMs == null || speed > maxValidatedSpeedMs!) {
+        maxValidatedSpeedMs = speed;
+      }
+    } else {
+      unsupportedIntervals++;
+    }
     return true;
   }
 
@@ -275,9 +349,8 @@ class AdaptiveDistanceLedger {
         !meters.isFinite ||
         meters < 0 ||
         !(distanceMeters + meters).isFinite ||
-        ((offered == DistanceSource.motion || activityType == 'cycling')
-            ? startUs < _epochs.last.startUs
-            : endUs < _epochs.last.startUs) ||
+        startUs < 0 ||
+        endUs < _epochs.last.startUs ||
         _crossesPausedEpoch(startUs, endUs) ||
         startUs < (_rejectedUntilUs[offered] ?? 0) ||
         endUs <= startUs ||
@@ -306,7 +379,8 @@ class AdaptiveDistanceLedger {
         speed > limits.maxSpeedMs ||
         acceleration > limits.maxAccelerationMs2 ||
         (offered == DistanceSource.motion &&
-            _motionAcceleration(startUs, endUs, speed) > limits.maxAccelerationMs2) ||
+            _motionAcceleration(startUs, endUs, speed) >
+                limits.maxAccelerationMs2) ||
         (measuredSpeedMs != null &&
             (!measuredSpeedMs.isFinite ||
                 measuredSpeedMs < 0 ||
@@ -347,9 +421,8 @@ class AdaptiveDistanceLedger {
         }
       }
     }
-    if (offered == DistanceSource.gps && activityType != 'cycling') {
-      _anchorCurrentEpoch(startUs);
-    }
+    // Admission and kinematics above must succeed before changing ownership.
+    _anchorCurrentEpoch(startUs);
     _lastReceiptUs = receivedAtUs;
     _lastSpeed = (
       endUs: endUs,
@@ -404,9 +477,14 @@ class AdaptiveDistanceLedger {
   }) {
     final measuredMs = measuredMilliseconds;
     final meters = distanceMeters;
+    final pausedUs = _epochs
+        .where((e) => e.paused)
+        .fold(0, (sum, e) => sum + (e.endUs ?? endUs) - e.startUs);
     if (sessionId.isEmpty ||
         elapsedActiveMs < measuredMs ||
         elapsedActiveMs < 0 ||
+        elapsedActiveMs > (endUs - pausedUs) ~/ 1000 ||
+        elapsedActiveMs + manualPausedMs > endUs ~/ 1000 ||
         manualPausedMs < 0 ||
         movingTimeSec < 0 ||
         movingTimeSec > elapsedActiveMs ~/ 1000 ||
@@ -419,10 +497,15 @@ class AdaptiveDistanceLedger {
         'Canonical snapshot clocks and scalars are inconsistent',
       );
     }
+    // A late capture may consume an uncredited control generation completely.
+    // Export no empty interior epochs; remap both measurement and GPS custody.
     final exportEpochs = _snapshotEpochs(endUs);
-    int epochFor(DistanceSource source, int start, int end) => exportEpochs.indexWhere((e) =>
-        e.source == source && e.startUs <= start && e.endUs >= end);
-    final measured = _measuredIntervals.toList()..sort((a,b) => a.startUs.compareTo(b.startUs));
+    int epochFor(DistanceSource source, int start, int end) =>
+        exportEpochs.indexWhere(
+          (e) => e.source == source && e.startUs <= start && e.endUs >= end,
+        );
+    final measured = _measuredIntervals.toList()
+      ..sort((a, b) => a.startUs.compareTo(b.startUs));
     return Map.unmodifiable({
       'version': 1,
       'session_id': sessionId,
@@ -454,22 +537,37 @@ class AdaptiveDistanceLedger {
       'eligibility_gps_edges': Map<String, Object>.unmodifiable({
         'version': 1,
         'complete': _eligibilityEdgesComplete,
-        'edges': List.unmodifiable(_eligibilityGpsEdges.map((edge) =>
-          Map<String, Object>.unmodifiable({...edge,
-            'epoch': epochFor(DistanceSource.gps, edge['start_us'] as int, edge['end_us'] as int),
-          }))),
+        'edges': List.unmodifiable(
+          _eligibilityGpsEdges.map(
+            (edge) => Map<String, Object>.unmodifiable({
+              ...edge,
+              'epoch': epochFor(
+                DistanceSource.gps,
+                edge['start_us'] as int,
+                edge['end_us'] as int,
+              ),
+            }),
+          ),
+        ),
       }),
       'epochs': List.unmodifiable([
-        for (final epoch in exportEpochs) Map<String, Object>.unmodifiable({
-          'source': epoch.source.name, 'start_us': epoch.startUs,
-          'end_us': epoch.endUs, 'paused': epoch.paused,
-        }),
+        for (final epoch in exportEpochs)
+          Map<String, Object>.unmodifiable({
+            'source': epoch.source.name,
+            'start_us': epoch.startUs,
+            'end_us': epoch.endUs,
+            'paused': epoch.paused,
+          }),
       ]),
       'intervals': List.unmodifiable([
         for (final interval in measured)
           Map<String, Object>.unmodifiable({
             'source': interval.source.name,
-            'epoch': epochFor(interval.source, interval.startUs, interval.endUs),
+            'epoch': epochFor(
+              interval.source,
+              interval.startUs,
+              interval.endUs,
+            ),
             'start_us': interval.startUs,
             'end_us': interval.endUs,
             'meters': interval.meters,

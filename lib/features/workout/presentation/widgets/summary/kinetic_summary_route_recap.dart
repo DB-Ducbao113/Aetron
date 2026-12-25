@@ -1,92 +1,46 @@
-import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_route_recap_components.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
-import 'package:flutter/material.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_route_card.dart';
+import 'package:flutter/widgets.dart';
 import 'package:latlong2/latlong.dart';
 
 class KineticSummaryRouteRecap extends StatelessWidget {
-  final List<LatLng> routePoints;
-  final List<List<LatLng>> routeSegments;
-  final String activityType;
-  final AppLanguage currentLang;
-  final bool showMapTiles;
-
   const KineticSummaryRouteRecap({
     super.key,
     required this.routePoints,
     this.routeSegments = const [],
     required this.activityType,
     required this.currentLang,
+    this.sessionId,
+    this.onViewFullMap,
+    this.mapHeight = 240.0,
     this.showMapTiles = true,
   });
 
+  final List<LatLng> routePoints;
+  final List<List<LatLng>> routeSegments;
+  final String activityType;
+  final AppLanguage currentLang;
+  final String? sessionId;
+  final VoidCallback? onViewFullMap;
+  final double mapHeight;
+  final bool showMapTiles;
+
   @override
   Widget build(BuildContext context) {
-    final colors = context.kinetic;
-
-    if (routePoints.isEmpty && routeSegments.every((s) => s.isEmpty)) {
-      return const SizedBox.shrink();
-    }
-
-    final effectiveRouteSegments = routeSegments.isNotEmpty
+    final effectiveSegments = routeSegments.isNotEmpty
         ? routeSegments
         : <List<LatLng>>[routePoints];
-
-    return KineticCard(
-      padding: EdgeInsets.zero,
-      borderRadius: KineticTokens.radiusLG,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header inside card
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
-            child: Row(
-              children: [
-                BladeIcon(BladeIconName.map, size: 15, color: colors.primary),
-                const SizedBox(width: 6),
-                Text(
-                  currentLang == AppLanguage.vi
-                      ? 'Bản đồ cung đường'
-                      : 'Route map',
-                  style: KineticTypography.unitLabel.copyWith(
-                    color: colors.textPrimary,
-                    letterSpacing: 1.1,
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Map Container
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(
-              bottom: Radius.circular(KineticTokens.radiusLG),
-            ),
-            child: SizedBox(
-              height: 220,
-              width: double.infinity,
-              child: WorkoutRoutePreviewMap(
-                showMapTiles: showMapTiles,
-                routePoints: routePoints,
-                routeSegments: effectiveRouteSegments,
-                activityType: activityType,
-                icon: Icons.directions_run_rounded,
-                accentColor: colors.primary,
-                glowColor: colors.primary.withValues(alpha: 0.3),
-                highlightColor: colors.secondary,
-                startColor: colors.primary,
-                endColor: colors.error,
-                badgeText: activityType.toUpperCase(),
-              ),
-            ),
-          ),
-        ],
-      ),
+    return KineticDetailsRouteCard(
+      routePoints: routePoints,
+      routeSegments: effectiveSegments,
+      activityType: activityType,
+      currentLang: currentLang,
+      sessionId: sessionId,
+      onViewFullMap: onViewFullMap,
+      mapHeight: mapHeight,
+      showMapTiles: showMapTiles,
+      showBadge: true,
+      showEmptyState: false,
     );
   }
 }

@@ -162,7 +162,7 @@ List<bool> _runPublishedStayPointScan(List<StagaRow> rows) {
   return labels;
 }
 
-List<bool> _runAetronBatchP01(List<StagaRow> rows) {
+List<bool> _runAetronBatchPreprocessing(List<StagaRow> rows) {
   final result = BatchTrajectoryPreprocessor(limits: KinematicLimits.walking())
       .process([
         for (final (i, row) in rows.indexed)
@@ -384,7 +384,7 @@ void main() {
           ),
           'aetron_batch_p01_walking': _score(
             testRows,
-            _runAetronBatchP01(testRows),
+            _runAetronBatchPreprocessing(testRows),
           ),
           'zheng_2009_causal_urban_config': testZhengCausalUrban,
           'zheng_2009_causal_val_tuned': _score(testRows, zhengPredictions),

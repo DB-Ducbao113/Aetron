@@ -118,15 +118,7 @@ void main() {
       await tester.pump();
       expect(streakTapped, isTrue);
 
-      final notificationAction = find
-          .ancestor(
-            of: find.byIcon(LucideIcons.bell),
-            matching: find.byType(InkWell),
-          )
-          .first
-          .hitTestable();
-      expect(notificationAction, findsOneWidget);
-      await tester.tap(notificationAction);
+      await tester.tap(find.byIcon(LucideIcons.bell));
       await tester.pump();
       expect(notificationTapped, isTrue);
     });
@@ -153,7 +145,11 @@ void main() {
         find.byKey(const ValueKey('aetron-globe-brand-lockup')),
         findsOneWidget,
       );
-      expect(find.textContaining('%'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('aetron-globe-progress')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('%'), findsNothing);
     });
 
     testWidgets(
@@ -200,8 +196,10 @@ void main() {
 
         expect(find.text('Aetron Orbit'), findsOneWidget);
         expect(find.text('Mạng lưới định vị vệ tinh GPS'), findsOneWidget);
-        expect(find.text('12 vệ tinh GPS'), findsOneWidget);
-        expect(find.text('Độ cao 20,200 km'), findsOneWidget);
+        expect(find.text('Định vị GPS'), findsOneWidget);
+        expect(find.text('Đồng bộ trực tiếp'), findsOneWidget);
+        expect(find.textContaining('20,200'), findsNothing);
+        expect(find.textContaining('12 '), findsNothing);
         expect(find.byType(CustomPaint), findsWidgets);
       },
     );

@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_environment_controller.dart';
 import 'package:fitness_exercise_application/core/services/environment_detector.dart';
 import 'package:latlong2/latlong.dart';
 import 'dart:async';
@@ -112,6 +113,7 @@ class _Repo implements WorkoutRepository {
 class _Coordinator implements WorkoutRecordingCoordinator {
   int routeCount = 0;
   final healthEvents = <String>[];
+  @override
   Future<Map<String, dynamic>> captureCheckpointEvidence() async => {
     'version': 1,
     'gps_max_local_id': 0,
@@ -210,6 +212,24 @@ class _Watch extends Fake implements Stopwatch {
   int get elapsedMilliseconds => elapsed.inMilliseconds;
 }
 
+class _IndoorEnvironment extends WorkoutEnvironmentController {
+  void Function(ClassifierEvent)? onEvent;
+  @override
+  Future<void> start({
+    required String activityType,
+    required void Function(ClassifierEvent) onEvent,
+    EnvironmentRuleCalibration? ruleCalibration,
+    String? deviceKey,
+  }) async {
+    this.onEvent = onEvent;
+  }
+
+  @override
+  void addPosition(Position position) => onEvent?.call(
+    const ClassifierEvent(TrackingEnvironment.indoor, 'test_indoor_hint'),
+  );
+}
+
 class _Harness {
   int nowUs = 0;
   final acquisition = _Acquisition(), steps = _Steps(), gps = _Gps();
@@ -217,6 +237,9 @@ class _Harness {
   final coordinator = _Coordinator();
   late final container = ProviderContainer(
     overrides: [
+      recordEnvironmentControllerFactoryProvider.overrideWithValue(
+        _IndoorEnvironment.new,
+      ),
       currentUserIdProvider.overrideWith((_) => null),
       workoutRecordingClockProvider.overrideWithValue((
         now: () => at(nowUs),
@@ -277,29 +300,151 @@ class _Harness {
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
   for (final mode in ['Walking', 'Running']) {
-    testWidgets('$mode GPS handover conserves steps and saves live metrics', (
-      tester,
-    ) async {
+    testWidgets(
+      '$mode corroborated route keeps geometry during exclusive step ownership',
+      (tester) async {
+        final old = debugPrint;
+        debugPrint = (String? message, {int? wrapWidth}) {};
+        try {
+          final h = _Harness();
+          await h.start(tester, mode);
+          await h.batch(tester, 0);
+          for (var i = 1; i <= 35; i++) {
+            await h.tick(tester);
+            h.indoor();
+            if (i % 5 == 0) await h.batch(tester, (i - 5) * 2);
+          }
+          expect(h.state.recordingSource, 'step_fallback');
+          final steps = h.state.stepCount;
+          final metres = h.state.distanceMeters;
+          for (var i = 0; i < 4; i++) {
+            await h.tick(tester);
+            h.indoor();
+            h.gps.events.add(
+              Position(
+                latitude: i * 1.4 / 111195,
+                longitude: 0,
+                timestamp: at(h.nowUs),
+                accuracy: 3,
+                altitude: 0,
+                altitudeAccuracy: 1,
+                heading: 0,
+                headingAccuracy: 1,
+                speed: 1.4,
+                speedAccuracy: .1,
+              ),
+            );
+            await tester.pump();
+          }
+          expect(h.state.recordingSource, 'step_fallback');
+          expect(h.state.distanceMeters, metres);
+          expect(h.state.stepCount, steps);
+          expect(h.coordinator.routeCount, greaterThanOrEqualTo(2));
+          var stopped = false;
+          final stop = h.notifier.stopWorkout().then((_) => stopped = true);
+          for (var i = 0; i < 50 && !stopped; i++) {
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(stopped, isTrue);
+          await stop;
+          expect(h.repo.saved!.distanceKm * 1000, closeTo(metres, .001));
+          expect(h.repo.saved!.steps, steps);
+        } finally {
+          debugPrint = old;
+        }
+      },
+    );
+  }
+  for (final mode in ['Walking', 'Running']) {
+    testWidgets(
+      '$mode GPS recovers and stale future duplicate fixes never extend route or metres',
+      (tester) async {
+        final old = debugPrint;
+        debugPrint = (String? m, {int? wrapWidth}) {};
+        try {
+          final h = _Harness();
+          await h.start(tester, mode);
+          await h.batch(tester, 0);
+          for (var i = 1; i <= 35; i++) {
+            await h.tick(tester);
+            h.indoor();
+            if (i % 5 == 0) await h.batch(tester, (i - 5) * 2);
+          }
+          expect(h.state.recordingSource, 'step_fallback');
+          final prior = h.state.distanceMeters;
+          final steps = h.state.stepCount;
+          Position point(int i, {DateTime? timestamp}) => Position(
+            latitude: i * 1.4 / 111195,
+            longitude: 0,
+            timestamp: timestamp ?? at(h.nowUs),
+            accuracy: 3,
+            altitude: 0,
+            altitudeAccuracy: 1,
+            heading: 0,
+            headingAccuracy: 1,
+            speed: i.isOdd ? 0.1 : 1.4,
+            speedAccuracy: .4,
+          );
+          for (var i = 0; i < 24; i++) {
+            await h.tick(tester);
+            h.indoor();
+            h.gps.events.add(point(i));
+            await tester.pump();
+            if (i < 4) expect(h.state.distanceMeters, prior);
+          }
+          expect(h.state.recordingSource, 'gps');
+          expect(h.state.distanceMeters, greaterThan(prior));
+          expect(h.state.stepCount, steps);
+          final distance = h.state.distanceMeters;
+          final count = h.state.routePoints.length;
+          for (final timestamp in [
+            at(h.nowUs),
+            at(h.nowUs + 2000000),
+            at(h.nowUs - 6000000),
+          ]) {
+            h.gps.events.add(point(30, timestamp: timestamp));
+            await tester.pump();
+          }
+          expect(h.state.routePoints.length, count);
+          expect(h.state.distanceMeters, distance);
+          expect(h.state.stepCount, steps);
+          var stopped = false;
+          final stop = h.notifier.stopWorkout().then((_) => stopped = true);
+          for (var i = 0; i < 50 && !stopped; i++) {
+            await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+            await tester.pump(const Duration(milliseconds: 100));
+          }
+          expect(stopped, isTrue);
+          await stop;
+          expect(h.repo.saved!.distanceKm * 1000, closeTo(distance, .001));
+          expect(h.repo.saved!.steps, steps);
+        } finally {
+          debugPrint = old;
+        }
+      },
+    );
+  }
+  testWidgets(
+    'native batch can own an unresolved zero-GPS gap without overlap',
+    (tester) async {
       final old = debugPrint;
       debugPrint = (String? message, {int? wrapWidth}) {};
       try {
         final h = _Harness();
-        await h.start(tester, mode);
+        await h.start(tester, 'Walking');
         await h.batch(tester, 0);
-        for (var i = 1; i <= 35; i++) {
-          await h.tick(tester);
-          h.indoor();
-          if (i % 5 == 0) await h.batch(tester, (i - 5) * 2);
-        }
-        expect(h.state.recordingSource, 'step_fallback');
-        final steps = h.state.stepCount;
-        final metres = h.state.distanceMeters;
-        for (var i = 0; i < 4; i++) {
+        var native = 0;
+        double? motionBefore;
+        double? gpsBefore;
+        for (var second = 1; second <= 20; second++) {
           await h.tick(tester);
           h.indoor();
           h.gps.events.add(
             Position(
-              latitude: i * 1.4 / 111195,
+              latitude:
+                  (second <= 10 ? second * 1.4 : 14 + (second - 10) * .7) /
+                  111195,
               longitude: 0,
               timestamp: at(h.nowUs),
               accuracy: 3,
@@ -307,29 +452,36 @@ void main() {
               altitudeAccuracy: 1,
               heading: 0,
               headingAccuracy: 1,
-              speed: 1.4,
-              speedAccuracy: .1,
+              speed: second <= 10 ? 1.4 : .1,
+              speedAccuracy: .4,
             ),
           );
           await tester.pump();
+          if ([3, 8, 13, 18].contains(second)) {
+            native += 10;
+            await h.batch(tester, native);
+          }
+          if (second == 10) {
+            motionBefore = h.state.stepDistanceMeters;
+            gpsBefore = h.state.gpsDistanceMeters;
+          }
         }
-        expect(h.state.distanceMeters, greaterThanOrEqualTo(metres));
+        expect(h.state.recordingSource, 'step_fallback');
+        expect(h.state.gpsDistanceMeters, gpsBefore);
+        expect(h.state.stepDistanceMeters, greaterThan(motionBefore!));
+        expect(h.state.stepCount, native);
         final live = h.state.distanceMeters;
-        expect(h.state.stepCount, steps);
-        expect(h.coordinator.routeCount, greaterThanOrEqualTo(2));
         var stopped = false;
         final stop = h.notifier.stopWorkout().then((_) => stopped = true);
         for (var i = 0; i < 50 && !stopped; i++) {
           await tester.runAsync(() => Future<void>.delayed(Duration.zero));
           await tester.pump(const Duration(milliseconds: 100));
         }
-        expect(stopped, isTrue);
         await stop;
         expect(h.repo.saved!.distanceKm * 1000, closeTo(live, .001));
-        expect(h.repo.saved!.steps, steps);
       } finally {
         debugPrint = old;
       }
-    });
-  }
+    },
+  );
 }

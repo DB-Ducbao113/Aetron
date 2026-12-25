@@ -635,7 +635,7 @@ void main() {
       expect(totalDriftRemovedM, equals(70.0));
       expect(totalExecutionUs / totalRawPoints, lessThan(200.0),
           reason: 'Throughput must remain high even on shared CI runners');
-    }, tags: 'external-data');
+    }, tags: 'external-data', skip: !File('exports/research_7_sessions/aetron_7_new_sessions_raw.csv').existsSync() ? '' : false);
 
     test('BENCH-03: Historical Large-Scale Field Dataset Benchmark (10,779 Raw Fixes)', () {
       print('\n========================================================================================================');
@@ -764,6 +764,6 @@ void main() {
       expect(totalLowAcc, greaterThanOrEqualTo(0));
       expect(totalStayPoints, greaterThan(50));
       expect(latencyPerPtUs, lessThan(100.0), reason: 'Must sustain > 10,000 points/sec even on shared CI runners');
-    }, tags: 'external-data');
+    }, tags: 'external-data', skip: !File('exports/aetron_raw_gps_combined.csv').existsSync() ? '' : false);
   });
 }

@@ -219,10 +219,12 @@ void main() {
         ),
       );
       for (var i = 1; i <= 4; i++) {
-        nowUs = i * 1000000 - 750000;
+        // First displacement spans 1.25 s; it must also pass the real
+        // trajectory speed/acceleration gate before testing timer jitter.
+        nowUs = i * 1000000 + 250000;
         gps.events.add(fix(nowUs, i));
         await tester.pump();
-        nowUs = i * 1020000;
+        nowUs = (i + 1) * 1020000;
         await tester.pump(const Duration(seconds: 1));
       }
       var stopped = false;
@@ -302,6 +304,7 @@ void main() {
           confidence: 1,
         ),
       );
+      // Owner 2026-12-15: native startup counts do not require IMU support.
       const expected = 2;
       Future<void> settle(Future<void> operation) async {
         var done = false;
@@ -315,7 +318,9 @@ void main() {
       }
 
       for (var i = 1; i <= 4; i++) {
-        nowUs = i * 1000000 - 750000;
+        // First displacement spans 1.25 s; it must also pass the real
+        // trajectory speed/acceleration gate before testing timer jitter.
+        nowUs = i * 1000000 + 250000;
         if (i == 3) {
           steps.events.add(
             WorkoutStepUpdate(
@@ -382,7 +387,7 @@ void main() {
           expect(raw.rawSteps, 2);
         }
         if (boundary == "late-stop" && i == 3) break;
-        nowUs = i * 1020000;
+        nowUs = (i + 1) * 1020000;
         await tester.pump(const Duration(seconds: 1));
       }
       var stopped = false;

@@ -124,7 +124,8 @@ class ProcessedTrajectoryPoint {
   double get accuracyMeters => rawSample.accuracyMeters;
 
   bool get isClean => qualityFlags.contains(TrajectoryQualityFlag.clean);
-  bool get isStayPoint => qualityFlags.contains(TrajectoryQualityFlag.stayPoint);
+  bool get isStayPoint =>
+      qualityFlags.contains(TrajectoryQualityFlag.stayPoint);
   bool get isOutlier =>
       qualityFlags.contains(TrajectoryQualityFlag.speedSpike) ||
       qualityFlags.contains(TrajectoryQualityFlag.accelerationSpike) ||

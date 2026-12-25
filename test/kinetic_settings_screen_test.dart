@@ -1,10 +1,11 @@
-import 'selection_test_actions.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_section.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_settings_top_bar.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/settings/settings_permission_status.dart';
+import 'package:fitness_exercise_application/features/settings/presentation/widgets/settings/settings_version_footer.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +44,9 @@ void main() {
   });
 
   group('Kinetic Settings Widgets Tests', () {
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+    });
     testWidgets('KineticSettingsTopBar displays system tag and title', (
       WidgetTester tester,
     ) async {
@@ -133,7 +137,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('v1.0.1 (2)'), findsOneWidget);
+      final footer = find.byType(SettingsVersionFooter);
+      await tester.ensureVisible(footer);
+      await tester.pump();
+      expect(
+        find.descendant(of: footer, matching: find.text('v1.0.1 (2)')),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
@@ -148,18 +158,20 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(Switch), findsNothing);
-        final switches = tester
-            .widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch))
+        expect(find.byType(CupertinoSwitch), findsNothing);
+        final badges = tester
+            .widgetList<SettingsPermissionStatusBadge>(
+              find.byType(SettingsPermissionStatusBadge),
+            )
             .toList();
-        expect(switches.length, equals(4));
-        for (final s in switches) {
+        expect(badges.length, equals(4));
+        for (final badge in badges) {
           expect(
-            s.value,
+            badge.isGranted,
             isFalse,
-            reason: 'Permission switch must be OFF when not granted',
+            reason: 'Permission status badge must show not granted when denied',
           );
-          expect(s.activeTrackColor, equals(const Color(0xFF34C759)));
-          expect(s.inactiveTrackColor, equals(KineticColors.dark.surface3));
+          expect(badge.isChecking, isFalse);
         }
       },
     );
@@ -176,13 +188,16 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(Switch), findsNothing);
-        final switches = tester
-            .widgetList<CupertinoSwitch>(find.byType(CupertinoSwitch))
+        expect(find.byType(CupertinoSwitch), findsNothing);
+        final badges = tester
+            .widgetList<SettingsPermissionStatusBadge>(
+              find.byType(SettingsPermissionStatusBadge),
+            )
             .toList();
-        expect(switches.length, equals(4));
-        for (final s in switches) {
-          expect(s.activeTrackColor, equals(const Color(0xFF34C759)));
-          expect(s.inactiveTrackColor, equals(KineticColors.light.surface3));
+        expect(badges.length, equals(4));
+        for (final badge in badges) {
+          expect(badge.isGranted, isFalse);
+          expect(badge.isChecking, isFalse);
         }
       },
     );
@@ -207,10 +222,10 @@ void main() {
 
         // All 4 switches (Notifications, Camera, Photos, Location) toggle cleanly without opening KineticGlassDialog
         for (int i = 0; i < 4; i++) {
-          final sw = find.byType(CupertinoSwitch).at(i);
-          await tester.ensureVisible(sw);
+          final badge = find.byType(SettingsPermissionStatusBadge).at(i);
+          await tester.ensureVisible(badge);
           await tester.pumpAndSettle();
-          await tester.tap(sw);
+          await tester.tap(badge);
           await tester.pumpAndSettle();
           expect(find.byType(KineticGlassDialog), findsNothing);
           expect(tester.takeException(), isNull);
@@ -271,7 +286,7 @@ void main() {
           expect(tester.takeException(), isNull);
           expect(find.text('Chọn giao diện hiển thị'), findsOneWidget);
 
-          await tapSelectionItem(tester, find.text('Tối (Nền tối)'));
+          await tester.tap(find.text('Tối'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(capturedRef.read(themeModeProvider), ThemeMode.dark);
@@ -283,7 +298,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          await tapSelectionItem(tester, find.text('Tự động theo hệ thống'));
+          await tester.tap(find.text('Theo hệ thống'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(capturedRef.read(themeModeProvider), ThemeMode.system);
@@ -295,7 +310,7 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
-          await tapSelectionItem(tester, find.text('Sáng (Trắng xanh)'));
+          await tester.tap(find.text('Sáng'));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           expect(capturedRef.read(themeModeProvider), ThemeMode.light);

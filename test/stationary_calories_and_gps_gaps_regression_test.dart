@@ -712,7 +712,7 @@ void main() {
     );
   });
 
-  group('Phase 3 Explicit 12-Point Regression Suite', () {
+  group('Explicit 12-Point Regression Suite', () {
     test(
       '1. Stationary for 60 seconds with continuous raw GPS preserves 0 pending gap',
       () {
@@ -1181,10 +1181,10 @@ void main() {
       '12. Fixed-Alpha Baseline and EKF receive identical raw observations and prevalidation rules',
       () {
         final fixedSmoother = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.fixedAlpha,
+          algorithm: GpsSmoothingMode.fixedAlpha,
         );
         final ekfSmoother = GpsSmoothingService(
-          algorithm: GpsFilterAlgorithm.ekf4State,
+          algorithm: GpsSmoothingMode.ekf4State,
         );
 
         final fixedPipe = GpsPipeline()..seedRoute(baseLatLng);

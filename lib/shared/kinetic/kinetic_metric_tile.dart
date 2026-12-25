@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_sf_symbol.dart';
 import 'package:flutter/material.dart';
 
 class KineticMetricTile extends StatelessWidget {
@@ -10,8 +11,6 @@ class KineticMetricTile extends StatelessWidget {
   final Color? accentColor;
   final bool compact;
 
-  /// V4: render the value at metricMega — the single biggest number on
-  /// screen (live record distance, summary headline).
   final bool hero;
   final String? semanticLabel;
 
@@ -27,13 +26,23 @@ class KineticMetricTile extends StatelessWidget {
     this.semanticLabel,
   });
 
+  TextStyle _resolveValueStyle(KineticColors colors) {
+    final base = hero
+        ? KineticTypography.metricMega
+        : KineticTypography.metricHero;
+    final resolved = !hero && compact ? KineticTypography.metricMedium : base;
+    return resolved.copyWith(color: colors.textPrimary);
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     final accent = accentColor ?? colors.primary;
 
     return Semantics(
       label: semanticLabel ?? '$label: $value $unit',
+      excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -42,14 +51,20 @@ class KineticMetricTile extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 14, color: accent),
+                buildNativeMappedIcon(
+                  isIOS: isIOS,
+                  icon: icon!,
+                  size: 14,
+                  color: accent,
+                  strokeWidth: 1.8,
+                ),
                 const SizedBox(width: 5),
               ],
               Text(
                 label,
                 style: KineticTypography.unitLabel.copyWith(
                   color: colors.textMuted,
-                  fontSize: compact ? 10 : 11,
+                  fontSize: compact ? 11 : 12,
                 ),
               ),
             ],
@@ -63,29 +78,16 @@ class KineticMetricTile extends StatelessWidget {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: hero
-                        ? KineticTypography.metricMega.copyWith(
-                            color: colors.textPrimary,
-                          )
-                        : compact
-                            ? KineticTypography.metricMedium.copyWith(
-                                color: colors.textPrimary,
-                              )
-                            : KineticTypography.metricHero.copyWith(
-                                color: colors.textPrimary,
-                              ),
-                  ),
+                  child: Text(value, style: _resolveValueStyle(colors)),
                 ),
               ),
               if (unit.isNotEmpty) ...[
                 const SizedBox(width: 4),
                 Text(
-                  unit.toUpperCase(),
+                  unit,
                   style: KineticTypography.unitLabel.copyWith(
                     color: colors.textMuted,
-                    fontSize: compact ? 10 : 12,
+                    fontSize: compact ? 11 : 12,
                   ),
                 ),
               ],

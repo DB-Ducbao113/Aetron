@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_cell.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_telemetry_list_card.dart';
@@ -321,10 +322,34 @@ void main() {
         ),
       );
       await tester.pumpWidget(card(adaptive));
-      expect(find.text('<1 kcal'), findsOneWidget);
+      final calories = find.byWidgetPredicate(
+        (widget) =>
+            widget is KineticTelemetryMetricCell && widget.label == 'Calo',
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('<1')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('kcal')),
+        findsOneWidget,
+      );
+      expect(find.text('Chỉ phần GPS đủ dữ liệu'), findsOneWidget);
       await tester.pumpWidget(card(remoteBad));
-      expect(find.text('<1 kcal'), findsNothing);
-      expect(find.text('--'), findsWidgets);
+      expect(
+        find.descendant(of: calories, matching: find.text('<1')),
+        findsNothing,
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('—')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: calories, matching: find.text('kcal')),
+        findsNothing,
+      );
+      await tester.tap(find.text('Chi tiết ghi nhận'));
+      await tester.pumpAndSettle();
       expect(find.text('0.00 km'), findsOneWidget);
 
       final preserved = jsonDecode(remoteBad.routeMatchMetricsJson);

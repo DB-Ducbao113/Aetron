@@ -3,61 +3,8 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:flutter/material.dart';
 
-class PasswordSecurityResult {
-  final bool isMinLength;
-  final bool hasUppercase;
-  final bool hasLowercase;
-  final bool hasNumber;
-  final bool hasSpecialChar;
-  final bool notContainsUsername;
-
-  const PasswordSecurityResult({
-    required this.isMinLength,
-    required this.hasUppercase,
-    required this.hasLowercase,
-    required this.hasNumber,
-    required this.hasSpecialChar,
-    this.notContainsUsername = true,
-  });
-
-  bool get isValid =>
-      isMinLength &&
-      hasUppercase &&
-      hasLowercase &&
-      hasNumber &&
-      hasSpecialChar &&
-      notContainsUsername;
-
-  int get score {
-    int count = 0;
-    if (isMinLength) count++;
-    if (hasUppercase) count++;
-    if (hasLowercase) count++;
-    if (hasNumber) count++;
-    if (hasSpecialChar) count++;
-    if (notContainsUsername) count++;
-    return count;
-  }
-}
-
-PasswordSecurityResult evaluatePasswordSecurity(
-  String password, {
-  String? username,
-}) {
-  final cleanUsername = username?.trim().toLowerCase() ?? '';
-  final hasUsernameConflict = cleanUsername.length >= 3 &&
-      password.toLowerCase().contains(cleanUsername);
-
-  return PasswordSecurityResult(
-    isMinLength: password.length >= 8,
-    hasUppercase: RegExp(r'[A-Z]').hasMatch(password),
-    hasLowercase: RegExp(r'[a-z]').hasMatch(password),
-    hasNumber: RegExp(r'[0-9]').hasMatch(password),
-    hasSpecialChar:
-        RegExp(r'[!@#$%^&*(),.?":{}|<>_\-+=\\/\[\]]').hasMatch(password),
-    notContainsUsername: !hasUsernameConflict,
-  );
-}
+import 'package:fitness_exercise_application/features/auth/domain/password_security.dart';
+export 'package:fitness_exercise_application/features/auth/domain/password_security.dart';
 
 String? validatePasswordStrict(
   String? val,
@@ -65,7 +12,9 @@ String? validatePasswordStrict(
   String? username,
 }) {
   if (val == null || val.isEmpty) {
-    return lang == AppLanguage.vi ? 'Vui lòng nhập mật khẩu' : 'Please enter password';
+    return lang == AppLanguage.vi
+        ? 'Vui lòng nhập mật khẩu'
+        : 'Please enter password';
   }
   final result = evaluatePasswordSecurity(val, username: username);
   if (!result.isMinLength) {
@@ -132,7 +81,9 @@ class PasswordSecurityMeter extends StatelessWidget {
       strengthLabel = lang == AppLanguage.vi ? 'Trung bình' : 'Medium';
     } else {
       strengthColor = colors.secondary;
-      strengthLabel = lang == AppLanguage.vi ? 'Bảo mật tối ưu' : 'Strong security';
+      strengthLabel = lang == AppLanguage.vi
+          ? 'Bảo mật tối ưu'
+          : 'Strong security';
     }
 
     return Container(
@@ -184,11 +135,15 @@ class PasswordSecurityMeter extends StatelessWidget {
                 isMet: result.isMinLength,
               ),
               _RuleChip(
-                label: lang == AppLanguage.vi ? 'Chữ hoa (A-Z)' : 'Uppercase (A-Z)',
+                label: lang == AppLanguage.vi
+                    ? 'Chữ hoa (A-Z)'
+                    : 'Uppercase (A-Z)',
                 isMet: result.hasUppercase,
               ),
               _RuleChip(
-                label: lang == AppLanguage.vi ? 'Chữ thường (a-z)' : 'Lowercase (a-z)',
+                label: lang == AppLanguage.vi
+                    ? 'Chữ thường (a-z)'
+                    : 'Lowercase (a-z)',
                 isMet: result.hasLowercase,
               ),
               _RuleChip(
@@ -196,7 +151,9 @@ class PasswordSecurityMeter extends StatelessWidget {
                 isMet: result.hasNumber,
               ),
               _RuleChip(
-                label: lang == AppLanguage.vi ? 'Ký tự đặc biệt (!@#%)' : 'Special (!@#%)',
+                label: lang == AppLanguage.vi
+                    ? 'Ký tự đặc biệt (!@#%)'
+                    : 'Special (!@#%)',
                 isMet: result.hasSpecialChar,
               ),
               if (hasUsernameRule)
@@ -216,32 +173,29 @@ class _RuleChip extends StatelessWidget {
   final String label;
   final bool isMet;
 
-  const _RuleChip({
-    required this.label,
-    required this.isMet,
-  });
+  const _RuleChip({required this.label, required this.isMet});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final color = isMet ? colors.secondary : colors.textSecondary.withValues(alpha: 0.5);
+    final color = isMet
+        ? colors.secondary
+        : colors.textSecondary.withValues(alpha: 0.5);
 
     return AnimatedContainer(
       duration: KineticTokens.motionTab,
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: isMet ? colors.secondary.withValues(alpha: 0.12) : Colors.transparent,
+        color: isMet
+            ? colors.secondary.withValues(alpha: 0.12)
+            : Colors.transparent,
         borderRadius: BorderRadius.circular(8),
         border: Border.all(color: color.withValues(alpha: isMet ? 0.4 : 0.2)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          BladeIcon(
-            BladeIconName.check,
-            size: 12,
-            color: color,
-          ),
+          BladeIcon(BladeIconName.check, size: 12, color: color),
           const SizedBox(width: 5),
           Text(
             label,

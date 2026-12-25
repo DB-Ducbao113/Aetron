@@ -12,6 +12,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/scree
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_session_state.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
@@ -100,6 +101,14 @@ class _Repo extends Fake implements WorkoutRepository {
 
 class _Coordinator implements WorkoutRecordingCoordinator {
   final healthEvents = <String>[];
+  @override
+  Future<Map<String, dynamic>> captureCheckpointEvidence() async => {
+    'version': 1,
+    'gps_max_local_id': 0,
+    'step_max_local_id': 0,
+    'gps': <List<Object?>>[],
+    'steps': <List<Object?>>[],
+  };
   @override
   Future<void> logProcessingEvent({
     required String workoutId,
@@ -219,11 +228,18 @@ class _Harness {
   }
 
   Future<void> start(WidgetTester tester) async {
+    const serviceChannel = MethodChannel(
+      'flutter.baseflow.com/geolocator_service_updates',
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(serviceChannel, (_) async => null);
     final listener = container.listen(workoutSessionProvider, (_, _) {});
     notifier.setUserProfile(heightCm: 174, weightKg: 74, gender: 'male');
     notifier.startWorkout('Walking');
     await tester.pump(Duration.zero);
     addTearDown(() async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(serviceChannel, null);
       listener.close();
       close();
       acquisition.dispose();

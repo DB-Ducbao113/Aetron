@@ -6,7 +6,7 @@ import '../ekf/innovation_adaptive_filter.dart';
 import '../stop_detection/imm_stop_detector.dart';
 import 'state_estimator.dart';
 
-/// SDD-08: Unified Recursive Bayesian State Estimator integrating:
+/// Unified Recursive Bayesian State Estimator integrating:
 /// - 4-state CV Kalman + IGG-III [Y01] + IAE [MS99] (`InnovationAdaptiveKalmanFilter`)
 /// - 2-mode IMM Stationary/Moving [BB88] (`ImmStopDetector`)
 /// - Optional PDR speed dead-reckoning update during GNSS outages
@@ -79,9 +79,13 @@ class UnifiedBayesianEstimator implements StateEstimator {
     final dt = t.difference(prev.timestamp).inMilliseconds / 1000.0;
     if (dt <= 0.0 || dt > 10.0) return;
 
-    final cosLat = math.cos(prev.position.latitude * math.pi / 180.0).clamp(1e-6, 1.0);
-    final newLat = prev.position.latitude + (prev.velocityNorthMs * dt) / _metersPerDegLat;
-    final newLng = prev.position.longitude +
+    final cosLat = math
+        .cos(prev.position.latitude * math.pi / 180.0)
+        .clamp(1e-6, 1.0);
+    final newLat =
+        prev.position.latitude + (prev.velocityNorthMs * dt) / _metersPerDegLat;
+    final newLng =
+        prev.position.longitude +
         (prev.velocityEastMs * dt) / (_metersPerDegLat * cosLat);
 
     _lastEstimate = StateEstimate(
@@ -145,7 +149,8 @@ class UnifiedBayesianEstimator implements StateEstimator {
     final prev = _lastEstimate;
     if (prev == null) return;
 
-    final refTime = _lastPdrTime != null && _lastPdrTime!.isAfter(prev.timestamp)
+    final refTime =
+        _lastPdrTime != null && _lastPdrTime!.isAfter(prev.timestamp)
         ? _lastPdrTime!
         : prev.timestamp;
     final dt = obs.timestamp.difference(refTime).inMilliseconds / 1000.0;
@@ -158,9 +163,12 @@ class UnifiedBayesianEstimator implements StateEstimator {
     final vn = vPdr * math.cos(heading);
 
     // Dead-reckon position forward using PDR speed along heading
-    final cosLat = math.cos(prev.position.latitude * math.pi / 180.0).clamp(1e-6, 1.0);
+    final cosLat = math
+        .cos(prev.position.latitude * math.pi / 180.0)
+        .clamp(1e-6, 1.0);
     final newLat = prev.position.latitude + (vn * dt) / _metersPerDegLat;
-    final newLng = prev.position.longitude + (ve * dt) / (_metersPerDegLat * cosLat);
+    final newLng =
+        prev.position.longitude + (ve * dt) / (_metersPerDegLat * cosLat);
 
     _lastEstimate = StateEstimate(
       position: LatLng(newLat, newLng),

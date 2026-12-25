@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
-  group('SDD-08 UnifiedBayesianEstimator', () {
+  group('UnifiedBayesianEstimator', () {
     test('Maintains IMM probability invariant and bridges GNSS outage with PDR', () {
       final est = UnifiedBayesianEstimator(
         enableIgg3: true,

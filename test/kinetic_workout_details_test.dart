@@ -1,3 +1,9 @@
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_hero_distance.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_grid.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/utils/workout_telemetry_resolver.dart';
 import 'dart:async';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
@@ -23,6 +29,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 class _TestViLanguageNotifier extends AppLanguageNotifier {
   _TestViLanguageNotifier() : super() {
     state = AppLanguage.vi;
+  }
+}
+
+class _TestLanguageNotifier extends AppLanguageNotifier {
+  _TestLanguageNotifier(AppLanguage language) {
+    state = language;
   }
 }
 
@@ -85,6 +97,173 @@ void main() {
     ],
   );
 
+  testWidgets(
+    'details keeps distance and metrics in one card at every layout',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (final size in const [
+        Size(320, 568),
+        Size(390, 844),
+        Size(844, 390),
+        Size(1024, 768),
+      ]) {
+        tester.view.physicalSize = size;
+        for (final scale in [1.0, 1.6, 2.0]) {
+          for (final language in AppLanguage.values) {
+            for (final theme in [
+              KineticTheme.lightTheme,
+              KineticTheme.darkTheme,
+            ]) {
+              await tester.pumpWidget(
+                ProviderScope(
+                  key: UniqueKey(),
+                  overrides: [
+                    currentUserIdProvider.overrideWithValue('user-1'),
+                    appLanguageProvider.overrideWith(
+                      (_) => _TestLanguageNotifier(language),
+                    ),
+                    metricUnitsPreferenceProvider.overrideWith(
+                      (_) async => true,
+                    ),
+                    workoutProvider(
+                      'ws-details-1',
+                    ).overrideWith((_) async => mockWorkoutSession),
+                    workoutRoutePresentationProvider(
+                      'ws-details-1',
+                    ).overrideWith(
+                      (_) async => const WorkoutRoutePresentation(
+                        routePoints: [],
+                        routeSegments: [],
+                        source: 'empty',
+                        matchStatus: 'none',
+                      ),
+                    ),
+                  ],
+                  child: MaterialApp(
+                    theme: theme,
+                    builder: (context, child) => MediaQuery(
+                      data: MediaQuery.of(
+                        context,
+                      ).copyWith(textScaler: TextScaler.linear(scale)),
+                      child: child!,
+                    ),
+                    home: const WorkoutDetailsScreen(
+                      workoutId: 'ws-details-1',
+                      showMapTiles: false,
+                    ),
+                  ),
+                ),
+              );
+              await tester.pumpAndSettle();
+              final grid = find.byType(KineticSummaryTelemetryGrid);
+              final hero = find.byType(KineticSummaryHeroDistance);
+              expect(find.descendant(of: grid, matching: hero), findsOneWidget);
+              expect(
+                find.ancestor(of: hero, matching: find.byType(KineticCard)),
+                findsOneWidget,
+              );
+              expect(
+                find.descendant(of: hero, matching: find.byType(KineticCard)),
+                findsNothing,
+              );
+              expect(
+                find.descendant(
+                  of: grid,
+                  matching: find.byType(KineticHairline),
+                ),
+                findsOneWidget,
+              );
+              expect(
+                find.byKey(const ValueKey('summary-hero-validity-badge')),
+                findsNothing,
+              );
+              expect(find.text('10.50'), findsOneWidget);
+              expect(
+                tester.takeException(),
+                isNull,
+                reason: '$size / $scale / $language',
+              );
+            }
+          }
+        }
+      }
+    },
+  );
+
+  for (final language in AppLanguage.values) {
+    for (final validity in WorkoutValidityFlag.values) {
+      testWidgets('details hides hero validity for $language / $validity', (
+        tester,
+      ) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final workout = mockWorkoutSession.copyWith(
+          gpsAnalysis: WorkoutGpsAnalysis(validityFlag: validity),
+        );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              currentUserIdProvider.overrideWithValue('user-1'),
+              appLanguageProvider.overrideWith(
+                (_) => _TestLanguageNotifier(language),
+              ),
+              metricUnitsPreferenceProvider.overrideWith((_) async => true),
+              workoutProvider(
+                'ws-details-1',
+              ).overrideWith((_) async => workout),
+              workoutRoutePresentationProvider('ws-details-1').overrideWith(
+                (_) async => const WorkoutRoutePresentation(
+                  routePoints: [],
+                  routeSegments: [],
+                  source: 'empty',
+                  matchStatus: 'none',
+                ),
+              ),
+            ],
+            child: const MaterialApp(
+              home: WorkoutDetailsScreen(
+                workoutId: 'ws-details-1',
+                showMapTiles: false,
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final hero = find.byType(KineticSummaryHeroDistance);
+        expect(hero, findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('summary-hero-validity-badge')),
+          findsNothing,
+        );
+        for (final text in [
+          'Validated',
+          'Partial',
+          'Unverified',
+          'Một phần',
+          'Đã xác minh',
+          'Chưa xác minh',
+          'Measurements could not be confirmed.',
+          'Some measurements are incomplete.',
+          'Một số chỉ số chưa đầy đủ.',
+          'Chưa thể xác nhận các chỉ số.',
+        ]) {
+          expect(
+            find.descendant(of: hero, matching: find.text(text)),
+            findsNothing,
+          );
+        }
+        expect(
+          find.byKey(const ValueKey('workout-eligibility-banner-pending')),
+          findsOneWidget,
+        );
+      });
+    }
+  }
+
   group('KineticDetailsTopBar Widget Tests', () {
     testWidgets('renders title, archive label, and responds to actions', (
       tester,
@@ -104,14 +283,14 @@ void main() {
 
       expect(find.text('AETRON ARCHIVE'), findsNothing);
       expect(find.text('Chi tiết buổi tập'), findsOneWidget);
-      expect(find.byTooltip('Quay lại'), findsOneWidget);
-      expect(find.byTooltip('Xóa buổi tập'), findsOneWidget);
+      expect(find.bySemanticsLabel('Quay lại'), findsOneWidget);
+      expect(find.bySemanticsLabel('Xóa buổi tập'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.tap(find.bySemanticsLabel('Quay lại'));
       await tester.pump();
       expect(backTapped, isTrue);
 
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pump();
       expect(deleteTapped, isTrue);
     });
@@ -255,20 +434,26 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: KineticTheme.darkTheme,
-          home: const WorkoutRouteFullMapScreen(
-            routePoints: [LatLng(10.7769, 106.7009), LatLng(10.7780, 106.7020)],
-            activityType: 'running',
-            currentLang: AppLanguage.vi,
-            showMapTiles: false,
+        ProviderScope(
+          overrides: [currentUserIdProvider.overrideWithValue('user-1')],
+          child: MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: const WorkoutRouteFullMapScreen(
+              routePoints: [
+                LatLng(10.7769, 106.7009),
+                LatLng(10.7780, 106.7020),
+              ],
+              activityType: 'running',
+              currentLang: AppLanguage.vi,
+              showMapTiles: false,
+            ),
           ),
         ),
       );
 
       expect(find.text('Toàn bộ cung đường'), findsOneWidget);
-      expect(find.text('Kéo để khám phá • Chụm để thu phóng'), findsOneWidget);
-      expect(find.byTooltip('Quay lại'), findsOneWidget);
+      expect(find.text('Kéo để khám phá · Chụm để thu phóng'), findsOneWidget);
+      expect(find.bySemanticsLabel('Quay lại'), findsOneWidget);
       expect(find.text('LỘ TRÌNH ĐÃ GHI'), findsNothing);
 
       final map = tester.widget<WorkoutRoutePreviewMap>(
@@ -293,10 +478,10 @@ void main() {
         ),
       );
 
-      expect(find.text('Phân tách cự ly (Splits)'), findsOneWidget);
-      expect(find.text('KM 1'), findsOneWidget);
-      expect(find.text('KM 2'), findsOneWidget);
-      expect(find.text('2 KM'), findsOneWidget);
+      expect(find.text('Phân tách cự ly'), findsOneWidget);
+      expect(find.text('Km 1'), findsOneWidget);
+      expect(find.text('Km 2'), findsOneWidget);
+      expect(find.text('2 chặng'), findsOneWidget);
     });
   });
 
@@ -318,27 +503,82 @@ void main() {
       expect(find.text('Xóa buổi tập'), findsOneWidget);
       expect(find.textContaining('Bạn có chắc chắn muốn xóa'), findsOneWidget);
       expect(find.text('Hủy'), findsOneWidget);
-      expect(find.text('Xác nhận xóa'), findsOneWidget);
+      expect(find.text('Xóa'), findsOneWidget);
 
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pump();
       expect(deleteConfirmed, isTrue);
     });
   });
 
+  test('details raw sensor observations are field-only and never credited', () {
+    final session = mockWorkoutSession.copyWith(
+      steps: 10,
+      routeMatchMetricsJson:
+          '{"motion_validation":{"accepted_steps":10,"rejected_steps":8,"uncertain_steps":6}}',
+    );
+    final data = WorkoutTelemetryResolver.fromSession(
+      session,
+      useMetricUnits: true,
+      currentLang: AppLanguage.en,
+    );
+    expect(data.stepsValue, '10');
+    expect(
+      data.sensorStepsSubtitle,
+      kFieldBenchmarkMode ? 'Sensor steps: 24' : null,
+    );
+    for (final metadata in [
+      '{"motion_validation":{"accepted_steps":10,"rejected_steps":-8,"uncertain_steps":6}}',
+      '{"motion_validation":{"accepted_steps":10,"rejected_steps":"8","uncertain_steps":6}}',
+    ]) {
+      final invalid = WorkoutTelemetryResolver.fromSession(
+        session.copyWith(routeMatchMetricsJson: metadata),
+        useMetricUnits: true,
+        currentLang: AppLanguage.en,
+      );
+      expect(invalid.sensorStepsSubtitle, isNull);
+      expect(invalid.stepsValue, '10');
+    }
+  });
+
+  testWidgets(
+    'single GPS observation supports the full-map path without a line',
+    (tester) async {
+      await tester.pumpWidget(
+        buildTestable(
+          KineticDetailsRouteCard(
+            routePoints: const [LatLng(10, 106)],
+            activityType: 'walking',
+            currentLang: AppLanguage.en,
+            showMapTiles: false,
+            onViewFullMap: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('View full map'), findsOneWidget);
+      expect(find.byKey(const ValueKey('route-observation-dot')), findsNothing);
+      expect(find.byKey(const ValueKey('route-start-anchor')), findsOneWidget);
+      expect(find.byKey(const ValueKey('route-end-anchor')), findsNothing);
+      final markers = tester.widget<MarkerLayer>(find.byType(MarkerLayer));
+      expect(markers.markers, hasLength(1));
+      expect(markers.markers.single.point, const LatLng(10, 106));
+      final layer = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
+      expect(layer.polylines, isEmpty);
+    },
+  );
   group('KineticDetailsTelemetryListCard Widget Tests', () {
     testWidgets(
       'keeps recorded GPS zero kcal before and after sync and never fabricates 62 kcal',
       (tester) async {
-        for (final (metadata, calories) in [
-          ('{"distance_selection_policy":"recorded_gps_distance"}', '0 kcal'),
+        for (final (metadata, caloriesValue, expectUnit) in [
+          ('{"distance_selection_policy":"recorded_gps_distance"}', '0', true),
           (
             '{"client_research_summary":{"audit":{"distance_selection_policy":"recorded_gps_distance"}}}',
-            '0 kcal',
+            '0',
+            true,
           ),
-          // P6-M2 (DISC-WP15-04): legacy distanceKm * 62 fabrication removed;
-          // missing coverage with 0 stored kcal on positive distance shows '--'.
-          ('{}', '--'),
+          ('{}', '—', false),
         ]) {
           await tester.pumpWidget(
             buildTestable(
@@ -355,7 +595,9 @@ void main() {
           );
 
           expect(find.text('62 kcal'), findsNothing);
-          expect(find.text(calories), findsWidgets);
+          expect(find.text('62'), findsNothing);
+          expect(find.text(caloriesValue), findsWidgets);
+          expect(find.text('kcal'), expectUnit ? findsOneWidget : findsNothing);
         }
       },
     );
@@ -373,27 +615,27 @@ void main() {
         ),
       );
 
-      expect(find.text('Thông số chi tiết'), findsOneWidget);
+      expect(find.text('Thời gian di chuyển'), findsOneWidget);
+      expect(find.text('Nhịp độ TB'), findsOneWidget);
+      expect(find.text('Calo'), findsOneWidget);
+      expect(find.text('680'), findsOneWidget);
+      expect(find.text('Số bước'), findsOneWidget);
+      expect(find.text('8,500'), findsOneWidget);
+      expect(find.text('Chi tiết ghi nhận'), findsOneWidget);
+
+      await tester.tap(find.text('Chi tiết ghi nhận'));
+      await tester.pumpAndSettle();
+
       expect(find.text('Quãng đường'), findsOneWidget);
       expect(find.text('10.50 km'), findsOneWidget);
       expect(find.text('Thời gian'), findsOneWidget);
       expect(find.text('1h 0m'), findsOneWidget);
-      expect(find.text('Nhịp độ TB'), findsOneWidget);
-      expect(find.text('Calo'), findsOneWidget);
-      expect(find.text('680 kcal'), findsOneWidget);
-      expect(find.text('Số bước'), findsOneWidget);
-      expect(find.text('8,500 bước'), findsOneWidget);
-      expect(find.text('Nhịp bước'), findsOneWidget);
+      expect(find.text('Guồng chân'), findsOneWidget);
       expect(find.text('150 spm'), findsOneWidget);
-      expect(find.text('Thời gian di chuyển'), findsOneWidget);
-      // P6-M2 (DISC-WP15-05): retired false "Thời gian nghỉ" / "Rest Time"
-      // in favor of truthful "Thời gian đứng yên" / "Stationary".
       expect(find.text('Thời gian đứng yên'), findsOneWidget);
       expect(find.text('Thời gian nghỉ'), findsNothing);
-      // Redundant average speed omitted for running (Pace is the primary metric)
       expect(find.text('Tốc độ trung bình'), findsNothing);
 
-      // Verify that Môi trường (Environment) is strictly omitted
       expect(find.text('Môi trường'), findsNothing);
       expect(find.text('Ngoài trời'), findsNothing);
       expect(find.text('Trong nhà'), findsNothing);
@@ -419,9 +661,13 @@ void main() {
       );
 
       expect(find.text('Số bước'), findsNothing);
-      expect(find.text('Nhịp bước'), findsNothing);
+      expect(find.text('Guồng chân'), findsNothing);
       expect(find.text('Tốc độ TB'), findsOneWidget);
       expect(find.text('Môi trường'), findsNothing);
+
+      await tester.tap(find.text('Chi tiết ghi nhận'));
+      await tester.pumpAndSettle();
+      expect(find.text('Guồng chân'), findsNothing);
     });
   });
 
@@ -433,6 +679,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            currentUserIdProvider.overrideWithValue('user-1'),
             appLanguageProvider.overrideWith((_) => _TestViLanguageNotifier()),
             workoutListProvider.overrideWith(() => workouts),
             workoutProvider(
@@ -488,14 +735,14 @@ void main() {
       );
       await tester.tap(find.text('History root'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pumpAndSettle();
     }
 
     VoidCallback queuedConfirmation(WidgetTester tester) => tester
         .widget<KineticButton>(
           find.ancestor(
-            of: find.text('Xác nhận xóa'),
+            of: find.text('Xóa'),
             matching: find.byType(KineticButton),
           ),
         )
@@ -513,7 +760,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 1);
       expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pumpAndSettle();
       expect(find.byType(KineticDetailsDeleteDialog), findsNothing);
       workouts.pending.complete();
@@ -534,9 +781,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 0);
       expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 1);
       workouts.pending.complete();
@@ -550,10 +797,10 @@ void main() {
     ) async {
       final workouts = _ControlledDeleteList();
       await openDeleteDetails(tester, workouts);
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 1);
-      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.tap(find.bySemanticsLabel('Quay lại'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Open other page'));
       await tester.pumpAndSettle();
@@ -568,7 +815,7 @@ void main() {
     ) async {
       final workouts = _ControlledDeleteList();
       await openDeleteDetails(tester, workouts);
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       workouts.pending.completeError(WorkoutMutationCancelled());
       await tester.pumpAndSettle();
@@ -583,16 +830,20 @@ void main() {
     ) async {
       final workouts = _ControlledDeleteList();
       await openDeleteDetails(tester, workouts);
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       workouts.pending.completeError(StateError('controlled failure'));
       await tester.pumpAndSettle();
       expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
-      expect(find.textContaining('controlled failure'), findsOneWidget);
+      expect(find.textContaining('controlled failure'), findsNothing);
+      expect(
+        find.text('Không thể xóa buổi tập. Vui lòng thử lại.'),
+        findsOneWidget,
+      );
       workouts.pending = Completer<void>();
-      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.tap(find.bySemanticsLabel('Xóa buổi tập'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.tap(find.text('Xóa'));
       await tester.pumpAndSettle();
       expect(workouts.deleteCalls, 2);
       workouts.pending.complete();
@@ -611,6 +862,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            currentUserIdProvider.overrideWithValue('user-1'),
             appLanguageProvider.overrideWith((_) => _TestViLanguageNotifier()),
             workoutProvider(
               'ws-details-1',
@@ -638,19 +890,21 @@ void main() {
 
       expect(find.text('AETRON ARCHIVE'), findsNothing);
       expect(find.text('Chi tiết buổi tập'), findsOneWidget);
+      expect(
+        find.text('Đã lưu buổi tập. Đang kiểm tra để tính thành tích.'),
+        findsOneWidget,
+      );
       expect(find.text('Chạy bộ'), findsOneWidget);
       // Header has no date label
       expect(find.textContaining('Chủ Nhật'), findsNothing);
-      // Route card rendered below header (in empty route state)
       expect(find.text('Không có dữ liệu bản đồ'), findsOneWidget);
-      // Combined telemetry list card rendered below route card
-      expect(find.text('Thông số chi tiết'), findsOneWidget);
-      expect(find.text('Quãng đường'), findsOneWidget);
-      expect(find.text('10.50 km'), findsOneWidget);
+      expect(find.text('10.50'), findsOneWidget);
+      expect(find.text('KM'), findsOneWidget);
+      expect(find.text('Chi tiết ghi nhận'), findsOneWidget);
       expect(find.text('Nhịp độ TB'), findsOneWidget);
-      // Environment is NOT present
       expect(find.text('Môi trường'), findsNothing);
-      expect(find.text('Phân tách cự ly (Splits)'), findsOneWidget);
+      expect(find.text('Phân tách cự ly'), findsOneWidget);
+      expect(find.bySemanticsLabel('Chia sẻ buổi tập'), findsOneWidget);
     });
   });
 }

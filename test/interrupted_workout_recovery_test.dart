@@ -136,6 +136,9 @@ void main() {
             expectedAudit.remove('recording_checkpoint');
             expectedAudit.addAll({
               'recording_recovered': true,
+              'raw_evidence_cutoff': checkpoint.endedAt
+                  .toUtc()
+                  .toIso8601String(),
               'scientific_result_version': 1,
             });
             expect(audit, expectedAudit);

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
-  group('SDD-02 RobustIgg3Weight (Yang, He, Xu 2001)', () {
+  group('RobustIgg3Weight (Yang, He, Xu 2001)', () {
     test('Exact boundary values, continuity, and monotonicity', () {
       expect(RobustIgg3Weight.weight(0.0), 1.0);
       expect(RobustIgg3Weight.weight(1.5), 1.0);
@@ -29,7 +29,7 @@ void main() {
     });
   });
 
-  group('SDD-03 InnovationAdaptiveKalmanFilter (Mohamed & Schwarz 1999)', () {
+  group('InnovationAdaptiveKalmanFilter (Mohamed & Schwarz 1999)', () {
     test('Maintains symmetric PSD covariance and rejects synthetic 50m outlier', () {
       final filter = InnovationAdaptiveKalmanFilter(
         windowSize: 10,

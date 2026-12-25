@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:fitness_exercise_application/features/workout/presentation/screens/running_programs_screen.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/structured_running_program.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/constants/running_programs_catalog.dart';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
@@ -52,14 +52,15 @@ class _Locations extends LocationTrackingService {
 class _StartupProbe extends WorkoutSessionNotifier {
   _StartupProbe(super.ref);
   final starts = <String>[];
-  final programs = <StructuredRunningProgram?>[];
+  StructuredRunningProgram? lastProgram;
   @override
-  void startWorkout(String activityType, {
+  void startWorkout(
+    String activityType, {
     Position? startupGpsLock,
     StructuredRunningProgram? guidedProgram,
   }) {
     starts.add(activityType);
-    programs.add(guidedProgram);
+    lastProgram = guidedProgram;
   }
 
   void reportOptionalMotionFailure(String error) {
@@ -250,15 +251,16 @@ void main() {
   });
 
   for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-    for (final (activity, requireGps) in [
-      ('Cycling', true),
-      ('Walking', true),
-      ('Running', true),
-      ('Walking', false),
-      ('Running', false),
+    for (final (activity, requireGps, plan) in [
+      ('Cycling', true, null),
+      ('Walking', true, null),
+      ('Running', true, null),
+      ('Running', true, kRunningProgramsCatalog.first),
+      ('Walking', false, null),
+      ('Running', false, null),
     ]) {
       testWidgets(
-        '$platform $activity GPS=$requireGps startup uses only required permissions',
+        '$platform $activity GPS=$requireGps plan=${plan?.id} startup uses only required permissions',
         (tester) async {
           final permissionCalls = <String>[];
           final messenger =
@@ -290,6 +292,7 @@ void main() {
                   home: RecordScreen(
                     activityType: activity,
                     requireGps: requireGps,
+                    guidedProgram: plan,
                   ),
                 ),
               ),
@@ -304,11 +307,11 @@ void main() {
                 reason: 'GPS-only Cycling does not need native steps',
               );
               expect(probe.starts, ['Cycling']);
-              expect(find.text('ENABLE MOTION DATA'), findsNothing);
+              expect(find.text('Enable motion data'), findsNothing);
             } else {
               expect(permissionCalls, contains('checkPermissionStatus'));
               expect(probe.starts, isEmpty);
-              expect(find.text('ENABLE MOTION DATA'), findsOneWidget);
+              expect(find.text('Enable motion data'), findsOneWidget);
               await tester.tap(find.text('Not now'));
               await tester.pump();
               await tester.pump(const Duration(seconds: 4));
@@ -323,6 +326,7 @@ void main() {
               }
               expect(permissionCalls, isNot(contains('requestPermissions')));
               if (requireGps) {
+                expect(probe.lastProgram, same(plan));
                 probe.reportOptionalMotionFailure('activity_permission_denied');
                 await tester.pump();
                 expect(
@@ -351,7 +355,7 @@ void main() {
       final messenger =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(permissions, (call) async => 1);
-      final program = RunningProgramsScreen.programs.first;
+      final program = kRunningProgramsCatalog.first;
       final location = _Locations(
         permissionGate: () async {
           if (mode == 'gps-failure') throw Exception('gps_startup_lock_failed');
@@ -395,7 +399,7 @@ void main() {
           await tester.pump(const Duration(seconds: 4));
         }
         expect(probe.starts, ['Running']);
-        expect(probe.programs.single, same(program));
+        expect(probe.lastProgram, same(program));
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pump();

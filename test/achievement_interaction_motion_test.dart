@@ -1,4 +1,3 @@
-import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/personal_records_trophy_wall.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
@@ -76,17 +75,7 @@ Widget _app(Widget child, {bool reduceMotion = false}) => ProviderScope(
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
-  final selection = find.ancestor(
-    of: finder,
-    matching: find.byType(FocusableActionDetector),
-  );
-  if (selection.evaluate().isNotEmpty) {
-    final action = selection.first.hitTestable();
-    expect(action, findsOneWidget);
-    await tester.tap(action);
-  } else {
-    await tester.tap(finder);
-  }
+  await tester.tap(finder);
   await tester.pumpAndSettle();
 }
 
@@ -124,7 +113,7 @@ void main() {
         'distance_25k',
       );
       expect(
-        find.descendant(of: sheet, matching: find.text('100% HOÀN THÀNH')),
+        find.descendant(of: sheet, matching: find.text('Đã hoàn thành')),
         findsOneWidget,
       );
       await _tap(
@@ -146,7 +135,10 @@ void main() {
         find.descendant(of: sheet, matching: find.text('Đóng')),
       );
       expect(sheet, findsNothing);
-      await tester.drag(find.byType(ListView).first, const Offset(0, 650));
+      await tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, 650),
+      );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('Tất cả'));
       expect(_badge('first_signal'), findsOneWidget);
@@ -172,7 +164,10 @@ void main() {
         expect(widget.records.longestDistance.numericValue, distance);
         expect(find.byType(AchievementBadgeItem), findsNothing);
       }
-      await tester.drag(find.byType(ListView).first, const Offset(0, 650));
+      await tester.drag(
+        find.byType(CustomScrollView).first,
+        const Offset(0, 650),
+      );
       await tester.pumpAndSettle();
       await _tap(tester, find.text('Huy hiệu'));
       expect(wall, findsNothing);
@@ -200,7 +195,10 @@ void main() {
         final gesture = await tester.startGesture(tester.getCenter(badge));
         await tester.pump(const Duration(milliseconds: 120));
         await tester.pump(const Duration(milliseconds: 60));
-        final intermediate = tester.widget<ScaleTransition>(scale).scale.value;
+        final intermediate = tester
+            .widget<ScaleTransition>(scale.first)
+            .scale
+            .value;
         if (reduced) {
           expect(intermediate, 1);
         } else {
@@ -209,7 +207,7 @@ void main() {
         }
         await gesture.cancel();
         await tester.pumpAndSettle();
-        expect(tester.widget<ScaleTransition>(scale).scale.value, 1);
+        expect(tester.widget<ScaleTransition>(scale.first).scale.value, 1);
         expect(find.byType(AchievementDetailSheet), findsNothing);
         await tester.tap(badge);
         await tester.pumpAndSettle();
@@ -244,16 +242,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final dock = find.byType(AetronBottomBar);
-      expect(dock, findsOneWidget);
-      final indicator = find.descendant(
-        of: dock,
-        matching: find.byKey(const ValueKey('kinetic-selection-lens')),
-      );
-      expect(indicator, findsOneWidget);
+      final indicator = find.byKey(const ValueKey('glass-tab-indicator'));
       final start = tester.getCenter(indicator).dx;
       final target = tester.getCenter(find.text('Phân tích')).dx;
-      await tapSelectionItem(tester, find.text('Phân tích'));
+      await tester.tap(find.text('Phân tích'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       final intermediate = tester.getCenter(indicator).dx;

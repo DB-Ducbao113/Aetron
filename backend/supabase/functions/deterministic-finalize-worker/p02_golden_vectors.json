@@ -1,0 +1,665 @@
+[
+  {
+    "activity": "walking",
+    "vectors": [
+      {
+        "latitude": 10.0000179662235,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0000179662235,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.000035932447,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.00002870096169,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.0000538986705,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.00004517571701,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.000071864894,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.000065420703175,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.0000898311175,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.00009127319732,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000107797340998,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000113271131037,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0001257635645,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000134729941184,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000143729787998,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.00015555900256,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000161696011498,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000175724411786,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000179662234999,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000195302932482,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000197628458498,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000214414344008,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000215594681999,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000233176991735,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000197628458498,
+        "longitude": 106.00002694933525,
+        "speed": 3.0,
+        "expectedLat": 10.000240808238448,
+        "expectedLng": 106.00002122249285,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000179662234999,
+        "longitude": 106.0000538986705,
+        "speed": 3.0,
+        "expectedLat": 10.000219492123577,
+        "expectedLng": 106.00005477823774,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000161696011498,
+        "longitude": 106.00008084800575,
+        "speed": 3.0,
+        "expectedLat": 10.000186473994953,
+        "expectedLng": 106.00007846308195,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000143729787998,
+        "longitude": 106.000107797341,
+        "speed": 3.0,
+        "expectedLat": 10.000158335046546,
+        "expectedLng": 106.00010008563672,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0001257635645,
+        "longitude": 106.00013474667625,
+        "speed": 0.0,
+        "expectedLat": 10.000134490150895,
+        "expectedLng": 106.00012438182875,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000107797340998,
+        "longitude": 106.0001616960115,
+        "speed": 0.0,
+        "expectedLat": 10.00011244160083,
+        "expectedLng": 106.00015282845564,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000898311175,
+        "longitude": 106.00018864534675,
+        "speed": 0.0,
+        "expectedLat": 10.000091398547468,
+        "expectedLng": 106.00018371600139,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000071864894,
+        "longitude": 106.000215594682,
+        "speed": 0.0,
+        "expectedLat": 10.000071802035652,
+        "expectedLng": 106.00021393806873,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000538986705,
+        "longitude": 106.00024254401725,
+        "speed": 0.0,
+        "expectedLat": 10.000053259334093,
+        "expectedLng": 106.00024265467438,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000035932447,
+        "longitude": 106.00026949335249,
+        "speed": 0.0,
+        "expectedLat": 10.000035229575321,
+        "expectedLng": 106.00027026613014,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000179662235,
+        "longitude": 106.00029644268774,
+        "speed": 0.0,
+        "expectedLat": 10.00001740243759,
+        "expectedLng": 106.00029727416981,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0,
+        "longitude": 106.00032339202299,
+        "speed": 0.0,
+        "expectedLat": 9.999999622756297,
+        "expectedLng": 106.00032403143727,
+        "applied": true,
+        "stationary": false
+      }
+    ]
+  },
+  {
+    "activity": "running",
+    "vectors": [
+      {
+        "latitude": 10.0000179662235,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.000035932447,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.0000538986705,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.000071864894,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.0000898311175,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.00009127319732,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000107797340998,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000113271131037,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0001257635645,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000134729941184,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000143729787998,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.00015555900256,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000161696011498,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000175724411786,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000179662234999,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000195302932482,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000197628458498,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000214414344008,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000215594681999,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000233176991735,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000197628458498,
+        "longitude": 106.00002694933525,
+        "speed": 3.0,
+        "expectedLat": 10.000240808238448,
+        "expectedLng": 106.0000205337862,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000179662234999,
+        "longitude": 106.0000538986705,
+        "speed": 3.0,
+        "expectedLat": 10.00021685268305,
+        "expectedLng": 106.00005352833074,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000161696011498,
+        "longitude": 106.00008084800575,
+        "speed": 3.0,
+        "expectedLat": 10.000184285796438,
+        "expectedLng": 106.00007652787973,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000143729787998,
+        "longitude": 106.000107797341,
+        "speed": 3.0,
+        "expectedLat": 10.000157263266685,
+        "expectedLng": 106.0000989831781,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0001257635645,
+        "longitude": 106.00013474667625,
+        "speed": 0.0,
+        "expectedLat": 10.000134170276793,
+        "expectedLng": 106.00012406873063,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000107797340998,
+        "longitude": 106.0001616960115,
+        "speed": 0.0,
+        "expectedLat": 10.000112479758785,
+        "expectedLng": 106.00015289954595,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000898311175,
+        "longitude": 106.00018864534675,
+        "speed": 0.0,
+        "expectedLat": 10.000091529579779,
+        "expectedLng": 106.00018386838899,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000071864894,
+        "longitude": 106.000215594682,
+        "speed": 0.0,
+        "expectedLat": 10.000071899544656,
+        "expectedLng": 106.00021406639378,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000538986705,
+        "longitude": 106.00024254401725,
+        "speed": 0.0,
+        "expectedLat": 10.000053303568508,
+        "expectedLng": 106.00024273787336,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000035932447,
+        "longitude": 106.00026949335249,
+        "speed": 0.0,
+        "expectedLat": 10.000035238996732,
+        "expectedLng": 106.00027031120979,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000179662235,
+        "longitude": 106.00029644268774,
+        "speed": 0.0,
+        "expectedLat": 10.000017396801717,
+        "expectedLng": 106.0002972941327,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0,
+        "longitude": 106.00032339202299,
+        "speed": 0.0,
+        "expectedLat": 9.999999613970946,
+        "expectedLng": 106.00032403745917,
+        "applied": true,
+        "stationary": false
+      }
+    ]
+  },
+  {
+    "activity": "cycling",
+    "vectors": [
+      {
+        "latitude": 10.0000179662235,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.000035932447,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.0000538986705,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.000071864894,
+        "longitude": 106.0,
+        "speed": 0.4,
+        "expectedLat": 10.0,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": true
+      },
+      {
+        "latitude": 10.0000898311175,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.00009127319732,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000107797340998,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000113271131037,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0001257635645,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000134729941184,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000143729787998,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.00015555900256,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000161696011498,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000175724411786,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000179662234999,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000195302932482,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000197628458498,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000214414344008,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000215594681999,
+        "longitude": 106.0,
+        "speed": 3.0,
+        "expectedLat": 10.000233176991735,
+        "expectedLng": 106.0,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000197628458498,
+        "longitude": 106.00002694933525,
+        "speed": 3.0,
+        "expectedLat": 10.000240808238448,
+        "expectedLng": 106.00001998393675,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000179662234999,
+        "longitude": 106.0000538986705,
+        "speed": 3.0,
+        "expectedLat": 10.000214894417093,
+        "expectedLng": 106.00005233447584,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000161696011498,
+        "longitude": 106.00008084800575,
+        "speed": 3.0,
+        "expectedLat": 10.00018287951036,
+        "expectedLng": 106.00007516267577,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000143729787998,
+        "longitude": 106.000107797341,
+        "speed": 3.0,
+        "expectedLat": 10.000156472395636,
+        "expectedLng": 106.0000981785257,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0001257635645,
+        "longitude": 106.00013474667625,
+        "speed": 0.0,
+        "expectedLat": 10.000134192834071,
+        "expectedLng": 106.00012408742802,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000107797340998,
+        "longitude": 106.0001616960115,
+        "speed": 0.0,
+        "expectedLat": 10.000112858156129,
+        "expectedLng": 106.00015323364582,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000898311175,
+        "longitude": 106.00018864534675,
+        "speed": 0.0,
+        "expectedLat": 10.00009187753149,
+        "expectedLng": 106.00018417754367,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000071864894,
+        "longitude": 106.000215594682,
+        "speed": 0.0,
+        "expectedLat": 10.000072073124255,
+        "expectedLng": 106.00021425694524,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000538986705,
+        "longitude": 106.00024254401725,
+        "speed": 0.0,
+        "expectedLat": 10.000053347134374,
+        "expectedLng": 106.00024283183357,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.000035932447,
+        "longitude": 106.00026949335249,
+        "speed": 0.0,
+        "expectedLat": 10.000035223420884,
+        "expectedLng": 106.00027034810225,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0000179662235,
+        "longitude": 106.00029644268774,
+        "speed": 0.0,
+        "expectedLat": 10.000017366752314,
+        "expectedLng": 106.0002973030263,
+        "applied": true,
+        "stationary": false
+      },
+      {
+        "latitude": 10.0,
+        "longitude": 106.00032339202299,
+        "speed": 0.0,
+        "expectedLat": 9.999999588961739,
+        "expectedLng": 106.00032403524348,
+        "applied": true,
+        "stationary": false
+      }
+    ]
+  }
+]

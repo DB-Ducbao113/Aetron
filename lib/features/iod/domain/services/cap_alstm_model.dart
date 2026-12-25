@@ -106,13 +106,13 @@ class CapAlstmModel {
   factory CapAlstmModel.fromJson(Map<String, dynamic> json) {
     List<double> p1(dynamic d) =>
         (d as List).map((v) => (v as num).toDouble()).toList();
-    List<List<double>> p2(dynamic d) =>
-        (d as List).map((r) => p1(r)).toList();
+    List<List<double>> p2(dynamic d) => (d as List).map((r) => p1(r)).toList();
     List<List<List<double>>> p3(dynamic d) =>
         (d as List).map((m) => p2(m)).toList();
 
     final scaler = json['scaler'] as Map<String, dynamic>;
-    final tuning = json['validation_tuning'] as Map<String, dynamic>? ?? const {};
+    final tuning =
+        json['validation_tuning'] as Map<String, dynamic>? ?? const {};
     final w = json['weights'] as Map<String, dynamic>;
     final attnVMat = p2(w['attn_v_w']);
 
@@ -300,7 +300,12 @@ class CapAlstmModel {
     final a3 = _conv1dRelu(h, aspp3W, aspp3B, dilation: 3);
     final a4 = _conv1dRelu(h, aspp4W, aspp4B, dilation: 4);
     final concat = <Float64List>[...a1, ...a2, ...a3, ...a4];
-    final seqCh = _conv1dRelu(concat, asppFuseW, asppFuseB, dilation: 1); // (32, T)
+    final seqCh = _conv1dRelu(
+      concat,
+      asppFuseW,
+      asppFuseB,
+      dilation: 1,
+    ); // (32, T)
 
     final seqLen = seqCh[0].length;
     // Block 3a: LSTM1

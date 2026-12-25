@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -15,7 +16,44 @@ final GlobalKey<NavigatorState> aetronNavigatorKey =
 enum NotificationOsPermissionState { notDetermined, granted, denied }
 
 class NotificationService {
-  NotificationService._();
+  NotificationService._()
+    : _notifications = FlutterLocalNotificationsPlugin(),
+      _deviceTimezone = _readDeviceTimezone,
+      _testingPlugin = false;
+
+  @visibleForTesting
+  NotificationService.forTesting({
+    required FlutterLocalNotificationsPlugin notifications,
+    Future<String> Function()? deviceTimezone,
+  }) : _notifications = notifications,
+       _deviceTimezone = deviceTimezone ?? _readDeviceTimezone,
+       _testingPlugin = true;
+
+  final Future<String> Function() _deviceTimezone;
+  final bool _testingPlugin;
+  static bool _timezonesInitialized = false;
+  int _timezoneEpoch = 0;
+  static Future<String> _readDeviceTimezone() async =>
+      (await FlutterTimezone.getLocalTimezone()).identifier;
+
+  Future<void> refreshLocalTimezone() async {
+    if (kIsWeb) return;
+    if (!_timezonesInitialized) {
+      tz.initializeTimeZones();
+      _timezonesInitialized = true;
+    }
+    final epoch = ++_timezoneEpoch;
+    try {
+      final name = await _deviceTimezone();
+      if (epoch == _timezoneEpoch && tz.local.name != name) {
+        tz.setLocalLocation(tz.getLocation(name));
+      }
+    } catch (error) {
+      debugPrint(
+        '[NotificationService] Timezone unavailable: ${error.runtimeType}',
+      );
+    }
+  }
 
   static final instance = NotificationService._();
 
@@ -37,10 +75,15 @@ class NotificationService {
 
   bool get shouldBypassOsBridgeInTest =>
       Platform.environment.containsKey('FLUTTER_TEST') &&
-      !_forceNativeBridgeInTests;
+      !_forceNativeBridgeInTests &&
+      !_testingPlugin;
 
-  final FlutterLocalNotificationsPlugin _notifications =
-      FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _notifications;
+  Future<void>? _initialization;
+  bool _launchDetailsRead = false;
+  bool _readingLaunchDetails = false;
+  final Set<String> _initialResponseKeys = {};
+  String? _launchDuplicateKey;
   bool _initialized = false;
   bool _available = true;
   bool _nativeHandlerRegistered = false;
@@ -65,12 +108,33 @@ class NotificationService {
     _onNavigate?.call('open_notification_settings');
   }
 
+  Future<void> _consumePendingNotificationSettingsLaunch() async {
+    try {
+      final pending = await _nativeChannel.invokeMethod<bool>(
+        'consumePendingOpenNotificationSettings',
+      );
+      if (pending == true) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          _openInAppNotificationSettings();
+        });
+      }
+    } catch (_) {
+      // Platform channel is optional on non-iOS hosts and unit-test bindings.
+    }
+  }
+
   // App composition supplies navigation; native delivery and permissions stay
   // independent of feature screens. Reinitialization retains the last handler.
   ValueChanged<String>? _onNavigate;
 
-  Future<void> initialize({ValueChanged<String>? onNavigate}) async {
+  Future<void> initialize({ValueChanged<String>? onNavigate}) {
     if (onNavigate != null) _onNavigate = onNavigate;
+    return _initialization ??= _initialize().whenComplete(() {
+      _initialization = null;
+    });
+  }
+
+  Future<void> _initialize() async {
     if (kIsWeb) return;
     _ensureNativeHandlerRegistered();
     if (_initialized && !_forceNativeBridgeInTests) return;
@@ -84,26 +148,11 @@ class NotificationService {
       if (Platform.environment.containsKey('FLUTTER_TEST')) {
         _available = false;
       }
-      try {
-        final pending = await _nativeChannel.invokeMethod<bool>(
-          'consumePendingOpenNotificationSettings',
-        );
-        if (pending == true) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            _openInAppNotificationSettings();
-          });
-        }
-      } catch (_) {}
+      await _consumePendingNotificationSettingsLaunch();
       return;
     }
 
-    tz.initializeTimeZones();
-    try {
-      final deviceTimezone = await FlutterTimezone.getLocalTimezone();
-      tz.setLocalLocation(tz.getLocation(deviceTimezone.identifier));
-    } catch (error) {
-      debugPrint('[NotificationService] Timezone unavailable: $error');
-    }
+    await refreshLocalTimezone();
 
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
     const ios = DarwinInitializationSettings(
@@ -113,6 +162,7 @@ class NotificationService {
     );
 
     try {
+      _readingLaunchDetails = !_launchDetailsRead;
       await _notifications.initialize(
         settings: const InitializationSettings(
           android: android,
@@ -122,25 +172,57 @@ class NotificationService {
         onDidReceiveNotificationResponse: _onNotificationTap,
       );
       _initialized = true;
+      await _captureLaunchDestination();
       if (Platform.isIOS) {
-        try {
-          final pending = await _nativeChannel.invokeMethod<bool>(
-            'consumePendingOpenNotificationSettings',
-          );
-          if (pending == true) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              _openInAppNotificationSettings();
-            });
-          }
-        } catch (_) {}
+        await _consumePendingNotificationSettingsLaunch();
       }
     } catch (error) {
+      _readingLaunchDetails = false;
+      _initialResponseKeys.clear();
       debugPrint('[NotificationService] Initialization error: $error');
       _available = false;
     }
   }
 
+  String _responseKey(NotificationResponse response) =>
+      '${response.id}:${response.actionId}:${response.payload}';
+
+  Future<void> _captureLaunchDestination() async {
+    if (_launchDetailsRead) return;
+    _launchDetailsRead = true;
+    try {
+      final details = await _notifications.getNotificationAppLaunchDetails();
+      final response = details?.notificationResponse;
+      if (details?.didNotificationLaunchApp == true && response != null) {
+        final key = _responseKey(response);
+        if (!_initialResponseKeys.contains(key)) {
+          final payload = response.payload;
+          if (payload != null && payload.isNotEmpty) {
+            _onNavigate?.call(payload);
+            _launchDuplicateKey = key;
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              _launchDuplicateKey = null;
+            });
+          }
+        }
+      }
+    } catch (error) {
+      debugPrint(
+        '[NotificationService] Launch details unavailable: ${error.runtimeType}',
+      );
+    } finally {
+      _readingLaunchDetails = false;
+      _initialResponseKeys.clear();
+    }
+  }
+
   void _onNotificationTap(NotificationResponse response) {
+    final key = _responseKey(response);
+    if (_launchDuplicateKey == key) {
+      _launchDuplicateKey = null;
+      return;
+    }
+    if (_readingLaunchDetails) _initialResponseKeys.add(key);
     final payload = response.payload;
     if (payload == null || payload.isEmpty) return;
 

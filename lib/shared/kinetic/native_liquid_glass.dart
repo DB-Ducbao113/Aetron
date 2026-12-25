@@ -1,41 +1,38 @@
 import 'dart:async';
+
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_color_values.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_accessibility_scope.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 
-/// Scopes whether native iOS 26 UIKit Liquid Glass platform views are allowed
-/// in a subtree. Modal sheets and dialogs disable native UiKitViews so iOS 26
-/// Impeller never splits/clips Flutter overlay layers inside sheets while still
-/// keeping true Apple Liquid Glass on the dock, segmented controls, and screen chrome.
-class NativeLiquidGlassScope extends InheritedWidget {
-  const NativeLiquidGlassScope({
-    super.key,
-    required this.enabled,
-    required super.child,
-  });
+export 'native_accessibility_scope.dart';
+export 'native_glass_panel.dart';
 
-  final bool enabled;
-
-  static bool? maybeEnabledOf(BuildContext context) => context
-      .dependOnInheritedWidgetOfExactType<NativeLiquidGlassScope>()
-      ?.enabled;
-
-  @override
-  bool updateShouldNotify(NativeLiquidGlassScope oldWidget) =>
-      enabled != oldWidget.enabled;
-}
-
-/// Runtime capability: actual UIKit registration and iOS 26+, never inferred
-/// from the Flutter theme or from an iPhone-sized widget test.
 abstract final class NativeLiquidGlass {
   static const _capabilities = MethodChannel('aetron/liquid_glass');
   static bool _available = false;
+
+  static final ValueNotifier<NativeAccessibilityState> accessibilityNotifier =
+      ValueNotifier<NativeAccessibilityState>(const NativeAccessibilityState());
+
   static bool get available => _available;
 
+  static Future<Object?> _handleIncomingCall(MethodCall call) async {
+    if (call.method == 'accessibilityChanged') {
+      accessibilityNotifier.value = NativeAccessibilityState.fromMap(
+        call.arguments,
+      );
+    }
+    return null;
+  }
+
   static Future<void> initialize() async {
-    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) return;
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
+      return;
+    }
+    _capabilities.setMethodCallHandler(_handleIncomingCall);
     try {
       _available =
           await _capabilities
@@ -45,25 +42,114 @@ abstract final class NativeLiquidGlass {
     } on Exception {
       _available = false;
     }
-    debugPrint('[LiquidGlass] UIKit available: $_available');
+    if (kDebugMode) {
+      debugPrint('[LiquidGlass] UIKit available: $_available');
+    }
   }
 
+  static Future<void> syncAccessibilityState() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS) {
+      return;
+    }
+    try {
+      final raw = await _capabilities
+          .invokeMethod<Object?>('getAccessibilityState')
+          .timeout(const Duration(seconds: 2));
+      if (raw is Map) {
+        accessibilityNotifier.value = NativeAccessibilityState.fromMap(raw);
+      }
+    } on PlatformException catch (error) {
+      if (kDebugMode) {
+        debugPrint('[LiquidGlass] a11y sync: ${error.code}');
+      }
+    } on MissingPluginException {
+      return;
+    } on TimeoutException {
+      return;
+    }
+  }
+
+  static NativeAccessibilityState accessibilityOf(BuildContext context) =>
+      NativeAccessibilityScope.maybeOf(context) ?? accessibilityNotifier.value;
+
+  static bool reduceTransparencyOf(BuildContext context) =>
+      accessibilityOf(context).reduceTransparency;
+
+  static bool darkerSystemColorsOf(BuildContext context) =>
+      accessibilityOf(context).darkerSystemColors;
+
+  static bool increaseContrastOf(BuildContext context) =>
+      (MediaQuery.maybeHighContrastOf(context) ?? false) ||
+      darkerSystemColorsOf(context);
+
+  static bool reduceMotionOf(BuildContext context) =>
+      KineticTokens.reduceMotionOf(context) ||
+      accessibilityOf(context).reduceMotion;
+
+  static bool differentiateWithoutColorOf(BuildContext context) =>
+      accessibilityOf(context).differentiateWithoutColor;
+
+  static bool onOffSwitchLabelsOf(BuildContext context) =>
+      accessibilityOf(context).onOffSwitchLabels;
+
+  static bool buttonShapesEnabledOf(BuildContext context) =>
+      accessibilityOf(context).buttonShapesEnabled;
+
+  static bool boldTextOf(BuildContext context) =>
+      (MediaQuery.maybeBoldTextOf(context) ?? false) ||
+      accessibilityOf(context).boldText;
+
   static bool enabledOf(BuildContext context) {
-    if (NativeLiquidGlassScope.maybeEnabledOf(context) == false) return false;
+    if (NativeLiquidGlassScope.maybeEnabledOf(context) == false ||
+        GlassSurfaceScope.isInsideGlass(context)) {
+      return false;
+    }
+    final a11y = accessibilityOf(context);
     return _available &&
         Theme.of(context).platform == TargetPlatform.iOS &&
-        !MediaQuery.highContrastOf(context);
+        !increaseContrastOf(context) &&
+        !a11y.reduceTransparency;
   }
 }
 
-/// One UIKit platform view per control, or one for the entire five-tab dock.
-/// UIKit owns gestures and accessibility; Dart owns navigation and business state.
+Map<String, Object?> _cloneProperties(Map<String, Object?> source) {
+  final copy = <String, Object?>{};
+  for (final entry in source.entries) {
+    final value = entry.value;
+    copy[entry.key] = value is List ? List<Object?>.of(value) : value;
+  }
+  return copy;
+}
+
+bool _valuesEqual(Object? a, Object? b) {
+  if (a is List && b is List) {
+    return listEquals(a, b);
+  }
+  return a == b;
+}
+
+bool _propertiesEqual(Map<String, Object?> a, Map<String, Object?> b) {
+  if (identical(a, b)) {
+    return true;
+  }
+  if (a.length != b.length) {
+    return false;
+  }
+  for (final key in a.keys) {
+    if (!b.containsKey(key) || !_valuesEqual(a[key], b[key])) {
+      return false;
+    }
+  }
+  return true;
+}
+
 class NativeGlassControl extends StatefulWidget {
   const NativeGlassControl({
     super.key,
     required this.properties,
     required this.onTap,
   });
+
   final Map<String, Object?> properties;
   final ValueChanged<int> onTap;
 
@@ -73,33 +159,50 @@ class NativeGlassControl extends StatefulWidget {
 
 class _NativeGlassControlState extends State<NativeGlassControl> {
   MethodChannel? _channel;
+  Map<String, Object?>? _sentProperties;
 
   void _created(int id) {
-    if (!mounted) return;
+    if (!mounted) {
+      return;
+    }
     final channel = MethodChannel('aetron/liquid_glass/$id');
     _channel = channel;
-    channel.setMethodCallHandler((call) async {
-      if (mounted && call.method == 'tap' && call.arguments is int) {
-        widget.onTap(call.arguments as int);
-      }
-    });
-    unawaited(_update());
+    channel.setMethodCallHandler(_handleControlCall);
+    final sent = _sentProperties;
+    if (sent == null || !_propertiesEqual(sent, widget.properties)) {
+      unawaited(_update());
+    }
+  }
+
+  Future<Object?> _handleControlCall(MethodCall call) async {
+    if (mounted && call.method == 'tap' && call.arguments is int) {
+      widget.onTap(call.arguments as int);
+    }
+    return null;
   }
 
   Future<void> _update() async {
+    final channel = _channel;
+    if (channel == null) {
+      return;
+    }
+    _sentProperties = _cloneProperties(widget.properties);
     try {
-      await _channel?.invokeMethod<void>('update', widget.properties);
+      await channel.invokeMethod<void>('update', widget.properties);
     } on PlatformException catch (error) {
-      debugPrint('[LiquidGlass] update: ${error.code}');
+      if (kDebugMode) {
+        debugPrint('[LiquidGlass] update: ${error.code}');
+      }
     } on MissingPluginException {
-      // The view can be disposed while a route is transitioning.
+      return;
     }
   }
 
   @override
   void didUpdateWidget(covariant NativeGlassControl oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!mapEquals(oldWidget.properties, widget.properties)) {
+    if (_channel != null &&
+        !_propertiesEqual(oldWidget.properties, widget.properties)) {
       unawaited(_update());
     }
   }
@@ -111,17 +214,18 @@ class _NativeGlassControlState extends State<NativeGlassControl> {
   }
 
   @override
-  Widget build(BuildContext context) => UiKitView(
-    viewType: 'aetron/liquid_glass/control',
-    creationParams: widget.properties,
-    creationParamsCodec: const StandardMessageCodec(),
-    layoutDirection: Directionality.of(context),
-    onPlatformViewCreated: _created,
-  );
+  Widget build(BuildContext context) {
+    _sentProperties ??= _cloneProperties(widget.properties);
+    return UiKitView(
+      viewType: 'aetron/liquid_glass/control',
+      creationParams: widget.properties,
+      creationParamsCodec: const StandardMessageCodec(),
+      layoutDirection: Directionality.of(context),
+      onPlatformViewCreated: _created,
+    );
+  }
 }
 
-/// Native iOS 26 segmented glass control. Callers keep their existing Flutter
-/// fallback for older iOS versions, Android and high-contrast mode.
 class NativeGlassSegmentedControl extends StatelessWidget {
   const NativeGlassSegmentedControl({
     super.key,
@@ -142,13 +246,15 @@ class NativeGlassSegmentedControl extends StatelessWidget {
     return NativeGlassControl(
       properties: {
         'kind': 'segmented',
+        'labelList': List<String>.unmodifiable(labels),
+        'symbolList': List<String>.unmodifiable(symbols),
         'labels': labels.join('|'),
         'symbols': symbols.join('|'),
         'selected': selectedIndex,
         'accent': colors.primary.toARGB32(),
         'foreground': colors.textPrimary.toARGB32(),
         'dark': colors.isDark,
-        'reduceMotion': KineticTokens.reduceMotionOf(context),
+        'reduceMotion': NativeLiquidGlass.reduceMotionOf(context),
       },
       onTap: onChanged,
     );

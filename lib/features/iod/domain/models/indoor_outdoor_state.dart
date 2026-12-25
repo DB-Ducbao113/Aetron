@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 /// App-level environment classification states.
 ///
 /// Decoupled from native sub-model probabilities as required by research fidelity:
@@ -50,32 +48,6 @@ enum IndoorOutdoorState {
         return isVi ? 'Khu vực chuyển tiếp' : 'Transition Zone';
       case IndoorOutdoorState.unknown:
         return isVi ? 'Đang xác định' : 'Determining';
-    }
-  }
-
-  IconData get icon {
-    switch (this) {
-      case IndoorOutdoorState.indoor:
-        return Icons.roofing_rounded;
-      case IndoorOutdoorState.outdoor:
-        return Icons.wb_sunny_rounded;
-      case IndoorOutdoorState.transition:
-        return Icons.door_sliding_rounded;
-      case IndoorOutdoorState.unknown:
-        return Icons.help_outline_rounded;
-    }
-  }
-
-  Color get color {
-    switch (this) {
-      case IndoorOutdoorState.indoor:
-        return const Color(0xFF3B82F6); // Vibrant Blue
-      case IndoorOutdoorState.outdoor:
-        return const Color(0xFF10B981); // Emerald Green
-      case IndoorOutdoorState.transition:
-        return const Color(0xFFF59E0B); // Amber / Orange
-      case IndoorOutdoorState.unknown:
-        return const Color(0xFF9CA3AF); // Muted Gray
     }
   }
 }
@@ -154,4 +126,3 @@ enum GroundTruthEnvironment {
     }
   }
 }
-
