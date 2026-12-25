@@ -1,6 +1,7 @@
 // @deno-types="https://esm.sh/@supabase/supabase-js@2.105.1"
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.105.1";
 import { createServiceClient } from "../_shared/recovery_email.ts";
+import { findCachedInsight, persistCachedInsight } from "./cache.ts";
 import {
   consumeRateLimit,
   corsPreflightResponse,
@@ -8,6 +9,7 @@ import {
   readJsonBody,
   requestIdFor,
   secureJsonResponse,
+  sha256Hex as computeHash,
   validateInsightRequest,
 } from "../_shared/security.ts";
 
@@ -55,14 +57,6 @@ const MEDICAL_BLACKLIST = [
   "cardiovascular disease",
   "medication",
 ];
-
-// Simple SHA-256 hashing for payload hash / deduplication
-async function computeHash(text: string): Promise<string> {
-  const msgUint8 = new TextEncoder().encode(text);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-}
 
 // Rule-based Fallback Generator (Supports both EN and VI)
 function generateFallbackInsight(
@@ -623,11 +617,12 @@ Deno.serve(async (req: Request) => {
     const payloadHash = await computeHash(payloadString);
 
     // Check if insight is already cached in DB for this exact payload and language
-    const { data: cachedInsight } = await supabase
-      .from("workout_ai_insights")
-      .select("*")
-      .eq("payload_hash", payloadHash)
-      .maybeSingle();
+    const { data: cachedInsight } = await findCachedInsight(
+      supabase,
+      user.id,
+      workout.id,
+      payloadHash,
+    );
 
     if (cachedInsight) {
       return secureJsonResponse(req, cachedInsight, 200, {
@@ -708,9 +703,9 @@ Deno.serve(async (req: Request) => {
     }
 
     // Save generated insight to DB
-    const { data: inserted, error: insertError } = await supabase
-      .from("workout_ai_insights")
-      .insert({
+    const { data: inserted, error: insertError } = await persistCachedInsight(
+      createServiceClient(),
+      {
         workout_id: workout.id,
         user_id: user.id,
         source,
@@ -718,11 +713,10 @@ Deno.serve(async (req: Request) => {
         insight_json: insightJson,
         payload_hash: payloadHash,
         fallback_reason: fallbackReason,
-      })
-      .select()
-      .single();
+      },
+    );
 
-    if (insertError) {
+    if (insertError || !inserted) {
       // Return insight even if DB cache insert fails
       logSecurityEvent("warn", "workout_insight_cache_failed", requestId);
       return secureJsonResponse(

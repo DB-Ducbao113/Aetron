@@ -15,25 +15,11 @@ class WorkoutSensorBootstrapper {
 
   WorkoutSessionState applyGpsStartupFailure(
     WorkoutSessionState current,
-    String errorMessage, {
-    required bool supportsStepFallback,
-  }) {
-    if (!supportsStepFallback) {
-      return current.copyWith(
-        errorMessage: errorMessage,
-        isGpsSignalWeak: true,
-        gpsFallbackActive: false,
-      );
-    }
-
-    return current.copyWith(
-      trackingMode: 'indoor',
-      environmentHint: 'indoor',
-      recordingSource: 'step_fallback',
-      gpsFallbackActive: true,
-      modeDecisionLocked: false,
-      errorMessage: errorMessage,
-    );
+    String errorMessage,
+  ) {
+    // Acquisition failure is neither environment evidence nor permission to
+    // accumulate motion distance. Record's shared arbiter decides availability.
+    return current.copyWith(errorMessage: errorMessage, isGpsSignalWeak: true);
   }
 
   WorkoutSessionState applyStepStartupFailure(

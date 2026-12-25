@@ -15,10 +15,11 @@ if (keystorePropertiesFile.exists()) {
 val hasReleaseSigning = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
     .all { key -> !keystoreProperties.getProperty(key).isNullOrEmpty() }
 val allowDebugSigning = providers.environmentVariable("AETRON_ALLOW_DEBUG_SIGNING").orNull == "true"
+val fieldTestBuild = providers.environmentVariable("AETRON_FIELD_TEST_BUILD").orNull == "true"
 
 androidComponents {
     beforeVariants(selector().withBuildType("release")) { variant ->
-        variant.enable = hasReleaseSigning || allowDebugSigning
+        variant.enable = !fieldTestBuild && (hasReleaseSigning || allowDebugSigning)
     }
 }
 
@@ -38,7 +39,10 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.aetron.app"
+        applicationId = if (fieldTestBuild) "com.aetron.app.fieldrc" else "com.aetron.app"
+        manifestPlaceholders["aetronAppLabel"] = if (fieldTestBuild) "Aetron Field RC" else "@string/app_name"
+        manifestPlaceholders["aetronAuthScheme"] = if (fieldTestBuild) "com.aetron.app.fieldrc" else "io.supabase.flutter"
+        manifestPlaceholders["aetronCleartext"] = fieldTestBuild.toString()
         multiDexEnabled = true
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.

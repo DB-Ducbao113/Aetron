@@ -118,7 +118,15 @@ void main() {
       await tester.pump();
       expect(streakTapped, isTrue);
 
-      await tester.tap(find.byIcon(LucideIcons.bell));
+      final notificationAction = find
+          .ancestor(
+            of: find.byIcon(LucideIcons.bell),
+            matching: find.byType(InkWell),
+          )
+          .first
+          .hitTestable();
+      expect(notificationAction, findsOneWidget);
+      await tester.tap(notificationAction);
       await tester.pump();
       expect(notificationTapped, isTrue);
     });
@@ -135,9 +143,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestable(
-          const AetronGlobeOrbitScreen(
-            customTitle: 'Aetron',
-          ),
+          const AetronGlobeOrbitScreen(customTitle: 'Aetron'),
           theme: KineticTheme.darkTheme,
         ),
       );
@@ -200,25 +206,26 @@ void main() {
       },
     );
 
-    testWidgets('supports horizontal drag gesture on 3D globe without crashing', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          const AetronGlobeOrbitScreen(
-            customTitle: 'Telemetry Test',
+    testWidgets(
+      'supports horizontal drag gesture on 3D globe without crashing',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            const AetronGlobeOrbitScreen(customTitle: 'Telemetry Test'),
           ),
-        ),
-      );
+        );
 
-      final customPaintFinder = find.byType(CustomPaint).first;
-      expect(customPaintFinder, findsOneWidget);
+        final customPaintFinder = find.byType(CustomPaint).first;
+        expect(customPaintFinder, findsOneWidget);
 
-      // Drag horizontally to rotate 3D Earth
-      await tester.drag(customPaintFinder, const Offset(-100, 0));
-      await tester.pump();
-      await tester.drag(customPaintFinder, const Offset(60, 0));
-      await tester.pump();
+        // Drag horizontally to rotate 3D Earth
+        await tester.drag(customPaintFinder, const Offset(-100, 0));
+        await tester.pump();
+        await tester.drag(customPaintFinder, const Offset(60, 0));
+        await tester.pump();
 
-      expect(find.text('Telemetry Test'), findsOneWidget);
-    });
+        expect(find.text('Telemetry Test'), findsOneWidget);
+      },
+    );
   });
 }

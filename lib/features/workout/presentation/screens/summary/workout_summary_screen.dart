@@ -1,4 +1,6 @@
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/field_trial_export_button.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
@@ -12,6 +14,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_splits_card.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/summary/kinetic_summary_telemetry_grid.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_share_card.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_eligibility_notice.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -28,9 +31,17 @@ WorkoutSummaryRoutePreview resolveWorkoutSummaryRoutePreview({
   required List<List<LatLng>> routeSegments,
 }) {
   final validRouteSegments = routeSegments
-      .where((segment) => segment.length >= 2)
+      .where((segment) => segment.isNotEmpty)
       .toList(growable: false);
-  final effectiveRouteSegments = validRouteSegments.isNotEmpty
+  // A single stale point can be emitted before the completed route is flushed.
+  // Multiple singleton segments, however, represent distinct observations.
+  final staleSinglePoint =
+      validRouteSegments.length == 1 &&
+      validRouteSegments.single.length == 1 &&
+      routePoints.length >= 2 &&
+      routePoints.first == validRouteSegments.single.first;
+  final effectiveRouteSegments =
+      validRouteSegments.isNotEmpty && !staleSinglePoint
       ? validRouteSegments
       : (routePoints.length >= 2
             ? <List<LatLng>>[routePoints]
@@ -139,6 +150,7 @@ class WorkoutSummaryScreen extends ConsumerWidget {
       storedDurationSec: durationSeconds,
       storedMovingTimeSec: movingTimeSeconds,
       activityType: activityType,
+      canonicalDistanceKm: distanceKm,
     );
 
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
@@ -180,96 +192,122 @@ class WorkoutSummaryScreen extends ConsumerWidget {
                       hPad,
                       bottomInset + 24,
                     ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // 1. Route Map Recap (Outdoor GPS routes) — board order: map first
-                      if (effectiveRoutePoints.length >= 2) ...[
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        WorkoutEligibilityNotice(
+                          metadata: routeMatchMetricsJson,
+                          recordedDistanceKm: distanceKm,
+                        ),
+                        if (kFieldBenchmarkMode)
+                          FieldTrialExportButton(workoutId: sessionId),
+                        // 1. Route Map Recap (Outdoor GPS routes) — board order: map first
+                        if (effectiveRoutePoints.isNotEmpty) ...[
+                          KineticEntrance(
+                            index: 0,
+                            child: KineticSummaryRouteRecap(
+                              routePoints: effectiveRoutePoints,
+                              routeSegments: effectiveRouteSegments,
+                              activityType: activityType,
+                              currentLang: currentLang,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+
+                        // 2. Hero distance
                         KineticEntrance(
-                          index: 0,
-                          child: KineticSummaryRouteRecap(
-                            routePoints: effectiveRoutePoints,
-                            routeSegments: effectiveRouteSegments,
+                          index: 1,
+                          child: KineticSummaryHeroDistance(
+                            distanceKm: distanceKm,
                             activityType: activityType,
+                            useMetricUnits: useMetricUnits,
+                            validityFlag: gpsAnalysis.validityFlag,
                             currentLang: currentLang,
+                            distanceAvailability: measurement
+                                .coverage
+                                ?.metricAvailability
+                                .distance,
+                            isCoverageMalformed: measurement.isMalformed,
                           ),
                         ),
                         const SizedBox(height: 16),
-                      ],
 
-                      // 2. Hero distance
-                      KineticEntrance(
-                        index: 1,
-                        child: KineticSummaryHeroDistance(
-                          distanceKm: distanceKm,
-                          activityType: activityType,
-                          useMetricUnits: useMetricUnits,
-                          validityFlag: gpsAnalysis.validityFlag,
-                          currentLang: currentLang,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-
-                      // 3. Telemetry Grid (flat 2x2, hairline dividers)
-                      KineticEntrance(
-                        index: 2,
-                        child: KineticSummaryTelemetryGrid(
-                          activityType: activityType,
-                          durationSeconds: durationSeconds,
-                          movingTimeSeconds: movingTimeSeconds,
-                          avgSpeedKmh: avgSpeedKmh,
-                          distanceKm: measurement.coverage == null
-                              ? null
-                              : distanceKm,
-                          coverage: measurement.coverage,
-                          isCoverageMalformed: measurement.isMalformed,
-                          effectivePaceSecPerKm:
-                              gpsAnalysis.effectivePaceSecPerKm,
-                          calories: calories,
-                          steps: steps,
-                          useMetricUnits: useMetricUnits,
-                          currentLang: currentLang,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-
-                      // 4. Lap Splits Breakdown (If available)
-                      if (lapSplits.isNotEmpty) ...[
+                        // 3. Telemetry Grid (flat 2x2, hairline dividers)
                         KineticEntrance(
-                          index: 3,
-                          child: KineticSummarySplitsCard(
-                            lapSplits: lapSplits,
+                          index: 2,
+                          child: KineticSummaryTelemetryGrid(
+                            activityType: activityType,
+                            durationSeconds: durationSeconds,
+                            movingTimeSeconds: movingTimeSeconds,
+                            avgSpeedKmh: avgSpeedKmh,
+                            distanceKm: measurement.coverage == null
+                                ? null
+                                : distanceKm,
+                            coverage: measurement.coverage,
+                            isCoverageMalformed: measurement.isMalformed,
+                            effectivePaceSecPerKm:
+                                gpsAnalysis.effectivePaceSecPerKm,
+                            calories: calories,
+                            steps: steps,
+                            sensorObservedSteps: kFieldBenchmarkMode
+                                ? ScientificResultMetadata.observedSensorSteps(
+                                    routeMatchMetricsJson,
+                                  )
+                                : null,
+                            supportedCadenceSpm:
+                                ScientificResultMetadata.supportedCadence(
+                                  routeMatchMetricsJson,
+                                ),
+                            maxSpeedKmh:
+                                ScientificResultMetadata.validatedMetric(
+                                  routeMatchMetricsJson,
+                                  'max_validated_speed_kmh',
+                                ),
                             useMetricUnits: useMetricUnits,
-                            showSpeed: activityType.toLowerCase() == 'cycling',
                             currentLang: currentLang,
                           ),
                         ),
-                        const SizedBox(height: 16),
-                      ],
+                        const SizedBox(height: 12),
 
-                      // 5. Action Dock (Share, Done, Details)
-                      KineticEntrance(
-                        index: 4,
-                        child: KineticSummaryActionDock(
-                          currentLang: currentLang,
-                          onShare: () => _openShareSheet(
-                            context,
-                            effectiveDistanceKm: distanceKm,
-                              measurement: measurement,
-                            useMetricUnits: useMetricUnits,
-                            currentLang: currentLang,
+                        // 4. Lap Splits Breakdown (If available)
+                        if (lapSplits.isNotEmpty) ...[
+                          KineticEntrance(
+                            index: 3,
+                            child: KineticSummarySplitsCard(
+                              lapSplits: lapSplits,
+                              useMetricUnits: useMetricUnits,
+                              showSpeed:
+                                  activityType.toLowerCase() == 'cycling',
+                              currentLang: currentLang,
+                            ),
                           ),
-                          onDone: () => _navigateToHome(context),
-                          onViewDetails: () => _navigateToDetails(context),
+                          const SizedBox(height: 16),
+                        ],
+
+                        // 5. Action Dock (Share, Done, Details)
+                        KineticEntrance(
+                          index: 4,
+                          child: KineticSummaryActionDock(
+                            currentLang: currentLang,
+                            onShare: () => _openShareSheet(
+                              context,
+                              effectiveDistanceKm: distanceKm,
+                              measurement: measurement,
+                              useMetricUnits: useMetricUnits,
+                              currentLang: currentLang,
+                            ),
+                            onDone: () => _navigateToHome(context),
+                            onViewDetails: () => _navigateToDetails(context),
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         ),
       ),
     );

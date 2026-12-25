@@ -1,0 +1,61 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+import 'package:latlong2/latlong.dart';
+import 'original.dart' as original;
+import 'v2.dart' as v2;
+import 'candidate.dart' as candidate;
+
+typedef Route = List<List<LatLng>>;
+LatLng p(double x, double y) => LatLng(y / 111320, x / 111320);
+List<List<Map<String,double>>> encode(Route route) => route.map((s) => s.map((q) => {'lat':q.latitude,'lng':q.longitude}).toList()).toList();
+Route decode(dynamic route) => (route as List).map((s) => (s as List).map((q) => LatLng((q['lat'] as num).toDouble(),(q['lng'] as num).toDouble())).toList()).toList();
+Route prior(Route route) => original.bridgeShortDisplayGaps(original.refineRouteSegmentsForSavedDisplay(routePoints:route.expand((s)=>s).toList(),routeSegments:route,activityType:'cycling')).map((s)=>original.smoothCurveForDisplay(s,iterations:1)).toList();
+Route second(Route route) => v2.refineRouteSegmentsForSavedDisplay(routePoints:route.expand((s)=>s).toList(),routeSegments:route,activityType:'cycling');
+Route current(Route route, double zoom) => candidate.refineRouteSegmentsForSavedDisplay(routePoints:route.expand((s)=>s).toList(),routeSegments:route,activityType:'cycling',zoom:zoom);
+void main(List<String> args) {
+  final cases = <String,Route>{
+    'straight': [List.generate(20,(i)=>p(i*10.0,0))],
+    'gentle_curve': [List.generate(13,(i)=>p(65*math.cos(i*.12),65*math.sin(i*.12)))],
+    'right_angle': [[p(0,0),p(0,20),p(20,20)]],
+    'u_turn': [[p(0,0),p(0,20),p(1,0)]],
+    'roundabout': [List.generate(13,(i)=>p(22*math.cos(i*math.pi/6),22*math.sin(i*math.pi/6)))],
+    'dense_noise': [List.generate(50,(i)=>p(i*2.0,math.sin(i*2.3)*1.3))],
+    'isolated_spike': [[p(0,0),p(10,0),p(20,18),p(30,0),p(40,0)]],
+    'sparse': [[p(0,0),p(40,0),p(80,10),p(110,45)]],
+    'gap_singleton_pause': [[p(0,0),p(10,0)],[p(30,0)],[p(45,0),p(55,0)],[p(230,0),p(240,0)]],
+    'long_route': [List.generate(3000,(i)=>p(i*5.0,25*math.sin(i/50)))],
+  };
+  if (args[0] != '-') {
+    final json = jsonDecode(File(args[0]).readAsStringSync());
+    final row = (json['rows'] as List).single;
+    final raw = row['filtered_route_json'];
+    cases['field'] = decode(raw is String ? jsonDecode(raw) : raw);
+  }
+  final results = <String,dynamic>{};
+  for (final entry in cases.entries) {
+    final route = entry.value;
+    final versions = <String,Route Function()>{
+      'original_saved':()=>prior(route),
+      'e96b190a':()=>second(route),
+      'final_z12':()=>current(route,12),
+      'final_z18':()=>current(route,18),
+      'final_z22':()=>current(route,22),
+      if (entry.key=='field') for (var z=13;z<22;z++) if (z!=18) 'final_z$z':()=>current(route,z.toDouble()),
+      'bounded_chaikin':()=>route.map((s)=>v2.smoothCurveForDisplay(s,maxDeviationMeters:2.4)).toList(),
+    };
+    final runs = <String,dynamic>{};
+    for (final v in versions.entries) {
+      var out = v.value();
+      final times = <int>[];
+      for (var i=0;i<15;i++) {
+        final sw=Stopwatch()..start(); out=v.value(); sw.stop(); times.add(sw.elapsedMicroseconds);
+      }
+      times.sort();
+      runs[v.key]={'route':encode(out),'median_us':times[7],'p95_us':times[14]};
+    }
+    results[entry.key]={'control':encode(route),'versions':runs};
+  }
+  File(args[1]).writeAsStringSync(jsonEncode(results));
+  print('Dart benchmark process peak RSS bytes: ${ProcessInfo.maxRss}');
+}

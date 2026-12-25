@@ -1,5 +1,7 @@
 # Aetron
 
+Phát triển sản phẩm trên `integration/final-system-rc`; nghiên cứu và luận văn trên `research/final-refinement`. Xem [cấu trúc kho mã](REPOSITORY_LAYOUT.md) và [AGENTS.md](AGENTS.md). Physical Field Evaluation: **NOT_TESTED**. Production release hold vẫn có hiệu lực.
+
 Ứng dụng Flutter cho Android và iOS để ghi buổi đi bộ, chạy và đạp xe. Aetron dùng GPS và cảm biến bước chân để ghi buổi tập, lưu kết quả trên máy và đồng bộ lên Supabase.
 
 - Android có thể cài từ [thư mục APK của dự án](https://drive.google.com/drive/u/1/folders/18ez4C2HK8CwyL7eStFa6fUMWuSv1KDPp).
@@ -14,7 +16,7 @@ flutter pub get
 ./run.sh
 ```
 
-`run.sh` truyền cấu hình Supabase và Google Sign-In vào app qua `--dart-define`. Có thể chuyển `-d <device-id>` cho script để chọn thiết bị. Khi đóng gói bằng script `package.sh` trên máy phát triển, đầu ra nằm trong `dist/`.
+`run.sh` lấy `SUPABASE_URL`, `SUPABASE_ANON_KEY` và các Google client ID tùy chọn từ biến môi trường. Dùng backend cô lập; không commit cấu hình. Script từ chối `--release`. Có thể chuyển `-d <device-id>` cho script để chọn thiết bị. Đóng gói production qua `bash tooling/verification/release/package_mobile_release.sh android|ios|mobile` sau khi cấu hình môi trường theo [raw tracking release gate](tooling/verification/raw_tracking_contract/README.md). Script cục bộ cũ `package.sh` không phải đường phát hành được kiểm soát.
 
 ```sh
 flutter analyze
@@ -31,15 +33,13 @@ deno test --allow-env supabase/functions
 | [lib/](lib/) | App Flutter, Riverpod, lưu cục bộ với Isar và SQLite |
 | [backend/](backend/) | Supabase Edge Functions, migrations và [kiểm thử cục bộ](backend/tests/README.md) |
 | [test/](test/) và [tooling/benchmark/](tooling/benchmark/) | Kiểm thử app và mã chạy lại benchmark |
-| [docs/](docs/) | Tài liệu kiến trúc, nghiên cứu và luận văn |
+| [docs/](docs/) | Fixture và dữ liệu máy đọc phục vụ test/tooling |
 
-## Nghiên cứu
+## Nghiên cứu và báo cáo
 
-- [Năm tầng GPS và ảnh trích cách đo trong bài báo](docs/research/AETRON_ALGORITHM_EVIDENCE_20261130.html)
-- [Kết quả kiểm chứng Aetron và các ca cần thu trên điện thoại](docs/research/AUTOMATED_ALGORITHM_VALIDATION_20261130.md)
-- [Nguồn thuật toán, dữ liệu đối chứng và lệnh chạy lại](docs/research/PUBLISHED_METHOD_BENCHMARK_20261128.md)
+Nghiên cứu và luận văn tập trung trên `research/final-refinement`; các phiên bản lịch sử được tham chiếu bằng commit/tag trong [REPOSITORY_LAYOUT.md](REPOSITORY_LAYOUT.md). Kiểm chứng dataset là bổ trợ; đánh giá khoảng cách chính dùng thiết bị thật và bánh xe đo đường.
 
-Dữ liệu nghiên cứu và kết quả sinh khi chạy benchmark lưu cục bộ trong `tooling/data/` và `tooling/benchmark/results/`. Các liên kết đến kết quả sinh tự động chỉ có tệp sau khi chạy phép đo tương ứng.
+[iOS handoff](docs/integration/FINAL_IOS_FIELD_HANDOFF.md) · [Consolidation](docs/integration/REPOSITORY_CONSOLIDATION.md)
 
 ## Bản quyền
 

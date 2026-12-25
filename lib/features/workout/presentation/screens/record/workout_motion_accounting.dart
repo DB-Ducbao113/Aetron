@@ -1,5 +1,7 @@
 import 'dart:collection';
 import 'dart:math' as math;
+import 'package:fitness_exercise_application/features/workout/domain/services/step_motion_gate.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/adaptive/adaptive_distance_ledger.dart';
 
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
@@ -12,12 +14,30 @@ class _ActiveLaneEpoch {
   final int activeStartUs;
   final positiveGpsTicks = <MicrosecondInterval>[];
   final gpsEdges = <MicrosecondInterval>[];
+  final energyEdges =
+      <({MicrosecondInterval interval, double meters, int ledgerGeneration})>[];
+  final timerEvents =
+      <({int activeUs, int generation, int ordinal, bool positive})>[];
+  final gpsDistanceEdges =
+      <
+        ({
+          MicrosecondInterval interval,
+          double distanceMeters,
+          bool activeClock,
+        })
+      >[];
+  bool energyEventsInvalid = false;
   StepSensorSource stepSource = StepSensorSource.unknown;
   DateTime? wallEnd;
   int? activeEndUs;
 }
 
-typedef _GpsAnchor = ({DateTime capture, int activeUs, _ActiveLaneEpoch epoch});
+typedef _GpsAnchor = ({
+  DateTime capture,
+  int activeUs,
+  _ActiveLaneEpoch epoch,
+  bool activeClock,
+});
 
 /// Immutable support and accepted-distance evidence on one active timeline.
 class MotionCoverageSnapshot {
@@ -31,6 +51,8 @@ class MotionCoverageSnapshot {
     required this.wallClockReversalObserved,
     required this.hasUnsupportedAggregateSteps,
     this.ownedGpsDistanceMeters,
+    this.partialGpsEnergySupport,
+    this.captureGpsEnergySupport,
   }) : movingIntervalsUs = List.unmodifiable(movingIntervalsUs),
        stationaryIntervalsUs = List.unmodifiable(stationaryIntervalsUs),
        movingIntervalsBySource = UnmodifiableMapView({
@@ -51,6 +73,18 @@ class MotionCoverageSnapshot {
   /// support is also present, with no conflicting source or clock evidence.
   final double? ownedGpsDistanceMeters;
 
+  /// Positive, exclusively owned GPS edges whose entire duration is backed by
+  /// recorded moving ticks. No distance is apportioned across unsupported time.
+  final ({double distanceMeters, int movingMs})? partialGpsEnergySupport;
+
+  final ({
+    double distanceMeters,
+    int movingMs,
+    int captureDurationUs,
+    int selectedEdgeCount,
+  })?
+  captureGpsEnergySupport;
+
   QuantizedCoveragePartition partition() =>
       MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
         elapsedActiveUs: elapsedActiveUs,
@@ -59,10 +93,247 @@ class MotionCoverageSnapshot {
         stationaryIntervalsUs: stationaryIntervalsUs,
       );
 
-  bool matchesGpsDistanceKm(double distanceKm) =>
-      ownedGpsDistanceMeters != null &&
-      // Compare at the same conversion boundary used to save kilometers.
-      ownedGpsDistanceMeters! / 1000.0 == distanceKm;
+  bool matchesGpsDistanceKm(double distanceKm) {
+    final meters = ownedGpsDistanceMeters;
+    if (meters == null ||
+        !meters.isFinite ||
+        !distanceKm.isFinite ||
+        meters < 0 ||
+        distanceKm < 0) {
+      return false;
+    }
+    final savedMeters = distanceKm * 1000.0;
+    // Independent metres/kilometres addition paths have binary roundoff.
+    // This tolerance (at most a trillionth of distance, or 1 nm) cannot
+    // conceal a physically meaningful mismatch.
+    final tolerance = math.max(1e-9, math.max(meters, savedMeters) * 1e-12);
+    return (meters - savedMeters).abs() <= tolerance;
+  }
+}
+
+typedef StepDistanceEstimate = ({double meters, String sourceKey});
+typedef StepDistanceEstimator = StepDistanceEstimate? Function(
+  DateTime start, DateTime end, int steps,
+);
+
+/// Resolves whole native/model capture intervals for exclusive ledger checks.
+/// Active source advice preserves sensor continuity; pause, producer reset and
+/// a new session still require an anchor. Resolution alone grants no distance.
+class NativeStepDistanceAuthority {
+  NativeStepDistanceAuthority({this.retainActiveCaptureForLedger = false});
+
+  final bool retainActiveCaptureForLedger;
+  String? _lane;
+  DateTime? _laneStartedAt;
+  DateTime? _previousCapture;
+  DateTime? acceptedStart;
+  int? _previousSteps;
+  StepSensorSource? _previousSource;
+  bool usedNativeDistance = false;
+  String? distanceSourceKey;
+  final _pendingDistances =
+      Queue<
+        ({
+          DateTime capture,
+          DateTime start,
+          DateTime end,
+          double meters,
+          int generation,
+          bool nativeDistance,
+          String? sourceKey,
+        })
+      >();
+  int get pendingDistanceCount => _pendingDistances.length;
+  double get pendingDistanceMeters =>
+      _pendingDistances.fold(0.0, (sum, increment) => sum + increment.meters);
+
+  /// Store the already-consumed native/model delta, never a cumulative total.
+  /// Receipt and ownership must be checked again when a decision becomes final.
+  void deferDistance({
+    required DateTime capture,
+    required DateTime start,
+    required DateTime end,
+    required double meters,
+    required int generation,
+  }) {
+    if (!meters.isFinite ||
+        meters < 0 ||
+        !end.isAfter(start) ||
+        capture != end ||
+        (_pendingDistances.isNotEmpty &&
+            !end.isAfter(_pendingDistances.last.end))) {
+      return;
+    }
+    _pendingDistances.add((
+      capture: capture,
+      start: start,
+      end: end,
+      meters: meters,
+      generation: generation,
+      nativeDistance: usedNativeDistance,
+      sourceKey: distanceSourceKey,
+    ));
+    while (_pendingDistances.length > StepMotionGate.maxPendingIntervals) {
+      _pendingDistances.removeFirst();
+    }
+  }
+
+  List<({DateTime capture, double meters, bool nativeDistance, String? sourceKey})>
+  drainValidated({
+    required StepMotionGate gate,
+    required AdaptiveDistanceLedger ledger,
+    required DateTime origin,
+    required DateTime receivedAt,
+  }) {
+    final credited =
+        <({DateTime capture, double meters, bool nativeDistance, String? sourceKey})>[];
+    while (_pendingDistances.isNotEmpty) {
+      final first = _pendingDistances.first;
+      final status = gate.decisionAt(first.capture);
+      if (first.generation == ledger.generation &&
+          status != null &&
+          !status.terminal) {
+        break;
+      }
+      _pendingDistances.removeFirst();
+      if (first.generation != ledger.generation ||
+          status?.decision != MotionDecision.accepted) {
+        continue;
+      }
+      if (ledger.credit(
+        DistanceSource.motion,
+        startUs: first.start.difference(origin).inMicroseconds,
+        endUs: first.end.difference(origin).inMicroseconds,
+        meters: first.meters,
+        receivedAtUs: receivedAt.difference(origin).inMicroseconds,
+      )) {
+        credited.add((
+          capture: first.capture,
+          meters: first.meters,
+          nativeDistance: first.nativeDistance,
+          sourceKey: first.sourceKey,
+        ));
+      }
+    }
+    return credited;
+  }
+
+  void reset() {
+    _lane = null;
+    _laneStartedAt = null;
+    _previousCapture = null;
+    _previousSteps = null;
+    _pendingDistances.clear();
+  }
+
+  void changeLane(String? lane, DateTime at) {
+    if (lane == _lane) return;
+    final continuous = retainActiveCaptureForLedger &&
+        const {'gps', 'step_fallback', 'unavailable'}.contains(_lane) &&
+        const {'gps', 'step_fallback', 'unavailable'}.contains(lane);
+    _lane = lane;
+    _pendingDistances.clear();
+    if (continuous) return;
+    _laneStartedAt = at;
+    _previousCapture = null;
+    _previousSteps = null;
+  }
+
+  void resume(DateTime at) {
+    _pendingDistances.clear();
+    _laneStartedAt = at;
+    _previousCapture = null;
+    _previousSteps = null;
+  }
+
+  double? accept(
+    WorkoutStepUpdate update, {
+    required String? lane,
+    required String activityType,
+    required bool active,
+    required DateTime receivedAt,
+    double? metersPerStep,
+    StepDistanceEstimator? estimateStepDistance,
+    String? stepSourceKey,
+  }) {
+    acceptedStart = null;
+    usedNativeDistance = false;
+    distanceSourceKey = null;
+    if (lane != _lane) changeLane(lane, receivedAt);
+    final capture = update.capturedAt;
+    final validActivity =
+        activityType.toLowerCase() == 'walking' ||
+        activityType.toLowerCase() == 'running';
+    if (!active ||
+        update.isPaused ||
+        (lane != 'step_fallback' &&
+            !(retainActiveCaptureForLedger && lane == 'gps')) ||
+        !validActivity ||
+        (update.source != StepSensorSource.iosCoreMotion &&
+            update.source != StepSensorSource.androidStepCounter) ||
+        capture == null ||
+        capture.isAfter(receivedAt) ||
+        (_laneStartedAt != null && capture.isBefore(_laneStartedAt!))) {
+      _previousCapture = null;
+      _previousSteps = null;
+      return null;
+    }
+
+    if (_previousSource != update.source) {
+      _pendingDistances.clear();
+      _previousCapture = null;
+      _previousSteps = null;
+      _previousSource = update.source;
+    }
+    final previous = _previousCapture;
+    if (previous != null && !capture.isAfter(previous)) {
+      // An older/equal native event never changes the accepted baseline.
+      return null;
+    }
+    final previousSteps = _previousSteps;
+    _previousCapture = capture;
+    _previousSteps = update.activeSessionSteps;
+    if (lane != 'step_fallback') return null;
+    if (previous == null ||
+        previousSteps == null ||
+        update.activeSessionSteps < previousSteps) {
+      return null;
+    }
+    final delta = update.nativeDistanceDeltaMeters;
+    final start = update.nativeDistanceStartedAt;
+    if (update.source == StepSensorSource.iosCoreMotion &&
+        start != null &&
+        !start.isBefore(previous) &&
+        capture.isAfter(start) &&
+        delta != null &&
+        delta.isFinite &&
+        delta >= 0) {
+      acceptedStart = start;
+      usedNativeDistance = true;
+      distanceSourceKey = 'ios_core_motion_device_estimate';
+      return delta;
+    }
+    if (estimateStepDistance != null) {
+      final estimate = estimateStepDistance(
+        previous, capture, update.activeSessionSteps - previousSteps,
+      );
+      if (estimate == null || !estimate.meters.isFinite || estimate.meters < 0) {
+        return null;
+      }
+      acceptedStart = previous;
+      distanceSourceKey = estimate.sourceKey;
+      return estimate.meters;
+    }
+    if (metersPerStep != null &&
+        metersPerStep.isFinite &&
+        metersPerStep > 0 &&
+        update.activeSessionSteps >= previousSteps) {
+      acceptedStart = previous;
+      distanceSourceKey = stepSourceKey;
+      return (update.activeSessionSteps - previousSteps) * metersPerStep;
+    }
+    return null;
+  }
 }
 
 /// Records accepted observations and maps support into active monotonic time.
@@ -164,8 +435,9 @@ class WorkoutMotionAccounting {
   _GpsAnchor? _mapGpsLikeCapture(
     DateTime capture,
     DateTime receivedAt,
-    int elapsedActiveUs,
-  ) {
+    int elapsedActiveUs, {
+    bool activeClock = false,
+  }) {
     final epoch = _epoch;
     if (epoch == null ||
         capture.isBefore(epoch.wallStart) ||
@@ -185,7 +457,41 @@ class WorkoutMotionAccounting {
             ))) {
       return null;
     }
-    return (capture: capture, activeUs: activeUs, epoch: epoch);
+    return (
+      capture: capture,
+      activeUs: activeUs,
+      epoch: epoch,
+      activeClock: activeClock,
+    );
+  }
+
+  /// Query only: custody and credit remain with the authority and ledger.
+  MicrosecondInterval? activeCaptureInterval(
+    DateTime start,
+    DateTime end,
+    DateTime receivedAt, {
+    required int elapsedActiveUs,
+  }) {
+    if (!end.isAfter(start) ||
+        _epochs.any(
+          (epoch) =>
+              epoch != _epoch &&
+              epoch.wallEnd != null &&
+              epoch.wallStart.isBefore(end) &&
+              epoch.wallEnd!.isAfter(start),
+        )) {
+      return null;
+    }
+    final a = _mapGpsLikeCapture(start, receivedAt, elapsedActiveUs);
+    final b = _mapGpsLikeCapture(end, receivedAt, elapsedActiveUs);
+    if (a == null ||
+        b == null ||
+        a.epoch != b.epoch ||
+        b.activeUs <= a.activeUs ||
+        b.activeUs - a.activeUs != end.difference(start).inMicroseconds) {
+      return null;
+    }
+    return MicrosecondInterval(startUs: a.activeUs, endUs: b.activeUs);
   }
 
   void recordGpsAnchor(
@@ -194,11 +500,17 @@ class WorkoutMotionAccounting {
     required int elapsedActiveUs,
     double distanceMeters = 0,
     bool canSupportMotion = false,
+    bool energyClockRunning = false,
   }) {
     observeWallClock(receivedAt, elapsedActiveUs: elapsedActiveUs);
     final previous = _gpsAnchor;
     final next = lane == 'gps'
-        ? _mapGpsLikeCapture(capture, receivedAt, elapsedActiveUs)
+        ? _mapGpsLikeCapture(
+            capture,
+            receivedAt,
+            elapsedActiveUs,
+            activeClock: energyClockRunning,
+          )
         : null;
     _gpsAnchor = next;
     if (distanceMeters <= 0) return;
@@ -218,8 +530,103 @@ class WorkoutMotionAccounting {
       endUs: next.activeUs,
     );
     next.epoch.gpsEdges.add(interval);
+    next.epoch.gpsDistanceEdges.add((
+      interval: interval,
+      distanceMeters: distanceMeters,
+      activeClock: previous.activeClock && next.activeClock,
+    ));
     _gpsEdgeDurationUs += interval.lengthUs;
     _addIntersections(interval, next.epoch.positiveGpsTicks, _gpsMoving);
+  }
+
+  /// Records actual timer callbacks without extending the tick-derived partition.
+  void observeGpsTimerEvent(
+    DateTime now, {
+    required int elapsedActiveUs,
+    required int generation,
+    required int ordinal,
+    required bool positive,
+    required bool running,
+  }) {
+    observeWallClock(now, elapsedActiveUs: elapsedActiveUs);
+    final epoch = _epoch;
+    if (epoch == null || epoch.lane != 'gps') return;
+    if (!running || elapsedActiveUs < epoch.activeStartUs) {
+      epoch.energyEventsInvalid = true;
+      return;
+    }
+    final events = epoch.timerEvents;
+    if (events.isNotEmpty &&
+        (elapsedActiveUs <= events.last.activeUs ||
+            (generation == events.last.generation &&
+                ordinal <= events.last.ordinal))) {
+      // Invalid event ordering makes this epoch ambiguous for energy.
+      epoch.energyEventsInvalid = true;
+      return;
+    }
+    events.add((
+      activeUs: elapsedActiveUs,
+      generation: generation,
+      ordinal: ordinal,
+      positive: positive,
+    ));
+  }
+
+  /// Record exactly the already accepted ledger offer, never a new credit.
+  void recordAdmittedGpsEnergyEdge({
+    required DateTime start,
+    required DateTime end,
+    required DateTime receivedAt,
+    required int elapsedActiveUs,
+    required double meters,
+    required int ledgerGeneration,
+    required bool supported,
+    required bool continuousCapture,
+    required bool active,
+  }) {
+    final epoch = _epoch;
+    if (!active ||
+        !supported ||
+        !continuousCapture ||
+        !meters.isFinite ||
+        meters <= 0 ||
+        epoch == null ||
+        epoch.lane != 'gps' ||
+        !end.isAfter(start) ||
+        end.isAfter(receivedAt)) {
+      return;
+    }
+    final a = _mapGpsLikeCapture(start, receivedAt, elapsedActiveUs);
+    final b = _mapGpsLikeCapture(end, receivedAt, elapsedActiveUs);
+    if (a == null ||
+        b == null ||
+        a.epoch != epoch ||
+        b.epoch != epoch ||
+        b.activeUs <= a.activeUs ||
+        epoch.gpsDistanceEdges.isEmpty) {
+      return;
+    }
+    final existing = epoch.gpsDistanceEdges.last;
+    if (existing.interval.startUs != a.activeUs ||
+        existing.interval.endUs != b.activeUs ||
+        existing.distanceMeters != meters ||
+        !existing.activeClock) {
+      return;
+    }
+    if (epoch.energyEdges.isNotEmpty &&
+        a.activeUs < epoch.energyEdges.last.interval.endUs) {
+      return;
+    }
+    if (epoch.energyEdges.isNotEmpty &&
+        epoch.energyEdges.last.ledgerGeneration != ledgerGeneration) {
+      epoch.energyEventsInvalid = true;
+      return;
+    }
+    epoch.energyEdges.add((
+      interval: existing.interval,
+      meters: meters,
+      ledgerGeneration: ledgerGeneration,
+    ));
   }
 
   void addGpsMovementTick(DateTime now, {required int elapsedActiveUs}) {
@@ -351,6 +758,104 @@ class WorkoutMotionAccounting {
             _duration(_gpsMoving) == _gpsEdgeDurationUs
         ? _gpsDistance
         : null;
+    double supportedDistance = 0;
+    int supportedTimeUs = 0;
+    if (!_wallClockReversalObserved && oak.isEmpty) {
+      for (final epoch in _epochs) {
+        for (final edge in epoch.gpsDistanceEdges) {
+          final corroborated = <MicrosecondInterval>[];
+          _addIntersections(
+            edge.interval,
+            epoch.positiveGpsTicks,
+            corroborated,
+          );
+          if (_duration(corroborated) == edge.interval.lengthUs) {
+            supportedDistance += edge.distanceMeters;
+            supportedTimeUs += edge.interval.lengthUs;
+          }
+        }
+      }
+    }
+    // Use whole supported GPS edges only. An incomplete interval has no
+    // defensible proportion of its distance assigned to the supported time.
+    final partialEnergySupport =
+        supportedDistance > 0 && supportedTimeUs >= 1000
+        ? (distanceMeters: supportedDistance, movingMs: supportedTimeUs ~/ 1000)
+        : null;
+    final budgetMs = MeasurementCoveragePartitionBuilder.buildFromElapsedMicros(
+      elapsedActiveUs: math.max(0, elapsedActiveUs),
+      manualPausedUs: math.max(0, manualPausedUs),
+      movingIntervalsUs: moving,
+      stationaryIntervalsUs: _stationary,
+    ).supportedMovingMs;
+    var selectedUs = 0;
+    var selectedMeters = 0.0;
+    var selectedCount = 0;
+    if (!_wallClockReversalObserved && oak.isEmpty) {
+      for (final epoch in _epochs) {
+        if (epoch.energyEventsInvalid) continue;
+        final events = epoch.timerEvents;
+        var before = -1;
+        var stationaryIndex = 0;
+        for (final edge in epoch.energyEdges) {
+          final span = edge.interval;
+          while (stationaryIndex < _stationary.length &&
+              _stationary[stationaryIndex].endUs <= span.startUs) {
+            stationaryIndex++;
+          }
+          if (stationaryIndex < _stationary.length &&
+              _stationary[stationaryIndex].startUs < span.endUs) {
+            continue;
+          }
+          while (before + 1 < events.length &&
+              events[before + 1].activeUs < span.startUs) {
+            before++;
+          }
+          if (before < 0) continue;
+          var after = before + 1;
+          var hasPositive = false;
+          var valid = true;
+          while (after < events.length &&
+              events[after].activeUs <= span.endUs) {
+            final event = events[after];
+            if (event.activeUs == span.startUs ||
+                event.activeUs == span.endUs ||
+                !event.positive ||
+                event.generation != events[after - 1].generation ||
+                event.ordinal != events[after - 1].ordinal + 1) {
+              valid = false;
+            }
+            if (event.positive &&
+                event.activeUs > span.startUs &&
+                event.activeUs < span.endUs) {
+              hasPositive = true;
+            }
+            after++;
+          }
+          if (after >= events.length ||
+              events[after].generation != events[after - 1].generation ||
+              events[after].ordinal != events[after - 1].ordinal + 1) {
+            valid = false;
+          }
+          if (!valid ||
+              !hasPositive ||
+              selectedUs + span.lengthUs > budgetMs * 1000) {
+            continue;
+          }
+          selectedUs += span.lengthUs;
+          selectedMeters += edge.meters;
+          selectedCount++;
+        }
+      }
+    }
+    final captureEnergy = selectedUs >= 1000 && selectedMeters > 0
+        ? (
+            distanceMeters: selectedMeters,
+            movingMs: selectedUs ~/ 1000,
+            captureDurationUs: selectedUs,
+            selectedEdgeCount: selectedCount,
+          )
+        : null;
     return MotionCoverageSnapshot(
       elapsedActiveUs: math.max(0, elapsedActiveUs),
       manualPausedUs: math.max(0, manualPausedUs),
@@ -360,6 +865,8 @@ class WorkoutMotionAccounting {
       wallClockReversalObserved: _wallClockReversalObserved,
       hasUnsupportedAggregateSteps: _hasUnsupportedAggregateSteps,
       ownedGpsDistanceMeters: ownedGpsDistance,
+      partialGpsEnergySupport: partialEnergySupport,
+      captureGpsEnergySupport: captureEnergy,
     );
   }
 
@@ -409,7 +916,9 @@ class WorkoutMotionAccounting {
     }
     for (final candidate in candidates) {
       final epoch = candidate.epoch;
-      if (epoch.lane != 'step_fallback' ||
+      // Activity-time evidence remains independent of distance availability.
+      // A missing distance scale must not erase captured positive intervals.
+      if ((epoch.lane != 'step_fallback' && epoch.lane != 'unavailable') ||
           (epoch.stepSource != StepSensorSource.forestOak &&
               epoch.stepSource != StepSensorSource.unknown)) {
         continue;

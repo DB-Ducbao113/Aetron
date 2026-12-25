@@ -364,47 +364,26 @@ void main() {
       // They are NOT homogeneous and must NOT be circularly claimed as 100% ground-truth outliers.
     });
 
-    test('Audit of short sessions (4-10 fixes): analyzes cold-start, stationary jitter, and AEKF convergence', () {
-      // Authentic session 18c54f6e (4 fixes): ultra-short startup before immediate cancellation
+    test('Synthetic cycling accuracy rejection and gap recovery', () {
+      // Authored synthetic samples exercise accuracy rejection and capture gap.
       final preprocessor = TrajectoryPreprocessor.forActivity('cycling');
-
+      final start = DateTime.utc(2000, 1, 1);
       final shortSamples4 = [
-        TrajectoryRawSample(
-          index: 0,
-          timestamp: DateTime.parse('2026-11-05T03:35:15.107Z'),
-          point: const LatLng(10.7380611802551, 106.625276692795),
-          accuracyMeters: 18.59,
-          sensorSpeedMs: 0.0,
-        ),
-        TrajectoryRawSample(
-          index: 1,
-          timestamp: DateTime.parse('2026-11-05T03:35:16.943Z'),
-          point: const LatLng(10.7380611802551, 106.625276692795),
-          accuracyMeters: 18.59,
-          sensorSpeedMs: 0.0,
-        ),
-        TrajectoryRawSample(
-          index: 2,
-          timestamp: DateTime.parse('2026-11-05T03:35:21.404Z'),
-          point: const LatLng(10.7381135989687, 106.625283520382),
-          accuracyMeters: 56.01, // Low accuracy spike rejected (> 30m)
-          sensorSpeedMs: 0.0,
-        ),
-        TrajectoryRawSample(
-          index: 3,
-          timestamp: DateTime.parse('2026-11-05T03:35:22.404Z'),
-          point: const LatLng(10.7380612528045, 106.625222256134),
-          accuracyMeters: 27.73,
-          sensorSpeedMs: 1.48,
-          deviceSource: 'geolocator_position_stream_recovery',
-        ),
+        for (final sample in [(0, 5.0), (1, 5.0), (2, 150.0), (10, 5.0)].indexed)
+          TrajectoryRawSample(
+            index: sample.$1,
+            timestamp: start.add(Duration(seconds: sample.$2.$1)),
+            point: const LatLng(1.0, 1.0),
+            accuracyMeters: sample.$2.$2,
+            sensorSpeedMs: 0.0,
+          ),
       ];
 
       final res4 = preprocessor.processBatch(shortSamples4);
 
-      // Point 2 is rejected for low accuracy (56m).
-      // Point 3 arrives >5s after last accepted point (16.943s -> 22.404s = 5.46s), triggering signalGap recovery.
-      // Therefore, clean locomotion distance is 0.0m (no false distance bridged).
+      // The rejected sample cannot bridge the later capture gap.
+      expect(res4.processedPoints[2].qualityFlags.contains(TrajectoryQualityFlag.lowAccuracy), isTrue);
+      expect(res4.processedPoints[3].isGapRecovery, isTrue);
       expect(res4.cleanDistanceMeters, closeTo(0.0, 0.01));
       expect(res4.lowAccuracyCount, equals(1));
       expect(res4.acceptedCleanCount, equals(3));

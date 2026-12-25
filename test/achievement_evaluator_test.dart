@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/achievement_badge.dart';
 import 'package:fitness_exercise_application/features/profile/domain/services/achievement_evaluator.dart';
@@ -18,6 +20,158 @@ void main() {
       expect(badges.every((b) => !b.isUnlocked), isTrue);
     });
 
+    test('distance achievement cannot imply credited session or calories', () {
+      final now = DateTime.utc(2026, 12, 7);
+      final measured = WorkoutSession(
+        id: 'distance-only',
+        userId: 'u1',
+        activityType: 'running',
+        startedAt: now,
+        endedAt: now.add(const Duration(minutes: 30)),
+        createdAt: now,
+        durationSec: 1800,
+        distanceKm: 25,
+        steps: 2500,
+        avgSpeedKmh: 50,
+        caloriesKcal: 900,
+        mode: 'outdoor',
+        routeMatchMetricsJson: jsonEncode({
+          'achievement_eligibility': {
+            'version': 1,
+            'status': 'valid',
+            'authority': 'server',
+            'evidence': {
+              'credit_contract': {
+                'version': 1,
+                'distance': true,
+                'duration': false,
+                'steps': false,
+                'calories': false,
+                'workout': true,
+                'personal_records': false,
+                'distance_km': 25,
+                'duration_sec': null,
+                'steps_count': null,
+                'calories_kcal': null,
+              },
+            },
+          },
+        }),
+      );
+      final badges = AchievementEvaluator.evaluateAchievements(
+        workouts: [measured],
+        currentStreak: 1,
+        longestStreak: 1,
+        totalDistanceKm: 25,
+      );
+      expect(
+        badges.firstWhere((b) => b.id == 'distance_25k').isUnlocked,
+        isTrue,
+      );
+      expect(
+        badges.firstWhere((b) => b.id == 'first_signal').isUnlocked,
+        isTrue,
+      );
+      expect(
+        badges.firstWhere((b) => b.id == 'calorie_reactor').isUnlocked,
+        isFalse,
+      );
+      expect(
+        badges.firstWhere((b) => b.id == 'pace_breaker').isUnlocked,
+        isFalse,
+      );
+    });
+
+    test(
+      'pace credit uses bound duration even when coverage claims less time',
+      () {
+        final now = DateTime.utc(2026, 12, 7);
+        final session = WorkoutSession(
+          id: 'pace-bound',
+          userId: 'u1',
+          activityType: 'running',
+          startedAt: now,
+          endedAt: now.add(const Duration(minutes: 30)),
+          createdAt: now,
+          durationSec: 1800,
+          distanceKm: 3,
+          steps: 3000,
+          avgSpeedKmh: 18,
+          caloriesKcal: 100,
+          mode: 'outdoor',
+          routeMatchMetricsJson: jsonEncode({
+            'achievement_eligibility': {
+              'version': 1,
+              'authority': 'server',
+              'status': 'valid',
+              'evidence': {
+                'credit_contract': {
+                  'version': 1,
+                  'distance': true,
+                  'duration': true,
+                  'steps': false,
+                  'calories': false,
+                  'workout': true,
+                  'personal_records': true,
+                  'distance_km': 3,
+                  'duration_sec': 1800,
+                  'steps_count': null,
+                  'calories_kcal': null,
+                },
+              },
+            },
+            'coverage': {
+              'coverage_version': 1,
+              'elapsed_active_ms': 600000,
+              'manual_paused_ms': 0,
+              'supported_moving_ms': 600000,
+              'confirmed_stationary_ms': 0,
+              'unknown_active_ms': 0,
+              'coverage_completeness': 'complete_positive',
+              'moving_availability': 'complete',
+              'moving_support_sources': ['gps_accepted_edge_ticks'],
+              'stationary_evidence_basis': 'none',
+              'clock_basis': {
+                'elapsed_clock': 'monotonic_stopwatch',
+                'capture_clock_mapping': 'compatible_utc_wall',
+                'wall_clock_reversal_observed': false,
+              },
+              'distance_time_alignment': 'aligned_gps_edges',
+              'metric_availability': {
+                'distance': 'available',
+                'avg_speed': 'available',
+                'avg_pace': 'available',
+                'moving_speed': 'available',
+                'moving_pace': 'available',
+                'cadence': 'available',
+                'calories': 'unavailable',
+                'max_speed': 'unavailable',
+              },
+              'weight_kg_used': null,
+              'weight_provenance': 'unavailable',
+              'energy_basis': 'unavailable',
+              'met_code_used': null,
+              'met_value_used': null,
+            },
+          }),
+        );
+        final badges = AchievementEvaluator.evaluateAchievements(
+          workouts: [session],
+          currentStreak: 1,
+          longestStreak: 1,
+          totalDistanceKm: 3,
+        );
+        expect(
+          badges.firstWhere((b) => b.id == 'first_signal').isUnlocked,
+          isTrue,
+        );
+        expect(
+          badges.firstWhere((b) => b.id == 'pace_breaker').isUnlocked,
+          isFalse,
+        );
+      },
+    );
+
     test('1 workout unlocks First Signal badge', () {
       final now = DateTime.now();
       final workout = WorkoutSession(
@@ -34,6 +188,8 @@ void main() {
         mode: 'gps',
         createdAt: now,
         gpsAnalysis: const WorkoutGpsAnalysis(validDistanceKm: 3.5),
+        routeMatchMetricsJson:
+            '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
       );
 
       final badges = AchievementEvaluator.evaluateAchievements(
@@ -69,6 +225,8 @@ void main() {
           caloriesKcal: 250,
           mode: 'gps',
           createdAt: now,
+          routeMatchMetricsJson:
+              '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
         );
         final badges = AchievementEvaluator.evaluateAchievements(
           workouts: [workout],
@@ -91,7 +249,7 @@ void main() {
       },
     );
 
-    test('7-day streak unlocks 3-Day Spark and Weekly Ignite', () {
+    test('claimed streak cannot unlock badges without seven credited days', () {
       final badges = AchievementEvaluator.evaluateAchievements(
         workouts: [],
         currentStreak: 7,
@@ -103,8 +261,8 @@ void main() {
       final ignite7 = badges.firstWhere((b) => b.id == 'weekly_ignite');
       final orbit14 = badges.firstWhere((b) => b.id == '14day_orbit');
 
-      expect(spark3.isUnlocked, isTrue);
-      expect(ignite7.isUnlocked, isTrue);
+      expect(spark3.isUnlocked, isFalse);
+      expect(ignite7.isUnlocked, isFalse);
       expect(orbit14.isUnlocked, isFalse);
     });
 

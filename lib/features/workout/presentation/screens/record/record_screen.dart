@@ -1,7 +1,9 @@
 import 'dart:ui';
 
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
-import 'package:fitness_exercise_application/features/iod/presentation/widgets/iod_debug_pill.dart';
+import 'package:fitness_exercise_application/features/iod/domain/models/ground_truth_label.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/field_trial_journal.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/field_trial_controls.dart';
 
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:flutter/foundation.dart';
@@ -73,13 +75,17 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   bool _isPreparingWorkout = true;
   bool _isLockingStartupGps = false;
   bool _hasStartedWorkout = false;
-  bool _hasSkippedGpsLock = false;
-  Completer<Position?>? _skipGpsLockCompleter;
-  Future<Position?>? _startupGpsLockFuture;
+  LocationTrackingService? _startupLocationService;
+  Object? _startupGpsToken;
+  // An overlay tap or a stale permission callback must never turn an
+  // unverified Start attempt into an active, locally persisted recording.
+  bool _startupPreflightVerified = false;
+  bool _fieldSetupCompleted = false;
+  String? _lastFieldMarker;
+  int _startupAttemptId = 0;
 
   int _guidedStepIndex = 0;
   int _stepElapsedSeconds = 0;
-  int _lastHandledDuration = 0;
   bool _isGuidedProgramCompleted = false;
 
   WorkoutLapSplit? _activeToastSplit;
@@ -93,13 +99,25 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
 
   @override
   void dispose() {
+    _startupAttemptId++;
+    _startupPreflightVerified = false;
     _startupCountdownTimer?.cancel();
+    _cancelStartupGps();
     super.dispose();
+  }
+
+  void _cancelStartupGps() {
+    final token = _startupGpsToken;
+    if (token != null) {
+      _startupLocationService?.cancelStartupLock(acquisitionToken: token);
+    }
+    _startupGpsToken = null;
   }
 
   Future<void> _startWorkout() async {
     final existing = ref.read(workoutSessionProvider);
-    if (existing.status == RecordingState.active ||
+    if (existing.status == RecordingState.initializing ||
+        existing.status == RecordingState.active ||
         existing.status == RecordingState.paused ||
         existing.status == RecordingState.stopping ||
         existing.status == RecordingState.error) {
@@ -112,10 +130,11 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       }
       return;
     }
+    final attempt = ++_startupAttemptId;
+    _startupPreflightVerified = false;
     _startupCountdownTimer?.cancel();
-    _startupGpsLockFuture = null;
-    _hasSkippedGpsLock = false;
-    _skipGpsLockCompleter = Completer<Position?>();
+    _cancelStartupGps();
+    _startupLocationService = null;
     if (mounted) {
       setState(() {
         _isPreparingWorkout = true;
@@ -126,24 +145,53 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     }
 
     final notifier = ref.read(workoutSessionProvider.notifier);
+    if (kFieldBenchmarkMode && !_fieldSetupCompleted) {
+      final setup = await showDialog<FieldTrialSetup>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => FieldTrialSetupDialog(activity: widget.activityType),
+      );
+      if (!mounted || attempt != _startupAttemptId) return;
+      if (setup == null) {
+        Navigator.of(context).maybePop();
+        return;
+      }
+      notifier.prepareFieldTrial(setup);
+      _fieldSetupCompleted = true;
+    }
+    LocationTrackingService? attemptService;
+    Object? attemptToken;
     try {
       if (widget.requireGps) {
         final locationService = ref.read(locationTrackingServiceProvider);
         await locationService.ensurePermissionsOrThrow();
-        _startupGpsLockFuture = locationService.acquireStartupLock(
-          activityType: widget.activityType,
-          maxWait: const Duration(seconds: 6),
+        if (!mounted || attempt != _startupAttemptId) return;
+        _startupLocationService = locationService;
+        unawaited(
+          locationService
+              .acquireStartupLock(
+                activityType: widget.activityType,
+                maxWait: const Duration(seconds: 6),
+              )
+              .catchError((Object error) => null),
         );
+        attemptService = locationService;
+        attemptToken = startupGpsToken(locationService);
+        _startupGpsToken = attemptToken;
       }
-      // Motion permission is required for both indoor workouts and
-      // GPS activities that may fall back to step tracking.
+      // Pedestrian workouts may fall back to native steps; Cycling is GPS-only.
       await _ensureMotionPermissionOrThrow();
     } catch (e) {
-      if (mounted) {
+      if (attemptToken != null) {
+        attemptService?.cancelStartupLock(acquisitionToken: attemptToken);
+      }
+      if (mounted && attempt == _startupAttemptId) {
         _showStartError(e.toString().replaceAll('Exception: ', ''));
       }
       return;
     }
+    if (!mounted || attempt != _startupAttemptId) return;
+    _startupPreflightVerified = true;
 
     final userId = ref.read(currentUserIdProvider);
     if (userId != null) {
@@ -160,7 +208,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ref
             .read(userProfileProvider(userId).future)
             .then((profile) {
-              if (profile != null) {
+              if (mounted && attempt == _startupAttemptId && profile != null) {
                 notifier.setUserProfile(
                   weightKg: profile.weightKg,
                   heightCm: profile.heightCm,
@@ -175,14 +223,16 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     _startupCountdownTimer = Timer.periodic(const Duration(seconds: 1), (
       timer,
     ) {
-      if (!mounted) {
+      if (!mounted ||
+          attempt != _startupAttemptId ||
+          !_startupPreflightVerified) {
         timer.cancel();
         return;
       }
 
       if (_startupCountdown <= 1) {
         timer.cancel();
-        unawaited(_startAfterCountdown(notifier));
+        unawaited(_startAfterCountdown(notifier, attempt: attempt));
         return;
       }
 
@@ -192,8 +242,27 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     });
   }
 
-  Future<void> _startAfterCountdown(WorkoutSessionNotifier notifier) async {
-    if (!mounted || _hasStartedWorkout) return;
+  Future<void> _startAfterCountdown(
+    WorkoutSessionNotifier notifier, {
+    required int attempt,
+  }) async {
+    if (!mounted ||
+        _hasStartedWorkout ||
+        !_startupPreflightVerified ||
+        attempt != _startupAttemptId) {
+      return;
+    }
+    final service = _startupLocationService;
+    final currentToken = service == null ? null : startupGpsToken(service);
+    if (_startupGpsToken != null &&
+        currentToken != null &&
+        !identical(_startupGpsToken, currentToken)) {
+      _startupAttemptId++;
+      _startupPreflightVerified = false;
+      _startupCountdownTimer?.cancel();
+      _cancelStartupGps();
+      return;
+    }
     setState(() {
       _startupCountdown = 0;
       _isPreparingWorkout = false;
@@ -201,41 +270,34 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       _hasStartedWorkout = true;
     });
 
-    Position? startupGpsLock;
-    if (widget.requireGps) {
-      if (_hasSkippedGpsLock) {
-        try {
-          startupGpsLock = await Geolocator.getLastKnownPosition();
-        } catch (_) {}
-      } else {
-        final gpsFuture = _startupGpsLockFuture;
-        if (gpsFuture != null) {
-          try {
-            startupGpsLock = await gpsFuture.timeout(
-              const Duration(milliseconds: 600),
-              onTimeout: () => null,
-            );
-          } catch (_) {}
-        }
-      }
-    }
+    final startupGpsLock = widget.requireGps
+        ? _startupLocationService?.takeStartupLock(
+            activityType: widget.activityType,
+            acquisitionToken: _startupGpsToken,
+          )
+        : null;
 
-    if (!mounted) return;
-    notifier.startWorkout(widget.activityType, startupGpsLock: startupGpsLock);
+    if (!mounted ||
+        !_startupPreflightVerified ||
+        attempt != _startupAttemptId) {
+      return;
+    }
+    notifier.startWorkout(
+      widget.activityType,
+      startupGpsLock: startupGpsLock,
+      guidedProgram: widget.guidedProgram,
+    );
   }
 
   void _skipCountdown() {
-    _hasSkippedGpsLock = true;
+    if (!_startupPreflightVerified || !mounted || _hasStartedWorkout) return;
     _startupCountdownTimer?.cancel();
-    if (_skipGpsLockCompleter != null && !_skipGpsLockCompleter!.isCompleted) {
-      _skipGpsLockCompleter!.complete(null);
-    }
     final notifier = ref.read(workoutSessionProvider.notifier);
-    unawaited(_startAfterCountdown(notifier));
+    unawaited(_startAfterCountdown(notifier, attempt: _startupAttemptId));
   }
 
   Future<void> _ensureMotionPermissionOrThrow() async {
-    if (kIsWeb) return;
+    if (kIsWeb || widget.activityType.toLowerCase() == 'cycling') return;
 
     final permission = Theme.of(context).platform == TargetPlatform.iOS
         ? Permission.sensors
@@ -243,6 +305,7 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     final status = await permission.status;
     if (status.isGranted || status.isLimited) return;
     if (status.isPermanentlyDenied || status.isRestricted) {
+      if (widget.requireGps) return;
       throw Exception('activity_permission_denied_forever');
     }
 
@@ -253,11 +316,15 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           kind: AetronPermissionKind.motion,
           isVietnamese: isVi,
         )) {
+      // Motion is optional for a GPS workout. The background step service
+      // checks permission without prompting again, leaving fallback unavailable.
+      if (widget.requireGps) return;
       throw Exception('activity_permission_denied');
     }
 
     final requested = await permission.request();
     if (requested.isGranted || requested.isLimited) return;
+    if (widget.requireGps) return;
     if (requested.isPermanentlyDenied || requested.isRestricted) {
       throw Exception('activity_permission_denied_forever');
     }
@@ -270,6 +337,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
     // The settings API returns when it opens Settings. Leave the Record
     // entry point ready for a fresh Start after the permission is changed.
     if (!mounted) return;
+    _startupPreflightVerified = false;
+    _startupAttemptId++;
+    _startupCountdownTimer?.cancel();
     Navigator.of(context).pop();
     await openSettings();
   }
@@ -366,7 +436,11 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
             _hasStartedWorkout = true;
             ref
                 .read(workoutSessionProvider.notifier)
-                .startWorkout(widget.activityType, startupGpsLock: null);
+                .startWorkout(
+                  widget.activityType,
+                  startupGpsLock: null,
+                  guidedProgram: widget.guidedProgram,
+                );
           },
           child: Text(
             isVi ? 'Tập bằng bước chân' : 'Start with Steps',
@@ -511,8 +585,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
   ) {
     final colors = context.kinetic;
     final isVi = currentLang == AppLanguage.vi;
-    final programTitle = widget.guidedProgram != null
-        ? AppTranslations.get(widget.guidedProgram!.titleKey, currentLang)
+    final program = ref
+        .read(workoutSessionProvider.notifier)
+        .guidedRunSnapshot
+        ?.program;
+    final programTitle = program != null
+        ? AppTranslations.get(program.titleKey, currentLang)
         : "";
 
     showModalBottomSheet<void>(
@@ -665,7 +743,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ref.watch(metricUnitsPreferenceProvider).value ?? true;
 
     ref.listen<WorkoutSessionState>(workoutSessionProvider, (prev, next) {
-      if (next.status != RecordingState.error &&
+      final optionalMotionFailure =
+          widget.requireGps &&
+          (next.errorMessage == 'activity_permission_denied' ||
+              next.errorMessage == 'activity_permission_denied_forever' ||
+              (next.errorMessage?.startsWith('sensor_unavailable') ?? false));
+      if (!optionalMotionFailure &&
+          next.status != RecordingState.error &&
           next.errorMessage != null &&
           next.errorMessage != prev?.errorMessage) {
         _showStartError(next.errorMessage!);
@@ -698,8 +782,34 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         ? user!.email!.substring(0, 1).toUpperCase()
         : 'A';
 
+    final guidance = ref
+        .read(workoutSessionProvider.notifier)
+        .guidedRunSnapshot;
+    if (guidance != null) {
+      final wasCompleted = _isGuidedProgramCompleted;
+      final previousIndex = _guidedStepIndex;
+      _isGuidedProgramCompleted = guidance.completed;
+      _guidedStepIndex = guidance.completed
+          ? (guidance.program.steps.isEmpty
+                ? 0
+                : guidance.program.steps.length - 1)
+          : guidance.index;
+      _stepElapsedSeconds = guidance.elapsedSeconds;
+      if (!wasCompleted && guidance.completed) {
+        HapticFeedback.vibrate();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _showProgramCompletedModal(context, currentLang);
+        });
+      } else if (previousIndex != _guidedStepIndex) {
+        HapticFeedback.heavyImpact();
+      }
+    }
+
+    final guidedProgram =
+        guidance?.program ??
+        (!_hasStartedWorkout ? widget.guidedProgram : null);
     final hasGuidedProgram =
-        widget.guidedProgram != null && !_isGuidedProgramCompleted;
+        guidedProgram != null && !_isGuidedProgramCompleted;
     final hasTargetHud =
         widget.workoutTarget != null &&
         widget.workoutTarget!.type != WorkoutTargetType.none;
@@ -709,40 +819,6 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
         : hasTargetHud
         ? (MediaQuery.of(context).padding.top + 130.0)
         : (MediaQuery.of(context).padding.top + 72.0);
-
-    // Guided Running Program Step Progression
-    final program = widget.guidedProgram;
-    if (program != null &&
-        !_isGuidedProgramCompleted &&
-        state.status == RecordingState.active &&
-        !_isPreparingWorkout) {
-      if (state.durationSeconds > _lastHandledDuration) {
-        final diff = state.durationSeconds - _lastHandledDuration;
-        _lastHandledDuration = state.durationSeconds;
-        _stepElapsedSeconds += diff;
-
-        while (_guidedStepIndex < program.steps.length &&
-            _stepElapsedSeconds >=
-                program.steps[_guidedStepIndex].durationSeconds) {
-          final stepDur = program.steps[_guidedStepIndex].durationSeconds;
-          if (_guidedStepIndex < program.steps.length - 1) {
-            _stepElapsedSeconds -= stepDur;
-            _guidedStepIndex++;
-            HapticFeedback.heavyImpact();
-          } else {
-            _stepElapsedSeconds = stepDur;
-            _isGuidedProgramCompleted = true;
-            HapticFeedback.vibrate();
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _showProgramCompletedModal(context, currentLang);
-            });
-            break;
-          }
-        }
-      }
-    } else if (state.durationSeconds > _lastHandledDuration) {
-      _lastHandledDuration = state.durationSeconds;
-    }
 
     final shouldShowGpsRoute =
         state.routePoints.length >= 2 || state.trackingMode != kIndoorMode;
@@ -763,12 +839,12 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
       'walking' => panelIsVi ? 'Đi bộ' : 'Walking',
       _ => panelIsVi ? 'Tập luyện' : 'Workout',
     };
-    final panelIsOutdoor = state.trackingMode != kIndoorMode;
-    final panelGpsLabel = !panelIsOutdoor
-        ? (panelIsVi ? 'Trong nhà' : 'Indoor')
-        : state.isGpsSignalWeak
-        ? (panelIsVi ? 'GPS Yếu' : 'Weak GPS')
-        : (panelIsVi ? 'GPS Mạnh' : 'GPS Good');
+    final panelIsOutdoor = state.recordingSource == 'gps';
+    final panelGpsLabel = recordDistanceSourceLabel(
+      source: state.recordingSource,
+      isGpsWeak: state.isGpsSignalWeak,
+      isVi: panelIsVi,
+    );
     final panelGpsColor = !panelIsOutdoor
         ? context.kinetic.textSecondary
         : state.isGpsSignalWeak
@@ -788,29 +864,57 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
           children: [
             // 1. Full-screen Tracking Map View
             Positioned.fill(
-              child: TrackingMapWidget(
-                routePoints: state.smoothedRoutePoints.isNotEmpty
-                    ? state.smoothedRoutePoints
-                    : state.routePoints,
-                routeSegments: state.smoothedRouteSegments.isNotEmpty
-                    ? state.smoothedRouteSegments
-                    : state.routeSegments,
-                activityType: widget.activityType,
-                initialPosition: state.initialPosition,
-                currentLocation:
-                    state.smoothedCurrentLatLng ?? state.currentLatLng,
-                gpsGapMarker: state.gpsGapMarker,
-                gpsGapSegments: state.gpsGapSegments,
-                isGpsSignalWeak: state.isGpsSignalWeak,
-                followUser: state.followUser,
-                recenterRequestId: state.recenterRequestId,
-                showRoute: shouldShowGpsRoute,
-                avatarImage: avatarImage,
-                initials: initials,
-                currentLang: currentLang,
-                topControlOffset: mapTopControlOffset,
-                onUserGesturePan: () {
-                  ref.read(workoutSessionProvider.notifier).onUserDraggedMap();
+              child: StreamBuilder<Position>(
+                stream: ref
+                    .read(locationTrackingServiceProvider)
+                    .positionStream,
+                builder: (context, snapshot) {
+                  final position = snapshot.data;
+                  final headingDegrees =
+                      state.status == RecordingState.active &&
+                          state.recordingSource == 'gps' &&
+                          !state.isGpsSignalWeak &&
+                          !state.isStationaryByGps &&
+                          !snapshot.hasError &&
+                          position != null &&
+                          position.heading.isFinite &&
+                          position.heading >= 0 &&
+                          position.speed.isFinite &&
+                          position.speed > 0 &&
+                          position.headingAccuracy.isFinite &&
+                          position.headingAccuracy <= 45 &&
+                          DateTime.now().difference(position.timestamp).abs() <=
+                              const Duration(seconds: 6)
+                      ? position.heading % 360
+                      : null;
+                  return TrackingMapWidget(
+                    routePoints: state.smoothedRoutePoints.isNotEmpty
+                        ? state.smoothedRoutePoints
+                        : state.routePoints,
+                    routeSegments: state.smoothedRouteSegments.isNotEmpty
+                        ? state.smoothedRouteSegments
+                        : state.routeSegments,
+                    activityType: widget.activityType,
+                    initialPosition: state.initialPosition,
+                    currentLocation:
+                        state.smoothedCurrentLatLng ?? state.currentLatLng,
+                    gpsGapMarker: state.gpsGapMarker,
+                    gpsGapSegments: state.gpsGapSegments,
+                    isGpsSignalWeak: state.isGpsSignalWeak,
+                    headingDegrees: headingDegrees,
+                    followUser: state.followUser,
+                    recenterRequestId: state.recenterRequestId,
+                    showRoute: shouldShowGpsRoute,
+                    avatarImage: avatarImage,
+                    initials: initials,
+                    currentLang: currentLang,
+                    topControlOffset: mapTopControlOffset,
+                    onUserGesturePan: () {
+                      ref
+                          .read(workoutSessionProvider.notifier)
+                          .onUserDraggedMap();
+                    },
+                  );
                 },
               ),
             ),
@@ -867,14 +971,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                               activityType: widget.activityType,
                               useMetricUnits: useMetricUnits,
                               isLargeMetricsMode: _isLargeMetricsMode,
-                              guidedProgram: widget.guidedProgram,
+                              guidedProgram: guidedProgram,
                               guidedStepIndex: _guidedStepIndex,
                               stepRemainingSeconds:
-                                  (widget.guidedProgram != null &&
+                                  (guidedProgram != null &&
                                       _guidedStepIndex <
-                                          widget.guidedProgram!.steps.length)
-                                  ? (widget
-                                                .guidedProgram!
+                                          guidedProgram.steps.length)
+                                  ? (guidedProgram
                                                 .steps[_guidedStepIndex]
                                                 .durationSeconds -
                                             _stepElapsedSeconds)
@@ -900,7 +1003,8 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                 right: 14,
                 child: KineticLiveTopBar(
                   activityType: widget.activityType,
-                  isOutdoor: state.trackingMode != kIndoorMode,
+                  isOutdoor: state.recordingSource == 'gps',
+                  distanceSource: state.recordingSource,
                   isGpsWeak: state.isGpsSignalWeak,
                   isAutoPaused: state.isAutoPaused,
                   isPaused: state.status == RecordingState.paused,
@@ -943,16 +1047,13 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                       }
 
                       // 2. Guided Program Coach HUD
-                      if (widget.guidedProgram != null &&
-                          !_isGuidedProgramCompleted) {
+                      if (guidedProgram != null && !_isGuidedProgramCompleted) {
                         return GuidedProgramHud(
-                          program: widget.guidedProgram!,
+                          program: guidedProgram,
                           currentStepIndex: _guidedStepIndex,
                           stepRemainingSeconds:
-                              (_guidedStepIndex <
-                                  widget.guidedProgram!.steps.length)
-                              ? (widget
-                                            .guidedProgram!
+                              (_guidedStepIndex < guidedProgram.steps.length)
+                              ? (guidedProgram
                                             .steps[_guidedStepIndex]
                                             .durationSeconds -
                                         _stepElapsedSeconds)
@@ -965,19 +1066,9 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                           currentLang: currentLang,
                           onSkipStep: () {
                             HapticFeedback.lightImpact();
-                            setState(() {
-                              if (_guidedStepIndex <
-                                  widget.guidedProgram!.steps.length - 1) {
-                                _guidedStepIndex++;
-                                _stepElapsedSeconds = 0;
-                              } else {
-                                _isGuidedProgramCompleted = true;
-                                _showProgramCompletedModal(
-                                  context,
-                                  currentLang,
-                                );
-                              }
-                            });
+                            ref
+                                .read(workoutSessionProvider.notifier)
+                                .skipGuidedRunStep();
                           },
                         );
                       }
@@ -1026,13 +1117,34 @@ class _RecordScreenState extends ConsumerState<RecordScreen> {
                     KineticTokens.spaceSM,
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: kFieldBenchmarkMode && !_isLargeMetricsMode
-                      ? FittedBox(
-                          alignment: AlignmentDirectional.centerStart,
-                          fit: BoxFit.scaleDown,
-                          child: IodDebugPill(
-                            isVi: currentLang == AppLanguage.vi,
-                          ),
+                  child: kFieldBenchmarkMode
+                      ? FieldTrialControls(
+                          environment: state.environmentHint,
+                          source: state.recordingSource,
+                          lastMarker: _lastFieldMarker,
+                          enabled:
+                              state.status == RecordingState.active &&
+                              !_isScreenLocked,
+                          onIndoor: () {
+                            final marked = ref
+                                .read(workoutSessionProvider.notifier)
+                                .markFieldEnvironment(
+                                  GroundTruthEnvironment.indoor,
+                                );
+                            if (marked) {
+                              setState(() => _lastFieldMarker = 'indoor');
+                            }
+                          },
+                          onOutdoor: () {
+                            final marked = ref
+                                .read(workoutSessionProvider.notifier)
+                                .markFieldEnvironment(
+                                  GroundTruthEnvironment.outdoor,
+                                );
+                            if (marked) {
+                              setState(() => _lastFieldMarker = 'outdoor');
+                            }
+                          },
                         )
                       : WorkoutEnvironmentBadge(
                           environmentHint: state.environmentHint,
@@ -1340,8 +1452,7 @@ class _CompactRecordingHud extends ConsumerWidget {
           calories: state.liveCaloriesAvailable == false
               ? null
               : state.caloriesBurned,
-          stepCount: state.stepCount,
-          cadenceSpm: state.currentCadenceSpm,
+          stepCount: 0,
           activityType: activityType,
           useMetricUnits: useMetricUnits,
           isVi: isVi,

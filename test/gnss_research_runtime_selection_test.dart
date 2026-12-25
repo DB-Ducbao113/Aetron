@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/ekf/innovation_adaptive_filter.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_smoothing_service.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/trajectory_preprocessing/trajectory_preprocessor_interface.dart';
@@ -12,30 +11,94 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 void main() {
+  test('refinement candidate is P02 bearing with ledger distance for all sports', () {
+    for (final activity in ['Walking', 'Running', 'Cycling']) {
+      final service = GpsSmoothingService.forActivity(
+        activity,
+        useDecemberBaseline: false,
+      );
+      expect(service.algorithm, GpsFilterAlgorithm.ekf4State);
+      expect(service.enableGnssCorrection, isTrue);
+      expect(service.usesP02BearingLedger, isTrue);
+      expect(service.usesSelectedDistance, isTrue);
+      expect(service.algorithmName, 'aekf_4state_p02_bearing_ledger_v1');
+      final baseline = GpsSmoothingService.forActivity(
+        activity,
+        useDecemberBaseline: true,
+      );
+      expect(baseline.enableGnssCorrection, isFalse);
+      expect(baseline.usesP02BearingLedger, isFalse);
+      expect(baseline.usesSelectedDistance, isTrue);
+    }
+  });
+
+  test('P02 bearing candidate ignores native course and preserves stop and break', () {
+    final a = GpsSmoothingService.forActivity(
+      'Walking',
+      useDecemberBaseline: false,
+    );
+    final b = GpsSmoothingService.forActivity(
+      'Walking',
+      useDecemberBaseline: false,
+    );
+    const first = LatLng(10, 106);
+    const next = LatLng(10.00003, 106);
+    const recovered = LatLng(10.001, 106.001);
+    LatLng? prev, displayed;
+    GpsSmoothingUpdate apply(
+      GpsSmoothingService filter,
+      LatLng point,
+      double course,
+      double speed, {
+      bool reset = false,
+    }) => filter.smoothAcceptedPoint(
+      activityType: 'Walking',
+      acceptedPoint: point,
+      previousAcceptedPoint: prev,
+      previousSmoothedPoint: displayed,
+      lastSmoothedRoutePoint: displayed,
+      accuracyMeters: 3,
+      speedMs: speed,
+      timeDeltaSec: 1,
+      gpsGapDurationSec: 0,
+      sensorHeadingDeg: course,
+      resetAnchor: reset,
+    );
+    for (final (point, speed, reset) in [
+      (first, 1.5, true),
+      (next, 1.5, false),
+      (next, 0.0, false),
+      (recovered, 1.5, true),
+    ]) {
+      final x = apply(a, point, 0, speed, reset: reset);
+      final y = apply(b, point, 270, speed, reset: reset);
+      expect(x.smoothedPoint, y.smoothedPoint);
+      expect(x.smoothedPoint.latitude.isFinite, isTrue);
+      expect(x.smoothedPoint.longitude.isFinite, isTrue);
+      expect(x.isStationary, speed == 0);
+      if (reset) {
+        expect(x.smoothedPoint, point);
+        expect(x.shouldAppendRoutePoint, isTrue);
+      }
+      prev = point;
+      displayed = x.smoothedPoint;
+    }
+  });
+
   test('Record display defaults keep motion and resume boundaries common', () {
     const first = LatLng(10, 106);
     const second = LatLng(10, 106.00004);
     const third = LatLng(10.00001, 106.00009);
     const reanchor = LatLng(10.01, 106);
-    final time = DateTime.utc(2026);
-    final cartesian = InnovationAdaptiveKalmanFilter(
-      enableIae: false,
-      enableIgg3: false,
-    );
-    LatLng cv(int second, LatLng point) => cartesian
-        .update(
-          point: point,
-          timestamp: time.add(Duration(seconds: second)),
-          accuracyMeters: 4,
-        )
-        .position;
-    final expectedCv = [cv(0, first), cv(1, second), cv(2, third)];
     for (final (mode, name) in [
-      ('Walking', 'accepted_gnss'),
-      ('Running', 'aekf_4state'),
-      ('Cycling', 'cartesian_cv'),
+      ('Walking', 'caramaschi_1d_causal_adaptation_v1'),
+      ('Running', 'adaptive_iir_speed_butterworth_v1'),
+      ('Cycling', 'lissner_huber_causal_quality_subset_v1'),
     ]) {
-      final service = GpsSmoothingService.forActivity(mode);
+      final service = GpsSmoothingService.forActivity(
+        mode,
+        useDecemberBaseline: true,
+      );
       expect(service.algorithmName, name, reason: mode);
       LatLng? accepted;
       LatLng? displayed;
@@ -61,11 +124,11 @@ void main() {
         for (final point in [first, second, third]) apply(point),
       ];
       expect(observed.every((sample) => !sample.isStationary), true);
-      if (mode == 'Walking') {
-        expect(observed.map((r) => r.smoothedPoint), [first, second, third]);
-      } else if (mode == 'Cycling') {
-        expect(observed.map((r) => r.smoothedPoint), expectedCv);
-      }
+      expect(observed.first.smoothedPoint, first);
+      expect(
+        observed.last.smoothedPoint.latitude,
+        inInclusiveRange(10, 10.00001),
+      );
       final reset = apply(reanchor, breakRoute: true);
       expect(reset.smoothedPoint, reanchor);
       expect(reset.shouldAppendRoutePoint, true);

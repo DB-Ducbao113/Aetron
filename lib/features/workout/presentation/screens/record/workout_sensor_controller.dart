@@ -21,13 +21,21 @@ class WorkoutSensorController {
     void Function(Object error, StackTrace stackTrace)? onError,
     void Function()? onDone,
   }) async {
-    await locationService.startTracking(activityType);
-    return locationService.positionStream.listen(
+    // Subscribe before starting the source: its broadcast controller does not
+    // replay fixes emitted while startTracking is completing.
+    final subscription = locationService.positionStream.listen(
       onPosition,
       onError: onError,
       onDone: onDone,
       cancelOnError: false,
     );
+    try {
+      await locationService.startTracking(activityType);
+      return subscription;
+    } catch (_) {
+      await subscription.cancel();
+      rethrow;
+    }
   }
 
   Future<void> stopGpsTracking({
@@ -42,8 +50,14 @@ class WorkoutSensorController {
     required StepTrackingService stepService,
     required void Function(int sessionSteps) onStep,
   }) async {
-    await stepService.startTracking();
-    return stepService.stepStream.listen(onStep);
+    final subscription = stepService.stepStream.listen(onStep);
+    try {
+      await stepService.startTracking();
+      return subscription;
+    } catch (_) {
+      await subscription.cancel();
+      rethrow;
+    }
   }
 
   Future<StreamSubscription<WorkoutStepUpdate>> startWorkoutStepTracking({
@@ -54,10 +68,7 @@ class WorkoutSensorController {
     final activity = activityType?.toLowerCase();
     final subscription = stepService.updateStream.listen(onStepUpdate);
     try {
-      await stepService.startTracking(
-        activityType: activity,
-        useResearchImu: activity == 'walking' || activity == 'running',
-      );
+      await stepService.startTracking(activityType: activity);
       return subscription;
     } catch (_) {
       await subscription.cancel();

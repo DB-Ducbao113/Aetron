@@ -1,0 +1,748 @@
+[
+  {
+    "workout": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "user_id": "synthetic-owner",
+      "activity_type": "Walking",
+      "started_at": "2026-12-05T00:00:00.000Z",
+      "ended_at": "2026-12-05T00:05:00.000Z",
+      "duration_sec": 300,
+      "moving_time_sec": 0,
+      "distance_km": 0.6,
+      "steps": 600,
+      "avg_speed_kmh": 7.2,
+      "calories_kcal": 0.0,
+      "mode": "outdoor",
+      "created_at": "2026-12-05T00:05:00.000Z",
+      "lap_splits": [],
+      "gps_analysis": {
+        "totalDistanceKm": 0.6,
+        "validDistanceKm": 0.6,
+        "suspiciousDistanceKm": 0.0,
+        "invalidDistanceKm": 0.0,
+        "restDurationSec": 0,
+        "gpsGapCount": 0,
+        "gpsGapDurationSec": 0,
+        "effectivePaceSecPerKm": 500.0,
+        "suspiciousRatio": 0.0,
+        "validityFlag": "unverified",
+        "flaggedSegments": []
+      },
+      "filtered_route_json": "[]",
+      "matched_route_json": "[]",
+      "route_match_status": "pending",
+      "route_match_confidence": null,
+      "route_distance_source": "filtered",
+      "matched_distance_km": null,
+      "route_match_metrics_json": "{\"scientific_result_version\":1,\"coverage\":{\"coverage_version\":1,\"elapsed_active_ms\":300000,\"manual_paused_ms\":0,\"supported_moving_ms\":0,\"confirmed_stationary_ms\":0,\"unknown_active_ms\":300000,\"coverage_completeness\":\"unavailable\",\"moving_availability\":\"unavailable\",\"moving_support_sources\":[\"none\"],\"stationary_evidence_basis\":\"none\",\"clock_basis\":{\"elapsed_clock\":\"monotonic_stopwatch\",\"capture_clock_mapping\":\"unavailable\",\"wall_clock_reversal_observed\":false},\"distance_time_alignment\":\"unaligned_partial_or_aggregate\",\"metric_availability\":{\"distance\":\"available\",\"avg_speed\":\"available\",\"avg_pace\":\"available\",\"moving_speed\":\"unavailable\",\"moving_pace\":\"unavailable\",\"cadence\":\"unavailable\",\"calories\":\"unavailable\",\"max_speed\":\"unavailable\"},\"weight_kg_used\":70.0,\"weight_provenance\":\"user_profile\",\"energy_basis\":\"unavailable\",\"met_code_used\":null,\"met_value_used\":null},\"unallocated_lap_distance_km\":0.6,\"unallocated_lap_duration_sec\":300,\"lap_split_conservation_status\":\"exact_with_unallocated_remainder\",\"gps_algorithm\":\"ekf_4state\",\"dbscan_enabled\":false,\"filter_branch\":\"experiment/ekf4-field-recording\",\"source_revision\":\"experiment/ekf4-field-recording\",\"source_fingerprint\":\"experiment/ekf4-field-recording\",\"distance_selection_policy\":\"adaptive_exclusive_intervals_v1\",\"step_distance_m\":0.0,\"adaptive_tracking\":{\"version\":1,\"session_id\":\"11111111-1111-4111-8111-111111111111\",\"activity_type\":\"walking\",\"elapsed_active_ms\":300000,\"moving_time_sec\":0,\"manual_paused_ms\":0,\"end_us\":300000000,\"measured_ms\":300000,\"distance_m\":600.0,\"distance_km\":0.6,\"distance_availability\":\"available\",\"avg_speed_kmh\":7.2,\"avg_pace_min_per_km\":8.333333333333334,\"steps\":600,\"calories_kcal\":0,\"calories_available\":false,\"environment\":\"uncertain\",\"epochs\":[{\"source\":\"unavailable\",\"start_us\":0,\"end_us\":0,\"paused\":false},{\"source\":\"gps\",\"start_us\":0,\"end_us\":300000000,\"paused\":false}],\"intervals\":[{\"source\":\"gps\",\"epoch\":1,\"start_us\":0,\"end_us\":300000000,\"meters\":600.0,\"received_at_us\":300000000}]},\"gps_live_distance_m\":600.0,\"oxford_detected_step_count\":0,\"forest_oak_detected_step_count\":0,\"xu_detected_step_count\":0,\"step_count_policy\":\"sensor_count_only\",\"raw_gps_observation_count\":0,\"raw_gps_fix_count\":0,\"live_distance_km\":0.6,\"saved_distance_km\":0.6,\"saved_minus_live_distance_km\":0.0,\"filtered_route_distance_km\":0.0,\"filtered_minus_saved_distance_km\":-0.6,\"raw_valid_distance_km\":0.6,\"preprocessing_enabled\":false,\"preprocessing_distance_policy_enabled\":false,\"reconstruction_enabled\":false}",
+      "client_research_result_json": {
+        "version": 1,
+        "session_id": "11111111-1111-4111-8111-111111111111",
+        "activity_type": "walking",
+        "mode": "outdoor",
+        "distance_km": 0.6,
+        "duration_sec": 300,
+        "moving_time_sec": 0,
+        "steps": 600,
+        "avg_speed_kmh": 7.2,
+        "calories_kcal": 0.0,
+        "lap_splits": [],
+        "filtered_route": [],
+        "reconstructed_route": [],
+        "reconstruction_status": "pending",
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 300000,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 0,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 300000,
+          "coverage_completeness": "unavailable",
+          "moving_availability": "unavailable",
+          "moving_support_sources": [
+            "none"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "unavailable",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "unaligned_partial_or_aggregate",
+          "metric_availability": {
+            "distance": "available",
+            "avg_speed": "available",
+            "avg_pace": "available",
+            "moving_speed": "unavailable",
+            "moving_pace": "unavailable",
+            "cadence": "unavailable",
+            "calories": "unavailable",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 70.0,
+          "weight_provenance": "user_profile",
+          "energy_basis": "unavailable",
+          "met_code_used": null,
+          "met_value_used": null
+        },
+        "audit": {
+          "scientific_result_version": 1,
+          "coverage": {
+            "coverage_version": 1,
+            "elapsed_active_ms": 300000,
+            "manual_paused_ms": 0,
+            "supported_moving_ms": 0,
+            "confirmed_stationary_ms": 0,
+            "unknown_active_ms": 300000,
+            "coverage_completeness": "unavailable",
+            "moving_availability": "unavailable",
+            "moving_support_sources": [
+              "none"
+            ],
+            "stationary_evidence_basis": "none",
+            "clock_basis": {
+              "elapsed_clock": "monotonic_stopwatch",
+              "capture_clock_mapping": "unavailable",
+              "wall_clock_reversal_observed": false
+            },
+            "distance_time_alignment": "unaligned_partial_or_aggregate",
+            "metric_availability": {
+              "distance": "available",
+              "avg_speed": "available",
+              "avg_pace": "available",
+              "moving_speed": "unavailable",
+              "moving_pace": "unavailable",
+              "cadence": "unavailable",
+              "calories": "unavailable",
+              "max_speed": "unavailable"
+            },
+            "weight_kg_used": 70.0,
+            "weight_provenance": "user_profile",
+            "energy_basis": "unavailable",
+            "met_code_used": null,
+            "met_value_used": null
+          },
+          "unallocated_lap_distance_km": 0.6,
+          "unallocated_lap_duration_sec": 300,
+          "lap_split_conservation_status": "exact_with_unallocated_remainder",
+          "gps_algorithm": "ekf_4state",
+          "dbscan_enabled": false,
+          "filter_branch": "experiment/ekf4-field-recording",
+          "source_revision": "experiment/ekf4-field-recording",
+          "source_fingerprint": "experiment/ekf4-field-recording",
+          "distance_selection_policy": "adaptive_exclusive_intervals_v1",
+          "step_distance_m": 0.0,
+          "adaptive_tracking": {
+            "version": 1,
+            "session_id": "11111111-1111-4111-8111-111111111111",
+            "activity_type": "walking",
+            "elapsed_active_ms": 300000,
+            "moving_time_sec": 0,
+            "manual_paused_ms": 0,
+            "end_us": 300000000,
+            "measured_ms": 300000,
+            "distance_m": 600.0,
+            "distance_km": 0.6,
+            "distance_availability": "available",
+            "avg_speed_kmh": 7.2,
+            "avg_pace_min_per_km": 8.333333333333334,
+            "steps": 600,
+            "calories_kcal": 0,
+            "calories_available": false,
+            "environment": "uncertain",
+            "epochs": [
+              {
+                "source": "unavailable",
+                "start_us": 0,
+                "end_us": 0,
+                "paused": false
+              },
+              {
+                "source": "gps",
+                "start_us": 0,
+                "end_us": 300000000,
+                "paused": false
+              }
+            ],
+            "intervals": [
+              {
+                "source": "gps",
+                "epoch": 1,
+                "start_us": 0,
+                "end_us": 300000000,
+                "meters": 600.0,
+                "received_at_us": 300000000
+              }
+            ]
+          },
+          "gps_live_distance_m": 600.0,
+          "oxford_detected_step_count": 0,
+          "forest_oak_detected_step_count": 0,
+          "xu_detected_step_count": 0,
+          "step_count_policy": "sensor_count_only",
+          "raw_gps_observation_count": 0,
+          "raw_gps_fix_count": 0,
+          "live_distance_km": 0.6,
+          "saved_distance_km": 0.6,
+          "saved_minus_live_distance_km": 0.0,
+          "filtered_route_distance_km": 0.0,
+          "filtered_minus_saved_distance_km": -0.6,
+          "raw_valid_distance_km": 0.6,
+          "preprocessing_enabled": false,
+          "preprocessing_distance_policy_enabled": false,
+          "reconstruction_enabled": false
+        }
+      }
+    },
+    "expected_snapshot": {
+      "version": 1,
+      "session_id": "11111111-1111-4111-8111-111111111111",
+      "activity_type": "walking",
+      "elapsed_active_ms": 300000,
+      "moving_time_sec": 0,
+      "manual_paused_ms": 0,
+      "end_us": 300000000,
+      "measured_ms": 300000,
+      "distance_m": 600.0,
+      "distance_km": 0.6,
+      "distance_availability": "available",
+      "avg_speed_kmh": 7.2,
+      "avg_pace_min_per_km": 8.333333333333334,
+      "steps": 600,
+      "calories_kcal": 0,
+      "calories_available": false,
+      "environment": "uncertain",
+      "epochs": [
+        {
+          "source": "unavailable",
+          "start_us": 0,
+          "end_us": 0,
+          "paused": false
+        },
+        {
+          "source": "gps",
+          "start_us": 0,
+          "end_us": 300000000,
+          "paused": false
+        }
+      ],
+      "intervals": [
+        {
+          "source": "gps",
+          "epoch": 1,
+          "start_us": 0,
+          "end_us": 300000000,
+          "meters": 600.0,
+          "received_at_us": 300000000
+        }
+      ]
+    }
+  },
+  {
+    "workout": {
+      "id": "11111111-1111-4111-8111-222222222222",
+      "user_id": "synthetic-owner",
+      "activity_type": "Running",
+      "started_at": "2026-12-05T00:00:00.000Z",
+      "ended_at": "2026-12-05T00:05:10.000Z",
+      "duration_sec": 310,
+      "moving_time_sec": 0,
+      "distance_km": 0.62,
+      "steps": 600,
+      "avg_speed_kmh": 7.2,
+      "calories_kcal": 0.0,
+      "mode": "outdoor",
+      "created_at": "2026-12-05T00:05:10.000Z",
+      "lap_splits": [],
+      "gps_analysis": {
+        "totalDistanceKm": 0.62,
+        "validDistanceKm": 0.62,
+        "suspiciousDistanceKm": 0.0,
+        "invalidDistanceKm": 0.0,
+        "restDurationSec": 0,
+        "gpsGapCount": 0,
+        "gpsGapDurationSec": 0,
+        "effectivePaceSecPerKm": 500.0,
+        "suspiciousRatio": 0.0,
+        "validityFlag": "unverified",
+        "flaggedSegments": []
+      },
+      "filtered_route_json": "[]",
+      "matched_route_json": "[]",
+      "route_match_status": "pending",
+      "route_match_confidence": null,
+      "route_distance_source": "filtered",
+      "matched_distance_km": null,
+      "route_match_metrics_json": "{\"scientific_result_version\":1,\"coverage\":{\"coverage_version\":1,\"elapsed_active_ms\":310000,\"manual_paused_ms\":0,\"supported_moving_ms\":0,\"confirmed_stationary_ms\":0,\"unknown_active_ms\":310000,\"coverage_completeness\":\"unavailable\",\"moving_availability\":\"unavailable\",\"moving_support_sources\":[\"none\"],\"stationary_evidence_basis\":\"none\",\"clock_basis\":{\"elapsed_clock\":\"monotonic_stopwatch\",\"capture_clock_mapping\":\"unavailable\",\"wall_clock_reversal_observed\":false},\"distance_time_alignment\":\"unaligned_partial_or_aggregate\",\"metric_availability\":{\"distance\":\"available\",\"avg_speed\":\"available\",\"avg_pace\":\"available\",\"moving_speed\":\"unavailable\",\"moving_pace\":\"unavailable\",\"cadence\":\"unavailable\",\"calories\":\"unavailable\",\"max_speed\":\"unavailable\"},\"weight_kg_used\":70.0,\"weight_provenance\":\"user_profile\",\"energy_basis\":\"unavailable\",\"met_code_used\":null,\"met_value_used\":null},\"unallocated_lap_distance_km\":0.62,\"unallocated_lap_duration_sec\":310,\"lap_split_conservation_status\":\"exact_with_unallocated_remainder\",\"gps_algorithm\":\"ekf_4state\",\"dbscan_enabled\":false,\"filter_branch\":\"experiment/ekf4-field-recording\",\"source_revision\":\"experiment/ekf4-field-recording\",\"source_fingerprint\":\"experiment/ekf4-field-recording\",\"distance_selection_policy\":\"adaptive_exclusive_intervals_v1\",\"step_distance_m\":20.0,\"adaptive_tracking\":{\"version\":1,\"session_id\":\"11111111-1111-4111-8111-222222222222\",\"activity_type\":\"running\",\"elapsed_active_ms\":310000,\"moving_time_sec\":0,\"manual_paused_ms\":0,\"end_us\":310000000,\"measured_ms\":310000,\"distance_m\":620.0,\"distance_km\":0.62,\"distance_availability\":\"available\",\"avg_speed_kmh\":7.2,\"avg_pace_min_per_km\":8.333333333333334,\"steps\":600,\"calories_kcal\":0,\"calories_available\":false,\"environment\":\"uncertain\",\"epochs\":[{\"source\":\"unavailable\",\"start_us\":0,\"end_us\":0,\"paused\":false},{\"source\":\"gps\",\"start_us\":0,\"end_us\":300000000,\"paused\":false},{\"source\":\"motion\",\"start_us\":300000000,\"end_us\":310000000,\"paused\":false}],\"intervals\":[{\"source\":\"gps\",\"epoch\":1,\"start_us\":0,\"end_us\":300000000,\"meters\":600.0,\"received_at_us\":300000000},{\"source\":\"motion\",\"epoch\":2,\"start_us\":300000000,\"end_us\":310000000,\"meters\":20.0,\"received_at_us\":310000000}]},\"gps_live_distance_m\":600.0,\"step_distance_source\":\"ios_core_motion_device_estimate\",\"distance_authority_version\":1,\"distance_owner_total_m\":620.0,\"oxford_detected_step_count\":0,\"xu_detected_step_count\":0,\"step_count_policy\":\"sensor_count_only\",\"raw_gps_observation_count\":0,\"raw_gps_fix_count\":0,\"live_distance_km\":0.62,\"saved_distance_km\":0.62,\"saved_minus_live_distance_km\":0.0,\"filtered_route_distance_km\":0.0,\"filtered_minus_saved_distance_km\":-0.62,\"raw_valid_distance_km\":0.62,\"preprocessing_enabled\":false,\"preprocessing_distance_policy_enabled\":false,\"reconstruction_enabled\":false}",
+      "client_research_result_json": {
+        "version": 1,
+        "session_id": "11111111-1111-4111-8111-222222222222",
+        "activity_type": "running",
+        "mode": "outdoor",
+        "distance_km": 0.62,
+        "duration_sec": 310,
+        "moving_time_sec": 0,
+        "steps": 600,
+        "avg_speed_kmh": 7.2,
+        "calories_kcal": 0.0,
+        "lap_splits": [],
+        "filtered_route": [],
+        "reconstructed_route": [],
+        "reconstruction_status": "pending",
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 310000,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 0,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 310000,
+          "coverage_completeness": "unavailable",
+          "moving_availability": "unavailable",
+          "moving_support_sources": [
+            "none"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "unavailable",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "unaligned_partial_or_aggregate",
+          "metric_availability": {
+            "distance": "available",
+            "avg_speed": "available",
+            "avg_pace": "available",
+            "moving_speed": "unavailable",
+            "moving_pace": "unavailable",
+            "cadence": "unavailable",
+            "calories": "unavailable",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 70.0,
+          "weight_provenance": "user_profile",
+          "energy_basis": "unavailable",
+          "met_code_used": null,
+          "met_value_used": null
+        },
+        "audit": {
+          "scientific_result_version": 1,
+          "coverage": {
+            "coverage_version": 1,
+            "elapsed_active_ms": 310000,
+            "manual_paused_ms": 0,
+            "supported_moving_ms": 0,
+            "confirmed_stationary_ms": 0,
+            "unknown_active_ms": 310000,
+            "coverage_completeness": "unavailable",
+            "moving_availability": "unavailable",
+            "moving_support_sources": [
+              "none"
+            ],
+            "stationary_evidence_basis": "none",
+            "clock_basis": {
+              "elapsed_clock": "monotonic_stopwatch",
+              "capture_clock_mapping": "unavailable",
+              "wall_clock_reversal_observed": false
+            },
+            "distance_time_alignment": "unaligned_partial_or_aggregate",
+            "metric_availability": {
+              "distance": "available",
+              "avg_speed": "available",
+              "avg_pace": "available",
+              "moving_speed": "unavailable",
+              "moving_pace": "unavailable",
+              "cadence": "unavailable",
+              "calories": "unavailable",
+              "max_speed": "unavailable"
+            },
+            "weight_kg_used": 70.0,
+            "weight_provenance": "user_profile",
+            "energy_basis": "unavailable",
+            "met_code_used": null,
+            "met_value_used": null
+          },
+          "unallocated_lap_distance_km": 0.62,
+          "unallocated_lap_duration_sec": 310,
+          "lap_split_conservation_status": "exact_with_unallocated_remainder",
+          "gps_algorithm": "ekf_4state",
+          "dbscan_enabled": false,
+          "filter_branch": "experiment/ekf4-field-recording",
+          "source_revision": "experiment/ekf4-field-recording",
+          "source_fingerprint": "experiment/ekf4-field-recording",
+          "distance_selection_policy": "adaptive_exclusive_intervals_v1",
+          "step_distance_m": 20.0,
+          "adaptive_tracking": {
+            "version": 1,
+            "session_id": "11111111-1111-4111-8111-222222222222",
+            "activity_type": "running",
+            "elapsed_active_ms": 310000,
+            "moving_time_sec": 0,
+            "manual_paused_ms": 0,
+            "end_us": 310000000,
+            "measured_ms": 310000,
+            "distance_m": 620.0,
+            "distance_km": 0.62,
+            "distance_availability": "available",
+            "avg_speed_kmh": 7.2,
+            "avg_pace_min_per_km": 8.333333333333334,
+            "steps": 600,
+            "calories_kcal": 0,
+            "calories_available": false,
+            "environment": "uncertain",
+            "epochs": [
+              {
+                "source": "unavailable",
+                "start_us": 0,
+                "end_us": 0,
+                "paused": false
+              },
+              {
+                "source": "gps",
+                "start_us": 0,
+                "end_us": 300000000,
+                "paused": false
+              },
+              {
+                "source": "motion",
+                "start_us": 300000000,
+                "end_us": 310000000,
+                "paused": false
+              }
+            ],
+            "intervals": [
+              {
+                "source": "gps",
+                "epoch": 1,
+                "start_us": 0,
+                "end_us": 300000000,
+                "meters": 600.0,
+                "received_at_us": 300000000
+              },
+              {
+                "source": "motion",
+                "epoch": 2,
+                "start_us": 300000000,
+                "end_us": 310000000,
+                "meters": 20.0,
+                "received_at_us": 310000000
+              }
+            ]
+          },
+          "gps_live_distance_m": 600.0,
+          "step_distance_source": "ios_core_motion_device_estimate",
+          "distance_authority_version": 1,
+          "distance_owner_total_m": 620.0,
+          "oxford_detected_step_count": 0,
+          "xu_detected_step_count": 0,
+          "step_count_policy": "sensor_count_only",
+          "raw_gps_observation_count": 0,
+          "raw_gps_fix_count": 0,
+          "live_distance_km": 0.62,
+          "saved_distance_km": 0.62,
+          "saved_minus_live_distance_km": 0.0,
+          "filtered_route_distance_km": 0.0,
+          "filtered_minus_saved_distance_km": -0.62,
+          "raw_valid_distance_km": 0.62,
+          "preprocessing_enabled": false,
+          "preprocessing_distance_policy_enabled": false,
+          "reconstruction_enabled": false
+        }
+      }
+    },
+    "expected_snapshot": {
+      "version": 1,
+      "session_id": "11111111-1111-4111-8111-222222222222",
+      "activity_type": "running",
+      "elapsed_active_ms": 310000,
+      "moving_time_sec": 0,
+      "manual_paused_ms": 0,
+      "end_us": 310000000,
+      "measured_ms": 310000,
+      "distance_m": 620.0,
+      "distance_km": 0.62,
+      "distance_availability": "available",
+      "avg_speed_kmh": 7.2,
+      "avg_pace_min_per_km": 8.333333333333334,
+      "steps": 600,
+      "calories_kcal": 0,
+      "calories_available": false,
+      "environment": "uncertain",
+      "epochs": [
+        {
+          "source": "unavailable",
+          "start_us": 0,
+          "end_us": 0,
+          "paused": false
+        },
+        {
+          "source": "gps",
+          "start_us": 0,
+          "end_us": 300000000,
+          "paused": false
+        },
+        {
+          "source": "motion",
+          "start_us": 300000000,
+          "end_us": 310000000,
+          "paused": false
+        }
+      ],
+      "intervals": [
+        {
+          "source": "gps",
+          "epoch": 1,
+          "start_us": 0,
+          "end_us": 300000000,
+          "meters": 600.0,
+          "received_at_us": 300000000
+        },
+        {
+          "source": "motion",
+          "epoch": 2,
+          "start_us": 300000000,
+          "end_us": 310000000,
+          "meters": 20.0,
+          "received_at_us": 310000000
+        }
+      ]
+    }
+  },
+  {
+    "workout": {
+      "id": "11111111-1111-4111-8111-333333333333",
+      "user_id": "synthetic-owner",
+      "activity_type": "Cycling",
+      "started_at": "2026-12-05T00:00:00.000Z",
+      "ended_at": "2026-12-05T00:05:00.000Z",
+      "duration_sec": 300,
+      "moving_time_sec": 0,
+      "distance_km": 0.6,
+      "steps": 0,
+      "avg_speed_kmh": 7.2,
+      "calories_kcal": 0.0,
+      "mode": "outdoor",
+      "created_at": "2026-12-05T00:05:00.000Z",
+      "lap_splits": [],
+      "gps_analysis": {
+        "totalDistanceKm": 0.6,
+        "validDistanceKm": 0.6,
+        "suspiciousDistanceKm": 0.0,
+        "invalidDistanceKm": 0.0,
+        "restDurationSec": 0,
+        "gpsGapCount": 0,
+        "gpsGapDurationSec": 0,
+        "effectivePaceSecPerKm": 500.0,
+        "suspiciousRatio": 0.0,
+        "validityFlag": "unverified",
+        "flaggedSegments": []
+      },
+      "filtered_route_json": "[]",
+      "matched_route_json": "[]",
+      "route_match_status": "pending",
+      "route_match_confidence": null,
+      "route_distance_source": "filtered",
+      "matched_distance_km": null,
+      "route_match_metrics_json": "{\"scientific_result_version\":1,\"coverage\":{\"coverage_version\":1,\"elapsed_active_ms\":300000,\"manual_paused_ms\":0,\"supported_moving_ms\":0,\"confirmed_stationary_ms\":0,\"unknown_active_ms\":300000,\"coverage_completeness\":\"unavailable\",\"moving_availability\":\"unavailable\",\"moving_support_sources\":[\"none\"],\"stationary_evidence_basis\":\"none\",\"clock_basis\":{\"elapsed_clock\":\"monotonic_stopwatch\",\"capture_clock_mapping\":\"unavailable\",\"wall_clock_reversal_observed\":false},\"distance_time_alignment\":\"unaligned_partial_or_aggregate\",\"metric_availability\":{\"distance\":\"available\",\"avg_speed\":\"available\",\"avg_pace\":\"available\",\"moving_speed\":\"unavailable\",\"moving_pace\":\"unavailable\",\"cadence\":\"not_applicable\",\"calories\":\"unavailable\",\"max_speed\":\"unavailable\"},\"weight_kg_used\":70.0,\"weight_provenance\":\"user_profile\",\"energy_basis\":\"unavailable\",\"met_code_used\":null,\"met_value_used\":null},\"unallocated_lap_distance_km\":0.6,\"unallocated_lap_duration_sec\":300,\"lap_split_conservation_status\":\"exact_with_unallocated_remainder\",\"gps_algorithm\":\"ekf_4state\",\"dbscan_enabled\":false,\"filter_branch\":\"experiment/ekf4-field-recording\",\"source_revision\":\"experiment/ekf4-field-recording\",\"source_fingerprint\":\"experiment/ekf4-field-recording\",\"distance_selection_policy\":\"adaptive_exclusive_intervals_v1\",\"step_distance_m\":0.0,\"adaptive_tracking\":{\"version\":1,\"session_id\":\"11111111-1111-4111-8111-333333333333\",\"activity_type\":\"cycling\",\"elapsed_active_ms\":300000,\"moving_time_sec\":0,\"manual_paused_ms\":0,\"end_us\":300000000,\"measured_ms\":300000,\"distance_m\":600.0,\"distance_km\":0.6,\"distance_availability\":\"available\",\"avg_speed_kmh\":7.2,\"avg_pace_min_per_km\":8.333333333333334,\"steps\":0,\"calories_kcal\":0,\"calories_available\":false,\"environment\":\"uncertain\",\"epochs\":[{\"source\":\"unavailable\",\"start_us\":0,\"end_us\":0,\"paused\":false},{\"source\":\"gps\",\"start_us\":0,\"end_us\":300000000,\"paused\":false}],\"intervals\":[{\"source\":\"gps\",\"epoch\":1,\"start_us\":0,\"end_us\":300000000,\"meters\":600.0,\"received_at_us\":300000000}]},\"gps_live_distance_m\":600.0,\"oxford_detected_step_count\":0,\"xu_detected_step_count\":0,\"step_count_policy\":\"not_applicable\",\"raw_gps_observation_count\":0,\"raw_gps_fix_count\":0,\"live_distance_km\":0.6,\"saved_distance_km\":0.6,\"saved_minus_live_distance_km\":0.0,\"filtered_route_distance_km\":0.0,\"filtered_minus_saved_distance_km\":-0.6,\"raw_valid_distance_km\":0.6,\"preprocessing_enabled\":false,\"preprocessing_distance_policy_enabled\":false,\"reconstruction_enabled\":false}",
+      "client_research_result_json": {
+        "version": 1,
+        "session_id": "11111111-1111-4111-8111-333333333333",
+        "activity_type": "cycling",
+        "mode": "outdoor",
+        "distance_km": 0.6,
+        "duration_sec": 300,
+        "moving_time_sec": 0,
+        "steps": 0,
+        "avg_speed_kmh": 7.2,
+        "calories_kcal": 0.0,
+        "lap_splits": [],
+        "filtered_route": [],
+        "reconstructed_route": [],
+        "reconstruction_status": "pending",
+        "coverage": {
+          "coverage_version": 1,
+          "elapsed_active_ms": 300000,
+          "manual_paused_ms": 0,
+          "supported_moving_ms": 0,
+          "confirmed_stationary_ms": 0,
+          "unknown_active_ms": 300000,
+          "coverage_completeness": "unavailable",
+          "moving_availability": "unavailable",
+          "moving_support_sources": [
+            "none"
+          ],
+          "stationary_evidence_basis": "none",
+          "clock_basis": {
+            "elapsed_clock": "monotonic_stopwatch",
+            "capture_clock_mapping": "unavailable",
+            "wall_clock_reversal_observed": false
+          },
+          "distance_time_alignment": "unaligned_partial_or_aggregate",
+          "metric_availability": {
+            "distance": "available",
+            "avg_speed": "available",
+            "avg_pace": "available",
+            "moving_speed": "unavailable",
+            "moving_pace": "unavailable",
+            "cadence": "not_applicable",
+            "calories": "unavailable",
+            "max_speed": "unavailable"
+          },
+          "weight_kg_used": 70.0,
+          "weight_provenance": "user_profile",
+          "energy_basis": "unavailable",
+          "met_code_used": null,
+          "met_value_used": null
+        },
+        "audit": {
+          "scientific_result_version": 1,
+          "coverage": {
+            "coverage_version": 1,
+            "elapsed_active_ms": 300000,
+            "manual_paused_ms": 0,
+            "supported_moving_ms": 0,
+            "confirmed_stationary_ms": 0,
+            "unknown_active_ms": 300000,
+            "coverage_completeness": "unavailable",
+            "moving_availability": "unavailable",
+            "moving_support_sources": [
+              "none"
+            ],
+            "stationary_evidence_basis": "none",
+            "clock_basis": {
+              "elapsed_clock": "monotonic_stopwatch",
+              "capture_clock_mapping": "unavailable",
+              "wall_clock_reversal_observed": false
+            },
+            "distance_time_alignment": "unaligned_partial_or_aggregate",
+            "metric_availability": {
+              "distance": "available",
+              "avg_speed": "available",
+              "avg_pace": "available",
+              "moving_speed": "unavailable",
+              "moving_pace": "unavailable",
+              "cadence": "not_applicable",
+              "calories": "unavailable",
+              "max_speed": "unavailable"
+            },
+            "weight_kg_used": 70.0,
+            "weight_provenance": "user_profile",
+            "energy_basis": "unavailable",
+            "met_code_used": null,
+            "met_value_used": null
+          },
+          "unallocated_lap_distance_km": 0.6,
+          "unallocated_lap_duration_sec": 300,
+          "lap_split_conservation_status": "exact_with_unallocated_remainder",
+          "gps_algorithm": "ekf_4state",
+          "dbscan_enabled": false,
+          "filter_branch": "experiment/ekf4-field-recording",
+          "source_revision": "experiment/ekf4-field-recording",
+          "source_fingerprint": "experiment/ekf4-field-recording",
+          "distance_selection_policy": "adaptive_exclusive_intervals_v1",
+          "step_distance_m": 0.0,
+          "adaptive_tracking": {
+            "version": 1,
+            "session_id": "11111111-1111-4111-8111-333333333333",
+            "activity_type": "cycling",
+            "elapsed_active_ms": 300000,
+            "moving_time_sec": 0,
+            "manual_paused_ms": 0,
+            "end_us": 300000000,
+            "measured_ms": 300000,
+            "distance_m": 600.0,
+            "distance_km": 0.6,
+            "distance_availability": "available",
+            "avg_speed_kmh": 7.2,
+            "avg_pace_min_per_km": 8.333333333333334,
+            "steps": 0,
+            "calories_kcal": 0,
+            "calories_available": false,
+            "environment": "uncertain",
+            "epochs": [
+              {
+                "source": "unavailable",
+                "start_us": 0,
+                "end_us": 0,
+                "paused": false
+              },
+              {
+                "source": "gps",
+                "start_us": 0,
+                "end_us": 300000000,
+                "paused": false
+              }
+            ],
+            "intervals": [
+              {
+                "source": "gps",
+                "epoch": 1,
+                "start_us": 0,
+                "end_us": 300000000,
+                "meters": 600.0,
+                "received_at_us": 300000000
+              }
+            ]
+          },
+          "gps_live_distance_m": 600.0,
+          "oxford_detected_step_count": 0,
+          "xu_detected_step_count": 0,
+          "step_count_policy": "not_applicable",
+          "raw_gps_observation_count": 0,
+          "raw_gps_fix_count": 0,
+          "live_distance_km": 0.6,
+          "saved_distance_km": 0.6,
+          "saved_minus_live_distance_km": 0.0,
+          "filtered_route_distance_km": 0.0,
+          "filtered_minus_saved_distance_km": -0.6,
+          "raw_valid_distance_km": 0.6,
+          "preprocessing_enabled": false,
+          "preprocessing_distance_policy_enabled": false,
+          "reconstruction_enabled": false
+        }
+      }
+    },
+    "expected_snapshot": {
+      "version": 1,
+      "session_id": "11111111-1111-4111-8111-333333333333",
+      "activity_type": "cycling",
+      "elapsed_active_ms": 300000,
+      "moving_time_sec": 0,
+      "manual_paused_ms": 0,
+      "end_us": 300000000,
+      "measured_ms": 300000,
+      "distance_m": 600.0,
+      "distance_km": 0.6,
+      "distance_availability": "available",
+      "avg_speed_kmh": 7.2,
+      "avg_pace_min_per_km": 8.333333333333334,
+      "steps": 0,
+      "calories_kcal": 0,
+      "calories_available": false,
+      "environment": "uncertain",
+      "epochs": [
+        {
+          "source": "unavailable",
+          "start_us": 0,
+          "end_us": 0,
+          "paused": false
+        },
+        {
+          "source": "gps",
+          "start_us": 0,
+          "end_us": 300000000,
+          "paused": false
+        }
+      ],
+      "intervals": [
+        {
+          "source": "gps",
+          "epoch": 1,
+          "start_us": 0,
+          "end_us": 300000000,
+          "meters": 600.0,
+          "received_at_us": 300000000
+        }
+      ]
+    }
+  }
+]

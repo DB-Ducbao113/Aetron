@@ -1,0 +1,286 @@
+{
+  "schema_version": "aetron.app_validation.input.v2",
+  "note": "EMPTY COLLECTION TEMPLATE, NOT FIELD RESULTS. Fill actual independent references and replace empty outputs with real export_json or p8_private_dir sources. Unobserved values remain null; do not fabricate data.",
+  "trials": [
+    {
+      "trial_id": "outdoor-walking",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_outdoor_walking",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "outdoor-walking-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "outdoor-running",
+      "activity_mode": "running",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_outdoor_running",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "outdoor-running-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "outdoor-cycling",
+      "activity_mode": "cycling",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_outdoor_cycling",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      }
+    },
+    {
+      "trial_id": "indoor-walking",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_indoor_walking",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "indoor-walking-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "indoor-running",
+      "activity_mode": "running",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_indoor_running",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "indoor-running-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "indoor-to-outdoor",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_indoor_to_outdoor",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "indoor-to-outdoor-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "outdoor-to-indoor",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_outdoor_to_indoor",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "outdoor-to-indoor-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "weak-gps-outdoors",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_weak_gps_outdoors",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "weak-gps-outdoors-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "stationary",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_stationary",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "stationary-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "sensor-interruption",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_sensor_interruption",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "sensor-interruption-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "source-switching",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_source_switching",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "source-switching-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    },
+    {
+      "trial_id": "client-backend-consistency",
+      "activity_mode": "walking",
+      "route_reference_method": "surveyed_wheel",
+      "protocol_identity": "adaptive_client_backend_consistency",
+      "measurement_support": "full_matched_trial",
+      "reference_distance_m": null,
+      "reference_duration_sec": null,
+      "reference_moving_duration_sec": null,
+      "device_evidence_ids": [],
+      "aetron_source": {
+        "kind": "inline",
+        "outputs": {}
+      },
+      "reference_step_interval": {
+        "interval_id": "client-backend-consistency-steps",
+        "interval_type": "full_workout",
+        "start_ms": null,
+        "end_ms": null,
+        "reference_steps": null,
+        "duration_sec": null,
+        "distance_m": null
+      }
+    }
+  ],
+  "runtime_commit": null
+}

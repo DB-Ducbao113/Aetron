@@ -1,10 +1,15 @@
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'dart:math' as math;
 import 'dart:convert';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
+import 'package:fitness_exercise_application/core/providers/current_date_provider.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
+import 'package:fitness_exercise_application/features/home/domain/weekly_distance_goal.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/home/presentation/widgets/kinetic_explore_routes.dart';
 import 'package:fitness_exercise_application/features/home/presentation/widgets/kinetic_home_top_bar.dart';
@@ -14,7 +19,6 @@ import 'package:fitness_exercise_application/features/home/presentation/widgets/
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/screens/goal_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
@@ -22,12 +26,14 @@ import 'package:fitness_exercise_application/features/shell/presentation/provide
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
 import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_pull_to_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -46,6 +52,7 @@ class _WeeklyHomeStats {
   final DateTime startOfWeek;
   final double weeklyDistanceKm;
   final double? weeklyCalories;
+  final PersonalCalorieSummary calorieSummary;
   final int weeklyWorkoutsDurationSec;
   final int workoutCount;
   final Set<int> activeWeekdays;
@@ -54,6 +61,7 @@ class _WeeklyHomeStats {
     required this.startOfWeek,
     required this.weeklyDistanceKm,
     required this.weeklyCalories,
+    required this.calorieSummary,
     required this.weeklyWorkoutsDurationSec,
     required this.workoutCount,
     required this.activeWeekdays,
@@ -77,28 +85,44 @@ class _WeeklyHeroData {
 final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
   final workouts =
       ref.watch(workoutListProvider).valueOrNull ?? <WorkoutSession>[];
-  final start = _startOfWeek(DateTime.now());
+  final start = _startOfWeek(ref.watch(calendarNowProvider)());
   final end = start.add(const Duration(days: 6));
 
-  final weeklyWorkouts = workouts.where((workout) {
+  final weeklyWorkouts = WorkoutEligibility.credited(workouts).where((workout) {
     final date = DateTimeHelper.localDateOnly(workout.startedAt);
     return !date.isBefore(start) && !date.isAfter(end);
   }).toList()..sort((a, b) => b.startedAt.compareTo(a.startedAt));
 
+  List<WorkoutSession> creditedThisWeek(FitnessCreditMetric metric) =>
+      WorkoutEligibility.credited(workouts, metric: metric).where((workout) {
+        final date = DateTimeHelper.localDateOnly(workout.startedAt);
+        return !date.isBefore(start) && !date.isAfter(end);
+      }).toList();
+
+  final calories = PersonalCalories.summarize(
+    workouts,
+    ownerId: _calorieOwner(ref),
+    startLocalDate: start,
+    endLocalDate: end,
+    resolveDisplay: (w) => SavedCalorieProjection.resolve(
+      w,
+      proof: LocalCalorieProofStore.resolveForWorkout(w),
+    ),
+  );
   final activeWeekdays = weeklyWorkouts
       .map((workout) => workout.startedAt.toLocal().weekday)
       .toSet();
 
   return _WeeklyHomeStats(
     startOfWeek: start,
-    weeklyDistanceKm: weeklyWorkouts.fold(0.0, (sum, w) => sum + w.distanceKm),
-    weeklyCalories: weeklyWorkouts.fold<double?>(0.0, (sum, w) {
-      final calories = w.displayCaloriesKcal;
-      return sum != null && calories != null ? sum + calories : null;
-    }),
-    weeklyWorkoutsDurationSec:
-        weeklyWorkouts.fold(0, (sum, w) => sum + w.elapsedActiveMs) ~/
-        Duration.millisecondsPerSecond,
+    weeklyDistanceKm: creditedThisWeek(
+      FitnessCreditMetric.distance,
+    ).fold(0.0, (sum, w) => sum + w.distanceKm),
+    weeklyCalories: calories.available ? calories.totalKcal.toDouble() : null,
+    calorieSummary: calories,
+    weeklyWorkoutsDurationSec: creditedThisWeek(
+      FitnessCreditMetric.duration,
+    ).fold(0, (sum, w) => sum + w.durationSec),
     workoutCount: weeklyWorkouts.length,
     activeWeekdays: activeWeekdays,
   );
@@ -142,7 +166,9 @@ final _weeklyHeroProvider = Provider<_WeeklyHeroData>((ref) {
       current: current,
       target: target,
       unit: unit,
-      distanceTargetKm: goal.goalType == GoalType.distance ? rawTarget : 50.0,
+      distanceTargetKm: goal.goalType == GoalType.distance
+          ? rawTarget
+          : kFallbackWeeklyDistanceTargetKm,
     );
   }
 
@@ -155,9 +181,9 @@ final _weeklyHeroProvider = Provider<_WeeklyHeroData>((ref) {
 
   return _WeeklyHeroData(
     current: dist,
-    target: useMetricUnits ? 50.0 : 30.0,
+    target: fallbackWeeklyDistanceTargetDisplay(useMetricUnits: useMetricUnits),
     unit: distUnit,
-    distanceTargetKm: 50.0,
+    distanceTargetKm: kFallbackWeeklyDistanceTargetKm,
   );
 });
 
@@ -171,8 +197,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  bool _isRefreshing = false;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
@@ -198,232 +222,229 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       body: KineticGlasslineScaffoldBody(
-        child: RefreshIndicator(
-              color: colors.primary,
-              backgroundColor: colors.surface1,
-              onRefresh: () async {
-                setState(() => _isRefreshing = true);
-                try {
-                  await ref.read(workoutListProvider.notifier).refresh();
-                  final userId = ref.read(currentUserIdProvider);
-                  if (userId != null) {
-                    ref.invalidate(userProfileProvider(userId));
-                  }
-                  ref.invalidate(recoverableInterruptedSessionProvider);
-                  await ref.read(userGoalProvider.notifier).refresh();
-                } finally {
-                  if (mounted) setState(() => _isRefreshing = false);
-                }
-              },
-              child: _isRefreshing
-                  ? const HomeSkeletonView()
-                  : CustomScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      slivers: [
-                        // 1. Clean Top Bar (Date eyebrow + Greeting + Bell & Profile Orbs)
-                        SliverToBoxAdapter(
-                          child: KineticHomeTopBar(
-                            avatarImage: avatar.imageProvider,
-                            initials: initials,
-                            displayName: displayName,
-                            greeting: greeting,
-                            streakCount: streak.currentStreak,
-                            isVi: isVi,
-                            onAvatarTap: () {
-                              HapticFeedback.selectionClick();
+        child: KineticPullToRefresh(
+          onRefreshLocal: () =>
+              ref.invalidate(recoverableInterruptedSessionProvider),
+          hasError: workoutsAsync.hasError,
+          hasData: workoutsAsync.valueOrNull != null,
+          isSkeleton:
+              workoutsAsync.isLoading && workoutsAsync.valueOrNull == null,
+          child: workoutsAsync.isLoading && workoutsAsync.valueOrNull == null
+              ? const HomeSkeletonView()
+              : CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    // 1. Clean Top Bar (Date eyebrow + Greeting + Bell & Profile Orbs)
+                    SliverToBoxAdapter(
+                      child: KineticHomeTopBar(
+                        avatarImage: avatar.imageProvider,
+                        initials: initials,
+                        displayName: displayName,
+                        greeting: greeting,
+                        streakCount: streak.currentStreak,
+                        isVi: isVi,
+                        onAvatarTap: () {
+                          HapticFeedback.selectionClick();
                           ref.read(mainTabControllerProvider.notifier).state =
-                                  4;
-                            },
-                            onStreakTap: () => showModalBottomSheet<void>(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (_) =>
-                                  KineticStreakDetailsSheet(streak: streak),
-                            ),
-                            onNotificationTap: () => Navigator.of(context).push(
-                              MaterialPageRoute(
+                              4;
+                        },
+                        onStreakTap: () => showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (_) =>
+                              KineticStreakDetailsSheet(streak: streak),
+                        ),
+                        onNotificationTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
                             builder: (_) => const NotificationSettingsScreen(),
-                              ),
-                            ),
                           ),
                         ),
+                      ),
+                    ),
 
-                        // Recoverable Unsaved Session Banner
-                        if (recoverableSession != null)
-                          SliverToBoxAdapter(
-                            child: _RecoverableWorkoutBanner(
-                              session: recoverableSession,
-                              isVi: isVi,
-                            ),
-                          ),
+                    // Recoverable Unsaved Session Banner
+                    if (recoverableSession != null)
+                      SliverToBoxAdapter(
+                        child: _RecoverableWorkoutBanner(
+                          session: recoverableSession,
+                          isVi: isVi,
+                        ),
+                      ),
 
-                        // Offline Banner
-                        if (isOffline)
-                          SliverToBoxAdapter(
-                            child: Padding(
-                              padding: EdgeInsets.symmetric(
+                    // Offline Banner
+                    if (isOffline)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
                             horizontal: AetronBottomBar.horizontalPagePaddingOf(
                               context,
                             ),
-                                vertical: KineticTokens.spaceXXS,
-                              ),
-                              child: const KineticOfflineBanner(),
-                            ),
+                            vertical: KineticTokens.spaceXXS,
                           ),
+                          child: const KineticOfflineBanner(),
+                        ),
+                      ),
 
-                        // 2. Weekly Goal & 7-Day Activity Strip
-                        SliverToBoxAdapter(
-                          child: KineticEntrance(
-                            index: 0,
-                            child: KineticYourWeekBento(
-                              weeklyDistanceKm: weekly.weeklyDistanceKm,
-                              workoutCount: weekly.workoutCount,
-                              targetDistanceKm: hero.distanceTargetKm,
-                              targetWorkoutCount: 5,
-                              dateRangeText: _formatWeekDateRange(
-                                weekly.startOfWeek,
-                                isVi,
-                              ),
-                              isVi: isVi,
-                              useMetricUnits: useMetricUnits,
-                              activeWeekdays: weekly.activeWeekdays,
-                              goalCurrent: hero.current,
+                    // 2. Weekly Goal & 7-Day Activity Strip
+                    SliverToBoxAdapter(
+                      child: KineticEntrance(
+                        index: 0,
+                        child: KineticYourWeekBento(
+                          weeklyDistanceKm: weekly.weeklyDistanceKm,
+                          workoutCount: weekly.workoutCount,
+                          targetDistanceKm: hero.distanceTargetKm,
+                          targetWorkoutCount: 5,
+                          dateRangeText: _formatWeekDateRange(
+                            weekly.startOfWeek,
+                            isVi,
+                          ),
+                          isVi: isVi,
+                          useMetricUnits: useMetricUnits,
+                          activeWeekdays: weekly.activeWeekdays,
+                          goalCurrent: hero.current,
                           goalUnavailable: hero.current == null,
-                              goalTarget: hero.target,
-                              goalUnit: hero.unit,
-                              onSetGoalTap: () => Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const GoalScreen(),
-                                ),
-                              ),
+                          goalTarget: hero.target,
+                          goalUnit: hero.unit,
+                          includesPartialEstimates:
+                              weekly.calorieSummary.includesPartialEstimates,
+                          subOneCalorieWorkouts:
+                              weekly.calorieSummary.subOneCalorieWorkouts,
+                          singleWorkoutLessThanOne:
+                              weekly.calorieSummary.singleWorkoutLessThanOne,
+                          onSetGoalTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => const GoalScreen(),
                             ),
                           ),
                         ),
+                      ),
+                    ),
 
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: KineticTokens.spaceXS),
-                        ),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: KineticTokens.spaceXS),
+                    ),
 
-                        // 3. Recent Activity Card (Route + 3 metrics)
-                        SliverToBoxAdapter(
-                          child: KineticEntrance(
-                            index: 1,
-                            child: workoutsAsync.when(
-                              skipLoadingOnReload: true,
-                              skipLoadingOnRefresh: true,
-                              loading: () => Padding(
-                                padding: EdgeInsets.symmetric(
+                    // 3. Recent Activity Card (Route + 3 metrics)
+                    SliverToBoxAdapter(
+                      child: KineticEntrance(
+                        index: 1,
+                        child: workoutsAsync.when(
+                          skipError: workoutsAsync.valueOrNull != null,
+                          skipLoadingOnReload: true,
+                          skipLoadingOnRefresh: true,
+                          loading: () => Padding(
+                            padding: EdgeInsets.symmetric(
                               horizontal:
                                   AetronBottomBar.horizontalPagePaddingOf(
                                     context,
                                   ),
-                                  vertical: KineticTokens.spaceXS,
-                                ),
-                                child: const AetronShimmer(
-                                  child: AetronSkeletonCard(
-                                    padding: EdgeInsets.zero,
-                                    child: Column(
+                              vertical: KineticTokens.spaceXS,
+                            ),
+                            child: const AetronShimmer(
+                              child: AetronSkeletonCard(
+                                padding: EdgeInsets.zero,
+                                child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        AetronSkeletonBox(
-                                          height: 150,
-                                          borderRadius: KineticTokens.radiusLG,
-                                        ),
-                                        Padding(
-                                          padding: EdgeInsets.all(
-                                            KineticTokens.spaceMD,
-                                          ),
-                                          child: AetronSkeletonBox(
-                                            height: 44,
-                                            borderRadius: KineticTokens.radiusMD,
-                                          ),
-                                        ),
-                                      ],
+                                  children: [
+                                    AetronSkeletonBox(
+                                      height: 150,
+                                      borderRadius: KineticTokens.radiusLG,
                                     ),
-                                  ),
-                                ),
-                              ),
-                              error: (err, _) => Padding(
-                                padding: EdgeInsets.symmetric(
-                              horizontal:
-                                  AetronBottomBar.horizontalPagePaddingOf(
-                                    context,
-                                  ),
-                                  vertical: KineticTokens.spaceXS,
-                                ),
-                                child: ErrorState(
-                                  title: isVi
-                                      ? 'Không thể tải dữ liệu'
-                                      : 'Unable to load data',
-                                  message: isVi
-                                      ? 'Đã xảy ra lỗi khi đồng bộ buổi tập gần đây.'
-                                      : 'An error occurred while syncing recent workouts.',
-                                  onRetry: () => ref
-                                      .read(workoutListProvider.notifier)
-                                      .refresh(),
-                                ),
-                              ),
-                              data: (workouts) => KineticRecentActivityCard(
-                                workouts: workouts,
-                                useMetricUnits: useMetricUnits,
-                                isVi: isVi,
-                                showMapTiles: widget.showMapTiles,
-                                onSeeAllTap: () {
-                                  HapticFeedback.selectionClick();
-                                  ref
-                                      .read(mainTabControllerProvider.notifier)
-                                          .state =
-                                      2;
-                                },
-                                onWorkoutTap: (id) {
-                                  final selectedWorkout = workouts
-                                      .cast<WorkoutSession?>()
-                                      .firstWhere(
-                                        (w) => w?.id == id,
-                                        orElse: () => null,
-                                      );
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => WorkoutDetailsScreen(
-                                        workoutId: id,
-                                        initialWorkout: selectedWorkout,
+                                    Padding(
+                                      padding: EdgeInsets.all(
+                                        KineticTokens.spaceMD,
+                                      ),
+                                      child: AetronSkeletonBox(
+                                        height: 44,
+                                        borderRadius: KineticTokens.radiusMD,
                                       ),
                                     ),
-                                  );
-                                },
-                                onStartFirstWorkoutTap: () {
-                                  HapticFeedback.selectionClick();
-                                  ref
-                                      .read(mainTabControllerProvider.notifier)
-                                          .state =
-                                      1;
-                                },
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-
-                        const SliverToBoxAdapter(
-                          child: SizedBox(height: KineticTokens.spaceSM),
-                        ),
-
-                        // 4. Training Plans Horizontal Strip
-                        SliverToBoxAdapter(
-                          child: KineticEntrance(
-                            index: 2,
-                            child: KineticExploreRoutes(isVi: isVi),
+                          error: (err, _) => Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal:
+                                  AetronBottomBar.horizontalPagePaddingOf(
+                                    context,
+                                  ),
+                              vertical: KineticTokens.spaceXS,
+                            ),
+                            child: ErrorState(
+                              title: isVi
+                                  ? 'Không thể tải dữ liệu'
+                                  : 'Unable to load data',
+                              message: isVi
+                                  ? 'Đã xảy ra lỗi khi đồng bộ buổi tập gần đây.'
+                                  : 'An error occurred while syncing recent workouts.',
+                              onRetry: () => ref
+                                  .read(workoutListProvider.notifier)
+                                  .refresh(),
+                            ),
+                          ),
+                          data: (workouts) => KineticRecentActivityCard(
+                            workouts: workouts,
+                            useMetricUnits: useMetricUnits,
+                            isVi: isVi,
+                            showMapTiles: widget.showMapTiles,
+                            onSeeAllTap: () {
+                              HapticFeedback.selectionClick();
+                              ref
+                                      .read(mainTabControllerProvider.notifier)
+                                      .state =
+                                  2;
+                            },
+                            onWorkoutTap: (id) {
+                              final selectedWorkout = workouts
+                                  .cast<WorkoutSession?>()
+                                  .firstWhere(
+                                    (w) => w?.id == id,
+                                    orElse: () => null,
+                                  );
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => WorkoutDetailsScreen(
+                                    workoutId: id,
+                                    initialWorkout: selectedWorkout,
+                                  ),
+                                ),
+                              );
+                            },
+                            onStartFirstWorkoutTap: () {
+                              HapticFeedback.selectionClick();
+                              ref
+                                      .read(mainTabControllerProvider.notifier)
+                                      .state =
+                                  1;
+                            },
                           ),
                         ),
-
-                        SliverToBoxAdapter(
-                          child: SizedBox(
-                        height: AetronBottomBar.scrollBottomPaddingOf(context),
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-            ),
+
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: KineticTokens.spaceSM),
+                    ),
+
+                    // 4. Training Plans Horizontal Strip
+                    SliverToBoxAdapter(
+                      child: KineticEntrance(
+                        index: 2,
+                        child: KineticExploreRoutes(isVi: isVi),
+                      ),
+                    ),
+
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: AetronBottomBar.scrollBottomPaddingOf(context),
+                      ),
+                    ),
+                  ],
+                ),
+        ),
       ),
     );
   }
@@ -656,7 +677,10 @@ class _RecoverableWorkoutBannerState
                                     widget.session.routeMatchMetricsJson,
                                   )
                                   ..remove('recording_checkpoint')
-                                  ..['recording_recovered'] = true;
+                                  ..['recording_recovered'] = true
+                                  // Explicit recovery finalizes the partial
+                                  // client snapshot without changing its metrics.
+                                  ..['scientific_result_version'] = 1;
                             final recovered = widget.session.copyWith(
                               routeMatchMetricsJson: jsonEncode(metadata),
                             );
@@ -703,5 +727,13 @@ class _RecoverableWorkoutBannerState
         ],
       ),
     );
+  }
+}
+
+String _calorieOwner(Ref ref) {
+  try {
+    return ref.watch(currentUserIdProvider) ?? '';
+  } catch (_) {
+    return '';
   }
 }

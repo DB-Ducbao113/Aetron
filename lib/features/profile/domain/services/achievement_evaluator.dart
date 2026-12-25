@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 import 'package:fitness_exercise_application/features/profile/domain/entities/achievement_badge.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:flutter/material.dart';
 
 class AchievementEvaluator {
@@ -12,22 +14,72 @@ class AchievementEvaluator {
     required int longestStreak,
     required double totalDistanceKm,
   }) {
-    final effectiveStreak = math.max(currentStreak, longestStreak);
-    final totalWorkouts = workouts.length;
+    final workoutCredits = WorkoutEligibility.credited(workouts);
+    final distanceCredits = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.distance,
+    );
+    final calorieCredits = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.calories,
+    );
+    final durationCredits = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.duration,
+    );
+    final timedDistanceCredits = WorkoutEligibility.creditedForMetrics(
+      workouts,
+      [FitnessCreditMetric.distance, FitnessCreditMetric.duration],
+    );
+    totalDistanceKm = distanceCredits.fold(
+      0,
+      (double sum, w) => sum + w.distanceKm,
+    );
+    // The provider supplies current and historic streak estimates, but this
+    // evaluator must not unlock streak badges beyond credited workout days.
+    final creditedDays =
+        workoutCredits
+            .map((w) {
+              final date = w.startedAt.toLocal();
+              return DateTime(date.year, date.month, date.day);
+            })
+            .toSet()
+            .toList()
+          ..sort();
+    var greatestVerifiedRun = 0;
+    var currentVerifiedRun = 0;
+    for (var index = 0; index < creditedDays.length; index++) {
+      currentVerifiedRun =
+          index > 0 &&
+              creditedDays[index].difference(creditedDays[index - 1]).inDays ==
+                  1
+          ? currentVerifiedRun + 1
+          : 1;
+      greatestVerifiedRun = math.max(greatestVerifiedRun, currentVerifiedRun);
+    }
+    final effectiveStreak = math.min(
+      math.max(currentStreak, longestStreak),
+      greatestVerifiedRun,
+    );
+    final totalWorkouts = workoutCredits.length;
 
     // Helper calculations from workouts list
-    final hasGpsWorkout = workouts.any(
-      (w) =>
-          w.mode.toLowerCase() == 'gps' ||
-          w.gpsAnalysis.validDistanceKm > 0 ||
-          (w.filteredRouteJson.isNotEmpty && w.filteredRouteJson != '[]'),
-    );
+    final hasGpsWorkout =
+        WorkoutEligibility.creditedForMetrics(workouts, [
+          FitnessCreditMetric.workout,
+          FitnessCreditMetric.distance,
+        ]).any(
+          (w) =>
+              w.mode.toLowerCase() == 'gps' ||
+              w.gpsAnalysis.validDistanceKm > 0 ||
+              (w.filteredRouteJson.isNotEmpty && w.filteredRouteJson != '[]'),
+        );
 
-    final maxSingleDistance = workouts.isEmpty
+    final maxSingleDistance = distanceCredits.isEmpty
         ? 0.0
-        : workouts.map((w) => w.distanceKm).reduce(math.max);
+        : distanceCredits.map((w) => w.distanceKm).reduce(math.max);
 
-    final runningWorkouts = workouts.where((w) {
+    final runningWorkouts = distanceCredits.where((w) {
       final type = w.activityType.toLowerCase();
       return type == 'running' || type == 'run';
     });
@@ -36,32 +88,33 @@ class AchievementEvaluator {
       (maximum, w) => math.max(maximum, w.distanceKm),
     );
 
-    final maxSingleCalories = workouts.isEmpty
-        ? 0.0
-        : workouts.map((w) => w.caloriesKcal).reduce(math.max);
+    final maxSingleCalories = calorieCredits.fold<double>(
+      0,
+      (highest, w) => math.max(highest, w.displayCaloriesKcal ?? 0),
+    );
 
-    final maxSingleDurationSec = workouts.isEmpty
+    final maxSingleDurationSec = durationCredits.isEmpty
         ? 0
-        : workouts.map((w) => w.durationSec).reduce(math.max);
+        : durationCredits.map((w) => w.durationSec).reduce(math.max);
 
     // Fast pace check: Pace <= 5:00 min/km (300s/km) or speed >= 12.0 km/h on at least 3km
-    final hasPaceBreaker = runningWorkouts.any((w) {
-      if (w.distanceKm < 3.0) return false;
-      if (w.gpsAnalysis.effectivePaceSecPerKm != null &&
-          w.gpsAnalysis.effectivePaceSecPerKm! <= 300) {
-        return true;
+    final hasPaceBreaker = timedDistanceCredits.any((w) {
+      if (w.activityType.toLowerCase() != 'running' &&
+          w.activityType.toLowerCase() != 'run') {
+        return false;
       }
-      return w.avgSpeedKmh >= 12.0;
+      if (w.distanceKm < 3.0) return false;
+      final elapsedSeconds = w.durationSec;
+      return elapsedSeconds > 0 &&
+          w.distanceKm * 3600.0 / elapsedSeconds >= 12.0;
     });
 
-    final hasDawnWorkout = workouts.any((w) => w.startedAt.toLocal().hour < 6);
-    final hasNightWorkout = workouts.any(
+    final hasDawnWorkout = workoutCredits.any(
+      (w) => w.startedAt.toLocal().hour < 6,
+    );
+    final hasNightWorkout = workoutCredits.any(
       (w) => w.startedAt.toLocal().hour >= 20,
     );
-    final hasAiSync = workouts.any(
-      (w) => w.lapSplits.isNotEmpty || w.gpsAnalysis.validDistanceKm > 0,
-    );
-
     return [
       // 1. NHÓM CỘT MỐC ĐẦU TIÊN
       AchievementBadge(
@@ -391,11 +444,16 @@ class AchievementEvaluator {
         quoteEn:
             'Disciplined training structure to reach peak athletic performance.',
         icon: Icons.military_tech_rounded,
-        currentValue: hasAiSync ? 1 : 0,
+        // Guided-program completion currently exists only as ephemeral UI state
+        // in RecordScreen. WorkoutSession/Isar/remote sync persist neither the
+        // program identity nor a verified completion event. Ordinary lap splits
+        // and GPS distance are not evidence of finishing a structured program.
+        // Keep this badge locked until that proof is persisted and validated.
+        currentValue: 0,
         targetValue: 1,
         unitVi: 'buổi',
         unitEn: 'session',
-        isUnlocked: hasAiSync,
+        isUnlocked: false,
       ),
     ];
   }

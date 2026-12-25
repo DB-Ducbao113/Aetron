@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:fitness_exercise_application/app/bootstrap.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart';
@@ -26,7 +27,13 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen>
     with WidgetsBindingObserver {
-  final _usernameController = TextEditingController();
+  final _usernameController = TextEditingController(
+    text: kFieldBenchmarkMode
+        ? normalizeUsername(
+            const String.fromEnvironment('AETRON_FIELD_USERNAME'),
+          )
+        : '',
+  );
   final _passwordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
@@ -204,258 +211,304 @@ class _LoginScreenState extends ConsumerState<LoginScreen>
             Padding(
               padding: EdgeInsets.fromLTRB(hPad, topPad + 16, hPad, 12),
               child: Row(
-              children: [
-                const AetronBrandMark(size: 44),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isVi ? 'Hành trình của bạn' : 'Your journey',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: colors.primary,
-                          letterSpacing: 0.05 * 10,
+                children: [
+                  const AetronBrandMark(size: 44),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          isVi ? 'Hành trình của bạn' : 'Your journey',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: colors.primary,
+                            letterSpacing: 0.05 * 10,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        isVi ? 'Sẵn sàng tiếp tục?' : 'Ready to continue?',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                          letterSpacing: -0.015 * 20,
-                        ),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        if (MediaQuery.textScalerOf(context).scale(14) > 21)
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              isVi
+                                  ? 'Sẵn sàng tiếp tục?'
+                                  : 'Ready to continue?',
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: colors.textPrimary,
+                                letterSpacing: -0.015 * 20,
+                              ),
+                            ),
+                          )
+                        else
+                          Text(
+                            isVi ? 'Sẵn sàng tiếp tục?' : 'Ready to continue?',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w700,
+                              color: colors.textPrimary,
+                              letterSpacing: -0.015 * 20,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-                const AuthLanguageToggle(),
-              ],
+                  const AuthLanguageToggle(),
+                ],
+              ),
             ),
-          ),
-          Divider(height: 1, thickness: 1, color: colors.borderSubtle),
+            Divider(height: 1, thickness: 1, color: colors.borderSubtle),
 
-          // ── Centered Scrollable Body ──────────────────────────────────────
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                const topGap = 16.0;
-                final bottomGap = bottomInset + 24.0;
-                final minBodyHeight =
-                    (constraints.maxHeight - topGap - bottomGap).clamp(
-                      0.0,
-                      double.infinity,
-                    );
+            // ── Centered Scrollable Body ──────────────────────────────────────
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  const topGap = 16.0;
+                  final bottomGap = bottomInset + 24.0;
+                  final minBodyHeight =
+                      (constraints.maxHeight - topGap - bottomGap).clamp(
+                        0.0,
+                        double.infinity,
+                      );
 
-                return SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(hPad, topGap, hPad, bottomGap),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: minBodyHeight),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 440),
-                        child: Form(
-                          key: _formKey,
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              KineticCard(
-                      useLiquidGlass: true,
-                      borderRadius: 21,
-                      padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // ── Username field ──────────────────────────────────────
-                          _SectionLabel(isVi ? 'Tên đăng nhập' : 'Username'),
-                          const SizedBox(height: 6),
-                          _StitchTextField(
-                            controller: _usernameController,
-                            hintText: isVi
-                                ? 'Nhập tên đăng nhập'
-                                : 'Enter your username',
-                            prefixIcon: BladeIconName.user,
-                            validator: (value) =>
-                                validateUsername(value, isVi: isVi),
-                          ),
-                          const SizedBox(height: 16),
+                  return SingleChildScrollView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: EdgeInsets.fromLTRB(hPad, topGap, hPad, bottomGap),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: minBodyHeight),
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                KineticCard(
+                                  useLiquidGlass: true,
+                                  borderRadius: 21,
+                                  padding: const EdgeInsets.fromLTRB(
+                                    20,
+                                    22,
+                                    20,
+                                    22,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      // ── Username field ──────────────────────────────────────
+                                      _SectionLabel(
+                                        isVi ? 'Tên đăng nhập' : 'Username',
+                                      ),
+                                      const SizedBox(height: 6),
+                                      _StitchTextField(
+                                        controller: _usernameController,
+                                        hintText: isVi
+                                            ? 'Nhập tên đăng nhập'
+                                            : 'Enter your username',
+                                        prefixIcon: BladeIconName.user,
+                                        validator: (value) =>
+                                            validateUsername(value, isVi: isVi),
+                                      ),
+                                      const SizedBox(height: 16),
 
-                          // ── Password field ──────────────────────────────────────
-                          _SectionLabel(isVi ? 'Mật khẩu' : 'Password'),
-                          const SizedBox(height: 6),
-                          _StitchTextField(
-                            controller: _passwordController,
-                            hintText: isVi
-                                ? 'Nhập mật khẩu của bạn'
-                                : 'Enter your password',
-                            prefixIcon: BladeIconName.lock,
-                            obscureText: _obscurePassword,
-                            suffixIcon: IconButton(
-                              onPressed: () => setState(
-                                () => _obscurePassword = !_obscurePassword,
-                              ),
-                              icon: BladeIcon(
-                                BladeIconName.eye,
-                                color: colors.primary.withValues(alpha: 0.7),
-                                size: 20,
-                              ),
+                                      // ── Password field ──────────────────────────────────────
+                                      _SectionLabel(
+                                        isVi ? 'Mật khẩu' : 'Password',
+                                      ),
+                                      const SizedBox(height: 6),
+                                      _StitchTextField(
+                                        controller: _passwordController,
+                                        hintText: isVi
+                                            ? 'Nhập mật khẩu của bạn'
+                                            : 'Enter your password',
+                                        prefixIcon: BladeIconName.lock,
+                                        obscureText: _obscurePassword,
+                                        suffixIcon: IconButton(
+                                          onPressed: () => setState(
+                                            () => _obscurePassword =
+                                                !_obscurePassword,
+                                          ),
+                                          icon: BladeIcon(
+                                            BladeIconName.eye,
+                                            color: colors.primary.withValues(
+                                              alpha: 0.7,
+                                            ),
+                                            size: 20,
+                                          ),
+                                        ),
+                                        validator: (value) {
+                                          if (value == null || value.isEmpty) {
+                                            return isVi
+                                                ? 'Vui lòng nhập mật khẩu'
+                                                : 'Enter your password';
+                                          }
+                                          if (value.length < 6) {
+                                            return isVi
+                                                ? 'Tối thiểu 6 ký tự'
+                                                : 'Minimum 6 characters';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+
+                                      // ── Forgot password ─────────────────────────────────────
+                                      Align(
+                                        alignment: Alignment.centerRight,
+                                        child: TextButton(
+                                          onPressed: () {
+                                            Navigator.of(context).push(
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const ForgotPasswordScreen(),
+                                              ),
+                                            );
+                                          },
+                                          style: TextButton.styleFrom(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 4,
+                                              vertical: 8,
+                                            ),
+                                            minimumSize: Size.zero,
+                                            tapTargetSize: MaterialTapTargetSize
+                                                .shrinkWrap,
+                                          ),
+                                          child: Text(
+                                            isVi
+                                                ? 'Quên mật khẩu?'
+                                                : 'Forgot password?',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600,
+                                              color: colors.primary,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
+                                      // ── Error message ───────────────────────────────────────
+                                      if (_errorMessage != null) ...[
+                                        const SizedBox(height: 8),
+                                        _ErrorMessage(_errorMessage!),
+                                      ],
+                                      const SizedBox(height: 20),
+
+                                      // ── Primary CTA (stitch: bg-[#A8DCE7] text-[#09181c] pill) ─
+                                      _PrimaryButton(
+                                        label: isVi ? 'Đăng nhập' : 'Sign in',
+                                        isLoading: _isLoading,
+                                        disabled: _isGoogleLoading,
+                                        onPressed: _login,
+                                      ),
+                                      const SizedBox(height: 20),
+
+                                      // ── Divider ─────────────────────────────────────────────
+                                      Row(
+                                        children: [
+                                          Expanded(
+                                            child: Divider(
+                                              color: colors.borderSubtle,
+                                            ),
+                                          ),
+                                          Flexible(
+                                            flex: 4,
+                                            child: Padding(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 14,
+                                                  ),
+                                              child: Text(
+                                                isVi
+                                                    ? 'Hoặc tiếp tục với'
+                                                    : 'Or continue with',
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: colors.textMuted,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          Expanded(
+                                            child: Divider(
+                                              color: colors.borderSubtle,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      const SizedBox(height: 16),
+
+                                      // ── Google button ───────────────────────────────────────
+                                      _GoogleButton(
+                                        label: isVi
+                                            ? 'Tiếp tục với Google'
+                                            : 'Continue with Google',
+                                        isLoading: _isGoogleLoading,
+                                        disabled: _isLoading,
+                                        onPressed: _loginWithGoogle,
+                                      ),
+                                      const SizedBox(height: 28),
+
+                                      // ── Sign up link ────────────────────────────────────────
+                                      Wrap(
+                                        alignment: WrapAlignment.center,
+                                        crossAxisAlignment:
+                                            WrapCrossAlignment.center,
+                                        runSpacing: 4,
+                                        children: [
+                                          Text(
+                                            isVi
+                                                ? 'Chưa có tài khoản? '
+                                                : "Don't have an account? ",
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              color: colors.textMuted,
+                                            ),
+                                          ),
+                                          GestureDetector(
+                                            onTap: () {
+                                              Navigator.of(context).push(
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      const RegisterScreen(),
+                                                ),
+                                              );
+                                            },
+                                            child: Text(
+                                              isVi
+                                                  ? 'Tạo tài khoản'
+                                                  : 'Create account',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w700,
+                                                color: colors.primary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return isVi
-                                    ? 'Vui lòng nhập mật khẩu'
-                                    : 'Enter your password';
-                              }
-                              if (value.length < 6) {
-                                return isVi
-                                    ? 'Tối thiểu 6 ký tự'
-                                    : 'Minimum 6 characters';
-                              }
-                              return null;
-                            },
-                          ),
-
-                          // ── Forgot password ─────────────────────────────────────
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton(
-                              onPressed: () {
-                                Navigator.of(context).push(
-                                  MaterialPageRoute(
-                                    builder: (_) =>
-                                        const ForgotPasswordScreen(),
-                                  ),
-                                );
-                              },
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4,
-                                  vertical: 8,
-                                ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: Text(
-                                isVi ? 'Quên mật khẩu?' : 'Forgot password?',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: colors.primary,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                          // ── Error message ───────────────────────────────────────
-                          if (_errorMessage != null) ...[
-                            const SizedBox(height: 8),
-                            _ErrorMessage(_errorMessage!),
-                          ],
-                          const SizedBox(height: 20),
-
-                          // ── Primary CTA (stitch: bg-[#A8DCE7] text-[#09181c] pill) ─
-                          _PrimaryButton(
-                            label: isVi ? 'Đăng nhập' : 'Sign in',
-                            isLoading: _isLoading,
-                            disabled: _isGoogleLoading,
-                            onPressed: _login,
-                          ),
-                          const SizedBox(height: 20),
-
-                          // ── Divider ─────────────────────────────────────────────
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Divider(color: colors.borderSubtle),
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                ),
-                                child: Text(
-                                  isVi
-                                      ? 'Hoặc tiếp tục với'
-                                      : 'Or continue with',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
-                                    color: colors.textMuted,
-                                  ),
-                                ),
-                              ),
-                              Expanded(
-                                child: Divider(color: colors.borderSubtle),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-
-                          // ── Google button ───────────────────────────────────────
-                          _GoogleButton(
-                            label: isVi
-                                ? 'Tiếp tục với Google'
-                                : 'Continue with Google',
-                            isLoading: _isGoogleLoading,
-                            disabled: _isLoading,
-                            onPressed: _loginWithGoogle,
-                          ),
-                          const SizedBox(height: 28),
-
-                          // ── Sign up link ────────────────────────────────────────
-                          Wrap(
-                            alignment: WrapAlignment.center,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            runSpacing: 4,
-                            children: [
-                              Text(
-                                isVi
-                                    ? 'Chưa có tài khoản? '
-                                    : "Don't have an account? ",
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  color: colors.textMuted,
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () {
-                                  Navigator.of(context).push(
-                                    MaterialPageRoute(
-                                      builder: (_) => const RegisterScreen(),
-                                    ),
-                                  );
-                                },
-                                child: Text(
-                                  isVi ? 'Tạo tài khoản' : 'Create account',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.primary,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                              ),
-                            ],
                           ),
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
         ),
       ),
     );
@@ -516,6 +569,7 @@ class _StitchTextField extends StatelessWidget {
       validator: validator,
       decoration: InputDecoration(
         hintText: hintText,
+        hintMaxLines: MediaQuery.textScalerOf(context).scale(14) > 21 ? 4 : 1,
         hintStyle: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
@@ -599,7 +653,12 @@ class _GoogleButton extends StatelessWidget {
         radius: 999,
         enabled: !isLoading && !disabled,
         child: Container(
-          height: KineticTokens.buttonHeightPrimary,
+          height: MediaQuery.textScalerOf(context).scale(14) > 21
+              ? null
+              : KineticTokens.buttonHeightPrimary,
+          constraints: const BoxConstraints(
+            minHeight: KineticTokens.buttonHeightPrimary,
+          ),
           decoration: BoxDecoration(
             color: colors.surface2,
             borderRadius: BorderRadius.circular(999),
@@ -617,7 +676,12 @@ class _GoogleButton extends StatelessWidget {
                   ),
                 )
               : Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: MediaQuery.textScalerOf(context).scale(14) > 21
+                        ? 12
+                        : 0,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -645,8 +709,14 @@ class _GoogleButton extends StatelessWidget {
                       Flexible(
                         child: Text(
                           label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          maxLines:
+                              MediaQuery.textScalerOf(context).scale(14) > 21
+                              ? null
+                              : 1,
+                          overflow:
+                              MediaQuery.textScalerOf(context).scale(14) > 21
+                              ? TextOverflow.visible
+                              : TextOverflow.ellipsis,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,

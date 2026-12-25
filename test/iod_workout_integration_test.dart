@@ -187,7 +187,7 @@ void main() {
   });
 
   test(
-    'Riverpod workout listener applies and withdraws IOD hints without handover',
+    'Riverpod listener does not promote uncalibrated IOD predictions to environment hints',
     () {
       final acquisition = IodSensorAcquisitionService();
       final controller = _TestIodController(acquisition);
@@ -210,7 +210,7 @@ void main() {
       final iod = neuralState(now);
       controller.publish(iod);
       var actual = container.read(workoutSessionProvider);
-      expect(actual.environmentHint, iod.currentPrediction.state.code);
+      expect(actual.environmentHint, 'detecting');
       expect(actual.trackingMode, initial.trackingMode);
       expect(actual.recordingSource, initial.recordingSource);
       expect(actual.gpsFallbackActive, isFalse);

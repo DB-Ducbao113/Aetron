@@ -11,6 +11,7 @@ import 'package:fitness_exercise_application/features/auth/presentation/screens/
 import 'package:fitness_exercise_application/features/auth/presentation/screens/startup_globe_gate.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/screens/athlete_setup_flow.dart';
 import 'package:fitness_exercise_application/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:fitness_exercise_application/features/onboarding/data/welcome_preference_store.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
@@ -225,7 +226,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
               builder: (context, prefsSnap) {
                 if (prefsSnap.hasData) {
                   final welcomeSeen =
-                      prefsSnap.data!.getBool(kWelcomeSeenPrefKey) ?? false;
+                      readWelcomeSeen(prefsSnap.data!) ?? false;
                   if (welcomeSeen) {
                     return const AthleteSetupFlow();
                   }
@@ -234,8 +235,17 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
                   onNext: () async {
                     try {
                       final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool(kWelcomeSeenPrefKey, true);
-                    } catch (_) {}
+                      final saved = await writeWelcomeSeen(prefs);
+                      if (!saved) {
+                        debugPrint(
+                          '[AuthWrapper] welcome preference write failed',
+                        );
+                      }
+                    } catch (error) {
+                      debugPrint(
+                        '[AuthWrapper] welcome preference write failed: ${error.runtimeType}',
+                      );
+                    }
                     if (mounted) {
                       setState(() {
                         _showingWelcomeGlobe = true;
@@ -298,14 +308,18 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
                               setState(() => _isRetrying = true);
                               // Invalidate the profile provider to trigger a reload
                               ref.invalidate(hasUserProfileProvider(userId));
-                              // Wait for the provider to complete (max 5 s) then hide spinner
-                              await Future.any([
-                                ref.watch(
-                                  hasUserProfileProvider(userId).future,
-                                ),
-                                Future.delayed(const Duration(seconds: 5)),
-                              ]);
-                              if (mounted) setState(() => _isRetrying = false);
+                              try {
+                                await ref
+                                    .read(hasUserProfileProvider(userId).future)
+                                    .timeout(const Duration(seconds: 5));
+                              } catch (_) {
+                                // The provider renders its error state and keeps
+                                // Retry available after a failed request.
+                              } finally {
+                                if (mounted) {
+                                  setState(() => _isRetrying = false);
+                                }
+                              }
                             },
                           ),
                         ),

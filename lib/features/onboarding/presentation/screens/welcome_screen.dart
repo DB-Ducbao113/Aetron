@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
+import 'package:fitness_exercise_application/features/onboarding/data/welcome_preference_store.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const kWelcomeSeenPrefKey = 'aetron_welcome_seen_v1';
+export 'package:fitness_exercise_application/features/onboarding/data/welcome_preference_store.dart'
+    show kWelcomeSeenPrefKey;
 
 class WelcomeGate extends StatefulWidget {
   const WelcomeGate({super.key});
@@ -29,13 +32,13 @@ class _WelcomeGateState extends State<WelcomeGate> {
       return false;
     }
     final prefs = await SharedPreferences.getInstance();
-    return !(prefs.getBool(kWelcomeSeenPrefKey) ?? false);
+    return !(readWelcomeSeen(prefs) ?? false);
   }
 
   Future<void> _completeWelcome() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(kWelcomeSeenPrefKey, true);
+      await writeWelcomeSeen(prefs);
     } catch (error) {
       debugPrint('[WelcomeGate] Could not persist welcome state: $error');
     }
@@ -114,6 +117,7 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
   late final PageController _pageController;
   int _currentPage = 0;
   bool _isCompleting = false;
+  bool _reduceMotion = false;
 
   @override
   void initState() {
@@ -122,7 +126,18 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 4000),
-    )..repeat();
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_reduceMotion) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
   }
 
   @override
@@ -139,19 +154,27 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
       await _completeOnboarding();
       return;
     }
-    _pageController.nextPage(
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutCubic,
-    );
+    if (_reduceMotion) {
+      _pageController.jumpToPage(_currentPage + 1);
+    } else {
+      _pageController.nextPage(
+        duration: const Duration(milliseconds: 380),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   void _goPrevious() {
     if (_currentPage == 0 || _isCompleting) return;
     HapticFeedback.lightImpact();
-    _pageController.previousPage(
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
-    );
+    if (_reduceMotion) {
+      _pageController.jumpToPage(_currentPage - 1);
+    } else {
+      _pageController.previousPage(
+        duration: const Duration(milliseconds: 320),
+        curve: Curves.easeOutCubic,
+      );
+    }
   }
 
   Future<void> _completeOnboarding() async {
@@ -173,7 +196,9 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
     final colors = context.kinetic;
     final size = MediaQuery.sizeOf(context);
     final isShort = size.height < 720;
+    final safeInsets = MediaQuery.paddingOf(context).vertical;
     final isLastPage = _currentPage == 3;
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 18;
 
     final pages = _getPages(isVi);
 
@@ -183,65 +208,68 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen>
         showBottomScrim: false,
         child: SafeArea(
           child: Column(
-              children: [
-                // ── Top Navigation Bar ──
-                _WelcomeTopBar(
-                  canGoBack: _currentPage > 0,
-                  onBack: _goPrevious,
-                  onSkip: _completeOnboarding,
-                  isProcessing: _isCompleting,
+            children: [
+              // ── Top Navigation Bar ──
+              _WelcomeTopBar(
+                canGoBack: _currentPage > 0,
+                onBack: _goPrevious,
+                onSkip: _completeOnboarding,
+                isProcessing: _isCompleting,
+              ),
+
+              // ── Main Page Slider ──
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: pages.length,
+                  onPageChanged: (page) {
+                    setState(() => _currentPage = page);
+                  },
+                  itemBuilder: (context, index) {
+                    final data = pages[index];
+                    return _OnboardingPageItem(
+                      data: data,
+                      animation: _controller,
+                      isShort: isShort,
+                      largeText: largeText,
+                      isVi: isVi,
+                      safeInsets: safeInsets,
+                    );
+                  },
                 ),
+              ),
 
-                // ── Main Page Slider ──
-                Expanded(
-                  child: PageView.builder(
-                    controller: _pageController,
-                    itemCount: pages.length,
-                    onPageChanged: (page) {
-                      setState(() => _currentPage = page);
-                    },
-                    itemBuilder: (context, index) {
-                      final data = pages[index];
-                      return _OnboardingPageItem(
-                        data: data,
-                        animation: _controller,
-                        isShort: isShort,
-                      );
-                    },
-                  ),
-                ),
-
-                // ── Bottom Action Control Area ──
-                Padding(
-                  padding: EdgeInsets.fromLTRB(24, 8, 24, isShort ? 14 : 24),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Final-page stat strip (board v2/v3 capability stats)
-                      if (isLastPage) ...[
-                        const _WelcomeStatStrip(),
-                        const SizedBox(height: 18),
-                      ],
-
-                      // Next / Get Started Action Button
-                      _ModernActionButton(
-                        label: isLastPage
-                            ? (isVi ? 'Bắt đầu ngay' : 'Get started')
-                            : (isVi ? 'Tiếp tục' : 'Next'),
-                        onPressed: _goNext,
-                        isProcessing: _isCompleting,
-                        isLastPage: isLastPage,
-                      ),
+              // ── Bottom Action Control Area ──
+              Padding(
+                padding: EdgeInsets.fromLTRB(24, 8, 24, isShort ? 14 : 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Final-page stat strip (board v2/v3 capability stats)
+                    if (isLastPage && !largeText) ...[
+                      const _WelcomeStatStrip(),
                       const SizedBox(height: 18),
-
-                      // Cyber Glowing Page Indicator Dots
-                      _PageDots(count: pages.length, current: _currentPage),
                     ],
-                  ),
+
+                    // Next / Get Started Action Button
+                    _ModernActionButton(
+                      label: isLastPage
+                          ? (isVi ? 'Bắt đầu ngay' : 'Get started')
+                          : (isVi ? 'Tiếp tục' : 'Next'),
+                      onPressed: _goNext,
+                      isProcessing: _isCompleting,
+                      isLastPage: isLastPage,
+                    ),
+                    const SizedBox(height: 18),
+
+                    // Cyber Glowing Page Indicator Dots
+                    _PageDots(count: pages.length, current: _currentPage),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
+        ),
       ),
     );
   }
@@ -404,16 +432,35 @@ class _OnboardingPageItem extends StatelessWidget {
     required this.data,
     required this.animation,
     required this.isShort,
+    required this.largeText,
+    required this.isVi,
+    required this.safeInsets,
   });
 
   final _OnboardingPageData data;
   final Animation<double> animation;
   final bool isShort;
+  final bool largeText;
+  final bool isVi;
+  final double safeInsets;
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final heroHeight = isShort ? size.height * 0.32 : size.height * 0.38;
+    final isFinal = data.heroType == _OnboardingHeroType.achievements;
+    final normalHeroHeight = isShort ? size.height * 0.32 : size.height * 0.38;
+    final heroHeight = MediaQuery.textScalerOf(context).scale(14) >= 21
+        ? (isFinal && isVi ? 40.0 : 64.0)
+        : !largeText && size.width <= 390
+        ? (normalHeroHeight -
+                  (isFinal
+                      ? (isVi ? 104 : 62)
+                      : data.heroType == _OnboardingHeroType.runner
+                      ? 0
+                      : 80) -
+                  safeInsets)
+              .clamp(0.0, normalHeroHeight)
+        : normalHeroHeight;
 
     return SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
@@ -436,13 +483,18 @@ class _OnboardingPageItem extends StatelessWidget {
             child: _TelemetryPills(data: data),
           ),
           const SizedBox(height: 8),
+          if (isFinal && largeText)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              child: _WelcomeStatStrip(),
+            ),
         ],
       ),
     );
   }
 }
 
-class _WelcomeTopBar extends ConsumerWidget {
+class _WelcomeTopBar extends ConsumerStatefulWidget {
   const _WelcomeTopBar({
     required this.canGoBack,
     required this.onBack,
@@ -456,105 +508,231 @@ class _WelcomeTopBar extends ConsumerWidget {
   final bool isProcessing;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_WelcomeTopBar> createState() => _WelcomeTopBarState();
+}
+
+class _WelcomeTopBarState extends ConsumerState<_WelcomeTopBar> {
+  bool _backPressed = false;
+
+  @override
+  void didUpdateWidget(covariant _WelcomeTopBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.canGoBack || widget.isProcessing) _backPressed = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
+    final canGoBack = widget.canGoBack;
+    final isProcessing = widget.isProcessing;
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return SizedBox(
-      height: 54,
+    double textWidth(String text, TextStyle style, TextStyle baseStyle) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: baseStyle.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width;
+      painter.dispose();
+      return width;
+    }
+
+    final language = Semantics(
+      button: true,
+      child: InkWell(
+        onTap: () {
+          final next = currentLang == AppLanguage.vi
+              ? AppLanguage.en
+              : AppLanguage.vi;
+          ref.read(appLanguageProvider.notifier).setLanguage(next);
+          HapticFeedback.selectionClick();
+        },
+        borderRadius: BorderRadius.circular(20),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: KineticTouchFinish(
+              radius: KineticTokens.radiusPill,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  color: colors.surface1,
+                  borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+                  border: Border.all(color: colors.borderAccent),
+                ),
+                child: Text(
+                  currentLang == AppLanguage.vi ? 'VI' : 'EN',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: colors.primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final skip = TextButton(
+      onPressed: isProcessing ? null : widget.onSkip,
+      style: TextButton.styleFrom(
+        foregroundColor: colors.textMuted,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+      ),
+      child: Text(
+        currentLang == AppLanguage.vi ? 'Bỏ qua' : 'Skip',
+        style: const TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.3,
+        ),
+      ),
+    );
+    final back = Semantics(
+      button: true,
+      enabled: !isProcessing,
+      label: currentLang == AppLanguage.vi ? 'Quay lại' : 'Back',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const ValueKey('welcome-back-action'),
+          borderRadius: BorderRadius.circular(22),
+          enableFeedback: false,
+          onHighlightChanged: (pressed) {
+            if (_backPressed != pressed) {
+              setState(() => _backPressed = pressed);
+            }
+          },
+          onTap: isProcessing
+              ? null
+              : () {
+                  HapticFeedback.selectionClick();
+                  widget.onBack();
+                },
+          child: AnimatedScale(
+            key: const ValueKey('welcome-back-scale'),
+            scale: isIOS && _backPressed && !reduceMotion ? .96 : 1,
+            duration: isIOS && !reduceMotion
+                ? Duration(milliseconds: _backPressed ? 90 : 210)
+                : Duration.zero,
+            curve: _backPressed ? Curves.easeOutCubic : Curves.easeOutBack,
+            child: NativeLiquidGlassScope(
+              enabled: false,
+              child: ExcludeSemantics(
+                child: ExcludeFocus(
+                  child: IgnorePointer(
+                    child: KineticGlassIconButton(
+                      size: 44,
+                      visualSize: 37,
+                      label: currentLang == AppLanguage.vi
+                          ? 'Quay lại'
+                          : 'Back',
+                      onPressed: () {},
+                      icon: BladeIcon(
+                        BladeIconName.chevL,
+                        color: colors.textSecondary,
+                        size: 18,
+                        strokeWidth: 1.7,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final brand = AetronBrandLockup(
+      key: const ValueKey('welcome-brand-lockup'),
+      markSize: canGoBack ? 24 : 30,
+      wordmarkHeight: canGoBack ? 15 : 19,
+      spacing: canGoBack ? 6 : 8,
+    );
+    final languageWidth = math.max(
+      44.0,
+      textWidth(
+            currentLang == AppLanguage.vi ? 'VI' : 'EN',
+            TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: colors.primary,
+            ),
+            DefaultTextStyle.of(context).style,
+          ) +
+          22,
+    );
+    final skipWidth = math.max(
+      48.0,
+      textWidth(
+            currentLang == AppLanguage.vi ? 'Bỏ qua' : 'Skip',
+            const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.3,
+            ),
+            TextButtonTheme.of(
+                  context,
+                ).style?.textStyle?.resolve(const <WidgetState>{}) ??
+                Theme.of(context).textTheme.labelLarge ??
+                const TextStyle(),
+          ) +
+          20,
+    );
+    final brandWidth = (canGoBack
+        ? 24.0 + 6 + 15 * AetronLogoPaths.wordmarkAspectRatio
+        : 30.0 + 8 + 19 * AetronLogoPaths.wordmarkAspectRatio);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 54),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          children: [
-            // Left Back Button (pages 2+)
-            if (canGoBack) ...[
-              KineticGlassIconButton(
-                size: 37,
-                visualSize: 37,
-                label: currentLang == AppLanguage.vi ? 'Quay lại' : 'Back',
-                onPressed: onBack,
-                icon: BladeIcon(
-                  BladeIconName.chevL,
-                  color: colors.textSecondary,
-                  size: 18,
-                  strokeWidth: 1.7,
-                ),
-              ),
-              const SizedBox(width: 10),
-            ],
-
-            // Unified Brand Lockup (startup vector mark + aerodynamic wordmark)
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: AetronBrandLockup(
-                    key: const ValueKey('welcome-brand-lockup'),
-                    markSize: canGoBack ? 24 : 30,
-                    wordmarkHeight: canGoBack ? 15 : 19,
-                    spacing: canGoBack ? 6 : 8,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final wrapActions =
+                (canGoBack ? 54.0 : 0.0) +
+                    brandWidth +
+                    8 +
+                    languageWidth +
+                    8 +
+                    skipWidth >
+                constraints.maxWidth;
+            if (wrapActions) {
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      if (canGoBack) ...[back, const SizedBox(width: 10)],
+                      brand,
+                    ],
                   ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-
-            // Language Switcher Capsule
-            InkWell(
-              onTap: () {
-                final next = currentLang == AppLanguage.vi
-                    ? AppLanguage.en
-                    : AppLanguage.vi;
-                ref.read(appLanguageProvider.notifier).setLanguage(next);
-                HapticFeedback.selectionClick();
-              },
-              borderRadius: BorderRadius.circular(20),
-              child: KineticTouchFinish(
-                radius: KineticTokens.radiusPill,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [language, const SizedBox(width: 8), skip],
                   ),
-                  decoration: BoxDecoration(
-                    color: colors.surface1,
-                    borderRadius: BorderRadius.circular(
-                      KineticTokens.radiusPill,
-                    ),
-                    border: Border.all(color: colors.borderAccent),
-                  ),
-                  child: Text(
-                    currentLang == AppLanguage.vi ? 'VI' : 'EN',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                      color: colors.primary,
-                    ),
-                  ),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                if (canGoBack) ...[back, const SizedBox(width: 10)],
+                Expanded(
+                  child: Align(alignment: Alignment.centerLeft, child: brand),
                 ),
-              ),
-            ),
-            const SizedBox(width: 8),
-
-            // Skip Button
-            TextButton(
-              onPressed: isProcessing ? null : onSkip,
-              style: TextButton.styleFrom(
-                foregroundColor: colors.textMuted,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-              ),
-              child: Text(
-                currentLang == AppLanguage.vi ? 'Bỏ qua' : 'Skip',
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.3,
-                ),
-              ),
-            ),
-          ],
+                const SizedBox(width: 8),
+                language,
+                const SizedBox(width: 8),
+                skip,
+              ],
+            );
+          },
         ),
       ),
     );
@@ -629,8 +807,11 @@ class _WelcomeCopyCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Step Counter & Category Tag
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -662,7 +843,9 @@ class _WelcomeCopyCard extends StatelessWidget {
             text: TextSpan(
               style: KineticTypography.displayXL.copyWith(
                 color: colors.textPrimary,
-                fontSize: 26,
+                fontSize: MediaQuery.textScalerOf(context).scale(14) >= 21
+                    ? 36 / MediaQuery.textScalerOf(context).scale(1)
+                    : 26,
                 height: 1.15,
               ),
               children: [
@@ -743,8 +926,7 @@ class _TelemetryPill extends StatelessWidget {
           Flexible(
             child: Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
               style: KineticTypography.label.copyWith(
                 color: colors.textPrimary,
                 fontSize: 11,
@@ -772,8 +954,50 @@ class _ModernActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // V4: DS KineticButton — flat pill at buttonHeightLarge.
+    final colors = context.kinetic;
+    // The shared button fixes its label to one line. At larger text sizes,
+    // let the action grow naturally so its label remains readable.
+    if (MediaQuery.textScalerOf(context).scale(14) > 18) {
+      return FilledButton(
+        key: const ValueKey('welcome-large-action'),
+        onPressed: isProcessing
+            ? null
+            : () {
+                HapticFeedback.lightImpact();
+                onPressed();
+              },
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.primary,
+          foregroundColor: colors.onPrimary,
+          minimumSize: const Size.fromHeight(KineticTokens.buttonHeightLarge),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          shape: const StadiumBorder(),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (isProcessing)
+              const SizedBox.square(
+                dimension: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            else
+              Icon(
+                isLastPage
+                    ? Icons.check_circle_rounded
+                    : Icons.arrow_forward_rounded,
+                size: 18,
+              ),
+            const SizedBox(width: 8),
+            Flexible(child: Text(label, textAlign: TextAlign.center)),
+          ],
+        ),
+      );
+    }
     return KineticButton(
+      primaryBackgroundColor: colors.isDark
+          ? (NativeLiquidGlass.enabledOf(context) ? colors.accentFill : null)
+          : colors.primary,
       label: label,
       icon: isLastPage
           ? Icons.check_circle_rounded
@@ -823,6 +1047,43 @@ class _WelcomeStatStrip extends StatelessWidget {
       return Container(width: 1, height: 30, color: colors.borderSubtle);
     }
 
+    if (MediaQuery.textScalerOf(context).scale(14) > 18) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final entry in [
+            ('±8 m', 'GPS'),
+            ('min/km', 'Live pace'),
+            ('GPX', 'Routes'),
+          ])
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    entry.$1,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  Text(
+                    entry.$2,
+                    style: KineticTypography.unitLabel.copyWith(
+                      color: colors.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+    }
+
     return Row(
       children: [
         item('±8 m', 'GPS'),
@@ -850,7 +1111,9 @@ class _PageDots extends StatelessWidget {
       children: List.generate(count, (index) {
         final selected = index == current;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 260),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 260),
           curve: Curves.easeOutCubic,
           margin: const EdgeInsets.symmetric(horizontal: 4),
           width: selected ? 32 : 8,

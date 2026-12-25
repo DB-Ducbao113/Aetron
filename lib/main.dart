@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/app/notification_navigation.dart';
 import 'package:fitness_exercise_application/app/app.dart';
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
@@ -69,7 +70,9 @@ void main() async {
       debugPrint('[Startup] local db initialized');
     }
 
-    await NotificationService.instance.initialize();
+    await NotificationService.instance.initialize(
+      onNavigate: navigateFromNotification,
+    );
     await NotificationStateStore.instance.init();
     debugPrint('[Startup] notification service & state store initialized');
 

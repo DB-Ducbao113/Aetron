@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/app/notification_navigation.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/settings_screen.dart';
@@ -229,7 +230,9 @@ void main() {
             ),
           ),
         );
-        await NotificationService.instance.initialize();
+        await NotificationService.instance.initialize(
+          onNavigate: navigateFromNotification,
+        );
         await tester.pumpAndSettle();
 
         expect(

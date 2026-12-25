@@ -19,6 +19,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import tomllib
 import time
 import urllib.error
 import urllib.request
@@ -44,7 +45,9 @@ status = subprocess.run(
 )
 local = json.loads(status.stdout)
 base = local["API_URL"]
-if base != "http://127.0.0.1:56321":
+config = tomllib.loads((QA / "supabase/config.toml").read_text())
+api_port = config["api"]["port"]
+if base != f"http://127.0.0.1:{api_port}":
     raise SystemExit("Unexpected local QA endpoint")
 anon, service = local["ANON_KEY"], local["SERVICE_ROLE_KEY"]
 deno = shutil.which("deno") or str(Path.home() / ".deno/bin/deno")
@@ -84,7 +87,7 @@ def function(name):
     with tempfile.TemporaryFile() as logs:
         process = subprocess.Popen(
             [deno, "run", "--cached-only", "--allow-env",
-             "--allow-net=0.0.0.0:8000,127.0.0.1:56321",
+             f"--allow-net=0.0.0.0:8000,127.0.0.1:{api_port}",
              str(ROOT / "supabase/functions" / name / "index.ts")],
             cwd=ROOT, env=env, stdout=logs, stderr=logs,
         )
@@ -126,6 +129,19 @@ owner, token = signup()
 other, other_token = signup()
 print("PASS: two local signups and password logins", flush=True)
 assert rest("v_user_stats?user_id=eq." + owner, 200, other_token) == []
+# Exercise the real Auth redirect allowlist without sending email or logging tokens.
+owner_email = request(base + "/auth/v1/admin/users/" + owner, 200,
+                      token=service, method="GET")["email"]
+for callback in ("io.supabase.flutter://callback", "com.aetron.app.fieldrc://callback"):
+    link = request(base + "/auth/v1/admin/generate_link", 200,
+                   {"type": "recovery", "email": owner_email, "redirect_to": callback}, service)
+    assert link["redirect_to"] == callback, "Native recovery callback was replaced"
+rejected = request(base + "/auth/v1/admin/generate_link", 200,
+                   {"type": "recovery", "email": owner_email,
+                    "redirect_to": "https://untrusted.invalid/callback"}, service)
+assert rejected["redirect_to"] == config["auth"]["site_url"]
+print("PASS: native recovery callbacks allowed; untrusted redirect rejected (no mail sent)", flush=True)
+
 
 
 def local_sql(sql):

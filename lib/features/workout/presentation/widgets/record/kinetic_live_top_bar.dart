@@ -6,10 +6,24 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+String recordDistanceSourceLabel({
+  required String source,
+  required bool isGpsWeak,
+  required bool isVi,
+}) => switch (source) {
+  'step_fallback' => isVi ? 'Bước chân' : 'Pedometer',
+  'unavailable' => isVi ? 'Chưa đo' : 'No distance',
+  _ =>
+    isGpsWeak
+        ? (isVi ? 'GPS Yếu' : 'Weak GPS')
+        : (isVi ? 'GPS Mạnh' : 'GPS Good'),
+};
+
 class KineticLiveTopBar extends StatefulWidget {
   final String activityType;
   final bool isOutdoor;
   final bool isGpsWeak;
+  final String? distanceSource;
   final bool isAutoPaused;
   final bool isPaused;
   final int? pausedCountdownSeconds;
@@ -22,6 +36,7 @@ class KineticLiveTopBar extends StatefulWidget {
     required this.activityType,
     required this.isOutdoor,
     required this.isGpsWeak,
+    this.distanceSource,
     required this.isAutoPaused,
     required this.isPaused,
     this.pausedCountdownSeconds,
@@ -114,16 +129,18 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
       pulseColor = colors.primary;
     }
 
-    final String gpsLabel;
+    final gpsLabel = recordDistanceSourceLabel(
+      source:
+          widget.distanceSource ?? (widget.isOutdoor ? 'gps' : 'step_fallback'),
+      isGpsWeak: widget.isGpsWeak,
+      isVi: widget.isVi,
+    );
     final Color gpsColor;
-    if (!widget.isOutdoor) {
-      gpsLabel = widget.isVi ? 'Trong nhà' : 'Indoor';
+    if (widget.distanceSource == 'unavailable' || !widget.isOutdoor) {
       gpsColor = colors.textSecondary;
     } else if (widget.isGpsWeak) {
-      gpsLabel = widget.isVi ? 'GPS Yếu' : 'Weak GPS';
       gpsColor = colors.tertiary;
     } else {
-      gpsLabel = widget.isVi ? 'GPS Mạnh' : 'GPS Good';
       gpsColor = colors.primary;
     }
 
@@ -161,66 +178,66 @@ class _KineticLiveTopBarState extends State<KineticLiveTopBar>
                         ? null
                         : KineticTokens.shadowCardLight(),
                   ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Animated pulse dot
-                  FadeTransition(
-                    opacity: isAlertState
-                        ? const AlwaysStoppedAnimation(0.85)
-                        : _pulseAnimation,
-                    child: Container(
-                      width: 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: pulseColor,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      statusText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: KineticTypography.bodySmall.copyWith(
-                        fontWeight: isAlertState
-                            ? FontWeight.w800
-                            : FontWeight.w700,
-                        color: isAlertState
-                            ? colors.tertiary
-                            : colors.textPrimary,
-                        letterSpacing: isAlertState ? 0.3 : 0.0,
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: Text(
-                      '•',
-                      style: KineticTypography.bodySmall.copyWith(
-                        color: colors.textSecondary.withValues(alpha: 0.5),
-                      ),
-                    ),
-                  ),
-                  Semantics(
-                    label: gpsLabel,
-                    child: widget.isOutdoor
-                        ? BladeIcon(
-                            BladeIconName.gps,
-                            size: 13,
-                            color: gpsColor,
-                          )
-                        : Icon(
-                            Icons.sensors_rounded,
-                            size: 13,
-                            color: gpsColor,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Animated pulse dot
+                      FadeTransition(
+                        opacity: isAlertState
+                            ? const AlwaysStoppedAnimation(0.85)
+                            : _pulseAnimation,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: pulseColor,
                           ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Flexible(
+                        child: Text(
+                          statusText,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: KineticTypography.bodySmall.copyWith(
+                            fontWeight: isAlertState
+                                ? FontWeight.w800
+                                : FontWeight.w700,
+                            color: isAlertState
+                                ? colors.tertiary
+                                : colors.textPrimary,
+                            letterSpacing: isAlertState ? 0.3 : 0.0,
+                          ),
+                        ),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Text(
+                          '•',
+                          style: KineticTypography.bodySmall.copyWith(
+                            color: colors.textSecondary.withValues(alpha: 0.5),
+                          ),
+                        ),
+                      ),
+                      Semantics(
+                        label: gpsLabel,
+                        child: widget.isOutdoor
+                            ? BladeIcon(
+                                BladeIconName.gps,
+                                size: 13,
+                                color: gpsColor,
+                              )
+                            : Icon(
+                                Icons.sensors_rounded,
+                                size: 13,
+                                color: gpsColor,
+                              ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
               ),
             ),
           ),

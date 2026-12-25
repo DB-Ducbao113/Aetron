@@ -75,6 +75,7 @@ enum MovingAvailability {
 ///
 /// Estimated/heuristic sources are labeled separately from physical ground truth.
 enum MovingSupportSource {
+  nativePedometerGait('native_pedometer_gait'),
   oakEstimatedPositiveIntervals('oak_estimated_positive_intervals'),
   gpsAcceptedEdgeTicks('gps_accepted_edge_ticks'),
   legacyStepTickerHeuristic('legacy_step_ticker_heuristic'),
@@ -1560,6 +1561,7 @@ MeasurementCoverageResolution parseMeasurementCoverage(Object? raw) {
           MovingSupportSource.gpsAcceptedEdgeTicks,
         );
         final hasStepSupport =
+            movingSources.contains(MovingSupportSource.nativePedometerGait) ||
             movingSources.contains(
               MovingSupportSource.oakEstimatedPositiveIntervals,
             ) ||

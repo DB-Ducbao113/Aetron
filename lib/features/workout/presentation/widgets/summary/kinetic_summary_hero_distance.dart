@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/utils/activity_consistency_feedback.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_card.dart';
@@ -14,6 +15,8 @@ class KineticSummaryHeroDistance extends StatefulWidget {
   final bool useMetricUnits;
   final WorkoutValidityFlag validityFlag;
   final AppLanguage currentLang;
+  final MetricAvailabilityStatus? distanceAvailability;
+  final bool isCoverageMalformed;
 
   const KineticSummaryHeroDistance({
     super.key,
@@ -22,6 +25,8 @@ class KineticSummaryHeroDistance extends StatefulWidget {
     required this.useMetricUnits,
     this.validityFlag = WorkoutValidityFlag.unverified,
     required this.currentLang,
+    this.distanceAvailability,
+    this.isCoverageMalformed = false,
   });
 
   @override
@@ -29,8 +34,7 @@ class KineticSummaryHeroDistance extends StatefulWidget {
       _KineticSummaryHeroDistanceState();
 }
 
-class _KineticSummaryHeroDistanceState
-    extends State<KineticSummaryHeroDistance>
+class _KineticSummaryHeroDistanceState extends State<KineticSummaryHeroDistance>
     with TickerProviderStateMixin {
   late final AnimationController _countController;
   late final AnimationController _entranceController;
@@ -41,6 +45,12 @@ class _KineticSummaryHeroDistanceState
   double get _displayDistance => widget.useMetricUnits
       ? widget.distanceKm
       : WorkoutFormatters.kmToMi(widget.distanceKm);
+
+  bool get _hasDistance => WorkoutFormatters.canDisplayDistance(
+    distanceKm: widget.distanceKm,
+    distanceAvailability: widget.distanceAvailability,
+    isCoverageMalformed: widget.isCoverageMalformed,
+  );
 
   @override
   void initState() {
@@ -86,7 +96,9 @@ class _KineticSummaryHeroDistanceState
   void didUpdateWidget(covariant KineticSummaryHeroDistance oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.distanceKm != widget.distanceKm ||
-        oldWidget.useMetricUnits != widget.useMetricUnits) {
+        oldWidget.useMetricUnits != widget.useMetricUnits ||
+        oldWidget.distanceAvailability != widget.distanceAvailability ||
+        oldWidget.isCoverageMalformed != widget.isCoverageMalformed) {
       _countController.forward(from: 0);
     }
   }
@@ -135,8 +147,10 @@ class _KineticSummaryHeroDistanceState
                 Expanded(
                   child: Text(
                     widget.currentLang == AppLanguage.vi
-                        ? 'Hoàn thành xuất sắc'
-                        : 'Session complete',
+                        ? (_hasDistance
+                              ? 'Hoàn thành xuất sắc'
+                              : 'Đã lưu buổi tập')
+                        : (_hasDistance ? 'Session complete' : 'Session saved'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: KineticTypography.unitLabel.copyWith(
@@ -175,8 +189,13 @@ class _KineticSummaryHeroDistanceState
             ),
             const SizedBox(height: 6),
             Text(
-              workoutRouteQualityExplanation(widget.validityFlag, widget.currentLang),
-              style: KineticTypography.caption.copyWith(color: colors.textSecondary),
+              workoutRouteQualityExplanation(
+                widget.validityFlag,
+                widget.currentLang,
+              ),
+              style: KineticTypography.caption.copyWith(
+                color: colors.textSecondary,
+              ),
             ),
             const SizedBox(height: 16),
 
@@ -189,7 +208,9 @@ class _KineticSummaryHeroDistanceState
                   animation: _count,
                   builder: (context, child) {
                     return Text(
-                      (_displayDistance * _count.value).toStringAsFixed(2),
+                      _hasDistance
+                          ? (_displayDistance * _count.value).toStringAsFixed(2)
+                          : '--',
                       style: KineticTypography.metricMega.copyWith(
                         color: colors.textPrimary,
                       ),
@@ -197,14 +218,24 @@ class _KineticSummaryHeroDistanceState
                   },
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  distanceUnit,
-                  style: KineticTypography.metricUnit.copyWith(
-                    color: colors.textMuted,
+                if (_hasDistance)
+                  Text(
+                    distanceUnit,
+                    style: KineticTypography.metricUnit.copyWith(
+                      color: colors.textMuted,
+                    ),
                   ),
-                ),
               ],
             ),
+            if (!_hasDistance) ...[
+              const SizedBox(height: 4),
+              Text(
+                AppTranslations.get('metric_unavailable', widget.currentLang),
+                style: KineticTypography.caption.copyWith(
+                  color: colors.textSecondary,
+                ),
+              ),
+            ],
           ],
         ),
       ),

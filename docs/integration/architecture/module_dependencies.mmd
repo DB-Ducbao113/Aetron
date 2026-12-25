@@ -1,0 +1,107 @@
+%% Generated from imports/exports/parts; arrows mean source depends on target.
+flowchart LR
+  m0["app"]
+  m1["core"]
+  m2["dev"]
+  m3["features/activity"]
+  m4["features/analytics"]
+  m5["features/auth"]
+  m6["features/history"]
+  m7["features/home"]
+  m8["features/iod"]
+  m9["features/legal"]
+  m10["features/onboarding"]
+  m11["features/profile"]
+  m12["features/settings"]
+  m13["features/shell"]
+  m14["features/workout"]
+  m15["main.dart"]
+  m16["shared"]
+  m0 -->|4| m1
+  m0 -->|1| m5
+  m0 -->|1| m7
+  m0 -->|3| m11
+  m0 -->|3| m12
+  m0 -->|2| m13
+  m0 -->|4| m14
+  m0 -->|2| m16
+  m1 -->|2| m8
+  m1 -->|1| m11
+  m1 -->|1| m14
+  m2 -->|3| m1
+  m2 -->|3| m8
+  m2 -->|7| m14
+  m3 -->|2| m1
+  m3 -->|1| m13
+  m3 -->|4| m14
+  m3 -->|4| m16
+  m4 -->|5| m1
+  m4 -->|2| m11
+  m4 -->|1| m12
+  m4 -->|3| m13
+  m4 -->|15| m14
+  m4 -->|16| m16
+  m5 -->|2| m0
+  m5 -->|9| m1
+  m5 -->|2| m9
+  m5 -->|1| m10
+  m5 -->|4| m11
+  m5 -->|5| m13
+  m5 -->|1| m14
+  m5 -->|20| m16
+  m6 -->|10| m1
+  m6 -->|2| m12
+  m6 -->|3| m13
+  m6 -->|9| m14
+  m6 -->|32| m16
+  m7 -->|7| m1
+  m7 -->|5| m11
+  m7 -->|2| m12
+  m7 -->|7| m13
+  m7 -->|17| m14
+  m7 -->|18| m16
+  m8 -->|3| m1
+  m8 -->|2| m16
+  m9 -->|7| m1
+  m9 -->|1| m13
+  m9 -->|4| m16
+  m10 -->|1| m1
+  m10 -->|1| m5
+  m10 -->|4| m16
+  m11 -->|27| m1
+  m11 -->|2| m4
+  m11 -->|5| m5
+  m11 -->|2| m7
+  m11 -->|7| m12
+  m11 -->|5| m13
+  m11 -->|12| m14
+  m11 -->|57| m16
+  m12 -->|7| m1
+  m12 -->|1| m5
+  m12 -->|2| m7
+  m12 -->|2| m9
+  m12 -->|5| m11
+  m12 -->|2| m13
+  m12 -->|2| m14
+  m12 -->|14| m16
+  m13 -->|3| m1
+  m13 -->|1| m3
+  m13 -->|1| m4
+  m13 -->|1| m6
+  m13 -->|1| m7
+  m13 -->|1| m11
+  m13 -->|2| m14
+  m13 -->|9| m16
+  m14 -->|69| m1
+  m14 -->|7| m8
+  m14 -->|6| m11
+  m14 -->|4| m12
+  m14 -->|6| m13
+  m14 -->|97| m16
+  m15 -->|2| m0
+  m15 -->|5| m1
+  m15 -->|1| m14
+  m15 -->|1| m16
+  m16 -->|5| m1
+  m16 -->|1| m13
+  m16 -->|3| m14

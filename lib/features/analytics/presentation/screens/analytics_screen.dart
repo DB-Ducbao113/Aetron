@@ -17,11 +17,13 @@ import 'package:fitness_exercise_application/features/settings/presentation/prov
 import 'package:fitness_exercise_application/features/shell/presentation/providers/main_tab_controller_provider.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_state_panel.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_pull_to_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -38,20 +40,6 @@ class StatsScreen extends ConsumerStatefulWidget {
 }
 
 class _StatsScreenState extends ConsumerState<StatsScreen> {
-  bool _isRefreshing = false;
-
-  Future<void> _handleRefresh() async {
-    setState(() => _isRefreshing = true);
-    try {
-      await Future.wait([
-        ref.read(workoutListProvider.notifier).refresh(),
-        ref.read(userGoalProvider.notifier).refresh(),
-      ]);
-    } finally {
-      if (mounted) setState(() => _isRefreshing = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
@@ -67,7 +55,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     // (index 3) becomes active so sessions saved by the record flow's
     // background sync appear without requiring an app reload.
     ref.listen(mainTabControllerProvider, (previous, next) {
-      if (previous != next && next == 3) {
+      if (!hasCurrentPendingRefresh(ref) && previous != next && next == 3) {
         unawaited(ref.read(workoutListProvider.notifier).refresh());
       }
     });
@@ -78,181 +66,202 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       body: KineticGlasslineScaffoldBody(
-        child: RefreshIndicator(
-          color: colors.primary,
-          backgroundColor: colors.surface1,
-          onRefresh: _handleRefresh,
-          child: _isRefreshing
-              ? const AnalyticsSkeletonView()
-              : workoutsAsync.when(
-                  skipLoadingOnReload: true,
-                  skipLoadingOnRefresh: true,
-                  data: (workouts) {
-                    final filtered = _filterWorkouts(workouts, period);
-                    final comparison = _calculateComparison(workouts, period);
-                    final records = DetailedPersonalRecords.fromWorkouts(
-                      workouts,
-                    );
+        child: KineticPullToRefresh(
+          hasError: workoutsAsync.hasError,
+          hasData: workoutsAsync.valueOrNull != null,
+          isSkeleton:
+              workoutsAsync.isLoading && workoutsAsync.valueOrNull == null,
+          child: workoutsAsync.when(
+            skipError: workoutsAsync.valueOrNull != null,
+            skipLoadingOnReload: true,
+            skipLoadingOnRefresh: true,
+            data: (workouts) {
+              // Fitness statistics and trends use the same authorized
+              // credit policy as goals, badges and personal records.
+              // The workout history itself remains unfiltered.
+              // Each panel requires all its own metrics, but credit
+              // for distance does not depend on unrelated energy data.
+              final distanceAndWorkout = WorkoutEligibility.creditedForMetrics(
+                workouts,
+                [FitnessCreditMetric.distance, FitnessCreditMetric.workout],
+              );
+              final filtered = _filterWorkouts(distanceAndWorkout, period);
+              final telemetryFiltered = _filterWorkouts(workouts, period);
+              final mixFiltered = _filterWorkouts(distanceAndWorkout, period);
+              final comparison = _calculateComparison(
+                distanceAndWorkout,
+                period,
+              );
+              final records = DetailedPersonalRecords.fromWorkouts(workouts);
 
-                    return ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                        hPad,
-                        KineticTokens.spaceSM,
-                        hPad,
-                        bottomPad,
-                      ),
-                      children: [
-                        KineticAnalyticsHeader(
-                          selectedPeriod: period,
-                          onPeriodChanged: (value) {
-                            ref.read(selectedPeriodProvider.notifier).state =
-                                value;
-                          },
-                          isOffline: isOffline,
-                          isVi: isVi,
-                        ),
-                        if (isOffline) ...[
-                          const SizedBox(height: KineticTokens.spaceSM),
-                          const AetronOfflineBanner(),
-                        ],
-                        const SizedBox(height: KineticTokens.spaceMD),
-                        AnimatedSwitcher(
-                          duration: KineticTokens.motionTab,
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          child: KeyedSubtree(
-                            key: ValueKey(
-                              'analytics_${period.name}_${workouts.isEmpty || filtered.isEmpty}',
-                            ),
-                            child: (workouts.isEmpty || filtered.isEmpty)
-                                ? _EmptyAnalyticsPanel(period: period)
-                                : Column(
-                                    children: [
-                                      // 1. Performance Narrative Story Bento
-                                      RepaintBoundary(
-                                        child: KineticEntrance(
-                                          index: 0,
-                                          child: KineticPerformanceStoryBento(
-                                            workouts: filtered,
-                                            period: period,
-                                            currentDistanceKm:
-                                                comparison.currentDistanceKm,
-                                            previousDistanceKm:
-                                                comparison.previousDistanceKm,
-                                            useMetricUnits: useMetricUnits,
-                                            isVi: isVi,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        height: KineticTokens.spaceMD,
-                                      ),
-
-                                      // 2. 4 Key Telemetry Metrics Bento
-                                      RepaintBoundary(
-                                        child: KineticEntrance(
-                                          index: 1,
-                                          child: KineticKeyTelemetryBento(
-                                            workouts: filtered,
-                                            useMetricUnits: useMetricUnits,
-                                            isVi: isVi,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        height: KineticTokens.spaceMD,
-                                      ),
-
-                                      // 3. Multi-sport Endurance Activity Mix
-                                      RepaintBoundary(
-                                        child: KineticEntrance(
-                                          index: 2,
-                                          child: KineticActivityMixBento(
-                                            workouts: filtered,
-                                            useMetricUnits: useMetricUnits,
-                                            isVi: isVi,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        height: KineticTokens.spaceMD,
-                                      ),
-
-                                      // 4. Goal Progress Section
-                                      RepaintBoundary(
-                                        child: KineticEntrance(
-                                          index: 3,
-                                          child: _GoalProgressCard(
-                                            progress:
-                                                ref.watch(goalProgressProvider),
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        height: KineticTokens.spaceMD,
-                                      ),
-
-                                      // 5. Recovery Guidance Card
-                                      RepaintBoundary(
-                                        child: KineticEntrance(
-                                          index: 4,
-                                          child: KineticRecoveryGuidanceCard(
-                                            workouts: filtered,
-                                            isVi: isVi,
-                                            period: period,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(
-                                        height: KineticTokens.spaceMD,
-                                      ),
-
-                                      // 6. Personal Records Trophy Wall
-                                      RepaintBoundary(
-                                        child: KineticEntrance(
-                                          index: 5,
-                                          child: PersonalRecordsTrophyWall(
-                                            records: records,
-                                            useMetricUnits: useMetricUnits,
-                                            currentLang: currentLang,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                  loading: () => const AnalyticsSkeletonView(),
-                  error: (error, _) {
-                    final isVi =
-                        ref.watch(appLanguageProvider) == AppLanguage.vi;
-                    return ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(KineticTokens.spaceXL),
-                          child: AetronStatePanel(
-                            title: isVi
-                                ? 'Không thể tải phân tích'
-                                : 'Analytics unavailable',
-                            message: isVi
-                                ? 'Hiện tại không thể phân tích dữ liệu buổi tập đã lưu của bạn.'
-                                : 'Your saved workout data could not be analyzed right now.',
-                            tone: AetronStateTone.error,
-                            retryLabel: isVi ? 'Thử lại' : 'Retry',
-                            onRetry: () => ref
-                                .read(workoutListProvider.notifier)
-                                .refresh(),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  hPad,
+                  KineticTokens.spaceSM,
+                  hPad,
+                  bottomPad,
                 ),
+                children: [
+                  KineticAnalyticsHeader(
+                    selectedPeriod: period,
+                    onPeriodChanged: (value) {
+                      ref.read(selectedPeriodProvider.notifier).state = value;
+                    },
+                    isOffline: isOffline,
+                    isVi: isVi,
+                  ),
+                  if (isOffline) ...[
+                    const SizedBox(height: KineticTokens.spaceSM),
+                    const AetronOfflineBanner(),
+                  ],
+                  const SizedBox(height: KineticTokens.spaceMD),
+                  AnimatedSwitcher(
+                    duration: KineticTokens.motionTab,
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: KeyedSubtree(
+                      key: ValueKey(
+                        'analytics_${period.name}_${workouts.isEmpty || filtered.isEmpty}',
+                      ),
+                      child: (workouts.isEmpty || filtered.isEmpty)
+                          ? Column(
+                              children: [
+                                _EmptyAnalyticsPanel(period: period),
+                                // Current-period charts may be empty
+                                // while lifetime records and goal setup
+                                // remain valid and independently usable.
+                                if (workouts.isNotEmpty) ...[
+                                  const SizedBox(height: KineticTokens.spaceMD),
+                                  _GoalProgressCard(
+                                    progress: ref.watch(goalProgressProvider),
+                                  ),
+                                  const SizedBox(height: KineticTokens.spaceMD),
+                                  PersonalRecordsTrophyWall(
+                                    records: records,
+                                    useMetricUnits: useMetricUnits,
+                                    currentLang: currentLang,
+                                  ),
+                                ],
+                              ],
+                            )
+                          : Column(
+                              children: [
+                                // 1. Performance Narrative Story Bento
+                                RepaintBoundary(
+                                  child: KineticEntrance(
+                                    index: 0,
+                                    child: KineticPerformanceStoryBento(
+                                      workouts: filtered,
+                                      period: period,
+                                      currentDistanceKm:
+                                          comparison.currentDistanceKm,
+                                      previousDistanceKm:
+                                          comparison.previousDistanceKm,
+                                      useMetricUnits: useMetricUnits,
+                                      isVi: isVi,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: KineticTokens.spaceMD),
+
+                                // 2. 4 Key Telemetry Metrics Bento
+                                if (telemetryFiltered.isNotEmpty) ...[
+                                  RepaintBoundary(
+                                    child: KineticEntrance(
+                                      index: 1,
+                                      child: KineticKeyTelemetryBento(
+                                        workouts: telemetryFiltered,
+                                        useMetricUnits: useMetricUnits,
+                                        isVi: isVi,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: KineticTokens.spaceMD),
+                                ],
+
+                                // 3. Multi-sport Endurance Activity Mix
+                                if (mixFiltered.isNotEmpty) ...[
+                                  RepaintBoundary(
+                                    child: KineticEntrance(
+                                      index: 2,
+                                      child: KineticActivityMixBento(
+                                        workouts: mixFiltered,
+                                        useMetricUnits: useMetricUnits,
+                                        isVi: isVi,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: KineticTokens.spaceMD),
+                                ],
+
+                                // 4. Goal Progress Section
+                                RepaintBoundary(
+                                  child: KineticEntrance(
+                                    index: 3,
+                                    child: _GoalProgressCard(
+                                      progress: ref.watch(goalProgressProvider),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: KineticTokens.spaceMD),
+
+                                // 5. Recovery Guidance Card
+                                RepaintBoundary(
+                                  child: KineticEntrance(
+                                    index: 4,
+                                    child: KineticRecoveryGuidanceCard(
+                                      workouts: filtered,
+                                      isVi: isVi,
+                                      period: period,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: KineticTokens.spaceMD),
+
+                                // 6. Personal Records Trophy Wall
+                                RepaintBoundary(
+                                  child: KineticEntrance(
+                                    index: 5,
+                                    child: PersonalRecordsTrophyWall(
+                                      records: records,
+                                      useMetricUnits: useMetricUnits,
+                                      currentLang: currentLang,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                    ),
+                  ),
+                ],
+              );
+            },
+            loading: () => const AnalyticsSkeletonView(),
+            error: (error, _) {
+              final isVi = ref.watch(appLanguageProvider) == AppLanguage.vi;
+              return ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(KineticTokens.spaceXL),
+                    child: AetronStatePanel(
+                      title: isVi
+                          ? 'Không thể tải phân tích'
+                          : 'Analytics unavailable',
+                      message: isVi
+                          ? 'Hiện tại không thể phân tích dữ liệu buổi tập đã lưu của bạn.'
+                          : 'Your saved workout data could not be analyzed right now.',
+                      tone: AetronStateTone.error,
+                      retryLabel: isVi ? 'Thử lại' : 'Retry',
+                      onRetry: () =>
+                          ref.read(workoutListProvider.notifier).refresh(),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -349,10 +358,7 @@ class _GoalProgressCard extends ConsumerWidget {
                   children: [
                     Flexible(
                       child: Text(
-                        AppTranslations.get(
-                          'goal_progress',
-                          currentLang,
-                        ),
+                        AppTranslations.get('goal_progress', currentLang),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: KineticTypography.cardEyebrowOf(colors),
@@ -422,20 +428,38 @@ class _GoalProgressCard extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: KineticTokens.spaceXS),
-          Text(
-            '${goal.currentLabel} / ${goal.targetLabel} ${goal.unit}',
-            style: KineticTypography.metricSmall.copyWith(
-              color: colors.textPrimary,
+          Semantics(
+            container: goal.unit == 'kcal',
+            excludeSemantics: goal.unit == 'kcal',
+            label: goal.unit == 'kcal'
+                ? goal.calorieSemantics(
+                    isVi: isVi,
+                    heading: AppTranslations.get('goal_progress', currentLang),
+                  )
+                : null,
+            child: Text(
+              '${goal.currentLabel} / ${goal.targetLabel} ${goal.unit}',
+              style: KineticTypography.metricSmall.copyWith(
+                color: colors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: KineticTokens.spaceXXS),
-          Text(
-            remainingLabel,
-            style: KineticTypography.bodySmall.copyWith(
-              color: goal.isAchieved ? colors.primary : colors.textSecondary,
-              fontWeight: goal.isAchieved ? FontWeight.w800 : FontWeight.w500,
+          if (goal.calorieQualifier(isVi: isVi) != null)
+            Text(
+              goal.calorieQualifier(isVi: isVi)!,
+              style: KineticTypography.bodySmall.copyWith(
+                color: colors.textPrimary,
+              ),
             ),
-          ),
+          if (goal.available)
+            Text(
+              remainingLabel,
+              style: KineticTypography.bodySmall.copyWith(
+                color: goal.isAchieved ? colors.primary : colors.textSecondary,
+                fontWeight: goal.isAchieved ? FontWeight.w800 : FontWeight.w500,
+              ),
+            ),
           const SizedBox(height: 14),
           ClipRRect(
             borderRadius: BorderRadius.circular(KineticTokens.radiusSM),
@@ -489,7 +513,7 @@ class _EmptyAnalyticsPanel extends ConsumerWidget {
           const SizedBox(height: 6),
           Text(
             isVi
-                ? 'Hãy hoàn thành thêm bài tập để mở khóa biểu đồ phân tích và kỷ lục cá nhân.'
+                ? 'Hãy hoàn thành thêm bài tập trong giai đoạn này để xem biểu đồ phân tích.'
                 : 'Complete workouts during this time frame to unlock performance charts.',
             textAlign: TextAlign.center,
             style: KineticTypography.bodySmall.copyWith(
@@ -498,10 +522,7 @@ class _EmptyAnalyticsPanel extends ConsumerWidget {
           ),
           const SizedBox(height: 20),
           KineticButton(
-            label: AppTranslations.get(
-              'start_workout',
-              currentLang,
-            ),
+            label: AppTranslations.get('start_workout', currentLang),
             icon: Icons.play_arrow_rounded,
             onPressed: () {
               ref.read(mainTabControllerProvider.notifier).state =
@@ -518,9 +539,9 @@ class _EmptyAnalyticsPanel extends ConsumerWidget {
 String _periodLabel(TimePeriod p, AppLanguage lang) {
   switch (p) {
     case TimePeriod.week:
-      return AppTranslations.get('week', lang);
+      return lang == AppLanguage.vi ? '7 ngày qua' : 'Last 7 days';
     case TimePeriod.month:
-      return AppTranslations.get('month', lang);
+      return lang == AppLanguage.vi ? '30 ngày qua' : 'Last 30 days';
     case TimePeriod.year:
       return AppTranslations.get('year', lang);
   }
@@ -558,16 +579,15 @@ List<WorkoutSession> _filterWorkouts(
         final start = DateTime(refDay.year, 1, 1);
         return workouts.where((w) {
           final d = DateTimeHelper.localDateOnly(w.startedAt);
-          return !d.isBefore(start) && d.year == refDay.year;
+          return !d.isBefore(start) && !d.isAfter(refDay);
         }).toList();
     }
   }
 
-  final currentFiltered = getForRef(now);
-  if (currentFiltered.isNotEmpty) return currentFiltered;
-
-  final latestDate = workouts.first.startedAt;
-  return getForRef(latestDate);
+  // The selectors explicitly say Last 7 days / Last 30 days / This Year. When that current
+  // period is empty, show its empty state rather than silently substituting
+  // an older workout range (or a future-dated session in the same year).
+  return getForRef(now);
 }
 
 class _PeriodComparison {

@@ -1,0 +1,5 @@
+Combined raw GPS and eligibility release remains blocked.
+The original outdoor credit defect is corrected in the isolated credit-integrity candidate.
+Scoped independent source review approved the correction; full Flutter retains 31 baseline failures.
+Do not remove this hold until remaining release validation is assessed and release is authorized.
+Verify deployed worker/RPC version compatibility before dispatcher resume.

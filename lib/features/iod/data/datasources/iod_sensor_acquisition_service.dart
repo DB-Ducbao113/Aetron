@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
+import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -54,7 +55,69 @@ class IodSensorAcquisitionService {
   final _snapshotController = StreamController<IodSensorSnapshot>.broadcast();
   Stream<IodSensorSnapshot> get snapshotStream => _snapshotController.stream;
 
+  // Reuses the acquisition subscriptions; no second IMU listener or detector.
+  final _motionController =
+      StreamController<MotionSensorObservation>.broadcast();
+  Stream<MotionSensorObservation> get motionStream => _motionController.stream;
+
+  /// Optional vector evidence from the same subscriptions, before magnitude
+  /// reduction. No additional sensor subscription or sampling policy.
+  final _motionVectorController =
+      StreamController<
+        ({
+          MotionSensorKind kind,
+          DateTime timestamp,
+          double x,
+          double y,
+          double z,
+        })
+      >.broadcast();
+  Stream<
+    ({MotionSensorKind kind, DateTime timestamp, double x, double y, double z})
+  >
+  get motionVectorStream => _motionVectorController.stream;
+
+  void _emitVector(
+    MotionSensorKind kind,
+    DateTime at,
+    double x,
+    double y,
+    double z,
+  ) {
+    if (_isRunning && _motionVectorController.hasListener) {
+      _motionVectorController.add((
+        kind: kind,
+        timestamp: at,
+        x: x,
+        y: y,
+        z: z,
+      ));
+    }
+  }
+
+  void _emitMotion(MotionSensorKind kind, DateTime capture, double magnitude) {
+    if (_isRunning &&
+        _motionController.hasListener &&
+        !_motionController.isClosed &&
+        !capture.isAfter(_now()) &&
+        magnitude.isFinite) {
+      _motionController.add((
+        kind: kind,
+        timestamp: capture,
+        magnitude: magnitude,
+      ));
+    }
+  }
+
   bool get isRunning => _isRunning;
+
+  bool _validateMotion = false;
+
+  /// Workout rhythm needs 20 Hz IMU capture; ordinary IOD keeps its rate.
+  void startWorkoutMotion() {
+    _validateMotion = true;
+    start();
+  }
 
   /// Starts listening to available hardware sensors and initiates the 1 Hz epoch loop.
   void start() {
@@ -74,6 +137,14 @@ class IodSensorAcquisitionService {
             event.z,
           );
           _magMagnitudes.add(mag);
+          _emitVector(
+            MotionSensorKind.magneticField,
+            event.timestamp,
+            event.x,
+            event.y,
+            event.z,
+          );
+          _emitMotion(MotionSensorKind.magneticField, event.timestamp, mag);
         },
         onError: (e) {
           debugPrint('[IodAcquisition] Magnetometer stream unavailable: $e');
@@ -85,64 +156,73 @@ class IodSensorAcquisitionService {
 
     // 2. Subscribe to IMU Accelerometer
     try {
-      _accelSub = userAccelerometerEventStream().listen(
-        (event) {
-          final mag = IodSensorSnapshot.computeVectorMagnitude(
-            event.x,
-            event.y,
-            event.z,
+      _accelSub =
+          userAccelerometerEventStream(
+            samplingPeriod: _validateMotion
+                ? const Duration(milliseconds: 50)
+                : SensorInterval.normalInterval,
+          ).listen(
+            (event) {
+              final mag = IodSensorSnapshot.computeVectorMagnitude(
+                event.x,
+                event.y,
+                event.z,
+              );
+              _accelMagnitudes.add(mag);
+              _emitVector(
+                MotionSensorKind.acceleration,
+                event.timestamp,
+                event.x,
+                event.y,
+                event.z,
+              );
+              _emitMotion(MotionSensorKind.acceleration, event.timestamp, mag);
+            },
+            onError: (e) {
+              debugPrint(
+                '[IodAcquisition] Accelerometer stream unavailable: $e',
+              );
+            },
           );
-          _accelMagnitudes.add(mag);
-        },
-        onError: (e) {
-          debugPrint('[IodAcquisition] Accelerometer stream unavailable: $e');
-        },
-      );
     } catch (e) {
       debugPrint('[IodAcquisition] Accelerometer listener failed: $e');
     }
 
     // 3. Subscribe to IMU Gyroscope
     try {
-      _gyroSub = gyroscopeEventStream().listen(
-        (event) {
-          final mag = IodSensorSnapshot.computeVectorMagnitude(
-            event.x,
-            event.y,
-            event.z,
+      _gyroSub =
+          gyroscopeEventStream(
+            samplingPeriod: _validateMotion
+                ? const Duration(milliseconds: 50)
+                : SensorInterval.normalInterval,
+          ).listen(
+            (event) {
+              final mag = IodSensorSnapshot.computeVectorMagnitude(
+                event.x,
+                event.y,
+                event.z,
+              );
+              _gyroMagnitudes.add(mag);
+              _emitVector(
+                MotionSensorKind.rotation,
+                event.timestamp,
+                event.x,
+                event.y,
+                event.z,
+              );
+              _emitMotion(MotionSensorKind.rotation, event.timestamp, mag);
+            },
+            onError: (e) {
+              debugPrint('[IodAcquisition] Gyroscope stream unavailable: $e');
+            },
           );
-          _gyroMagnitudes.add(mag);
-        },
-        onError: (e) {
-          debugPrint('[IodAcquisition] Gyroscope stream unavailable: $e');
-        },
-      );
     } catch (e) {
       debugPrint('[IodAcquisition] Gyroscope listener failed: $e');
     }
 
-    // 3b. Subscribe to Barometer (iOS CMAltimeter / Android TYPE_PRESSURE)
-    try {
-      _barometerSub = barometerEventStream().listen(
-        (event) {
-          if (event.pressure.isFinite && event.pressure > 100.0) {
-            _latestPressureHpa = event.pressure;
-            _lastValidPressureSensorTime = event.timestamp.toUtc();
-            _lastValidPressureReceivedAt = _now().toUtc();
-            _recentPressuresHpa.add(event.pressure);
-          }
-        },
-        onError: (e) {
-          _latestPressureHpa = null;
-          _lastValidPressureSensorTime = null;
-          _lastValidPressureReceivedAt = null;
-          _recentPressuresHpa.clear();
-          debugPrint('[IodAcquisition] Barometer stream unavailable: $e');
-        },
-      );
-    } catch (e) {
-      debugPrint('[IodAcquisition] Barometer listener failed: $e');
-    }
+    // iOS reports unsupported CMAltimeter during EventChannel activation,
+    // before a stream's onError can receive it. Probe before subscribing.
+    unawaited(_startBarometer(_sessionGeneration));
 
     // 4. Subscribe to Android Native GNSS status (C/N0 & satellites)
     try {
@@ -190,6 +270,37 @@ class IodSensorAcquisitionService {
     _nativeChannel.startBleScan();
   }
 
+  Future<void> _startBarometer(int generation) async {
+    try {
+      final available = await _nativeChannel.checkAvailability();
+      if (!_isRunning ||
+          generation != _sessionGeneration ||
+          available['hasBarometer'] == false ||
+          available['canReadBarometer'] == false) {
+        return;
+      }
+      _barometerSub = barometerEventStream().listen(
+        (event) {
+          if (event.pressure.isFinite && event.pressure > 100.0) {
+            _latestPressureHpa = event.pressure;
+            _lastValidPressureSensorTime = event.timestamp.toUtc();
+            _lastValidPressureReceivedAt = _now().toUtc();
+            _recentPressuresHpa.add(event.pressure);
+          }
+        },
+        onError: (e) {
+          _latestPressureHpa = null;
+          _lastValidPressureSensorTime = null;
+          _lastValidPressureReceivedAt = null;
+          _recentPressuresHpa.clear();
+          debugPrint('[IodAcquisition] Barometer stream unavailable: $e');
+        },
+      );
+    } catch (e) {
+      debugPrint('[IodAcquisition] Barometer listener failed: $e');
+    }
+  }
+
   /// Ingests a new GPS Position update from the location provider.
   void updatePosition(Position position) {
     final capturedAt = position.timestamp;
@@ -212,6 +323,7 @@ class IodSensorAcquisitionService {
   void stop() {
     final wasRunning = _isRunning;
     _isRunning = false;
+    _validateMotion = false;
     _sessionGeneration++;
     _epochTimer?.cancel();
     _epochTimer = null;
@@ -239,6 +351,8 @@ class IodSensorAcquisitionService {
   void dispose() {
     stop();
     _snapshotController.close();
+    _motionController.close();
+    _motionVectorController.close();
   }
 
   void _clearBuffers() {
@@ -301,16 +415,25 @@ class IodSensorAcquisitionService {
         : _latestLux; // Android TYPE_LIGHT is an on-change sensor.
 
     // Barometer stats (hPa) & 10-second vertical pressure delta
-    final double? pressureHpa = _recentPressuresHpa.isNotEmpty
+    // Barometer is an on-change stream. A cached reading may be reused for
+    // display only while its actual receipt is within two 1-Hz epochs;
+    // otherwise it cannot support an indoor/outdoor rule or a 10-second
+    // pressure change. The interval is a transport freshness guard.
+    final pressureReceivedAt = _lastValidPressureReceivedAt;
+    final pressureFresh =
+        pressureReceivedAt != null &&
+        !now.difference(pressureReceivedAt).isNegative &&
+        now.difference(pressureReceivedAt) <= const Duration(seconds: 2);
+    final double? pressureHpa = !pressureFresh
+        ? null
+        : _recentPressuresHpa.isNotEmpty
         ? _computeMean(_recentPressuresHpa)
         : _latestPressureHpa;
     double? pressureDelta10sHpa;
-    if (pressureHpa != null) {
-      if (_pressureEpochHistory.isNotEmpty) {
-        pressureDelta10sHpa = pressureHpa - _pressureEpochHistory.first;
-      } else {
-        pressureDelta10sHpa = 0.0;
-      }
+    // Ten *previous* consecutive 1-Hz epochs are required for an actual
+    // 10-second delta. An uninitialized or interrupted history is unknown.
+    if (pressureHpa != null && _pressureEpochHistory.length == 10) {
+      pressureDelta10sHpa = pressureHpa - _pressureEpochHistory.first;
     }
 
     // GPS fix & silence age
@@ -422,6 +545,8 @@ class IodSensorAcquisitionService {
       while (_pressureEpochHistory.length > 10) {
         _pressureEpochHistory.removeFirst();
       }
+    } else {
+      _pressureEpochHistory.clear();
     }
     _snapshotController.add(snapshot);
 

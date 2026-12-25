@@ -1,3 +1,4 @@
+import 'selection_test_actions.dart';
 import 'dart:async';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
@@ -188,14 +189,14 @@ void main() {
         await tester.pump(const Duration(milliseconds: 150));
 
         // Switch to Workouts (Buổi tập)
-        await tester.tap(find.text('Buổi tập'));
+        await tapSelectionItem(tester, find.text('Buổi tập'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
 
         expect(find.text('buổi'), findsWidgets);
 
         // Switch to Calories (Calo)
-        await tester.tap(find.text('Calo'));
+        await tapSelectionItem(tester, find.text('Calo'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
 
@@ -225,7 +226,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
 
       // Tap Monthly pill tab
-      await tester.tap(find.text('Tháng'));
+      await tapSelectionItem(tester, find.text('Tháng'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
 
@@ -262,7 +263,7 @@ void main() {
       final butPhaChip = find.text('Bứt Phá');
       expect(butPhaChip, findsOneWidget);
 
-      await tester.tap(butPhaChip);
+      await tapSelectionItem(tester, butPhaChip);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 150));
 
@@ -698,7 +699,7 @@ void main() {
               );
 
               // Tap Sessions segment
-              await tester.tap(find.text(sessionsLabel));
+              await tapSelectionItem(tester, find.text(sessionsLabel));
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 150));
 
@@ -720,7 +721,7 @@ void main() {
               );
 
               // Tap Calories segment
-              await tester.tap(find.text(caloriesLabel));
+              await tapSelectionItem(tester, find.text(caloriesLabel));
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 150));
 
@@ -736,7 +737,7 @@ void main() {
               );
 
               // Tap Monthly cadence pill
-              await tester.tap(find.text(monthlyLabel));
+              await tapSelectionItem(tester, find.text(monthlyLabel));
               await tester.pump();
               await tester.pump(const Duration(milliseconds: 150));
 
@@ -992,16 +993,16 @@ void main() {
         expect(find.text('37.5'), findsWidgets);
 
         // Re-tap active Distance segment and active Weekly cadence pill
-        await tester.tap(find.text('Cự ly'));
+        await tapSelectionItem(tester, find.text('Cự ly'));
         await tester.pump();
         expect(find.text('37.5'), findsWidgets);
 
-        await tester.tap(find.text('Tuần'));
+        await tapSelectionItem(tester, find.text('Tuần'));
         await tester.pump();
         expect(find.text('37.5'), findsWidgets);
 
         // Tapping a different cadence (Monthly) resets to Monthly default (150)
-        await tester.tap(find.text('Tháng'));
+        await tapSelectionItem(tester, find.text('Tháng'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
         expect(find.text('150'), findsWidgets);
@@ -1011,7 +1012,7 @@ void main() {
         await tester.pump();
         expect(find.text('152.5'), findsWidgets);
 
-        await tester.tap(find.text('Tháng'));
+        await tapSelectionItem(tester, find.text('Tháng'));
         await tester.pump();
         expect(find.text('152.5'), findsWidgets);
       },
@@ -1030,11 +1031,11 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
 
-        await tester.tap(find.text('Calo'));
+        await tapSelectionItem(tester, find.text('Calo'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
 
-        await tester.tap(find.text('Tháng'));
+        await tapSelectionItem(tester, find.text('Tháng'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
 
@@ -1072,14 +1073,17 @@ void main() {
         await tester.pump(const Duration(milliseconds: 150));
 
         final weeklyInkWell = find
-            .ancestor(of: find.text('Weekly'), matching: find.byType(InkWell))
+            .ancestor(
+              of: find.text('Weekly'),
+              matching: find.byType(FocusableActionDetector),
+            )
             .first;
         expect(
           tester.getSize(weeklyInkWell).height,
           greaterThanOrEqualTo(KineticTokens.minTouchTarget),
         );
 
-        await tester.tap(find.text('Calories'));
+        await tapSelectionItem(tester, find.text('Calories'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 150));
 

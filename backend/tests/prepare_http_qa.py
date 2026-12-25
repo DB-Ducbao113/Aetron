@@ -3,14 +3,20 @@
 Run from backend: python3 tests/prepare_http_qa.py .aetron-e2e-ci
 The target must not already exist. No project link or remote DB operations.
 """
+import argparse
+import json
+import tomllib
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-qa = Path(sys.argv[1]).resolve()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("workspace", type=Path)
+parser.add_argument("--port-prefix", type=int, default=563, choices=range(550, 600), metavar="550-599")
+args = parser.parse_args()
+qa = args.workspace.resolve()
 if qa.parent != root or not re.fullmatch(r"\.aetron-e2e-[a-z0-9-]+", qa.name):
     raise SystemExit("Expected a new backend/.aetron-e2e-* directory")
 cli = ["supabase"] if shutil.which("supabase") else ["npx", "--yes", "supabase@2.120.0"]
@@ -20,10 +26,14 @@ config = qa / "supabase/config.toml"
 project_id = qa.name.lstrip(".")
 data = config.read_text()
 data = re.sub(r"^project_id = .*?$", f'project_id = "{project_id}"', data, flags=re.M)
-data = re.sub(r"\b543(\d\d)\b", r"563\1", data)
+data = re.sub(r"\b543(\d\d)\b", lambda m: str(args.port_prefix) + m.group(1), data)
 data = data.replace("inspector_port = 8083", "inspector_port = 8383")
 data = re.sub(r"(\[db.seed\]\s*\n(?:#[^\n]*\n)*)enabled = true",
               r"\1enabled = false", data)
+# Keep native recovery callbacks identical to the committed local Auth config.
+redirects = tomllib.loads((root / "supabase/config.toml").read_text())["auth"]["additional_redirect_urls"]
+data = re.sub(r"^additional_redirect_urls = .*?$",
+              "additional_redirect_urls = " + json.dumps(redirects), data, flags=re.M)
 config.write_text(data)
 shutil.copytree(root / "supabase/migrations", qa / "supabase/migrations")
 # CLI start prints disposable JWTs and service credentials. Do not emit them.
@@ -41,4 +51,4 @@ if result.returncode != 0:
     raise SystemExit(
         f"Local QA startup failed (exit {result.returncode}). Redacted log tail:\n{tail}"
     )
-print(f"Started isolated {project_id} at http://127.0.0.1:56321")
+print(f"Started isolated {project_id} at http://127.0.0.1:{args.port_prefix}21")

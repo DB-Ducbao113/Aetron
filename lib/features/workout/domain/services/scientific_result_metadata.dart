@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'capture_calorie_evidence.dart';
+
 import 'package:fitness_exercise_application/features/workout/domain/constants/workout_processing_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
@@ -21,10 +23,76 @@ class ScientificResultMetadata {
     }
   }
 
+  static double? validatedMetric(Object? metadata, String key) {
+    final data = decode(metadata);
+    final summary = data['client_research_summary'];
+    final audit = summary is Map ? summary['audit'] : null;
+    final value = data[key] ?? (audit is Map ? audit[key] : null);
+    return value is num && value.isFinite && value > 0
+        ? value.toDouble()
+        : null;
+  }
+
+  static double? supportedCadence(Object? metadata) {
+    final data = decode(metadata);
+    final summary = data['client_research_summary'];
+    final audit = summary is Map ? summary['audit'] : null;
+    final motion =
+        data['motion_validation'] ??
+        (audit is Map ? audit['motion_validation'] : null);
+    final value = motion is Map ? motion['supported_cadence_spm'] : null;
+    return value is num && value.isFinite && value > 0
+        ? value.toDouble()
+        : null;
+  }
+
+  /// Observed native step deltas before motion corroboration; diagnostic only.
+  static int? observedSensorSteps(Object? metadata) {
+    final data = decode(metadata);
+    final summary = data['client_research_summary'];
+    final audit = summary is Map ? summary['audit'] : null;
+    final motion =
+        data['motion_validation'] ??
+        (audit is Map ? audit['motion_validation'] : null);
+    if (motion is! Map) return null;
+    final counts = [
+      motion['accepted_steps'],
+      motion['rejected_steps'],
+      motion['uncertain_steps'],
+    ];
+    if (counts.any((count) => count is! int || count < 0)) return null;
+    return (counts[0] as int) + (counts[1] as int) + (counts[2] as int);
+  }
+
   static String fromRemote(Map<String, dynamic> row) {
     final server = decode(row['route_match_metrics_json']);
+    // Route metadata is client-writable during recording. It must never serve
+    // as an authoritative eligibility verdict when the dedicated server column
+    // is missing (for example, before the migration is deployed).
+    server.remove('achievement_eligibility');
+    final eligibilityStatus = row['achievement_eligibility_status'];
+    if (eligibilityStatus is String) {
+      server['achievement_eligibility'] = {
+        'version': row['achievement_eligibility_version'],
+        'status': eligibilityStatus,
+        'authority': 'server',
+        'reasons': row['achievement_eligibility_reasons'],
+        'evidence': row['achievement_eligibility_evidence'],
+        'decided_at': row['achievement_eligibility_decided_at'],
+      };
+    } else {
+      // An older or incompatible backend cannot identify new vs grandfathered
+      // sessions. Only the migrated server may issue explicit legacy credit.
+      server['achievement_eligibility'] = {
+        'version': 1,
+        'status': 'pending',
+        'authority': 'client',
+      };
+    }
     final client = decode(row['client_research_result_json']);
     if (client['version'] == 1) {
+      final clientAudit = decode(client['audit']);
+      clientAudit.remove('achievement_eligibility');
       server['client_research_summary'] = {
         for (final key in [
           'version',
@@ -38,10 +106,10 @@ class ScientificResultMetadata {
           'avg_speed_kmh',
           'calories_kcal',
           'reconstruction_status',
-          'audit',
           kMeasurementCoverageKey,
         ])
           if (client.containsKey(key)) key: client[key],
+        if (client.containsKey('audit')) 'audit': clientAudit,
       };
       server['scientific_server_processing_status'] = row['processing_status'];
     }
@@ -69,6 +137,7 @@ class ScientificResultMetadata {
     int? storedDurationSec,
     int? storedMovingTimeSec,
     String? activityType,
+    double? canonicalDistanceKm,
   }) {
     final data = decode(metadata);
     if (data['client_coverage_status'] == 'malformed') {
@@ -85,28 +154,65 @@ class ScientificResultMetadata {
             ),
       ]);
     }
-    if (data.containsKey(kMeasurementCoverageKey)) {
-      return extractMeasurementCoverage(
-        data,
-        storedDurationSec: storedDurationSec,
-        storedMovingTimeSec: storedMovingTimeSec,
-        activityType: activityType,
-      );
-    }
     final summary = data['client_research_summary'];
-    if (summary is Map && summary.containsKey(kMeasurementCoverageKey)) {
-      return extractMeasurementCoverage(
-        summary,
-        storedDurationSec: storedDurationSec,
-        storedMovingTimeSec: storedMovingTimeSec,
-        activityType: activityType,
-      );
-    }
-    return extractMeasurementCoverage(
-      data.isEmpty ? null : data,
+    final audit = summary is Map && summary['audit'] is Map
+        ? summary['audit'] as Map
+        : data;
+    final source = data.containsKey(kMeasurementCoverageKey)
+        ? data
+        : summary is Map && summary.containsKey(kMeasurementCoverageKey)
+        ? summary
+        : data.isEmpty
+        ? null
+        : data;
+    final result = extractMeasurementCoverage(
+      source,
       storedDurationSec: storedDurationSec,
       storedMovingTimeSec: storedMovingTimeSec,
       activityType: activityType,
+    );
+    final summaryDistance = summary is Map ? summary['distance_km'] : null;
+    final distance =
+        canonicalDistanceKm ??
+        (summaryDistance is num ? summaryDistance.toDouble() : null);
+    if (captureCalorieEvidenceValid(data, result.coverage, distance) &&
+        captureCalorieEvidenceValid(audit, result.coverage, distance)) {
+      return result;
+    }
+    final c = result.coverage;
+    if (c == null) return result;
+    final m = c.metricAvailability;
+    return MeasurementCoverageResolution.valid(
+      MeasurementCoverage(
+        coverageVersion: c.coverageVersion,
+        elapsedActiveMs: c.elapsedActiveMs,
+        manualPausedMs: c.manualPausedMs,
+        supportedMovingMs: c.supportedMovingMs,
+        confirmedStationaryMs: c.confirmedStationaryMs,
+        unknownActiveMs: c.unknownActiveMs,
+        coverageCompleteness: c.coverageCompleteness,
+        movingAvailability: c.movingAvailability,
+        movingSupportSources: c.movingSupportSources,
+        stationaryEvidenceBasis: c.stationaryEvidenceBasis,
+        clockBasis: c.clockBasis,
+        distanceTimeAlignment: c.distanceTimeAlignment,
+        metricAvailability: CoverageMetricAvailability(
+          distance: m.distance,
+          avgSpeed: m.avgSpeed,
+          avgPace: m.avgPace,
+          movingSpeed: m.movingSpeed,
+          movingPace: m.movingPace,
+          cadence: m.cadence,
+          calories: MetricAvailabilityStatus.unavailable,
+          maxSpeed: m.maxSpeed,
+        ),
+        weightKgUsed: c.weightKgUsed,
+        weightProvenance: c.weightProvenance,
+        energyBasis: c.energyBasis,
+        metCodeUsed: c.metCodeUsed,
+        metValueUsed: c.metValueUsed,
+        sourceGeneration: c.sourceGeneration,
+      ),
     );
   }
 
@@ -169,6 +275,7 @@ extension WorkoutDistanceDisplay on WorkoutSession {
         storedDurationSec: durationSec,
         storedMovingTimeSec: movingTimeSec,
         activityType: activityType,
+        canonicalDistanceKm: distanceKm,
       );
 
   int get elapsedActiveMs =>
@@ -178,7 +285,14 @@ extension WorkoutDistanceDisplay on WorkoutSession {
   double? get displayCaloriesKcal {
     final result = measurementCoverage;
     final availability = result.coverage?.metricAvailability.calories;
-    if (result.isMalformed ||
+    final data = ScientificResultMetadata.decode(routeMatchMetricsJson);
+    final summary = data['client_research_summary'];
+    final audit = summary is Map && summary['audit'] is Map
+        ? summary['audit'] as Map
+        : data;
+    if (!captureCalorieEvidenceValid(data, result.coverage, distanceKm) ||
+        !captureCalorieEvidenceValid(audit, result.coverage, distanceKm) ||
+        result.isMalformed ||
         availability == MetricAvailabilityStatus.unavailable ||
         availability == MetricAvailabilityStatus.notApplicable ||
         !caloriesKcal.isFinite ||
@@ -188,7 +302,10 @@ extension WorkoutDistanceDisplay on WorkoutSession {
     return caloriesKcal;
   }
 
-  /// Canonical official workout distance displayed consistently across all screens.
+  /// Recorded canonical workout distance displayed consistently in history,
+  /// summary and detail views. This getter does not authorize fitness credit:
+  /// goals, analytics, achievements and PRs must first filter with
+  /// WorkoutEligibility.credited(metric: FitnessCreditMetric.distance).
   ///
   /// Raw audit [WorkoutGpsAnalysis.validDistanceKm] must never silently override
   /// canonical [distanceKm].

@@ -173,11 +173,66 @@ void main() {
         expect(recordSurface, findsOneWidget);
         expect(tester.getSize(recordSurface), const Size(44, 44));
         for (final item in items) {
-          await tester.tap(item);
+          final action = find
+              .ancestor(
+                of: item,
+                matching: find.byType(FocusableActionDetector),
+              )
+              .first
+              .hitTestable();
+          expect(action, findsOneWidget);
+          await tester.tap(action);
           await tester.pumpAndSettle();
         }
         expect(calls, orderedEquals([0, 2, 1, 3, 4]));
         expect(tester.getSize(recordSurface), const Size(44, 44));
+        expect(tester.takeException(), isNull);
+      }
+    },
+  );
+
+  testWidgets(
+    'Android dock targets clear gesture and button navigation insets',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (final bottomInset in [24.0, 48.0]) {
+        await tester.pumpWidget(
+          ProviderScope(
+            key: ValueKey(bottomInset),
+            overrides: [appLanguageProvider.overrideWith((_) => _Language())],
+            child: MaterialApp(
+              theme: KineticTheme.buildTheme(
+                Brightness.light,
+                platform: TargetPlatform.android,
+              ),
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  viewPadding: EdgeInsets.only(bottom: bottomInset),
+                  padding: EdgeInsets.only(bottom: bottomInset),
+                ),
+                child: child!,
+              ),
+              home: Scaffold(
+                extendBody: true,
+                bottomNavigationBar: AetronBottomBar(
+                  currentIndex: 0,
+                  onChanged: (_) {},
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        for (final label in ['Trang chủ', 'Lịch sử', 'Phân tích', 'Hồ sơ']) {
+          expect(
+            tester.getBottomRight(find.text(label)).dy,
+            lessThanOrEqualTo(800 - bottomInset),
+            reason: '$label must be above the system navigation area',
+          );
+        }
         expect(tester.takeException(), isNull);
       }
     },
@@ -214,7 +269,10 @@ void main() {
         ),
         highContrast ? findsNothing : findsOneWidget,
       );
-      expect(find.byKey(const ValueKey('glass-tab-indicator')), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('kinetic-selection-lens')),
+        findsOneWidget,
+      );
     }
   });
 }

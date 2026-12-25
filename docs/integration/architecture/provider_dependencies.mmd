@@ -1,0 +1,134 @@
+%% Syntactic provider read/watch references; not a dynamic runtime trace.
+flowchart LR
+  p0["_weeklyHeroProvider"]
+  p1["_weeklyHomeStatsProvider"]
+  p2["activeWorkoutProvider"]
+  p3["androidRunningCalibrationProvider"]
+  p4["appBootstrapServiceProvider"]
+  p5["appConnectionProvider"]
+  p6["appLanguageProvider"]
+  p7["appMapTypeProvider"]
+  p8["authStateChangesProvider"]
+  p9["avatarUploadProvider"]
+  p10["currentAvatarDisplayProvider"]
+  p11["currentUserIdProvider"]
+  p12["currentUserProfileProvider"]
+  p13["databaseHelperProvider"]
+  p14["experimentalMotionPolicyProvider"]
+  p15["goalProgressProvider"]
+  p16["gpsSmoothingFactoryProvider"]
+  p17["hasUserProfileProvider"]
+  p18["historyActivityFilterProvider"]
+  p19["historyRangeProvider"]
+  p20["imageProvider"]
+  p21["iodAcquisitionServiceProvider"]
+  p22["iodClassifierProvider"]
+  p23["iodControllerProvider"]
+  p24["iodStorageProvider"]
+  p25["iosLiveActivityServiceProvider"]
+  p26["locationTrackingServiceProvider"]
+  p27["mainTabControllerProvider"]
+  p28["metricUnitsPreferenceProvider"]
+  p29["notificationSettingsProvider"]
+  p30["notificationsPreferenceProvider"]
+  p31["rawTrackingRemoteDataSourceProvider"]
+  p32["recoverableInterruptedSessionProvider"]
+  p33["selectedActivityTypeProvider"]
+  p34["selectedPeriodProvider"]
+  p35["stepTrackingServiceProvider"]
+  p36["streakProvider"]
+  p37["supabaseClientProvider"]
+  p38["themeModeProvider"]
+  p39["timerProvider"]
+  p40["todayStatsProvider"]
+  p41["userGoalProvider"]
+  p42["userProfileLocalDataSourceProvider"]
+  p43["userProfileProvider"]
+  p44["userProfileRemoteDataSourceProvider"]
+  p45["userProfileRepositoryProvider"]
+  p46["workoutAiInsightProvider"]
+  p47["workoutAiRepositoryProvider"]
+  p48["workoutListProvider"]
+  p49["workoutProcessingRemoteDataSourceProvider"]
+  p50["workoutProvider"]
+  p51["workoutRecordingClockProvider"]
+  p52["workoutRecordingCoordinatorProvider"]
+  p53["workoutRemoteDataSourceProvider"]
+  p54["workoutRepositoryProvider"]
+  p55["workoutRoutePresentationProvider"]
+  p56["workoutRouteProvider"]
+  p57["workoutSessionProvider"]
+  p0 --> p1
+  p0 --> p28
+  p0 --> p41
+  p0 --> p6
+  p1 --> p48
+  p10 --> p12
+  p10 --> p9
+  p11 --> p37
+  p11 --> p8
+  p12 --> p11
+  p12 --> p43
+  p15 --> p28
+  p15 --> p41
+  p15 --> p48
+  p17 --> p45
+  p23 --> p21
+  p23 --> p22
+  p23 --> p24
+  p31 --> p37
+  p32 --> p11
+  p36 --> p48
+  p4 --> p45
+  p4 --> p54
+  p40 --> p48
+  p41 --> p37
+  p42 --> p13
+  p43 --> p45
+  p44 --> p37
+  p45 --> p42
+  p45 --> p44
+  p46 --> p47
+  p46 --> p48
+  p46 --> p50
+  p46 --> p6
+  p47 --> p37
+  p48 --> p11
+  p48 --> p43
+  p48 --> p54
+  p49 --> p37
+  p50 --> p11
+  p50 --> p48
+  p50 --> p54
+  p52 --> p11
+  p52 --> p31
+  p52 --> p49
+  p52 --> p53
+  p53 --> p37
+  p54 --> p31
+  p54 --> p37
+  p54 --> p49
+  p54 --> p53
+  p55 --> p50
+  p56 --> p55
+  p57 --> p11
+  p57 --> p14
+  p57 --> p16
+  p57 --> p21
+  p57 --> p23
+  p57 --> p25
+  p57 --> p26
+  p57 --> p28
+  p57 --> p3
+  p57 --> p35
+  p57 --> p48
+  p57 --> p51
+  p57 --> p52
+  p57 --> p54
+  p57 --> p6
+  p8 --> p37
+  p9 --> p12
+  p9 --> p37
+  p9 --> p44
+  p9 --> p45
+  p9 --> p6

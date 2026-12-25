@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_pull_to_refresh.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -131,9 +132,9 @@ class _MainShellState extends ConsumerState<MainShell> {
     super.dispose();
   }
 
-  void _onTabSelected(int index) {
+  void _onTabSelected(int index, {bool feedback = true}) {
     if (ref.read(mainTabControllerProvider) != index) {
-      HapticFeedback.selectionClick();
+      if (feedback) HapticFeedback.selectionClick();
       ref.read(mainTabControllerProvider.notifier).state = index;
     }
   }
@@ -147,7 +148,8 @@ class _MainShellState extends ConsumerState<MainShell> {
     // History and Analytics refresh on activation. On the first visit their
     // own listeners are not mounted yet, so preserve that refresh here.
     ref.listen<int>(mainTabControllerProvider, (previous, next) {
-      if (previous != next &&
+      if (!hasCurrentPendingRefresh(ref) &&
+          previous != next &&
           !_visitedTabs.contains(next) &&
           (next == historyTabIndex || next == analyticsTabIndex)) {
         unawaited(ref.read(workoutListProvider.notifier).refresh());
@@ -205,7 +207,8 @@ class _MainShellState extends ConsumerState<MainShell> {
         ),
         bottomNavigationBar: AetronBottomBar(
           currentIndex: currentIndex,
-          onChanged: _onTabSelected,
+          changedOnly: true,
+          onChanged: (index) => _onTabSelected(index, feedback: false),
         ),
       ),
     );
@@ -216,10 +219,7 @@ class _FadeIndexedStack extends StatefulWidget {
   final int index;
   final List<Widget> children;
 
-  const _FadeIndexedStack({
-    required this.index,
-    required this.children,
-  });
+  const _FadeIndexedStack({required this.index, required this.children});
 
   @override
   State<_FadeIndexedStack> createState() => _FadeIndexedStackState();
@@ -261,20 +261,12 @@ class _FadeIndexedStackState extends State<_FadeIndexedStack>
   Widget build(BuildContext context) {
     if (Platform.environment.containsKey('FLUTTER_TEST') ||
         KineticTokens.reduceMotionOf(context)) {
-      return IndexedStack(
-        index: widget.index,
-        children: widget.children,
-      );
+      return IndexedStack(index: widget.index, children: widget.children);
     }
 
     return FadeTransition(
-      opacity: _controller.drive(
-        CurveTween(curve: Curves.easeOutCubic),
-      ),
-      child: IndexedStack(
-        index: widget.index,
-        children: widget.children,
-      ),
+      opacity: _controller.drive(CurveTween(curve: Curves.easeOutCubic)),
+      child: IndexedStack(index: widget.index, children: widget.children),
     );
   }
 }

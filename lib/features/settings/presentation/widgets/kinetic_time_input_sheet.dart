@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -114,7 +117,6 @@ class _KineticTimeInputSheetState extends State<KineticTimeInputSheet> {
   }
 
   void _applyPreset(String preset) {
-    HapticFeedback.selectionClick();
     final parts = preset.split(':');
     if (parts.length == 2) {
       _hourController.text = parts[0];
@@ -204,9 +206,10 @@ class _KineticTimeInputSheetState extends State<KineticTimeInputSheet> {
             const SizedBox(height: 24),
 
             // Direct Number Inputs with Steppers
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
+            Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 14,
               children: [
                 // HOUR INPUT BOX
                 _NumericTimeBox(
@@ -217,13 +220,12 @@ class _KineticTimeInputSheetState extends State<KineticTimeInputSheet> {
                   onIncrement: () => _adjustHour(1),
                   onDecrement: () => _adjustHour(-1),
                   onChanged: (val) {
+                    setState(() {});
                     if (val.length == 2) {
                       _minuteFocus.requestFocus();
                     }
                   },
                 ),
-                const SizedBox(width: 14),
-
                 // TIME SEPARATOR COLON
                 Padding(
                   padding: const EdgeInsets.only(bottom: 24),
@@ -235,8 +237,6 @@ class _KineticTimeInputSheetState extends State<KineticTimeInputSheet> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 14),
-
                 // MINUTE INPUT BOX
                 _NumericTimeBox(
                   controller: _minuteController,
@@ -246,6 +246,7 @@ class _KineticTimeInputSheetState extends State<KineticTimeInputSheet> {
                   onIncrement: () => _adjustMinute(5),
                   onDecrement: () => _adjustMinute(-5),
                   onChanged: (val) {
+                    setState(() {});
                     if (val.length >= 2) {
                       _minuteFocus.unfocus();
                     }
@@ -263,75 +264,102 @@ class _KineticTimeInputSheetState extends State<KineticTimeInputSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: [
-                  for (final preset in _quickPresets) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ActionChip(
-                        label: Text(preset),
-                        labelStyle: KineticTypography.label.copyWith(
-                          color:
-                              (_hourController.text == preset.split(':')[0] &&
-                                  _minuteController.text ==
-                                      preset.split(':')[1])
-                              ? colors.onPrimary
-                              : colors.textSecondary,
-                        ),
-                        backgroundColor:
-                            (_hourController.text == preset.split(':')[0] &&
-                                _minuteController.text == preset.split(':')[1])
+            SizedBox(
+              height: 20 + MediaQuery.textScalerOf(context).scale(24),
+              child: Builder(
+                builder: (context) {
+                  final matches = _quickPresets.where((preset) {
+                    final parts = preset.split(':');
+                    return _hourController.text == parts[0] &&
+                        _minuteController.text == parts[1];
+                  }).toSet();
+                  return KineticDragSelection<String>(
+                    scrollable: true,
+                    snapshot: SelectionSnapshot(
+                      items: [
+                        for (final preset in _quickPresets)
+                          SelectionItem(id: preset, label: preset),
+                      ],
+                      visualMatchIds: matches,
+                      lensAnchorId: matches.isEmpty ? null : matches.first,
+                    ),
+                    notifySameValue: true,
+                    commitFeedback: true,
+                    feedback: HapticFeedback.selectionClick,
+                    onCommit: _applyPreset,
+                    itemBuilder: (context, view) => Container(
+                      key: view.layoutKey,
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      margin: const EdgeInsets.only(right: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: view.isCommittedMatch
                             ? colors.primary
                             : colors.surface2,
-                        side: BorderSide(
-                          color:
-                              (_hourController.text == preset.split(':')[0] &&
-                                  _minuteController.text ==
-                                      preset.split(':')[1])
+                        border: Border.all(
+                          color: view.isCommittedMatch
                               ? colors.primary
                               : colors.borderSubtle,
                         ),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        view.id,
+                        style: KineticTypography.label.copyWith(
+                          color: view.isCommittedMatch
+                              ? colors.onPrimary
+                              : colors.textSecondary,
                         ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        onPressed: () => _applyPreset(preset),
                       ),
                     ),
-                  ],
-                ],
+                  );
+                },
               ),
             ),
             const SizedBox(height: 24),
 
             // Action Buttons
-            Row(
-              children: [
-                Expanded(
-                  child: KineticButton(
-                    label: isVi ? 'Hủy' : 'Cancel',
-                    height: KineticTokens.buttonHeight,
-                    variant: KineticButtonVariant.secondary,
-                    onPressed: () => Navigator.of(context).pop(),
+            if (MediaQuery.textScalerOf(context).scale(14) >= 21) ...[
+              KineticButton(
+                label: isVi ? 'Xác nhận' : 'Confirm',
+                icon: Icons.check_rounded,
+                height: KineticTokens.minTouchTarget + 4,
+                onPressed: _confirm,
+              ),
+              const SizedBox(height: 12),
+              KineticButton(
+                label: isVi ? 'Hủy' : 'Cancel',
+                height: KineticTokens.minTouchTarget + 4,
+                variant: KineticButtonVariant.secondary,
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ] else
+              Row(
+                children: [
+                  Expanded(
+                    child: KineticButton(
+                      label: isVi ? 'Hủy' : 'Cancel',
+                      height: KineticTokens.buttonHeight,
+                      variant: KineticButtonVariant.secondary,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: KineticButton(
-                    label: isVi ? 'Xác nhận' : 'Confirm',
-                    icon: Icons.check_rounded,
-                    height: KineticTokens.buttonHeight,
-                    onPressed: _confirm,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: KineticButton(
+                      label: isVi ? 'Xác nhận' : 'Confirm',
+                      icon: Icons.check_rounded,
+                      height: KineticTokens.buttonHeight,
+                      onPressed: _confirm,
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
           ],
         ),
       ),
@@ -379,8 +407,8 @@ class _NumericTimeBox extends StatelessWidget {
         ),
         // Main input container
         Container(
-          width: 86,
-          height: 68,
+          width: math.max(86, MediaQuery.textScalerOf(context).scale(64) + 20),
+          height: MediaQuery.textScalerOf(context).scale(32) + 36,
           decoration: BoxDecoration(
             color: colors.surface2,
             borderRadius: BorderRadius.circular(KineticTokens.radiusLG),

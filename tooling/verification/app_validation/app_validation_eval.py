@@ -1254,16 +1254,31 @@ def _aggregate_metric(
     }
 
 
-def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
+def evaluate_suite(payload: dict[str, Any], *, descriptive_only: bool = False) -> dict[str, Any]:
     """AV-03: Evaluate trials grouped by mode/reference/protocol/support with zero cross-mode masking."""
     if not isinstance(payload, dict) or not isinstance(payload.get("trials"), list):
         raise ValueError("Suite payload must be a JSON object with a 'trials' list")
+
+    declared_runtime = "runtime_commit" in payload
+    runtime_commit = payload.get("runtime_commit", p8.RUNTIME)
+    if runtime_commit is not None and (
+        not isinstance(runtime_commit, str)
+        or len(runtime_commit) != 40
+        or any(c not in "0123456789abcdef" for c in runtime_commit)
+    ):
+        raise ValueError("runtime_commit must be a full lowercase Git SHA or null")
 
     # AV-03: Reject duplicate trial IDs.
     seen_ids: set[str] = set()
     for raw_t in payload["trials"]:
         if not isinstance(raw_t, dict):
             raise ValueError("Each trial must be a JSON object")
+        if (
+            runtime_commit != p8.RUNTIME
+            and isinstance(raw_t.get("aetron_source"), dict)
+            and raw_t["aetron_source"].get("kind") == "p8_private_dir"
+        ):
+            raise ValueError("p8_private_dir extraction verifies only the historical P8 runtime; use matched export_json for other builds")
         tid = str(raw_t.get("trial_id") or "").strip()
         if not tid:
             raise ValueError("Every trial must specify a non-empty 'trial_id'")
@@ -1272,6 +1287,13 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
         seen_ids.add(tid)
 
     trials = [evaluate_trial(t) for t in payload["trials"]]
+    distance_target = None if descriptive_only else PROJECT_DISTANCE_MAPE_TARGET_PCT
+    step_target = None if descriptive_only else PROJECT_CONTROLLED_WALKING_STEP_MAPE_TARGET_PCT
+    if runtime_commit != p8.RUNTIME:
+        for trial in trials:
+            # The historical defect annotation belongs only to that build.
+            # Preserve all observed custody/reconciliation failures verbatim.
+            trial["data_integrity"]["ec_p6_03_active_defect"] = "NOT_REASSESSED"
 
     # Mode-specific aggregates (Walking, Running, Cycling never mask each other).
     by_mode: dict[str, Any] = {}
@@ -1283,12 +1305,12 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
             if mode == "walking" and t["protocol_identity"] == CONTROLLED_WALKING_PROTOCOL_ID
         ]
         dist_agg = _aggregate_metric(
-            m_trials, "independent_metrics", "distance", target_mape_pct=PROJECT_DISTANCE_MAPE_TARGET_PCT
+            m_trials, "independent_metrics", "distance", target_mape_pct=distance_target
         )
         # Also flag single-trial distance APE >= target as mode warning (never hidden).
         single_over_target = (
-            dist_agg["single_trial_ape_pct"] is not None
-            and dist_agg["single_trial_ape_pct"] >= PROJECT_DISTANCE_MAPE_TARGET_PCT
+            distance_target is not None and dist_agg["single_trial_ape_pct"] is not None
+            and dist_agg["single_trial_ape_pct"] >= distance_target
         )
         if dist_agg["verdict"] == "FAIL_TARGET" or single_over_target:
             any_mode_failed = True
@@ -1297,7 +1319,7 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
                 controlled_walk_trials,
                 "independent_metrics",
                 "steps",
-                target_mape_pct=PROJECT_CONTROLLED_WALKING_STEP_MAPE_TARGET_PCT,
+                target_mape_pct=step_target,
             )
             if mode == "walking"
             else None
@@ -1308,7 +1330,7 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
         by_mode[mode] = {
             "n_trials": len(m_trials),
             "distance": dist_agg,
-            "distance_single_trial_exceeds_target": single_over_target,
+            "distance_single_trial_exceeds_target": None if descriptive_only else single_over_target,
             "steps_controlled_walking": steps_controlled_agg,
             "steps_descriptive": _aggregate_metric(m_trials, "independent_metrics", "steps"),
             "elapsed_duration": _aggregate_metric(m_trials, "independent_metrics", "elapsed_duration"),
@@ -1344,13 +1366,13 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
             },
             "n_trials": len(g_trials),
             "distance": _aggregate_metric(
-                g_trials, "independent_metrics", "distance", target_mape_pct=PROJECT_DISTANCE_MAPE_TARGET_PCT
+                g_trials, "independent_metrics", "distance", target_mape_pct=distance_target
             ),
             "steps": _aggregate_metric(
                 g_trials,
                 "independent_metrics",
                 "steps",
-                target_mape_pct=PROJECT_CONTROLLED_WALKING_STEP_MAPE_TARGET_PCT if is_ctrl_walk else None,
+                target_mape_pct=step_target if is_ctrl_walk else None,
             ),
         })
 
@@ -1373,18 +1395,20 @@ def evaluate_suite(payload: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "frozen_runtime_commit": p8.RUNTIME,
+        "frozen_runtime_commit": runtime_commit,
+        "runtime_identity_basis": "declared_input_unverified" if declared_runtime else "legacy_p8_frozen_default",
         "composite_application_score": None,
         "global_application_pass": False,
         "global_acceptance_policy": (
             "Pooled aggregates are descriptive only and NEVER produce a global application PASS. "
             "Each activity mode, reference method, protocol, and metric retains its own verdict."
         ),
-        "any_mode_failed_or_exceeded_target": any_mode_failed,
+        "any_mode_failed_or_exceeded_target": None if descriptive_only else any_mode_failed,
+        "performance_policy": "descriptive_no_universal_targets" if descriptive_only else "legacy_project_targets",
         "n_trials": len(trials),
         "integrity_failures": integrity_failures,
         "integrity_partial_only": integrity_partial,
-        "ec_p6_03_active_defect": "FAIL",
+        "ec_p6_03_active_defect": "FAIL" if runtime_commit == p8.RUNTIME else "NOT_REASSESSED",
         "by_mode": by_mode,
         "grouped_aggregates": grouped_aggregates,
         "pooled_descriptive": pooled_descriptive,
@@ -1396,10 +1420,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate AETRON application outputs against reference measurements.")
     parser.add_argument("input_json", type=Path, help="Path to suite JSON containing owner reference inputs and AETRON sources.")
     parser.add_argument("--output", "-o", type=Path, default=None, help="Optional output JSON file path.")
+    parser.add_argument("--descriptive", action="store_true", help="Report errors/coverage without historical universal 5-percent targets.")
     args = parser.parse_args(argv)
     try:
         payload = json.loads(args.input_json.read_text(encoding="utf-8"))
-        report = evaluate_suite(payload)
+        report = evaluate_suite(payload, descriptive_only=args.descriptive)
         encoded = json.dumps(report, indent=2) + "\n"
         if args.output is not None:
             args.output.write_text(encoded, encoding="utf-8")

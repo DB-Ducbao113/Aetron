@@ -15,6 +15,24 @@ class IodExperimentStorage {
   static const String _kSubdir = 'iod_experiments';
   Directory? _baseDir;
 
+  /// Isolated developer trial evidence alongside existing observation exports.
+  /// A unique filename prevents a repeated trial ID overwriting prior evidence.
+  Future<File> createMotionTrialFile(String trialId) async {
+    if (!RegExp(r'^[A-Za-z0-9_-]{1,80}$').hasMatch(trialId)) {
+      throw ArgumentError('Use 1–80 letters, digits, underscores or hyphens');
+    }
+    final directory = Directory(
+      p.join((await _getDirectory()).path, 'motion_trials'),
+    );
+    await directory.create(recursive: true);
+    return File(
+      p.join(
+        directory.path,
+        '${trialId}_${DateTime.now().microsecondsSinceEpoch}.jsonl',
+      ),
+    );
+  }
+
   Future<Directory> _getDirectory() async {
     if (_baseDir != null) return _baseDir!;
     final docsDir = await getApplicationDocumentsDirectory();
@@ -35,6 +53,7 @@ class IodExperimentStorage {
       await file.writeAsString(line, mode: FileMode.append, flush: true);
     } catch (e) {
       debugPrint('[IodStorage] Failed to append record: $e');
+      rethrow;
     }
   }
 
@@ -51,6 +70,7 @@ class IodExperimentStorage {
       await file.writeAsString(line, mode: FileMode.append, flush: true);
     } catch (e) {
       debugPrint('[IodStorage] Failed to append ground truth: $e');
+      rethrow;
     }
   }
 
@@ -134,7 +154,10 @@ class IodExperimentStorage {
       if (entity is File) {
         final name = p.basename(entity.path);
         if (name.startsWith('session_') && name.endsWith('.jsonl')) {
-          final id = name.substring('session_'.length, name.length - '.jsonl'.length);
+          final id = name.substring(
+            'session_'.length,
+            name.length - '.jsonl'.length,
+          );
           sessionIds.add(id);
         }
       }
@@ -143,4 +166,3 @@ class IodExperimentStorage {
     return sessionIds.toList();
   }
 }
-

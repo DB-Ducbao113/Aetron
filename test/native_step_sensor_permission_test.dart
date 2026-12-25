@@ -4,6 +4,7 @@ import 'package:fitness_exercise_application/core/services/sensor/native_step_se
 import 'package:fitness_exercise_application/core/services/sensor/pedometer_step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_adapter.dart';
 import 'package:fitness_exercise_application/core/services/sensor/step_sensor_types.dart';
+import 'package:fitness_exercise_application/core/services/step_tracking_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -11,6 +12,35 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const methods = MethodChannel('com.aetron.app/step_sensor');
   const events = MethodChannel('com.aetron.app/step_sensor_events');
+
+  test(
+    'background step startup never re-prompts after motion was declined',
+    () async {
+      const permissions = MethodChannel(
+        'flutter.baseflow.com/permissions/methods',
+      );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final calls = <String>[];
+      messenger.setMockMethodCallHandler(permissions, (call) async {
+        calls.add(call.method);
+        return call.method == 'requestPermissions' ? <int, int>{19: 0} : 0;
+      });
+      final adapter = _PermissionRequired();
+      final service = StepTrackingService(adapter: adapter);
+      addTearDown(() async {
+        service.dispose();
+        messenger.setMockMethodCallHandler(permissions, null);
+      });
+      await expectLater(
+        service.startTracking(activityType: 'running'),
+        throwsException,
+      );
+      expect(calls, ['checkPermissionStatus']);
+      expect(adapter.isStreaming, isFalse);
+      expect(service.isTracking, isFalse);
+    },
+  );
 
   test('a native stream error switches once to the OS plugin', () async {
     final native = _NativeStub();
@@ -55,11 +85,11 @@ void main() {
     await adapter.stopStream();
     expect(plugin.sensor.isStreaming, isFalse);
 
-      await adapter.startStream();
-      native.sensor.emitError(StateError('native disconnected at stop'));
-      await adapter.stopStream();
-      expect(native.sensor.isStreaming, isFalse);
-      expect(plugin.starts, 1);
+    await adapter.startStream();
+    native.sensor.emitError(StateError('native disconnected at stop'));
+    await adapter.stopStream();
+    expect(native.sensor.isStreaming, isFalse);
+    expect(plugin.starts, 1);
   });
 
   for (final grant in [true, false]) {
@@ -133,3 +163,8 @@ mixin _Stub on StepSensorAdapter {
 class _NativeStub extends NativeStepSensorAdapter with _Stub {}
 
 class _PluginStub extends PedometerStepSensorAdapter with _Stub {}
+
+class _PermissionRequired extends MockStepSensorAdapter {
+  @override
+  bool get requiresSystemPermissions => true;
+}

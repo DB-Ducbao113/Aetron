@@ -1,0 +1,104 @@
+{
+  "recorded_at_utc": "2026-12-07T15:14:28.769288+00:00",
+  "branch": "research/final-refinement",
+  "baseline_commits": [
+    "80f3e88e",
+    "e772b4ac"
+  ],
+  "periodicity_fix_commit": "ca794c78",
+  "device_workflow_commit": "commit containing this manifest",
+  "recorded_phone_trials": 0,
+  "default_experimental_policy": null,
+  "validated_scope": "HEAD 48cc2dda plus staged task-only native/IMU observation taps and developer recorder; clean index snapshot excludes unrelated GPS/Record work",
+  "source_sha256": {
+    "lib/features/workout/domain/services/step_motion_gate.dart": "d2c06e950f3c8eebad184e26ead8b747b0ffd9406cdd5f716ef4b9797fe9598c",
+    "lib/features/workout/presentation/screens/record/workout_motion_accounting.dart": "25db0a226d0c66b9aa996409e74698441d8731e67d522fffcaecf0942a6e1f9b",
+    "lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart": "325156e5e9f36d2609f6e6ba770e504cff460302fc5f80a9d98d4e409f321255",
+    "lib/features/iod/data/repositories/iod_experiment_storage.dart": "4818d89064c45902027292e35efa0620bd2e11c7245ff5fe6ef1e53386ad1db3",
+    "lib/dev/main_motion_trial.dart": "69801d2fffd6ab4409975b3256b2f30489411c64d8b5beca88135d9c578da8fc",
+    "lib/dev/motion_trial_replay.dart": "6a1a253cfe75c650d0ced10e83148a493787b85c164d848702572aaa166e3025",
+    "lib/core/services/sensor/native_step_sensor_adapter.dart": "cc5f065fdc51230fbf7d8860075bc99e073c6dbcfc4d6b3cf83225de35927adf"
+  },
+  "raw_archive_sha256": "b034387c67eda165342a5ba3980ee3bd773f9c85d3121740ec133ad7eab6fae6",
+  "baseline_comparison_sha256": "8e8bd4d40bff6c63c462672b72bd7c5bc5b3792c51695ec697a7dcd2c0b7c977",
+  "comparison_sha256": "c3883cbde6e638804edae5d1556fa3711cf01b43cb31ba264f0576ca401fcb03",
+  "flutter_version": "Flutter 3.47.1 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git\nFramework \u2022 revision 6655482ec0 (4 months ago) \u2022 2026-08-19 10:07:23 -0700\nEngine \u2022 hash 11d79658c444477b06513d32b52c8c4ccb7276b0 (revision 5d53178869) (3 months ago) \u2022 2026-08-18 23:36:01.000Z\nTools \u2022 Dart 3.13.1 \u2022 DevTools 2.60.0",
+  "checks": [
+    {
+      "check": "clean-index focused regression",
+      "command": "flutter test --no-pub test/motion_trial_acquisition_test.dart test/motion_trial_replay_test.dart test/motion_gate_periodicity_test.dart test/motion_gate_refinement_test.dart test/motion_gate_refinement_ablation_test.dart test/motion_gate_record_integration_test.dart test/motion_validation_test.dart test/motion_gate_ablation_test.dart test/stationary_step_gating_test.dart test/workout_motion_accounting_test.dart test/adaptive_distance_ledger_test.dart test/adaptive_distance_accounting_test.dart test/adaptive_native_distance_test.dart test/adaptive_native_selection_test.dart test/adaptive_source_arbiter_test.dart test/adaptive_canonical_integration_test.dart test/step_tracking_lifecycle_validation_test.dart test/step_sensor_robustness_test.dart test/step_counting_and_cadence_test.dart test/workout_sensor_controller_acquisition_test.dart test/iod_native_sensor_lifecycle_test.dart test/recording_durability_test.dart test/raw_tracking_upload_lifecycle_test.dart test/workout_recording_architecture_test.dart test/record_permission_scope_test.dart test/kinetic_live_recording_test.dart test/workout_details_after_record_test.dart test/workout_appears_after_record_test.dart test/ios_multisensor_iod_test.dart --reporter expanded",
+      "passed": 208,
+      "failed": 0,
+      "exit_code": 0,
+      "log": "regression.log.gz"
+    },
+    {
+      "check": "clean-index static analysis",
+      "command": "dart analyze lib/dev lib/core/services/sensor/native_step_sensor_adapter.dart lib/features/workout/domain/services/step_motion_gate.dart lib/features/workout/presentation/screens/record/workout_motion_accounting.dart lib/features/iod/data/datasources/iod_sensor_acquisition_service.dart lib/features/iod/data/repositories/iod_experiment_storage.dart test/motion_gate_periodicity_test.dart test/motion_gate_refinement_ablation_test.dart test/motion_trial_replay_test.dart test/motion_trial_acquisition_test.dart",
+      "issues": 0,
+      "exit_code": 0,
+      "log": "analyze.log.gz"
+    },
+    {
+      "check": "clean-index debug bundle",
+      "command": "flutter build bundle --debug --no-pub --target lib/dev/main_motion_trial.dart --dart-define=AETRON_MOTION_TRIAL=true",
+      "exit_code": 0,
+      "scope": "Dart/assets compilation; no native-device install or sensor trial"
+    },
+    {
+      "check": "JSONL CLI smoke",
+      "command": "AETRON_MOTION_TRIAL_INPUT=/tmp/aetron-motion-replay-control.jsonl AETRON_MOTION_TRIAL_OUTPUT=/tmp/aetron-motion-replay-control-results.jsonl flutter test test/motion_trial_replay_test.dart --reporter expanded",
+      "passed": 3,
+      "exit_code": 0,
+      "provenance": "synthetic_only",
+      "input_events": 326,
+      "manual_annotations": 1,
+      "each_policy_accepted_steps": 12,
+      "each_policy_credited_m": 8.4
+    },
+    {
+      "check": "legacy-correlation ramp regression",
+      "command": "flutter test test/motion_gate_periodicity_test.dart --plain-name \"monotonic ramp cannot confirm native counts or credit distance\" --reporter expanded",
+      "scope": "temporarily select legacy _rhythm for experimental features; source restored before final checks",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "actual_accepted_steps": 12,
+      "log": "legacy-ramp-failure.log.gz"
+    },
+    {
+      "check": "17-trace paired ablation",
+      "command": "AETRON_MOTION_REFINEMENT_OUTPUT=/tmp/aetron-motion-final-comparison.json flutter test test/motion_gate_periodicity_test.dart test/motion_gate_refinement_test.dart test/motion_gate_refinement_ablation_test.dart test/motion_gate_record_integration_test.dart --reporter expanded",
+      "passed": 33,
+      "exit_code": 0,
+      "log": "periodicity-and-ablation.log.gz"
+    },
+    {
+      "check": "native report observation and existing native guards",
+      "command": "flutter test test/motion_trial_acquisition_test.dart test/native_step_sensor_permission_test.dart test/step_sensor_robustness_test.dart test/motion_trial_replay_test.dart --reporter expanded",
+      "passed": 14,
+      "failed": 0,
+      "exit_code": 0,
+      "log": "native-capture.log.gz"
+    }
+  ],
+  "limitations": [
+    "Physical sensor capture and share-sheet transfer have not been exercised on a phone.",
+    "Controlled device replay fixes step-fallback ownership; GPS is context and native activity recognition is unavailable.",
+    "Matched rhythmic shaking remains accepted; synthetic genuine steps retained 136/136.",
+    "Existing map widget tests log tile HTTP 400 responses while all 208 assertions pass."
+  ],
+  "replay_commit": "48cc2dda68858e4b9589ef0b107568b482307b5a",
+  "synthetic_motion_summary": {
+    "paired_traces": 17,
+    "genuine_input_steps": 136,
+    "genuine_confirmed_steps_before": 136,
+    "genuine_confirmed_steps_after": 136,
+    "ramp_steps_before": 12,
+    "ramp_steps_after": 0,
+    "ramp_credited_m_before": 8.4,
+    "ramp_credited_m_after": 0,
+    "non_ramp_traces_with_changed_counts_or_distance": 0,
+    "matched_rhythmic_shaking_steps_after": 12,
+    "matched_rhythmic_shaking_m_after": 8.4
+  }
+}

@@ -1,0 +1,3107 @@
+{
+  "implementation_commit": "759781f982daab40d2cbdbc60d5ae122b29e0315",
+  "provenance": "synthetic_only",
+  "recorded_device_observations": 0,
+  "warmup_replays_per_variant_per_trace": 20,
+  "timed_replays_per_variant_per_trace": 101,
+  "method": "Fixed scene/GPS/source; real gate, native authority, ledger. No native hardware detector is run.",
+  "rows": [
+    {
+      "trace": "irregular_shaking",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 12,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "non_gait_acceleration_and_rotation",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "non_gait_acceleration_and_rotation",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "rhythmic_shaking_flat_field",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "rhythmic_shaking_varying_field",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 47.88023642322534,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "rhythmic_shaking_stationary_gps",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "outdoor_stationary_gps",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "outdoor_stationary_gps",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "outdoor_stationary_gps",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "rotation",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 12,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "non_gait_acceleration_and_rotation",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": 1.1219355096476612e-29,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "non_gait_acceleration_and_rotation",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "screen_tapping",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 12,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "non_gait_acceleration_and_rotation",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 0.0,
+          "first_accept_receipt_s": null,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 0,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "non_gait_acceleration_and_rotation",
+              "steps": 12,
+              "credited_m": 0.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "monotonic_non_gait_ramp",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 12,
+          "genuine_input_steps": 0,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 0,
+          "genuine_retained_steps": 0,
+          "confirmed_retention": null,
+          "retained_retention": null,
+          "false_credited_m": 8.399999999999999,
+          "genuine_credited_m": 0.0,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "slow_walking",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 4,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 4,
+          "genuine_retained_steps": 4,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 2.8,
+          "total_credited_m": 2.8,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 4,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 4,
+              "credited_m": 2.8
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 4,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 4,
+          "genuine_retained_steps": 4,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 2.8,
+          "total_credited_m": 2.8,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 4,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 4,
+              "credited_m": 2.8
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 4,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 4,
+          "genuine_retained_steps": 4,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 2.8,
+          "total_credited_m": 2.8,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 4,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 4,
+              "credited_m": 2.8
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 4,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 4,
+          "genuine_retained_steps": 4,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 2.8,
+          "total_credited_m": 2.8,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 4,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 4,
+              "credited_m": 2.8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "normal_walking",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "running",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 21,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 21,
+          "genuine_retained_steps": 21,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 14.7,
+          "total_credited_m": 14.7,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 21,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 21,
+              "credited_m": 14.7
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 21,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 21,
+          "genuine_retained_steps": 21,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 14.7,
+          "total_credited_m": 14.7,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 21,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 21,
+              "credited_m": 14.7
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 21,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 21,
+          "genuine_retained_steps": 21,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 14.7,
+          "total_credited_m": 14.7,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 21,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 21,
+              "credited_m": 14.7
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 21,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 21,
+          "genuine_retained_steps": 21,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 14.7,
+          "total_credited_m": 14.7,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 21,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 21,
+              "credited_m": 14.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "treadmill",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 14,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 14,
+          "genuine_retained_steps": 14,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 9.799999999999999,
+          "total_credited_m": 9.799999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 14,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 14,
+              "credited_m": 9.799999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 14,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 14,
+          "genuine_retained_steps": 14,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 9.799999999999999,
+          "total_credited_m": 9.799999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 14,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 14,
+              "credited_m": 9.799999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 14,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 14,
+          "genuine_retained_steps": 14,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 9.799999999999999,
+          "total_credited_m": 9.799999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 14,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 14,
+              "credited_m": 9.799999999999999
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 14,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 14,
+          "genuine_retained_steps": 14,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 9.799999999999999,
+          "total_credited_m": 9.799999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 14,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 14,
+              "credited_m": 9.799999999999999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "walking_rotating_phone",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "delayed_native_batch",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 9.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 9000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 9.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 9000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 9.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 9000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 9.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 9000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.399999999999999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "streaming_slow_walking",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 4,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 4,
+          "genuine_retained_steps": 4,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 2.8,
+          "total_credited_m": 2.8,
+          "first_accept_receipt_s": 2.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 4,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 1,
+              "credited_m": 0.7
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 4,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 3,
+          "genuine_retained_steps": 4,
+          "confirmed_retention": 0.75,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 2.8,
+          "total_credited_m": 2.8,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 3,
+          "uncertain_steps": 1,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 4,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 3,
+          "genuine_retained_steps": 4,
+          "confirmed_retention": 0.75,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 2.8,
+          "total_credited_m": 2.8,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 3,
+          "uncertain_steps": 1,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 4,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 3,
+          "genuine_retained_steps": 4,
+          "confirmed_retention": 0.75,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 2.8,
+          "total_credited_m": 2.8,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 3,
+          "uncertain_steps": 1,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 0,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "streaming_normal_walking",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 1.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 2,
+              "credited_m": 1.4
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 7,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 0.5833333333333334,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 7,
+          "uncertain_steps": 5,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 7,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 0.5833333333333334,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 7,
+          "uncertain_steps": 5,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 12,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 7,
+          "genuine_retained_steps": 12,
+          "confirmed_retention": 0.5833333333333334,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.399999999999999,
+          "total_credited_m": 8.399999999999999,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 7,
+          "uncertain_steps": 5,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 1,
+              "credited_m": 0.7
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 2,
+              "credited_m": 1.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "streaming_running",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 0,
+          "genuine_input_steps": 21,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 21,
+          "genuine_retained_steps": 21,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 14.699999999999998,
+          "total_credited_m": 14.699999999999998,
+          "first_accept_receipt_s": 1.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 21,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 0,
+          "genuine_input_steps": 21,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 21,
+          "confirmed_retention": 0.5714285714285714,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 14.699999999999998,
+          "total_credited_m": 14.699999999999998,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 9,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 0,
+          "genuine_input_steps": 21,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 21,
+          "confirmed_retention": 0.5714285714285714,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 14.699999999999998,
+          "total_credited_m": 14.699999999999998,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 12,
+          "uncertain_steps": 9,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 0,
+          "genuine_input_steps": 21,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 12,
+          "genuine_retained_steps": 21,
+          "confirmed_retention": 0.5714285714285714,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 14.699999999999998,
+          "total_credited_m": 14.699999999999998,
+          "first_accept_receipt_s": 4.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 12,
+          "uncertain_steps": 9,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 1000000,
+              "receipt_us": 1000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 2000000,
+              "receipt_us": 2000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 3000000,
+              "receipt_us": 3000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 4000000,
+              "receipt_us": 4000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 5000000,
+              "receipt_us": 5000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 6000000,
+              "receipt_us": 6000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            },
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 3,
+              "credited_m": 2.0999999999999996
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "trace": "shaking_then_walking",
+      "results": [
+        {
+          "variant": "A",
+          "false_input_steps": 12,
+          "genuine_input_steps": 24,
+          "false_confirmed_steps": 12,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 24,
+          "genuine_retained_steps": 24,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 8.4,
+          "genuine_credited_m": 16.8,
+          "total_credited_m": 25.200000000000003,
+          "first_accept_receipt_s": 7.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 36,
+          "uncertain_steps": 0,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.4
+            },
+            {
+              "capture_us": 14000000,
+              "receipt_us": 14000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.4
+            },
+            {
+              "capture_us": 21000000,
+              "receipt_us": 21000000,
+              "decision": "accepted",
+              "reason": "native_only_bypass",
+              "steps": 12,
+              "credited_m": 8.4
+            }
+          ]
+        },
+        {
+          "variant": "B",
+          "false_input_steps": 12,
+          "genuine_input_steps": 24,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 12,
+          "genuine_confirmed_steps": 24,
+          "genuine_retained_steps": 24,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 8.4,
+          "genuine_credited_m": 16.8,
+          "total_credited_m": 25.200000000000003,
+          "first_accept_receipt_s": 14.0,
+          "first_reject_receipt_s": null,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 24,
+          "uncertain_steps": 12,
+          "rejected_steps": 0,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "uncertain",
+              "reason": "insufficient_aligned_motion",
+              "steps": 12,
+              "credited_m": 8.4
+            },
+            {
+              "capture_us": 14000000,
+              "receipt_us": 14000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.4
+            },
+            {
+              "capture_us": 21000000,
+              "receipt_us": 21000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.4
+            }
+          ]
+        },
+        {
+          "variant": "C",
+          "false_input_steps": 12,
+          "genuine_input_steps": 24,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 24,
+          "genuine_retained_steps": 24,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.4,
+          "total_credited_m": 8.4,
+          "first_accept_receipt_s": 14.0,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": null,
+          "accepted_steps": 24,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "non_gait_acceleration_and_rotation",
+              "steps": 12,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 14000000,
+              "receipt_us": 14000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 21000000,
+              "receipt_us": 21000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.4
+            }
+          ]
+        },
+        {
+          "variant": "D",
+          "false_input_steps": 12,
+          "genuine_input_steps": 24,
+          "false_confirmed_steps": 0,
+          "false_retained_steps": 0,
+          "genuine_confirmed_steps": 24,
+          "genuine_retained_steps": 24,
+          "confirmed_retention": 1.0,
+          "retained_retention": 1.0,
+          "false_credited_m": 0.0,
+          "genuine_credited_m": 8.4,
+          "total_credited_m": 8.4,
+          "first_accept_receipt_s": 14.0,
+          "first_reject_receipt_s": 7.0,
+          "magnetic_variance_ut2": 0.0,
+          "accepted_steps": 24,
+          "uncertain_steps": 0,
+          "rejected_steps": 12,
+          "decisions": [
+            {
+              "capture_us": 7000000,
+              "receipt_us": 7000000,
+              "decision": "rejected",
+              "reason": "non_gait_acceleration_and_rotation",
+              "steps": 12,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 14000000,
+              "receipt_us": 14000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 0.0
+            },
+            {
+              "capture_us": 21000000,
+              "receipt_us": 21000000,
+              "decision": "accepted",
+              "reason": "acceleration_rhythm",
+              "steps": 12,
+              "credited_m": 8.4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cpu_replay_timing": {
+    "irregular_shaking": {
+      "A": {
+        "median_us": 6,
+        "p95_us": 30
+      },
+      "B": {
+        "median_us": 27,
+        "p95_us": 131
+      },
+      "C": {
+        "median_us": 34,
+        "p95_us": 155
+      },
+      "D": {
+        "median_us": 43,
+        "p95_us": 211
+      },
+      "checksum": 1452
+    },
+    "rhythmic_shaking_flat_field": {
+      "A": {
+        "median_us": 3,
+        "p95_us": 6
+      },
+      "B": {
+        "median_us": 21,
+        "p95_us": 68
+      },
+      "C": {
+        "median_us": 38,
+        "p95_us": 162
+      },
+      "D": {
+        "median_us": 43,
+        "p95_us": 137
+      },
+      "checksum": 5808
+    },
+    "rhythmic_shaking_varying_field": {
+      "A": {
+        "median_us": 3,
+        "p95_us": 26
+      },
+      "B": {
+        "median_us": 20,
+        "p95_us": 52
+      },
+      "C": {
+        "median_us": 37,
+        "p95_us": 150
+      },
+      "D": {
+        "median_us": 41,
+        "p95_us": 149
+      },
+      "checksum": 5808
+    },
+    "rhythmic_shaking_stationary_gps": {
+      "A": {
+        "median_us": 3,
+        "p95_us": 23
+      },
+      "B": {
+        "median_us": 12,
+        "p95_us": 50
+      },
+      "C": {
+        "median_us": 22,
+        "p95_us": 111
+      },
+      "D": {
+        "median_us": 25,
+        "p95_us": 69
+      },
+      "checksum": 1452
+    },
+    "rotation": {
+      "A": {
+        "median_us": 2,
+        "p95_us": 5
+      },
+      "B": {
+        "median_us": 20,
+        "p95_us": 58
+      },
+      "C": {
+        "median_us": 29,
+        "p95_us": 61
+      },
+      "D": {
+        "median_us": 32,
+        "p95_us": 95
+      },
+      "checksum": 1452
+    },
+    "screen_tapping": {
+      "A": {
+        "median_us": 2,
+        "p95_us": 4
+      },
+      "B": {
+        "median_us": 19,
+        "p95_us": 64
+      },
+      "C": {
+        "median_us": 28,
+        "p95_us": 87
+      },
+      "D": {
+        "median_us": 32,
+        "p95_us": 69
+      },
+      "checksum": 1452
+    },
+    "monotonic_non_gait_ramp": {
+      "A": {
+        "median_us": 2,
+        "p95_us": 3
+      },
+      "B": {
+        "median_us": 18,
+        "p95_us": 54
+      },
+      "C": {
+        "median_us": 35,
+        "p95_us": 82
+      },
+      "D": {
+        "median_us": 39,
+        "p95_us": 106
+      },
+      "checksum": 5808
+    },
+    "slow_walking": {
+      "A": {
+        "median_us": 2,
+        "p95_us": 5
+      },
+      "B": {
+        "median_us": 19,
+        "p95_us": 45
+      },
+      "C": {
+        "median_us": 35,
+        "p95_us": 108
+      },
+      "D": {
+        "median_us": 39,
+        "p95_us": 125
+      },
+      "checksum": 1936
+    },
+    "normal_walking": {
+      "A": {
+        "median_us": 2,
+        "p95_us": 3
+      },
+      "B": {
+        "median_us": 19,
+        "p95_us": 46
+      },
+      "C": {
+        "median_us": 35,
+        "p95_us": 75
+      },
+      "D": {
+        "median_us": 39,
+        "p95_us": 74
+      },
+      "checksum": 5808
+    },
+    "running": {
+      "A": {
+        "median_us": 2,
+        "p95_us": 4
+      },
+      "B": {
+        "median_us": 18,
+        "p95_us": 26
+      },
+      "C": {
+        "median_us": 37,
+        "p95_us": 79
+      },
+      "D": {
+        "median_us": 41,
+        "p95_us": 80
+      },
+      "checksum": 10164
+    },
+    "treadmill": {
+      "A": {
+        "median_us": 2,
+        "p95_us": 3
+      },
+      "B": {
+        "median_us": 18,
+        "p95_us": 36
+      },
+      "C": {
+        "median_us": 35,
+        "p95_us": 81
+      },
+      "D": {
+        "median_us": 39,
+        "p95_us": 81
+      },
+      "checksum": 6776
+    },
+    "walking_rotating_phone": {
+      "A": {
+        "median_us": 1,
+        "p95_us": 2
+      },
+      "B": {
+        "median_us": 18,
+        "p95_us": 23
+      },
+      "C": {
+        "median_us": 34,
+        "p95_us": 52
+      },
+      "D": {
+        "median_us": 38,
+        "p95_us": 69
+      },
+      "checksum": 5808
+    },
+    "delayed_native_batch": {
+      "A": {
+        "median_us": 1,
+        "p95_us": 2
+      },
+      "B": {
+        "median_us": 18,
+        "p95_us": 41
+      },
+      "C": {
+        "median_us": 34,
+        "p95_us": 121
+      },
+      "D": {
+        "median_us": 39,
+        "p95_us": 142
+      },
+      "checksum": 5808
+    },
+    "streaming_slow_walking": {
+      "A": {
+        "median_us": 3,
+        "p95_us": 9
+      },
+      "B": {
+        "median_us": 28,
+        "p95_us": 88
+      },
+      "C": {
+        "median_us": 52,
+        "p95_us": 130
+      },
+      "D": {
+        "median_us": 58,
+        "p95_us": 123
+      },
+      "checksum": 1573
+    },
+    "streaming_normal_walking": {
+      "A": {
+        "median_us": 3,
+        "p95_us": 32
+      },
+      "B": {
+        "median_us": 29,
+        "p95_us": 127
+      },
+      "C": {
+        "median_us": 54,
+        "p95_us": 174
+      },
+      "D": {
+        "median_us": 60,
+        "p95_us": 215
+      },
+      "checksum": 3993
+    },
+    "streaming_running": {
+      "A": {
+        "median_us": 3,
+        "p95_us": 5
+      },
+      "B": {
+        "median_us": 28,
+        "p95_us": 52
+      },
+      "C": {
+        "median_us": 51,
+        "p95_us": 134
+      },
+      "D": {
+        "median_us": 58,
+        "p95_us": 113
+      },
+      "checksum": 6897
+    },
+    "shaking_then_walking": {
+      "A": {
+        "median_us": 3,
+        "p95_us": 8
+      },
+      "B": {
+        "median_us": 56,
+        "p95_us": 187
+      },
+      "C": {
+        "median_us": 102,
+        "p95_us": 389
+      },
+      "D": {
+        "median_us": 115,
+        "p95_us": 385
+      },
+      "checksum": 13068
+    }
+  },
+  "indirect_iod_probe": {
+    "flat_field_good_gps": "outdoor",
+    "varying_field_good_gps": "detecting"
+  },
+  "host_runtime": "3.13.1 (stable) (Tue Aug 18 01:00:59 2026 -0700) on \"macos_arm64\"",
+  "os": "macos",
+  "timing_scope": "Desktop Flutter test JIT, fresh replay objects, common native-authority/ledger path; sensor I/O, OS step detection, energy and battery excluded."
+}

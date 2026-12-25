@@ -158,9 +158,9 @@ void main() {
 
   testWidgets('explains each route quality state in the summary', (tester) async {
     const explanations = {
-      WorkoutValidityFlag.verified: 'Route data passed the app’s quality checks.',
-      WorkoutValidityFlag.partial: 'Some route data had gaps or lower confidence.',
-      WorkoutValidityFlag.unverified: 'Route data could not be verified.',
+      WorkoutValidityFlag.verified: 'Measurements passed consistency checks; physical activity is unverified.',
+      WorkoutValidityFlag.partial: 'Some measurements were missing, rejected or insufficiently supported.',
+      WorkoutValidityFlag.unverified: 'Insufficient evidence to validate measurements.',
     };
     for (final entry in explanations.entries) {
       await tester.pumpWidget(
@@ -380,6 +380,16 @@ void main() {
         expect(preview.segments, [completeRoute]);
       },
     );
+
+    test('does not join distinct singleton segments in the summary', () {
+      const first = LatLng(10.7769, 106.7009);
+      const second = LatLng(10.7775, 106.7016);
+      final preview = resolveWorkoutSummaryRoutePreview(
+        routePoints: const [first, second],
+        routeSegments: const [<LatLng>[first], <LatLng>[second]],
+      );
+      expect(preview.segments, const [<LatLng>[first], <LatLng>[second]]);
+    });
 
     testWidgets('renders all summary sections in dark mode', (tester) async {
       await tester.pumpWidget(

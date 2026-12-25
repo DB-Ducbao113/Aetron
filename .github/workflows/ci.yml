@@ -26,6 +26,8 @@ jobs:
           flutter-version: '3.47.1'
           cache: true
       - run: flutter pub get
+      - name: Check source architecture boundaries and dependency cycles
+        run: python3 tooling/architecture/run_checks.py
       - run: flutter analyze
       - run: flutter test --exclude-tags external-data
       - name: Build web distribution assets
@@ -67,7 +69,7 @@ jobs:
         run: |
           find supabase/functions -mindepth 2 -maxdepth 2 -name index.ts -print0 \
             | xargs -0 -n1 deno check
-      - run: deno test --allow-env --allow-read=../test/helpers/benchmark supabase/functions
+      - run: deno test --allow-env --allow-read=../test/helpers/benchmark,../test/fixtures supabase/functions
 
   database:
     name: Database migrations, lint and RLS tests
@@ -83,6 +85,12 @@ jobs:
           deno-version: v2.9.7
       - name: Start isolated local Supabase and replay migrations
         run: python3 tests/prepare_http_qa.py .aetron-e2e-ci
+      - name: Raw tracking schema contract
+        run: |
+          node --test ../tooling/verification/raw_tracking_contract/contract.test.mjs
+          docker exec -i supabase_db_aetron-e2e-ci psql -X -A -t -v ON_ERROR_STOP=1 \
+            -U postgres -d postgres < ../tooling/verification/raw_tracking_contract/schema.sql > /tmp/aetron-raw-schema.json
+          node ../tooling/verification/raw_tracking_contract/check.mjs /tmp/aetron-raw-schema.json
       - name: Lint database functions and schema
         run: npx --yes supabase@2.120.0 db lint --local --workdir .aetron-e2e-ci --fail-on error
       - name: Run database integration tests

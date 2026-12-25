@@ -103,6 +103,7 @@ exports/
 # Local tools and benchmark datasets
 tool/
 /tooling/*
+!/tooling/architecture/
 !/tooling/train_cap_alstm_iod.py
 !/tooling/benchmark/
 /tooling/benchmark/*
@@ -138,3 +139,25 @@ tool/
 !/tooling/step_benchmark/run_step_gate_and_cadence_ab_test.dart
 assets/models/
 reports/
+
+# Adaptive-tracking dataset preparation scripts; raw archives remain ignored.
+!/tooling/verification/
+/tooling/verification/*
+!/tooling/verification/reachable_git_audit.py
+!/tooling/verification/reconcile_flutter_test_runs.py
+!/tooling/verification/full_system_source_inventory.py
+!/tooling/verification/provision_system_datasets.py
+!/tooling/verification/rebuild_cap_alstm_parity.py
+!/tooling/verification/restore_final_rc_fixtures.py
+!/tooling/verification/adaptive_tracking/
+/tooling/verification/adaptive_tracking/*
+!/tooling/verification/adaptive_tracking/*.py
+!/tooling/verification/adaptive_tracking/*.dart
+
+# Reusable System Benchmark code; recordings/results continue to live under ignored tooling/data.
+!/tooling/verification/integrated_benchmark/
+!/tooling/verification/integrated_benchmark/system_benchmark/
+!/tooling/verification/integrated_benchmark/system_benchmark/**
+# Keep Python bytecode and test caches out of benchmark source commits.
+/tooling/verification/integrated_benchmark/system_benchmark/**/__pycache__/
+/tooling/verification/integrated_benchmark/system_benchmark/**/*.pyc

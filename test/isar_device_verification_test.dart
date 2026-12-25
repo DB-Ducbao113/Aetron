@@ -27,8 +27,9 @@ void main() {
     }
   });
 
+  final phoneDb = File('/tmp/iphone_post_launch/Documents/default.isar');
+
   test('Verify newly initialized phone database schema and write/read capability', () async {
-    final phoneDb = File('/tmp/iphone_post_launch/Documents/default.isar');
     expect(phoneDb.existsSync(), isTrue);
 
     final tempDir = Directory.systemTemp.createTempSync('phone_db_test_');
@@ -90,6 +91,10 @@ void main() {
         tempDir.deleteSync(recursive: true);
       }
     }
-  }, tags: 'external-data');
+  },
+      tags: 'external-data',
+      skip: phoneDb.existsSync()
+          ? false
+          : 'Local /tmp iPhone DB extract not present');
 }
 

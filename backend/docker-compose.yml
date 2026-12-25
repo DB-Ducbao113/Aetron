@@ -48,6 +48,7 @@ services:
       SUPABASE_URL: ${SUPABASE_URL:-http://host.docker.internal:54321}
       SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-replace_with_anon_key}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-replace_with_service_role_key}
+      AETRON_WORKER_DISPATCH_SECRET: ${AETRON_WORKER_DISPATCH_SECRET:-}
       ROUTE_MATCH_PROVIDER: ${ROUTE_MATCH_PROVIDER:-stub}
     ports:
       - "54334:8000"
@@ -62,6 +63,7 @@ services:
       SUPABASE_URL: ${SUPABASE_URL:-http://host.docker.internal:54321}
       SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-replace_with_anon_key}
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-replace_with_service_role_key}
+      AETRON_WORKER_DISPATCH_SECRET: ${AETRON_WORKER_DISPATCH_SECRET:-}
       ROUTE_MATCH_PROVIDER: ${ROUTE_MATCH_PROVIDER:-stub}
     ports:
       - "54335:8000"

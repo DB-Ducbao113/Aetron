@@ -613,7 +613,10 @@ Deno.test("the GPS audit preserves the stored recording distance", () => {
   const audit = result.routeMatchMetricsJson
     .client_scientific_reconciliation as Record<string, unknown>;
   assertEquals(result.distanceKm, clientDistance);
-  assertEquals(result.routeMatchMetricsJson.workout_validity_status, "unverified");
+  assertEquals(
+    result.routeMatchMetricsJson.workout_validity_status,
+    "unverified",
+  );
   assertEquals(audit.server_raw_distance_km, 0);
   assertEquals(audit.exact_replay, false);
 
@@ -623,8 +626,8 @@ Deno.test("the GPS audit preserves the stored recording distance", () => {
   }, [gpsPoint(0, 0), gpsPoint(1, 0)]);
   assertEquals(inconsistent.distanceKm, 0);
   assertEquals(
-    (inconsistent.routeMatchMetricsJson.client_scientific_reconciliation as
-      Record<string, unknown>).selected,
+    (inconsistent.routeMatchMetricsJson
+      .client_scientific_reconciliation as Record<string, unknown>).selected,
     false,
   );
 
@@ -648,7 +651,10 @@ Deno.test("the GPS audit preserves the stored recording distance", () => {
     userProfile: null,
   });
   assertEquals(inflated.distanceKm, 1);
-  assertEquals(inflated.routeMatchMetricsJson.workout_validity_status, "unverified");
+  assertEquals(
+    inflated.routeMatchMetricsJson.workout_validity_status,
+    "unverified",
+  );
 });
 
 Deno.test("Walking recording reconciliation follows distinct persisted GPS keys", () => {
@@ -1008,6 +1014,151 @@ Deno.test("mixed claim cannot replace audit with missing step observations", () 
   assertEquals(audit.client_step_distance_m, 75);
   assert(result.segmentAudits.length > 0);
   assertEquals(result.reconstructedRouteJson?.length, 0);
+});
+
+Deno.test("native iOS distance-only update preserves canonical metres with zero aggregate steps", () => {
+  const distanceKm = 0.0125;
+  const claim = scientificResult({
+    activity_type: "walking",
+    mode: "indoor",
+    distance_km: distanceKm,
+    steps: 0,
+    filtered_route: [],
+    audit: {
+      scientific_result_version: 1,
+      distance_selection_policy: "live_step_distance_only",
+      step_distance_source: "ios_core_motion_device_estimate",
+      distance_authority_version: 1,
+      distance_owner_total_m: 12.5,
+      step_distance_m: 12.5,
+      gps_live_distance_m: 0,
+      raw_gps_fix_count: 0,
+      live_distance_km: distanceKm,
+    },
+  });
+  const result = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "walking",
+      mode: "indoor",
+      distance_km: distanceKm,
+      steps: 0,
+      moving_time_sec: 300,
+      client_research_result_json: claim,
+    },
+    rawGpsPoints: [],
+    rawStepIntervals: [],
+    userProfile: null,
+  });
+  assertEquals(result.distanceKm, distanceKm);
+  assertEquals(result.caloriesKcal, 0);
+  const audit = result.routeMatchMetricsJson
+    .client_scientific_reconciliation as Record<string, unknown>;
+  assertEquals(audit.selected, true);
+  assertEquals(audit.reason, "client_native_distance_preserved_unverified");
+  assertEquals(result.routeMatchMetricsJson.step_distance_verified, false);
+  assertEquals(
+    result.routeMatchMetricsJson.source_interval_overlap_verified,
+    false,
+  );
+});
+
+Deno.test("exclusive native/GPS owner totals remain canonical despite raw GPS discrepancy", () => {
+  const raw = [gpsPoint(0, 0), gpsPoint(5, 50), gpsPoint(10, 200)];
+  const distanceKm = 0.06;
+  const claim = scientificResult({
+    activity_type: "running",
+    mode: "outdoor",
+    distance_km: distanceKm,
+    steps: 12,
+    filtered_route: [],
+    audit: {
+      scientific_result_version: 1,
+      distance_selection_policy: "segmented_gps_plus_step_distance",
+      step_distance_source: "ios_core_motion_device_estimate",
+      distance_authority_version: 1,
+      distance_owner_total_m: 60,
+      step_distance_m: 10,
+      gps_live_distance_m: 50,
+      raw_gps_fix_count: raw.length,
+      live_distance_km: distanceKm,
+    },
+  });
+  const result = computeCanonicalMetrics({
+    workout: {
+      ...workout,
+      activity_type: "running",
+      mode: "outdoor",
+      distance_km: distanceKm,
+      steps: 12,
+      moving_time_sec: 300,
+      client_research_result_json: claim,
+    },
+    rawGpsPoints: raw,
+    rawStepIntervals: [{
+      interval_start: workout.started_at,
+      interval_end: workout.ended_at,
+      steps_count: 12,
+      device_source: "iosCoreMotion",
+    }],
+    userProfile: null,
+  });
+  assertEquals(result.distanceKm, distanceKm);
+  const audit = result.routeMatchMetricsJson
+    .client_scientific_reconciliation as Record<string, unknown>;
+  assertEquals(audit.selected, true);
+  assertEquals(audit.exact_replay, false);
+  assertEquals(
+    result.routeMatchMetricsJson.source_interval_overlap_verified,
+    false,
+  );
+});
+
+Deno.test("native distance policy rejects inconsistent source totals and cycling claims", () => {
+  const baseline = {
+    scientific_result_version: 1,
+    distance_selection_policy: "live_step_distance_only",
+    step_distance_source: "ios_core_motion_device_estimate",
+    distance_authority_version: 1,
+    distance_owner_total_m: 12.5,
+    step_distance_m: 12.5,
+    gps_live_distance_m: 0,
+    raw_gps_fix_count: 0,
+    live_distance_km: 0.0125,
+  };
+  for (
+    const [activity, audit] of [
+      ["walking", { ...baseline, distance_owner_total_m: 100 }],
+      ["cycling", baseline],
+    ] as const
+  ) {
+    const result = computeCanonicalMetrics({
+      workout: {
+        ...workout,
+        activity_type: activity,
+        mode: "indoor",
+        distance_km: 0.0125,
+        steps: 0,
+        moving_time_sec: 300,
+        client_research_result_json: scientificResult({
+          activity_type: activity,
+          mode: "indoor",
+          distance_km: 0.0125,
+          audit,
+        }),
+      },
+      rawGpsPoints: [],
+      rawStepIntervals: [],
+      userProfile: null,
+    });
+    const reconciliation = result.routeMatchMetricsJson
+      .client_scientific_reconciliation as Record<string, unknown>;
+    assertEquals(reconciliation.selected, false);
+    assertEquals(
+      reconciliation.reason,
+      "native_distance_authority_claim_inconsistent",
+    );
+  }
 });
 
 Deno.test("raw route and audit do not bridge a gap inside one audit bucket", () => {

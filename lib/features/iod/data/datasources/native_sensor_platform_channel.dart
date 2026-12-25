@@ -141,7 +141,7 @@ class BleScanData {
   }
 }
 
-/// Platform channel bridge interfacing with Android native hardware sensors.
+/// Android telemetry and platform-supported native hardware availability.
 ///
 /// Gracefully degrades on non-Android platforms, desktop, web, or test environments.
 class NativeSensorPlatformChannel {
@@ -161,9 +161,9 @@ class NativeSensorPlatformChannel {
       _isAndroidOverride ??
       (!kIsWeb && defaultTargetPlatform == TargetPlatform.android);
 
-  /// Probes hardware sensor availability via Android native channel.
+  /// Probes platform-supported hardware without opening sensor streams.
   Future<Map<String, bool>> checkAvailability() async {
-    if (!isAndroid) {
+    if (!isAndroid && (kIsWeb || defaultTargetPlatform != TargetPlatform.iOS)) {
       return {'hasLightSensor': false, 'hasGnssStatus': false};
     }
 
@@ -174,6 +174,10 @@ class NativeSensorPlatformChannel {
       return {
         'hasLightSensor': res?['hasLightSensor'] as bool? ?? false,
         'hasGnssStatus': res?['hasGnssStatus'] as bool? ?? false,
+        if (res?['hasBarometer'] is bool)
+          'hasBarometer': res!['hasBarometer'] as bool,
+        if (res?['canReadBarometer'] is bool)
+          'canReadBarometer': res!['canReadBarometer'] as bool,
       };
     } catch (e) {
       debugPrint('[NativeSensorChannel] checkAvailability failed: $e');

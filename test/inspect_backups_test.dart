@@ -1,4 +1,3 @@
-// ignore_for_file: avoid_print
 import 'dart:ffi';
 import 'dart:io';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
@@ -27,87 +26,101 @@ void main() {
     }
   });
 
-  test('Inspect all iOS device Isar backup files using real Isar engine', () async {
-    final backupDir = Directory('exports/research_7_sessions/ios_device_backup_20261105');
-    expect(backupDir.existsSync(), isTrue);
 
-    final allFiles = backupDir.listSync().whereType<File>().toList();
-    final isarFiles = allFiles.where((f) => f.path.endsWith('.isar') || f.path.endsWith('.bak')).toList();
+  test('Inspect a synthetic Isar backup with workout, GPS and step records',
+      () async {
+    // All IDs, locations and timestamps below are authored for this test.
+    const first = 'synthetic-workout-a';
+    const second = 'synthetic-workout-b';
+    final start = DateTime.utc(2000, 1, 1);
+    final root = Directory.systemTemp.createTempSync('synthetic_isar_backup_');
+    final source = Directory(p.join(root.path, 'source'))..createSync();
+    final backup = Directory(p.join(root.path, 'backup'))..createSync();
+    final inspection = Directory(p.join(root.path, 'inspection'))..createSync();
+    const schemas = [
+      LocalWorkoutSchema,
+      LocalGPSPointSchema,
+      LocalStepIntervalSchema,
+    ];
 
-    print('Found ${isarFiles.length} Isar/bak files to inspect.');
+    LocalWorkout workout(String session) => LocalWorkout()
+      ..sessionId = session
+      ..userId = 'synthetic-user'
+      ..activityType = 'Walking'
+      ..startedAt = start
+      ..endedAt = start.add(const Duration(seconds: 10))
+      ..createdAt = start;
 
-    final targetWorkouts = {
-      'cd4da398-b5d2-48f0-9065-cb6dce5f9cbf': 'S4',
-      '5a777e45-7c8c-4f98-8f69-7b465034682d': 'S5',
-      '18c54f6e-4c4f-4b93-a114-51fbde02b6e1': 'S6',
-      '93af3737-54c0-456a-8e2a-62319ce898aa': 'S7',
-      '1e26939b-81cb-4903-b109-50c13d270c06': 'S1',
-      'e64747d3-9c21-4043-87fe-2cad7f4acedc': 'S2',
-      'dd24bacf-dfba-495d-bad7-2a23d9d7363e': 'S3',
-    };
+    LocalGPSPoint point(String session, int second) => LocalGPSPoint()
+      ..sessionId = session
+      ..timestamp = start.add(Duration(seconds: second))
+      ..latitude = 1.0
+      ..longitude = 1.0
+      ..confidence = 'synthetic';
 
-    int totalWorkoutsFound = 0;
-    int totalGpsPointsFound = 0;
-    final Map<String, int> sessionGpsCounts = {};
+    LocalStepInterval interval(String session, int count) => LocalStepInterval()
+      ..sessionId = session
+      ..intervalStart = start
+      ..intervalEnd = start.add(const Duration(seconds: 5))
+      ..stepsCount = count
+      ..deviceSource = 'synthetic';
 
-    for (final file in isarFiles) {
-      final tempDir = Directory.systemTemp.createTempSync('isar_inspect_backup_');
+    try {
+      final created = await Isar.open(
+        schemas, directory: source.path, name: 'default', inspector: false,
+      );
       try {
-        final targetDb = File(p.join(tempDir.path, 'default.isar'));
-        file.copySync(targetDb.path);
-
-        Isar? isar;
-        try {
-          isar = await Isar.open(
-            [
-              LocalWorkoutSchema,
-              LocalGPSPointSchema,
-              LocalStepIntervalSchema,
-            ],
-            directory: tempDir.path,
-            name: 'default',
-            inspector: false,
-          );
-        } catch (e) {
-          print('Failed to open ${p.basename(file.path)}: $e');
-          continue;
-        }
-
-        final workouts = await isar.localWorkouts.where().findAll();
-        final gpsPoints = await isar.localGPSPoints.where().findAll();
-        final steps = await isar.localStepIntervals.where().findAll();
-
-        if (workouts.isNotEmpty || gpsPoints.isNotEmpty) {
-          print('FILE ${p.basename(file.path)}: workouts=${workouts.length}, gpsPoints=${gpsPoints.length}, steps=${steps.length}');
-          totalWorkoutsFound += workouts.length;
-          totalGpsPointsFound += gpsPoints.length;
-
-          for (final w in workouts) {
-            final tag = targetWorkouts[w.sessionId] ?? 'Unknown';
-            print('  Found Workout: $tag (${w.sessionId}) - Dist: ${w.distanceKm} km, Duration: ${w.durationSec}s');
-          }
-
-          for (final pt in gpsPoints) {
-            sessionGpsCounts[pt.sessionId] = (sessionGpsCounts[pt.sessionId] ?? 0) + 1;
-          }
-        }
-
-        await isar.close();
+        await created.writeTxn(() async {
+          await created.localWorkouts.putAll([workout(first), workout(second)]);
+          await created.localGPSPoints.putAll([
+            point(first, 0), point(first, 1), point(second, 2),
+          ]);
+          await created.localStepIntervals.putAll([
+            interval(first, 4), interval(second, 7),
+          ]);
+        });
       } finally {
-        if (tempDir.existsSync()) {
-          tempDir.deleteSync(recursive: true);
+        await created.close();
+      }
+
+      File(p.join(source.path, 'default.isar'))
+          .copySync(p.join(backup.path, 'synthetic.bak'));
+      final files = backup.listSync().whereType<File>().where(
+        (file) => file.path.endsWith('.isar') || file.path.endsWith('.bak'),
+      ).toList();
+      expect(files.length, 1);
+
+      final foundWorkouts = <String>{};
+      final gpsCounts = <String, int>{};
+      final stepCounts = <String, int>{};
+      for (final file in files) {
+        file.copySync(p.join(inspection.path, 'default.isar'));
+        final isar = await Isar.open(
+          schemas, directory: inspection.path, name: 'default', inspector: false,
+        );
+        try {
+          final workouts = await isar.localWorkouts.where().findAll();
+          final gpsPoints = await isar.localGPSPoints.where().findAll();
+          final steps = await isar.localStepIntervals.where().findAll();
+          foundWorkouts.addAll(workouts.map((w) => w.sessionId));
+          for (final point in gpsPoints) {
+            gpsCounts.update(point.sessionId, (count) => count + 1,
+                ifAbsent: () => 1);
+          }
+          for (final step in steps) {
+            stepCounts.update(step.sessionId, (count) => count + step.stepsCount,
+                ifAbsent: () => step.stepsCount);
+          }
+        } finally {
+          await isar.close();
         }
       }
-    }
 
-    print('==============================================');
-    print('TOTAL INSPECTION SUMMARY:');
-    print('Total Workouts Found: $totalWorkoutsFound');
-    print('Total GPS Points Found: $totalGpsPointsFound');
-    sessionGpsCounts.forEach((sid, count) {
-      final tag = targetWorkouts[sid] ?? 'Unknown';
-      print('  Session $tag ($sid): $count raw GPS points');
-    });
-    print('==============================================');
+      expect(foundWorkouts, {first, second});
+      expect(gpsCounts, {first: 2, second: 1});
+      expect(stepCounts, {first: 4, second: 7});
+    } finally {
+      root.deleteSync(recursive: true);
+    }
   }, tags: 'external-data');
 }

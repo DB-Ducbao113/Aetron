@@ -28,6 +28,12 @@ jobs:
       SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Enforce combined release hold
+        run: |
+          if [ -f tooling/verification/release/combined_release_hold.txt ]; then
+            cat tooling/verification/release/combined_release_hold.txt >&2
+            exit 1
+          fi
       - name: Preflight required secrets
         run: |
           missing=0
@@ -77,6 +83,13 @@ jobs:
       - name: Apply database migrations
         working-directory: backend
         run: npx --yes supabase@2.120.0 db push --linked --include-all --skip-vault
+      - name: Verify raw tracking schema before deploying worker code
+        working-directory: backend
+        run: |
+          set -euo pipefail
+          npx --yes supabase@2.120.0 db query --linked -o json \
+            --file ../tooling/verification/raw_tracking_contract/schema.sql > /tmp/aetron-raw-schema.json
+          node ../tooling/verification/raw_tracking_contract/check.mjs /tmp/aetron-raw-schema.json
       - name: Deploy Edge Functions
         working-directory: backend
         run: npx --yes supabase@2.120.0 functions deploy --project-ref "$SUPABASE_PROJECT_REF"

@@ -4,6 +4,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/features/profile/data/models/user_profile_model.dart';
 import 'package:fitness_exercise_application/core/constants/db_tables.dart';
 
+/// Definite zero-side-effect mismatch detected before avatar storage or RPC
+/// deletion begins. Subclasses [StateError] to preserve existing contracts.
+final class PreDeleteOwnerMismatchError extends StateError {
+  PreDeleteOwnerMismatchError(super.message);
+}
+
 class UserProfileRemoteDataSource {
   final SupabaseClient _supabase;
 
@@ -58,9 +64,7 @@ class UserProfileRemoteDataSource {
       'user_id': profile.userId,
       'weight_kg': profile.weightKg,
       'height_cm': profile.heightCm,
-      'height_m': profile.heightCm / 100.0,
       'date_of_birth': _serializeDate(profile.dateOfBirth),
-      'age': _resolveAge(profile),
       'gender': profile.gender,
       'avatar_url': avatarStoragePathFromValue(profile.avatarUrl),
       'created_at': profile.createdAt.toIso8601String(),
@@ -74,9 +78,7 @@ class UserProfileRemoteDataSource {
         .update({
           'weight_kg': profile.weightKg,
           'height_cm': profile.heightCm,
-          'height_m': profile.heightCm / 100.0,
           'date_of_birth': _serializeDate(profile.dateOfBirth),
-          'age': _resolveAge(profile),
           'gender': profile.gender,
           'avatar_url': avatarStoragePathFromValue(profile.avatarUrl),
           'updated_at': DateTime.now().toIso8601String(),
@@ -156,116 +158,38 @@ class UserProfileRemoteDataSource {
     await deleteAvatarObject(userId);
   }
 
-  /// Delete all user data from every table and authentication identity.
+  /// Verifies the active transport session matches [userId] without issuing I/O.
+  Session assertPreDeleteSession(String userId) {
+    final session = _supabase.auth.currentSession;
+    if (session == null ||
+        session.user.id != userId ||
+        _supabase.auth.currentUser?.id != userId) {
+      throw PreDeleteOwnerMismatchError('Account changed before deletion');
+    }
+    return session;
+  }
+
+  /// Delete the requested owner's data atomically through the canonical RPC.
   Future<void> deleteAllUserData(String userId) async {
-    // 1. Remove avatar from Storage bucket
-    try {
-      await deleteAvatarObject(userId);
-    } catch (_) {
-      // Non-fatal if avatar doesn't exist
+    final session = assertPreDeleteSession(userId);
+
+    await deleteAvatarObject(userId);
+    if (_supabase.auth.currentUser?.id != userId) {
+      throw StateError('Account changed during deletion');
     }
 
-    // 2. Try invoking the secure RPC delete_user_account function
-    try {
-      await _supabase.rpc('delete_user_account');
-      return;
-    } catch (e) {
-      debugPrint('[RemoteDataSource] RPC delete_user_account fallback: $e');
-      // If error is network or auth issue, rethrow immediately
-      if (e is PostgrestException &&
-          e.code != 'PGRST202' &&
-          e.code != '42883') {
-        rethrow;
-      }
-    }
-
-    // 3. Fallback table-by-table deletion
-    try {
-      await _supabase
-          .from('workout_segment_audits')
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    try {
-      await _supabase
-          .from(DbTables.workoutProcessingLogs)
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    try {
-      await _supabase
-          .from(DbTables.workoutProcessingJobs)
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    try {
-      await _supabase
-          .from(DbTables.rawGpsPoints)
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    try {
-      await _supabase
-          .from(DbTables.rawStepIntervals)
-          .delete()
-          .filter(
-            'workout_id',
-            'in',
-            _supabase
-                .from(DbTables.workoutSessions)
-                .select('id')
-                .eq('user_id', userId),
-          );
-    } catch (_) {}
-
-    // Core tables must not be silently swallowed if disconnected
+    // The RPC deletes auth.uid(). Pin its credential to the initiating owner,
+    // including an account change while the HTTP auth client awaits a token.
+    // A missing RPC/network error must never become a partial table-only wipe.
     await _supabase
-        .from(DbTables.workoutSessions)
-        .delete()
-        .eq('user_id', userId);
+        .rpc('delete_user_account')
+        .setHeader('Authorization', 'Bearer ${session.accessToken}');
+  }
 
-    try {
-      await _supabase
-          .from('user_recovery_emails')
-          .delete()
-          .eq('user_id', userId);
-    } catch (_) {}
-
-    await _supabase.from(DbTables.userGoals).delete().eq('user_id', userId);
-
-    await _supabase.from(DbTables.userProfiles).delete().eq('user_id', userId);
+  Future<void> signOutIfCurrentUser(String userId) async {
+    if (_supabase.auth.currentUser?.id == userId) {
+      await _supabase.auth.signOut();
+    }
   }
 }
 
@@ -309,19 +233,4 @@ DateTime? _parseDate(dynamic value) {
 String? _serializeDate(DateTime? value) {
   if (value == null) return null;
   return value.toIso8601String().split('T').first;
-}
-
-int _resolveAge(UserProfileModel profile) {
-  if (profile.legacyAge > 0) return profile.legacyAge;
-  if (profile.dateOfBirth != null) {
-    final now = DateTime.now();
-    int calculated = now.year - profile.dateOfBirth!.year;
-    if (now.month < profile.dateOfBirth!.month ||
-        (now.month == profile.dateOfBirth!.month &&
-            now.day < profile.dateOfBirth!.day)) {
-      calculated--;
-    }
-    return calculated > 0 ? calculated : 20;
-  }
-  return 20;
 }

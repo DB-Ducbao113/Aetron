@@ -1,11 +1,21 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_processing_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/record/workout_recording_coordinator.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:isar/isar.dart';
 import 'package:latlong2/latlong.dart';
+
+import 'helpers/native_isar_library.dart';
 
 class _FakeRawTrackingRemoteDataSource implements RawTrackingRemoteDataSource {
   final List<List<RawGpsPointPayload>> uploadedGpsBatches = [];
@@ -14,6 +24,9 @@ class _FakeRawTrackingRemoteDataSource implements RawTrackingRemoteDataSource {
   bool shouldThrowStep = false;
   int gpsSaveCalls = 0;
   int stepSaveCalls = 0;
+  Completer<void>? nextStepUploadStarted;
+  Completer<void>? nextStepUploadGate;
+  Completer<void>? nextStepUploadCompleted;
 
   @override
   Future<void> saveRawGpsPoints(List<RawGpsPointPayload> points) async {
@@ -29,10 +42,19 @@ class _FakeRawTrackingRemoteDataSource implements RawTrackingRemoteDataSource {
     List<RawStepIntervalPayload> intervals,
   ) async {
     stepSaveCalls++;
+    final started = nextStepUploadStarted;
+    final gate = nextStepUploadGate;
+    final completed = nextStepUploadCompleted;
+    nextStepUploadStarted = null;
+    nextStepUploadGate = null;
+    nextStepUploadCompleted = null;
+    if (started != null && !started.isCompleted) started.complete();
+    if (gate != null) await gate.future;
     if (shouldThrowStep) {
       throw StateError('Simulated network timeout during step interval upload');
     }
     uploadedStepBatches.add(List<RawStepIntervalPayload>.from(intervals));
+    if (completed != null && !completed.isCompleted) completed.complete();
   }
 }
 
@@ -162,6 +184,57 @@ void main() {
   tearDown(() {
     coordinator.dispose();
   });
+
+  test(
+    'raw GPS retains device receipt and quality metadata across retry',
+    () async {
+      final capturedAt = DateTime.utc(2025, 12, 31, 23, 59, 58);
+      final receivedAt = snapshotNow;
+      await coordinator.createRemoteWorkoutShell(
+        sessionId: 'raw-metadata',
+        startedAt: capturedAt,
+        activityType: 'walking',
+        mode: 'outdoor',
+      );
+      final position = Position(
+        latitude: 10,
+        longitude: 106,
+        timestamp: capturedAt,
+        accuracy: -1,
+        altitude: 12,
+        altitudeAccuracy: 2,
+        heading: -1,
+        headingAccuracy: 4,
+        speed: -1,
+        speedAccuracy: 0.5,
+        isMocked: true,
+      );
+      coordinator.bufferRawGpsPoint(position, workoutId: 'raw-metadata');
+      fakeRawTracking.shouldThrowGps = true;
+      await coordinator.flushPendingRawTracking(
+        workoutId: 'raw-metadata',
+        force: true,
+      );
+      expect(coordinator.pendingRawGpsPointCount, 1);
+      snapshotNow = snapshotNow.add(const Duration(minutes: 10));
+      fakeRawTracking.shouldThrowGps = false;
+      await coordinator.flushPendingRawTracking(
+        workoutId: 'raw-metadata',
+        force: true,
+      );
+      final json = fakeRawTracking.uploadedGpsBatches.single.single.toJson();
+      expect(json['timestamp'], capturedAt.toIso8601String());
+      expect(json['received_at'], receivedAt.toIso8601String());
+      expect(json['heading_accuracy'], 4);
+      expect(json['speed_accuracy'], 0.5);
+      expect(json['altitude_accuracy'], 2);
+      expect(json['is_mocked'], true);
+      expect(json['speed'], -1);
+      expect(json['heading'], -1);
+      expect(json['accuracy'], -1);
+      expect(coordinator.pendingRawGpsPointCount, 0);
+    },
+  );
 
   test('live route uploads are capped to 30 seconds even on failure', () async {
     await coordinator.createRemoteWorkoutShell(
@@ -497,6 +570,354 @@ void main() {
         expect(fakeRawTracking.uploadedGpsBatches.length, equals(1));
         expect(fakeRawTracking.uploadedGpsBatches.first.length, equals(6));
         expect(coordinator.pendingRawGpsPointCount, equals(0));
+      },
+    );
+
+    test('owner switch blocks uploads from the former recording', () async {
+      var currentOwner = 'owner-a';
+      final guarded = WorkoutRecordingCoordinator(
+        rawTracking: fakeRawTracking,
+        workoutRemote: fakeWorkoutRemote,
+        processingRemote: fakeProcessingRemote,
+        currentUserId: () => currentOwner,
+        persistGps: (_) async {},
+        persistStep: (_) async {},
+      );
+      addTearDown(guarded.dispose);
+      guarded.markRemoteWorkoutShellReady();
+      guarded.bufferRawGpsPoint(
+        _createPosition(
+          latitude: 10,
+          longitude: 106,
+          timestamp: DateTime.utc(2026, 4, 15),
+        ),
+        workoutId: 'recording-a',
+      );
+
+      currentOwner = 'owner-b';
+      await guarded.flushPendingRawTracking(
+        workoutId: 'recording-a',
+        force: true,
+      );
+      expect(fakeRawTracking.uploadedGpsBatches, isEmpty);
+      expect(guarded.pendingRawGpsPointCount, 1);
+
+      currentOwner = 'owner-a';
+      await guarded.flushPendingRawTracking(
+        workoutId: 'recording-a',
+        force: true,
+      );
+      expect(
+        fakeRawTracking.uploadedGpsBatches.single.single.workoutId,
+        'recording-a',
+      );
+      expect(guarded.pendingRawGpsPointCount, 0);
+    });
+  });
+
+  group('Exact local step interval acknowledgments (isolated Isar)', () {
+    late Directory tempDir;
+    const pathChannel = MethodChannel('plugins.flutter.io/path_provider');
+    const workoutA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    const workoutB = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    final origin = DateTime.utc(2026, 4, 15, 9);
+
+    setUpAll(() async {
+      tempDir = await Directory.systemTemp.createTemp('aetron-step-ack-');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathChannel, (_) async => tempDir.path);
+      await initializeBundledIsar();
+      await LocalDB.init();
+    });
+
+    setUp(() async {
+      final isar = Isar.getInstance()!;
+      await isar.writeTxn(() async => isar.clear());
+    });
+
+    tearDownAll(() async {
+      await Isar.getInstance()?.close();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(pathChannel, null);
+      await tempDir.delete(recursive: true);
+    });
+
+    LocalStepInterval localStep({
+      required String sessionId,
+      required int start,
+      required int end,
+      required int count,
+    }) => LocalStepInterval()
+      ..sessionId = sessionId
+      ..intervalStart = origin.add(Duration(seconds: start))
+      ..intervalEnd = origin.add(Duration(seconds: end))
+      ..stepsCount = count
+      ..deviceSource = 'native_steps';
+
+    WorkoutRecordingCoordinator durableCoordinator({
+      Future<void> Function(LocalStepInterval)? persistStep,
+      Future<void> Function(LocalGPSPoint)? persistGps,
+    }) {
+      final result = WorkoutRecordingCoordinator(
+        rawTracking: fakeRawTracking,
+        workoutRemote: fakeWorkoutRemote,
+        processingRemote: fakeProcessingRemote,
+        currentUserId: () => 'test-user-uuid',
+        persistStep: persistStep,
+        persistGps: persistGps,
+      );
+      addTearDown(result.dispose);
+      result.markRemoteWorkoutShellReady();
+      return result;
+    }
+
+    test(
+      'uploaded step ID leaves older and same-end rows unacknowledged',
+      () async {
+        final older = localStep(
+          sessionId: workoutA,
+          start: 5,
+          end: 10,
+          count: 11,
+        );
+        final foreign = localStep(
+          sessionId: workoutB,
+          start: 0,
+          end: 10,
+          count: 13,
+        );
+        await LocalDB.saveRawStepInterval(older);
+        await LocalDB.saveRawStepInterval(foreign);
+
+        final recording = durableCoordinator();
+        recording.bufferRawStepInterval(
+          7,
+          startedAt: origin,
+          workoutId: workoutA,
+          observationTime: origin.add(const Duration(seconds: 10)),
+        );
+        await recording.flushPendingRawTracking(
+          workoutId: workoutA,
+          force: true,
+        );
+
+        expect(fakeRawTracking.uploadedStepBatches.length, 1);
+        expect(fakeRawTracking.uploadedStepBatches.single.single.stepsCount, 7);
+        final unsyncedA = await LocalDB.getUnsyncedStepIntervalsForSession(
+          workoutA,
+        );
+        final unsyncedB = await LocalDB.getUnsyncedStepIntervalsForSession(
+          workoutB,
+        );
+        expect(unsyncedA.map((interval) => interval.id), [older.id]);
+        expect(unsyncedB.map((interval) => interval.id), [foreign.id]);
+
+        await recording.flushPendingRawTracking(
+          workoutId: workoutA,
+          force: true,
+        );
+        expect(fakeRawTracking.uploadedStepBatches.length, 2);
+        expect(fakeRawTracking.uploadedStepBatches.last.single.stepsCount, 11);
+        expect(
+          await LocalDB.getUnsyncedStepIntervalsForSession(workoutA),
+          isEmpty,
+        );
+        expect(
+          (await LocalDB.getUnsyncedStepIntervalsForSession(
+            workoutB,
+          )).single.id,
+          foreign.id,
+        );
+      },
+    );
+
+    test(
+      'remote step upload waits for durable local insert before sending',
+      () async {
+        final older = localStep(
+          sessionId: workoutA,
+          start: 1,
+          end: 5,
+          count: 4,
+        );
+        await LocalDB.saveRawStepInterval(older);
+        final insertGate = Completer<void>();
+        final uploadCompleted = Completer<void>();
+        fakeRawTracking.nextStepUploadCompleted = uploadCompleted;
+        final recording = durableCoordinator(
+          persistStep: (interval) async {
+            await insertGate.future;
+            await LocalDB.saveRawStepInterval(interval);
+          },
+        );
+        recording.bufferRawStepInterval(
+          8,
+          startedAt: origin,
+          workoutId: workoutA,
+          observationTime: origin.add(const Duration(seconds: 10)),
+        );
+        final flush = recording.flushPendingRawTracking(
+          workoutId: workoutA,
+          force: true,
+        );
+        await Future<void>.delayed(Duration.zero);
+        expect(uploadCompleted.isCompleted, isFalse);
+        expect(
+          (await LocalDB.getUnsyncedStepIntervalsForSession(
+            workoutA,
+          )).map((interval) => interval.id),
+          [older.id],
+        );
+        insertGate.complete();
+        await flush;
+        expect(uploadCompleted.isCompleted, isTrue);
+        expect(
+          (await LocalDB.getUnsyncedStepIntervalsForSession(
+            workoutA,
+          )).map((interval) => interval.id),
+          [older.id],
+        );
+        expect(recording.pendingRawStepIntervalCount, 0);
+      },
+    );
+
+    test(
+      'failed local GPS and step writes remain in memory without remote upload',
+      () async {
+        var persistFails = true;
+        final recording = durableCoordinator(
+          persistGps: (point) async {
+            if (persistFails) throw StateError('disk unavailable');
+            await LocalDB.saveRawGpsPoint(point);
+          },
+          persistStep: (interval) async {
+            if (persistFails) throw StateError('disk unavailable');
+            await LocalDB.saveRawStepInterval(interval);
+          },
+        );
+        recording.bufferRawGpsPoint(
+          _createPosition(latitude: 10, longitude: 106, timestamp: origin),
+          workoutId: workoutA,
+        );
+        recording.bufferRawStepInterval(
+          5,
+          startedAt: origin,
+          workoutId: workoutA,
+          observationTime: origin.add(const Duration(seconds: 3)),
+        );
+        await recording.flushPendingRawTracking(
+          workoutId: workoutA,
+          force: true,
+        );
+        expect(recording.pendingRawGpsPointCount, 1);
+        expect(recording.pendingRawStepIntervalCount, 1);
+        expect(recording.hasLocalStorageError, isTrue);
+
+        persistFails = false;
+        await recording.drainLocalWrites();
+        await recording.flushPendingRawTracking(
+          workoutId: workoutA,
+          force: true,
+        );
+        expect(recording.pendingRawGpsPointCount, 0);
+        expect(recording.pendingRawStepIntervalCount, 0);
+        expect(await LocalDB.getUnsyncedGpsPointsForSession(workoutA), isEmpty);
+        expect(
+          await LocalDB.getUnsyncedStepIntervalsForSession(workoutA),
+          isEmpty,
+        );
+      },
+    );
+
+    test(
+      'reset during in-flight step upload cannot acknowledge next workout',
+      () async {
+        final started = Completer<void>();
+        final uploadGate = Completer<void>();
+        fakeRawTracking.nextStepUploadStarted = started;
+        fakeRawTracking.nextStepUploadGate = uploadGate;
+        final recording = durableCoordinator();
+        recording.bufferRawStepInterval(
+          6,
+          startedAt: origin,
+          workoutId: workoutA,
+          observationTime: origin.add(const Duration(seconds: 6)),
+        );
+        await recording.drainLocalWrites();
+
+        final firstFlush = recording.flushPendingRawTracking(
+          workoutId: workoutA,
+          force: true,
+        );
+        await started.future;
+        recording.reset();
+        recording.markRemoteWorkoutShellReady();
+        recording.bufferRawStepInterval(
+          9,
+          startedAt: origin,
+          workoutId: workoutB,
+          observationTime: origin.add(const Duration(seconds: 9)),
+        );
+        await recording.drainLocalWrites();
+        uploadGate.complete();
+        await firstFlush;
+
+        expect(recording.pendingRawStepIntervalCount, 1);
+        expect(
+          (await LocalDB.getUnsyncedStepIntervalsForSession(workoutA)).length,
+          1,
+        );
+        await recording.flushPendingRawTracking(
+          workoutId: workoutB,
+          force: true,
+        );
+        expect(recording.pendingRawStepIntervalCount, 0);
+        expect(
+          await LocalDB.getUnsyncedStepIntervalsForSession(workoutB),
+          isEmpty,
+        );
+        expect(
+          (await LocalDB.getUnsyncedStepIntervalsForSession(workoutA)).length,
+          1,
+        );
+        expect(
+          fakeRawTracking.uploadedStepBatches
+              .expand((batch) => batch)
+              .map((interval) => interval.workoutId),
+          [workoutA, workoutB],
+        );
+      },
+    );
+
+    test(
+      'concurrent forced steps backlog flushes upload one exact batch',
+      () async {
+        await LocalDB.saveRawStepInterval(
+          localStep(sessionId: workoutA, start: 0, end: 10, count: 5),
+        );
+        final started = Completer<void>();
+        final gate = Completer<void>();
+        fakeRawTracking.nextStepUploadStarted = started;
+        fakeRawTracking.nextStepUploadGate = gate;
+        final recording = durableCoordinator();
+
+        final first = recording.flushPendingRawTracking(
+          workoutId: workoutA,
+          force: true,
+        );
+        await started.future;
+        final second = recording.flushPendingRawTracking(
+          workoutId: workoutA,
+          force: true,
+        );
+        gate.complete();
+        await Future.wait([first, second]);
+
+        expect(fakeRawTracking.uploadedStepBatches.length, 1);
+        expect(
+          await LocalDB.getUnsyncedStepIntervalsForSession(workoutA),
+          isEmpty,
+        );
       },
     );
   });

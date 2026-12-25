@@ -6,8 +6,7 @@ WORKDIR /app
 
 COPY deno.json ./deno.json
 COPY supabase/functions/_shared ./_shared
-COPY supabase/functions/${FUNCTION_NAME}/deno.json ./function/deno.json
-COPY supabase/functions/${FUNCTION_NAME}/index.ts ./function/index.ts
+COPY supabase/functions/${FUNCTION_NAME}/ ./function/
 
 RUN deno cache --config ./function/deno.json ./function/index.ts
 

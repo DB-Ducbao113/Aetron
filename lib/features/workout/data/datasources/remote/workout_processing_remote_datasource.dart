@@ -99,10 +99,7 @@ class WorkoutProcessingRemoteDataSource {
               existing: racedExisting,
               eventType: skippedEventType,
               message: skippedMessage,
-              payload: {
-                ...payload,
-                'reason': 'unique_active_job_race',
-              },
+              payload: {...payload, 'reason': 'unique_active_job_race'},
             );
           }
         }
@@ -110,6 +107,9 @@ class WorkoutProcessingRemoteDataSource {
       }
 
       final jobId = response?['id'] as String?;
+      if (jobId == null || jobId.isEmpty) {
+        throw StateError('Processing job insertion was not acknowledged');
+      }
       await insertLog(
         workoutId: workoutId,
         jobId: jobId,
@@ -154,6 +154,9 @@ class WorkoutProcessingRemoteDataSource {
     required Map<String, dynamic> payload,
   }) async {
     final existingJobId = existing['id'] as String?;
+    if (existingJobId == null || existingJobId.isEmpty) {
+      throw StateError('Existing processing job has no acknowledged identity');
+    }
     await insertLog(
       workoutId: workoutId,
       jobId: existingJobId,

@@ -184,7 +184,8 @@ class WorkoutTrackingEngine {
       return false;
     }
     if (position.speed.isFinite && position.speed > 0) return false;
-    final hasReportedZero = position.speed == 0 &&
+    final hasReportedZero =
+        position.speed == 0 &&
         position.speedAccuracy.isFinite &&
         position.speedAccuracy > 0;
     return hasReportedZero || isStationaryByGps;
@@ -212,9 +213,11 @@ class WorkoutTrackingEngine {
       return legacyDecision;
     }
 
-    // 2. Pause-resume lifecycle anchor reset
-    if (legacyDecision.type == TrackingGpsDecisionType.resetAnchor) {
-      return legacyDecision;
+    // A lifecycle/source boundary cannot authorize a P01-rejected fix.
+    // Only a suitable observation can establish the next distance anchor.
+    if (legacyDecision.type == TrackingGpsDecisionType.resetAnchor &&
+        processedSample.isAccepted) {
+      return legacyDecision.copyWith(shouldAddDistance: false);
     }
 
     // Respect hard/soft safety rejection before considering an outage anchor.
@@ -332,6 +335,41 @@ class WorkoutTrackingEngine {
     bool debugLocationMode = false,
   }) {
     final livePoint = LatLng(position.latitude, position.longitude);
+    // An unavailable/non-finite platform accuracy is not a usable covariance.
+    // Reject before route seeding, Haversine, or Kalman state mutation so a
+    // malformed fix cannot crash Record or add unsupported distance.
+    if (!position.latitude.isFinite ||
+        !position.longitude.isFinite ||
+        position.latitude.abs() > 90 ||
+        position.longitude.abs() > 180 ||
+        !position.accuracy.isFinite ||
+        position.accuracy <= 0 ||
+        !position.speed.isFinite) {
+      return TrackingGpsDecision(
+        type: TrackingGpsDecisionType.skip,
+        livePoint: livePoint,
+        previewPoint: currentLatLng,
+        skipReason: 'invalid_sensor_measurement',
+        shouldAddDistance: false,
+        outcome: GpsPointOutcome.hardRejected,
+        reason: GpsRejectReason.lowAccuracy,
+      );
+    }
+    // Lißner & Huber §3.3 causal quality subset. No offline Gaussian
+    // window or future observation is used by the mobile engine.
+    if (activityType.toLowerCase() == 'cycling' &&
+        (position.accuracy > 50 || position.speed > 25)) {
+      return TrackingGpsDecision(
+        type: TrackingGpsDecisionType.skip,
+        livePoint: livePoint,
+        previewPoint: currentLatLng,
+        skipReason: 'bicycle_quality_limit',
+        outcome: GpsPointOutcome.hardRejected,
+        reason: position.accuracy > 50
+            ? GpsRejectReason.lowAccuracy
+            : GpsRejectReason.gpsSpeedHardSpike,
+      );
+    }
     final previewAccuracy = debugLocationMode
         ? 100.0
         : getPreviewAccuracy(activityType);
@@ -340,6 +378,20 @@ class WorkoutTrackingEngine {
     final maxAccuracy = debugLocationMode
         ? 100.0
         : getMaxRouteAccuracy(activityType);
+
+    // Sensor safety applies before the first seed as well as during recovery.
+    // An impossible starter must not authorize GPS or initialize Running IIR.
+    final maxSpeedMs = getHardGpsSpikeSpeedMs();
+    if (position.speed > maxSpeedMs) {
+      return TrackingGpsDecision(
+        type: TrackingGpsDecisionType.skip,
+        livePoint: livePoint,
+        previewPoint: previewPoint,
+        skipReason: 'gps_speed_hard_spike=${position.speed}m/s > $maxSpeedMs',
+        outcome: GpsPointOutcome.hardRejected,
+        reason: GpsRejectReason.gpsSpeedHardSpike,
+      );
+    }
 
     if (routePoints.isEmpty) {
       final initialFixAccuracy = getInitialFixAccuracy(activityType);
@@ -362,19 +414,9 @@ class WorkoutTrackingEngine {
       );
     }
 
-    if (shouldResetAnchorOnResume) {
-      return TrackingGpsDecision(
-        type: TrackingGpsDecisionType.resetAnchor,
-        livePoint: livePoint,
-        previewPoint: livePoint,
-        outcome: GpsPointOutcome.accepted,
-      );
-    }
-
     final minSegmentMeters = debugLocationMode
         ? 0.25
         : getMinSegmentMeters(activityType);
-    final maxSpeedMs = getHardGpsSpikeSpeedMs();
     final lastPoint = routePoints.last;
     final rawDistanceAnchor = distanceAnchorPoint ?? lastPoint;
     final rawSegmentMeters = Geolocator.distanceBetween(
@@ -406,18 +448,12 @@ class WorkoutTrackingEngine {
       );
     }
 
-    if (position.speed > 0 && position.speed > maxSpeedMs) {
+    if (shouldResetAnchorOnResume) {
       return TrackingGpsDecision(
-        type: TrackingGpsDecisionType.skip,
+        type: TrackingGpsDecisionType.resetAnchor,
         livePoint: livePoint,
-        previewPoint: previewPoint,
-        skipReason:
-            'gps_speed_hard_spike=${position.speed.toStringAsFixed(2)}m/s > ${maxSpeedMs.toStringAsFixed(2)}m/s',
-        segmentMeters: segmentMeters,
-        rawSegmentMeters: rawSegmentMeters,
-        routeSegmentMeters: routeSegmentMeters,
-        outcome: GpsPointOutcome.hardRejected,
-        reason: GpsRejectReason.gpsSpeedHardSpike,
+        previewPoint: livePoint,
+        outcome: GpsPointOutcome.accepted,
       );
     }
 
@@ -446,7 +482,9 @@ class WorkoutTrackingEngine {
       );
     }
 
-    if (segmentMeters < minSegmentMeters) {
+    final hasRunningSpeed =
+        activityType.toLowerCase() == 'running' && position.speed >= 0;
+    if (segmentMeters < minSegmentMeters && !hasRunningSpeed) {
       return TrackingGpsDecision(
         type: TrackingGpsDecisionType.skip,
         livePoint: livePoint,
@@ -503,7 +541,7 @@ class WorkoutTrackingEngine {
       }
     }
 
-    final canUseBearingFilter = routePoints.length >= 2;
+    final canUseBearingFilter = routePoints.length >= 2 && !hasRunningSpeed;
     if (canUseBearingFilter) {
       final previousBearing = computeBearing(
         routePoints[routePoints.length - 2],
@@ -511,7 +549,12 @@ class WorkoutTrackingEngine {
       );
       final currentBearing = computeBearing(lastPoint, livePoint);
       final delta = bearingDelta(previousBearing, currentBearing);
-      if (delta > 120.0 && rawSegmentMeters < 20.0) {
+      // A precise short Walking turn can be real movement. This uncertainty
+      // envelope is an engineering heuristic, not a statistical guarantee.
+      final preciseWalkingTurn =
+          activityType.toLowerCase() == 'walking' &&
+          rawSegmentMeters > 2 * position.accuracy;
+      if (delta > 120.0 && rawSegmentMeters < 20.0 && !preciseWalkingTurn) {
         return TrackingGpsDecision(
           type: TrackingGpsDecisionType.skip,
           livePoint: livePoint,
@@ -532,7 +575,9 @@ class WorkoutTrackingEngine {
     final segmentSpeedKmh = timeDeltaSec > 0
         ? (segmentMeters / timeDeltaSec) * 3.6
         : sensorSpeedKmh;
-    final candidateSpeedKmh = segmentSpeedKmh > 0
+    final candidateSpeedKmh = hasRunningSpeed
+        ? sensorSpeedKmh
+        : segmentSpeedKmh > 0
         ? segmentSpeedKmh
         : sensorSpeedKmh;
 

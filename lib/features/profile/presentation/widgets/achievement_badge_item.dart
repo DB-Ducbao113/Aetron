@@ -135,8 +135,12 @@ class _AchievementBadgeItemState extends State<AchievementBadgeItem> {
                 // Title
                 Text(
                   badge.title(currentLang),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? null
+                      : 2,
+                  overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: KineticTypography.label.copyWith(
                     fontSize: 12.5,
                     letterSpacing: 0,
@@ -155,8 +159,12 @@ class _AchievementBadgeItemState extends State<AchievementBadgeItem> {
                             ? 'Đã đạt được'
                             : 'Unlocked')
                       : badge.remainingText(currentLang),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? null
+                      : 1,
+                  overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: KineticTypography.unitLabel.copyWith(
                     fontWeight: FontWeight.w700,
                     color: isUnlocked ? colors.primary : colors.textMuted,

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
@@ -24,6 +26,20 @@ class _TestViLanguageNotifier extends AppLanguageNotifier {
   }
 }
 
+class _ControlledDeleteList extends WorkoutList {
+  Completer<void> pending = Completer<void>();
+  int deleteCalls = 0;
+
+  @override
+  Future<List<WorkoutSession>> build() async => [];
+
+  @override
+  Future<void> deleteWorkout(String workoutId) {
+    deleteCalls++;
+    return pending.future;
+  }
+}
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({kAppLanguagePrefKey: 'vi'});
@@ -31,9 +47,7 @@ void main() {
   Widget buildTestable(Widget child) {
     return MaterialApp(
       theme: KineticTheme.darkTheme,
-      home: Scaffold(
-        body: SingleChildScrollView(child: child),
-      ),
+      home: Scaffold(body: SingleChildScrollView(child: child)),
     );
   }
 
@@ -72,7 +86,9 @@ void main() {
   );
 
   group('KineticDetailsTopBar Widget Tests', () {
-    testWidgets('renders title, archive label, and responds to actions', (tester) async {
+    testWidgets('renders title, archive label, and responds to actions', (
+      tester,
+    ) async {
       bool backTapped = false;
       bool deleteTapped = false;
 
@@ -163,22 +179,25 @@ void main() {
       );
     });
 
-    testWidgets('renders sport header without dateLabel when dateLabel is null', (tester) async {
-      await tester.pumpWidget(
-        buildTestable(
-          KineticDetailsHeader(
-            workout: mockWorkoutSession,
-            currentLang: AppLanguage.vi,
+    testWidgets(
+      'renders sport header without dateLabel when dateLabel is null',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticDetailsHeader(
+              workout: mockWorkoutSession,
+              currentLang: AppLanguage.vi,
+            ),
           ),
-        ),
-      );
+        );
 
-      expect(find.text('Chạy bộ'), findsOneWidget);
-      expect(find.text('Hợp lệ'), findsNothing);
-      expect(find.byIcon(Icons.directions_run_rounded), findsOneWidget);
-      expect(find.textContaining('Thứ'), findsNothing);
-      expect(find.textContaining('Chủ Nhật'), findsNothing);
-    });
+        expect(find.text('Chạy bộ'), findsOneWidget);
+        expect(find.text('Hợp lệ'), findsNothing);
+        expect(find.byIcon(Icons.directions_run_rounded), findsOneWidget);
+        expect(find.textContaining('Thứ'), findsNothing);
+        expect(find.textContaining('Chủ Nhật'), findsNothing);
+      },
+    );
   });
 
   group('KineticDetailsRouteCard Widget Tests', () {
@@ -201,35 +220,34 @@ void main() {
       expect(find.textContaining('telemetry'), findsNothing);
     });
 
-    testWidgets(
-      'offers a clear full-map action without technical GPS labels',
-      (tester) async {
-        var openedFullMap = false;
-        await tester.pumpWidget(
-          buildTestable(
-            KineticDetailsRouteCard(
-              routePoints: const [
-                LatLng(10.7769, 106.7009),
-                LatLng(10.7780, 106.7020),
-              ],
-              activityType: 'running',
-              currentLang: AppLanguage.vi,
-              onViewFullMap: () => openedFullMap = true,
-              showMapTiles: false,
-            ),
+    testWidgets('offers a clear full-map action without technical GPS labels', (
+      tester,
+    ) async {
+      var openedFullMap = false;
+      await tester.pumpWidget(
+        buildTestable(
+          KineticDetailsRouteCard(
+            routePoints: const [
+              LatLng(10.7769, 106.7009),
+              LatLng(10.7780, 106.7020),
+            ],
+            activityType: 'running',
+            currentLang: AppLanguage.vi,
+            onViewFullMap: () => openedFullMap = true,
+            showMapTiles: false,
           ),
-        );
+        ),
+      );
 
-        expect(find.text('Xem toàn bản đồ'), findsOneWidget);
-        expect(find.text('AETRON GPS'), findsNothing);
-        expect(find.textContaining('points'), findsNothing);
-        expect(find.textContaining('điểm GPS'), findsNothing);
-        expect(find.text('LỘ TRÌNH'), findsNothing);
+      expect(find.text('Xem toàn bản đồ'), findsOneWidget);
+      expect(find.text('AETRON GPS'), findsNothing);
+      expect(find.textContaining('points'), findsNothing);
+      expect(find.textContaining('điểm GPS'), findsNothing);
+      expect(find.text('LỘ TRÌNH'), findsNothing);
 
-        await tester.tap(find.text('Xem toàn bản đồ'));
-        expect(openedFullMap, isTrue);
-      },
-    );
+      await tester.tap(find.text('Xem toàn bản đồ'));
+      expect(openedFullMap, isTrue);
+    });
   });
 
   group('WorkoutRouteFullMapScreen Widget Tests', () {
@@ -240,10 +258,7 @@ void main() {
         MaterialApp(
           theme: KineticTheme.darkTheme,
           home: const WorkoutRouteFullMapScreen(
-            routePoints: [
-              LatLng(10.7769, 106.7009),
-              LatLng(10.7780, 106.7020),
-            ],
+            routePoints: [LatLng(10.7769, 106.7009), LatLng(10.7780, 106.7020)],
             activityType: 'running',
             currentLang: AppLanguage.vi,
             showMapTiles: false,
@@ -252,10 +267,7 @@ void main() {
       );
 
       expect(find.text('Toàn bộ cung đường'), findsOneWidget);
-      expect(
-        find.text('Kéo để khám phá • Chụm để thu phóng'),
-        findsOneWidget,
-      );
+      expect(find.text('Kéo để khám phá • Chụm để thu phóng'), findsOneWidget);
       expect(find.byTooltip('Quay lại'), findsOneWidget);
       expect(find.text('LỘ TRÌNH ĐÃ GHI'), findsNothing);
 
@@ -268,7 +280,9 @@ void main() {
   });
 
   group('KineticDetailsSplitsCard Widget Tests', () {
-    testWidgets('renders splits breakdown table and lap indicators', (tester) async {
+    testWidgets('renders splits breakdown table and lap indicators', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestable(
           KineticDetailsSplitsCard(
@@ -287,7 +301,9 @@ void main() {
   });
 
   group('KineticDetailsDeleteDialog Widget Tests', () {
-    testWidgets('renders delete confirmation and invokes onConfirm', (tester) async {
+    testWidgets('renders delete confirmation and invokes onConfirm', (
+      tester,
+    ) async {
       bool deleteConfirmed = false;
 
       await tester.pumpWidget(
@@ -311,39 +327,42 @@ void main() {
   });
 
   group('KineticDetailsTelemetryListCard Widget Tests', () {
-    testWidgets('keeps recorded GPS zero kcal before and after sync and never fabricates 62 kcal', (
+    testWidgets(
+      'keeps recorded GPS zero kcal before and after sync and never fabricates 62 kcal',
+      (tester) async {
+        for (final (metadata, calories) in [
+          ('{"distance_selection_policy":"recorded_gps_distance"}', '0 kcal'),
+          (
+            '{"client_research_summary":{"audit":{"distance_selection_policy":"recorded_gps_distance"}}}',
+            '0 kcal',
+          ),
+          // P6-M2 (DISC-WP15-04): legacy distanceKm * 62 fabrication removed;
+          // missing coverage with 0 stored kcal on positive distance shows '--'.
+          ('{}', '--'),
+        ]) {
+          await tester.pumpWidget(
+            buildTestable(
+              KineticDetailsTelemetryListCard(
+                workout: mockWorkoutSession.copyWith(
+                  distanceKm: 1,
+                  caloriesKcal: 0,
+                  routeMatchMetricsJson: metadata,
+                ),
+                useMetricUnits: true,
+                currentLang: AppLanguage.vi,
+              ),
+            ),
+          );
+
+          expect(find.text('62 kcal'), findsNothing);
+          expect(find.text(calories), findsWidgets);
+        }
+      },
+    );
+
+    testWidgets('renders all telemetry rows and excludes environment field', (
       tester,
     ) async {
-      for (final (metadata, calories) in [
-        ('{"distance_selection_policy":"recorded_gps_distance"}', '0 kcal'),
-        (
-          '{"client_research_summary":{"audit":{"distance_selection_policy":"recorded_gps_distance"}}}',
-          '0 kcal',
-        ),
-        // P6-M2 (DISC-WP15-04): legacy distanceKm * 62 fabrication removed;
-        // missing coverage with 0 stored kcal on positive distance shows '--'.
-        ('{}', '--'),
-      ]) {
-        await tester.pumpWidget(
-          buildTestable(
-            KineticDetailsTelemetryListCard(
-              workout: mockWorkoutSession.copyWith(
-                distanceKm: 1,
-                caloriesKcal: 0,
-                routeMatchMetricsJson: metadata,
-              ),
-              useMetricUnits: true,
-              currentLang: AppLanguage.vi,
-            ),
-          ),
-        );
-
-        expect(find.text('62 kcal'), findsNothing);
-        expect(find.text(calories), findsWidgets);
-      }
-    });
-
-    testWidgets('renders all telemetry rows and excludes environment field', (tester) async {
       await tester.pumpWidget(
         buildTestable(
           KineticDetailsTelemetryListCard(
@@ -381,7 +400,9 @@ void main() {
       expect(find.text('Environment'), findsNothing);
     });
 
-    testWidgets('adapts telemetry for cycling (hides steps, shows speed)', (tester) async {
+    testWidgets('adapts telemetry for cycling (hides steps, shows speed)', (
+      tester,
+    ) async {
       final cyclingWorkout = mockWorkoutSession.copyWith(
         activityType: 'cycling',
         steps: 0,
@@ -405,7 +426,184 @@ void main() {
   });
 
   group('Full WorkoutDetailsScreen Integration Test', () {
-    testWidgets('renders all details sections when workout data loads', (tester) async {
+    Future<void> openDeleteDetails(
+      WidgetTester tester,
+      _ControlledDeleteList workouts,
+    ) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appLanguageProvider.overrideWith((_) => _TestViLanguageNotifier()),
+            workoutListProvider.overrideWith(() => workouts),
+            workoutProvider(
+              'ws-details-1',
+            ).overrideWith((ref) async => mockWorkoutSession),
+            workoutRoutePresentationProvider('ws-details-1').overrideWith(
+              (ref) async => const WorkoutRoutePresentation(
+                routePoints: [],
+                routeSegments: [],
+                source: 'empty',
+                matchStatus: 'none',
+              ),
+            ),
+            metricUnitsPreferenceProvider.overrideWith((ref) async => true),
+          ],
+          child: MaterialApp(
+            theme: KineticTheme.darkTheme,
+            home: Consumer(
+              builder: (context, ref, _) {
+                // The actual retained History screen observes this provider.
+                ref.watch(workoutListProvider);
+                return Scaffold(
+                  body: Column(
+                    children: [
+                      TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const WorkoutDetailsScreen(
+                              workoutId: 'ws-details-1',
+                              showMapTiles: false,
+                            ),
+                          ),
+                        ),
+                        child: const Text('History root'),
+                      ),
+                      TextButton(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => const Scaffold(
+                              body: Text('Other page is active'),
+                            ),
+                          ),
+                        ),
+                        child: const Text('Open other page'),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('History root'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.pumpAndSettle();
+    }
+
+    VoidCallback queuedConfirmation(WidgetTester tester) => tester
+        .widget<KineticButton>(
+          find.ancestor(
+            of: find.text('Xác nhận xóa'),
+            matching: find.byType(KineticButton),
+          ),
+        )
+        .onPressed!;
+
+    testWidgets('duplicate queued delete confirmation only deletes once', (
+      tester,
+    ) async {
+      final workouts = _ControlledDeleteList();
+      await openDeleteDetails(tester, workouts);
+      final confirm = queuedConfirmation(tester);
+      // Model two queued native callbacks before the dismiss animation settles.
+      confirm();
+      confirm();
+      await tester.pumpAndSettle();
+      expect(workouts.deleteCalls, 1);
+      expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
+      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.pumpAndSettle();
+      expect(find.byType(KineticDetailsDeleteDialog), findsNothing);
+      workouts.pending.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('History root'), findsOneWidget);
+      expect(find.byType(WorkoutDetailsScreen), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('cancel consumes confirmation and allows a fresh delete', (
+      tester,
+    ) async {
+      final workouts = _ControlledDeleteList();
+      await openDeleteDetails(tester, workouts);
+      final staleConfirm = queuedConfirmation(tester);
+      await tester.tap(find.text('Hủy'));
+      staleConfirm();
+      await tester.pumpAndSettle();
+      expect(workouts.deleteCalls, 0);
+      expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
+      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.pumpAndSettle();
+      expect(workouts.deleteCalls, 1);
+      workouts.pending.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('History root'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('late delete completion never pops another page', (
+      tester,
+    ) async {
+      final workouts = _ControlledDeleteList();
+      await openDeleteDetails(tester, workouts);
+      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.pumpAndSettle();
+      expect(workouts.deleteCalls, 1);
+      await tester.tap(find.byTooltip('Quay lại'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Open other page'));
+      await tester.pumpAndSettle();
+      workouts.pending.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('Other page is active'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('owner change cancellation never reports deletion success', (
+      tester,
+    ) async {
+      final workouts = _ControlledDeleteList();
+      await openDeleteDetails(tester, workouts);
+      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.pumpAndSettle();
+      workouts.pending.completeError(WorkoutMutationCancelled());
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
+      expect(find.text('Đã xóa buổi tập'), findsNothing);
+      expect(find.text('Đã hủy xóa do tài khoản thay đổi.'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('failed delete keeps details and releases the retry guard', (
+      tester,
+    ) async {
+      final workouts = _ControlledDeleteList();
+      await openDeleteDetails(tester, workouts);
+      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.pumpAndSettle();
+      workouts.pending.completeError(StateError('controlled failure'));
+      await tester.pumpAndSettle();
+      expect(find.byType(WorkoutDetailsScreen), findsOneWidget);
+      expect(find.textContaining('controlled failure'), findsOneWidget);
+      workouts.pending = Completer<void>();
+      await tester.tap(find.byTooltip('Xóa buổi tập'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Xác nhận xóa'));
+      await tester.pumpAndSettle();
+      expect(workouts.deleteCalls, 2);
+      workouts.pending.complete();
+      await tester.pumpAndSettle();
+      expect(find.text('History root'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('renders all details sections when workout data loads', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(1080, 2400);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.resetPhysicalSize);
@@ -414,9 +612,9 @@ void main() {
         ProviderScope(
           overrides: [
             appLanguageProvider.overrideWith((_) => _TestViLanguageNotifier()),
-            workoutProvider('ws-details-1').overrideWith(
-              (ref) async => mockWorkoutSession,
-            ),
+            workoutProvider(
+              'ws-details-1',
+            ).overrideWith((ref) async => mockWorkoutSession),
             workoutRoutePresentationProvider('ws-details-1').overrideWith(
               (ref) async => const WorkoutRoutePresentation(
                 routePoints: [],

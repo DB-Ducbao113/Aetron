@@ -1,4 +1,7 @@
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/models/measurement_coverage_contract.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
@@ -43,12 +46,6 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
     final distanceUnit = WorkoutFormatters.distanceUnitLabel(
       useMetric: useMetricUnits,
     );
-    final formattedDistance =
-        (useMetricUnits
-            ? displayDistanceKm
-            : WorkoutFormatters.kmToMi(displayDistanceKm))
-        .toStringAsFixed(2);
-
     final totalDurationSec = workout.durationSec;
     final durationFormatted = WorkoutFormatters.formatDurationFromSeconds(
       totalDurationSec,
@@ -57,6 +54,14 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
     final coverageResolution = workout.measurementCoverage;
     final coverage = coverageResolution.coverage;
     final isMalformed = coverageResolution.isMalformed;
+    final formattedDistance =
+        WorkoutFormatters.canDisplayDistance(
+          distanceKm: displayDistanceKm,
+          distanceAvailability: coverage?.metricAvailability.distance,
+          isCoverageMalformed: isMalformed,
+        )
+        ? '${(useMetricUnits ? displayDistanceKm : WorkoutFormatters.kmToMi(displayDistanceKm)).toStringAsFixed(2)} $distanceUnit'
+        : '--';
 
     // Honest Moving Time: never substitute totalDurationSec when moving time is 0.
     final String movingTimeFormatted;
@@ -183,43 +188,36 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           )
         : '--';
 
-    // Honest Calories: NEVER fabricate (displayDistanceKm * 62).round().
-    final usesRecordedGpsDistance =
-        ScientificResultMetadata.usesRecordedGpsDistance(
-          workout.routeMatchMetricsJson,
-        );
-    final String caloriesFormatted;
-    if (isMalformed ||
-        !workout.caloriesKcal.isFinite ||
-        workout.caloriesKcal < 0) {
-      caloriesFormatted = '--';
-    } else if (coverage != null) {
-      final calAvail = coverage.metricAvailability.calories;
-      if (calAvail == MetricAvailabilityStatus.unavailable ||
-          calAvail == MetricAvailabilityStatus.notApplicable) {
-        caloriesFormatted = '--';
-      } else {
-        caloriesFormatted = '${workout.caloriesKcal.round()} kcal';
-      }
-    } else {
-      if (workout.caloriesKcal > 0) {
-        caloriesFormatted = '${workout.caloriesKcal.round()} kcal';
-      } else if (usesRecordedGpsDistance || displayDistanceKm <= 0) {
-        caloriesFormatted = '0 kcal';
-      } else {
-        caloriesFormatted = '--';
-      }
-    }
+    final calorieDisplay = SavedCalorieProjection.resolve(
+      workout,
+      proof: LocalCalorieProofStore.resolveForWorkout(workout),
+    );
 
+    final maxSpeedKmh = isMalformed
+        ? null
+        : ScientificResultMetadata.validatedMetric(
+            workout.routeMatchMetricsJson,
+            'max_validated_speed_kmh',
+          );
     // Steps and standardized Cadence (SPM)
     final showSteps = _hasSteps(workout.activityType) && workout.steps > 0;
-    final cadenceSpm = WorkoutFormatters.computeAverageCadenceSpm(
-      activityType: workout.activityType,
-      steps: workout.steps,
-      supportedMovingSec: supportedMovingSec,
-      cadenceAvailability: coverage?.metricAvailability.cadence,
-      isCoverageMalformed: isMalformed,
-    );
+    final observedSensorSteps = kFieldBenchmarkMode
+        ? ScientificResultMetadata.observedSensorSteps(
+            workout.routeMatchMetricsJson,
+          )
+        : null;
+    final cadenceSpm = isMalformed
+        ? null
+        : ScientificResultMetadata.supportedCadence(
+                workout.routeMatchMetricsJson,
+              )?.round() ??
+              WorkoutFormatters.computeAverageCadenceSpm(
+                activityType: workout.activityType,
+                steps: workout.steps,
+                supportedMovingSec: supportedMovingSec,
+                cadenceAvailability: coverage?.metricAvailability.cadence,
+                isCoverageMalformed: isMalformed,
+              );
 
     return KineticCard(
       useLiquidGlass: false,
@@ -233,12 +231,14 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
             children: [
               Icon(Icons.analytics_outlined, size: 16, color: colors.primary),
               const SizedBox(width: 8),
-              Text(
-                isVi ? 'Thông số chi tiết' : 'Workout telemetry',
-                style: KineticTypography.unitLabel.copyWith(
-                  color: colors.primary,
-                  letterSpacing: 1.1,
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  isVi ? 'Thông số chi tiết' : 'Workout telemetry',
+                  style: KineticTypography.unitLabel.copyWith(
+                    color: colors.primary,
+                    letterSpacing: 1.1,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
@@ -249,7 +249,7 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           _TelemetryRow(
             icon: Icons.straighten_rounded,
             label: isVi ? 'Quãng đường' : 'Distance',
-            value: '$formattedDistance $distanceUnit',
+            value: formattedDistance,
             colors: colors,
             isHighlighted: true,
           ),
@@ -277,11 +277,24 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           ),
           _divider(colors),
 
+          if (maxSpeedKmh != null) ...[
+            _TelemetryRow(
+              icon: Icons.speed_rounded,
+              label: isVi ? 'Tốc độ tối đa' : 'Max speed',
+              value:
+                  '${(useMetricUnits ? maxSpeedKmh : WorkoutFormatters.kmhToMph(maxSpeedKmh)).toStringAsFixed(1)} ${useMetricUnits ? 'km/h' : 'mph'}',
+              colors: colors,
+              isHighlighted: true,
+            ),
+            _divider(colors),
+          ],
           // 4. Calo tiêu thụ
           _TelemetryRow(
             icon: Icons.local_fire_department_outlined,
             label: isVi ? 'Calo' : 'Calories',
-            value: caloriesFormatted,
+            value: calorieDisplay.format(),
+            subtitle: calorieDisplay.subtitle(isVi: isVi),
+            semanticsLabel: calorieDisplay.semantics(isVi: isVi),
             colors: colors,
             isHighlighted: true,
           ),
@@ -297,6 +310,16 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
               colors: colors,
               isHighlighted: true,
             ),
+            if (observedSensorSteps != null &&
+                observedSensorSteps >= workout.steps) ...[
+              _divider(colors),
+              _TelemetryRow(
+                icon: Icons.sensors_rounded,
+                label: isVi ? 'Bước cảm biến' : 'Sensor steps',
+                value: _formatSteps(observedSensorSteps),
+                colors: colors,
+              ),
+            ],
             _divider(colors),
             _TelemetryRow(
               icon: Icons.timer_3_rounded,
@@ -371,10 +394,10 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
   }
 
   Widget _divider(KineticColors colors) => Divider(
-        height: 18,
-        thickness: 0.8,
-        color: colors.borderSubtle.withValues(alpha: 0.6),
-      );
+    height: 18,
+    thickness: 0.8,
+    color: colors.borderSubtle.withValues(alpha: 0.6),
+  );
 }
 
 class _TelemetryRow extends StatelessWidget {
@@ -383,6 +406,8 @@ class _TelemetryRow extends StatelessWidget {
   final String value;
   final KineticColors colors;
   final bool isHighlighted;
+  final String? subtitle;
+  final String? semanticsLabel;
 
   const _TelemetryRow({
     required this.icon,
@@ -390,18 +415,24 @@ class _TelemetryRow extends StatelessWidget {
     required this.value,
     required this.colors,
     this.isHighlighted = false,
+    this.subtitle,
+    this.semanticsLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final valueWidget = Text(
+      value,
+      textAlign: TextAlign.end,
+      style: KineticTypography.label.copyWith(
+        color: isHighlighted ? colors.primary : colors.textPrimary,
+        fontWeight: FontWeight.w800,
+        fontFeatures: KineticTypography.tabularFigures,
+      ),
+    );
+    final labelWidget = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: isHighlighted ? colors.primary : colors.textMuted,
-        ),
-        const SizedBox(width: 10),
         Text(
           label,
           style: KineticTypography.label.copyWith(
@@ -409,16 +440,45 @@ class _TelemetryRow extends StatelessWidget {
             fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
-        const Spacer(),
-        Text(
-          value,
-          style: KineticTypography.label.copyWith(
-            color: isHighlighted ? colors.primary : colors.textPrimary,
-            fontWeight: FontWeight.w800,
-            fontFeatures: KineticTypography.tabularFigures,
+        if (subtitle != null)
+          Text(
+            subtitle!,
+            style: KineticTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
+            ),
           ),
-        ),
       ],
+    );
+    final largeText = MediaQuery.textScalerOf(context).scale(14) >= 21;
+    return Semantics(
+      container: semanticsLabel != null,
+      excludeSemantics: semanticsLabel != null,
+      label: semanticsLabel,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            icon,
+            size: 16,
+            color: isHighlighted ? colors.primary : colors.textMuted,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: largeText
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [labelWidget, valueWidget],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: labelWidget),
+                      const SizedBox(width: 10),
+                      Flexible(child: valueWidget),
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

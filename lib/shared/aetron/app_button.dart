@@ -1,4 +1,4 @@
-import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
+import 'package:fitness_exercise_application/shared/aetron/aetron_tokens.dart';
 import 'package:flutter/material.dart';
 
 enum AppButtonVariant { primary, secondary, outlined, danger, ghost }

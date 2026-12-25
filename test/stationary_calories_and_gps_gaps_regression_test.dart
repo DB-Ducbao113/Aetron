@@ -744,8 +744,10 @@ void main() {
             rawGpsGapDurationSec: continuity.pendingGapDurationSec,
             wasGpsSignalWeak: false,
           );
-          expect(decision.type, equals(TrackingGpsDecisionType.skip));
-          expect(decision.reason, equals(GpsRejectReason.tinySegment));
+          // Running speed observations remain usable with sub-metre geometry.
+          expect(decision.type, equals(TrackingGpsDecisionType.acceptRoute));
+          expect(decision.gpsGapDurationSec, 0);
+          expect(decision.candidateSpeedKmh, closeTo(.1 * 3.6, 1e-12));
         }
 
         expect(continuity.pendingGapDurationSec, equals(0.0));
@@ -843,8 +845,9 @@ void main() {
             lastAcceptedPositionTime: fix0.timestamp,
             rawGpsGapDurationSec: continuity.pendingGapDurationSec,
           );
-          expect(d.type, equals(TrackingGpsDecisionType.skip));
-          expect(d.reason, equals(GpsRejectReason.tinySegment));
+          expect(d.type, equals(TrackingGpsDecisionType.acceptRoute));
+          expect(d.gpsGapDurationSec, 0);
+          expect(d.candidateSpeedKmh, closeTo(.05 * 3.6, 1e-12));
         }
 
         // At sec 6, user moves 10 meters (running at 3.0 m/s)

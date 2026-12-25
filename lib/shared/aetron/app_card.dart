@@ -1,4 +1,4 @@
-import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
+import 'package:fitness_exercise_application/shared/aetron/aetron_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_surface_finish.dart';
 

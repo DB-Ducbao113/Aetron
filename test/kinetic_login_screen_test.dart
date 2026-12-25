@@ -1,5 +1,7 @@
+import 'selection_test_actions.dart';
 import 'dart:io';
 
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/auth/presentation/screens/login_screen.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
@@ -48,6 +50,30 @@ void main() {
   }
 
   group('Kinetic LoginScreen Widget Tests', () {
+    testWidgets('field username is prefilled without a password', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(800, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      await tester.pumpWidget(buildTestApp(const LoginScreen()));
+      await tester.pump();
+      final inputs = tester
+          .widgetList<EditableText>(find.byType(EditableText))
+          .toList();
+      expect(inputs.length, 2);
+      expect(
+        inputs.first.controller.text,
+        kFieldBenchmarkMode
+            ? const String.fromEnvironment(
+                'AETRON_FIELD_USERNAME',
+              ).trim().toLowerCase()
+            : '',
+      );
+      expect(inputs.last.controller.text, isEmpty);
+      expect(inputs.last.obscureText, isTrue);
+    });
+
     testWidgets('renders login header artwork, title and form fields', (
       WidgetTester tester,
     ) async {
@@ -80,7 +106,7 @@ void main() {
         await tester.pumpWidget(buildTestApp(const LoginScreen()));
         await tester.pump();
 
-        await tester.tap(find.text('EN'));
+        await tapSelectionItem(tester, find.text('EN'));
         await tester.pump();
 
         expect(find.text('Sign in'), findsWidgets);
@@ -128,42 +154,43 @@ void main() {
       );
     });
 
-    testWidgets('wraps GoogleLogo.jpg in circular white badge with ClipOval in Dark Mode', (
-      WidgetTester tester,
-    ) async {
-      tester.view.physicalSize = const Size(800, 1400);
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'wraps GoogleLogo.jpg in circular white badge with ClipOval in Dark Mode',
+      (WidgetTester tester) async {
+        tester.view.physicalSize = const Size(800, 1400);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(buildTestApp(const LoginScreen()));
-      await tester.pump();
+        await tester.pumpWidget(buildTestApp(const LoginScreen()));
+        await tester.pump();
 
-      final googleImageFinder = find.byWidgetPredicate(
-        (w) =>
-            w is Image &&
-            w.image is AssetImage &&
-            (w.image as AssetImage).assetName == 'assets/GoogleLogo.jpg',
-      );
-      expect(googleImageFinder, findsOneWidget);
+        final googleImageFinder = find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName == 'assets/GoogleLogo.jpg',
+        );
+        expect(googleImageFinder, findsOneWidget);
 
-      final clipOvalAncestor = find.ancestor(
-        of: googleImageFinder,
-        matching: find.byType(ClipOval),
-      );
-      expect(clipOvalAncestor, findsOneWidget);
+        final clipOvalAncestor = find.ancestor(
+          of: googleImageFinder,
+          matching: find.byType(ClipOval),
+        );
+        expect(clipOvalAncestor, findsOneWidget);
 
-      final badgeContainerFinder = find.ancestor(
-        of: clipOvalAncestor,
-        matching: find.byWidgetPredicate((w) {
-          if (w is! Container) return false;
-          final dec = w.decoration;
-          return dec is BoxDecoration &&
-              dec.color == Colors.white &&
-              dec.shape == BoxShape.circle;
-        }),
-      );
-      expect(badgeContainerFinder, findsOneWidget);
-    });
+        final badgeContainerFinder = find.ancestor(
+          of: clipOvalAncestor,
+          matching: find.byWidgetPredicate((w) {
+            if (w is! Container) return false;
+            final dec = w.decoration;
+            return dec is BoxDecoration &&
+                dec.color == Colors.white &&
+                dec.shape == BoxShape.circle;
+          }),
+        );
+        expect(badgeContainerFinder, findsOneWidget);
+      },
+    );
 
     testWidgets(
       'centers login form card vertically on standard mobile viewport (390x844)',
@@ -175,7 +202,9 @@ void main() {
         await tester.pumpWidget(buildTestApp(const LoginScreen()));
         await tester.pump();
 
-        final dividerBottom = tester.getBottomLeft(find.byType(Divider).first).dy;
+        final dividerBottom = tester
+            .getBottomLeft(find.byType(Divider).first)
+            .dy;
         final cardRect = tester.getRect(find.byType(KineticCard).first);
         final topGap = cardRect.top - dividerBottom;
         final bottomGap = 844.0 - cardRect.bottom;
@@ -210,9 +239,9 @@ void main() {
                 child: MaterialApp(
                   theme: KineticTheme.lightTheme,
                   builder: (context, child) => MediaQuery(
-                    data: MediaQuery.of(context).copyWith(
-                      textScaler: const TextScaler.linear(1.3),
-                    ),
+                    data: MediaQuery.of(
+                      context,
+                    ).copyWith(textScaler: const TextScaler.linear(1.3)),
                     child: child!,
                   ),
                   home: const LoginScreen(),
@@ -225,7 +254,8 @@ void main() {
             expect(
               tester.takeException(),
               isNull,
-              reason: 'Overflow detected at $size (${lang.name}) with 1.3x textScaler',
+              reason:
+                  'Overflow detected at $size (${lang.name}) with 1.3x textScaler',
             );
           }
         }

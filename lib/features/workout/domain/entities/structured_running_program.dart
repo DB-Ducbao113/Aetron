@@ -15,6 +15,7 @@ class ProgramStep {
   final String titleVi;
   final int durationSeconds;
   final ProgramPhaseType phaseType;
+  final bool isWalking;
   final double? targetPaceMinSecKm; // e.g. 300.0 (5:00/km)
   final double? targetPaceMaxSecKm; // e.g. 360.0 (6:00/km)
   final String targetPaceDisplay;
@@ -29,6 +30,7 @@ class ProgramStep {
     required this.titleVi,
     required this.durationSeconds,
     required this.phaseType,
+    bool? isWalking,
     this.targetPaceMinSecKm,
     this.targetPaceMaxSecKm,
     required this.targetPaceDisplay,
@@ -36,7 +38,7 @@ class ProgramStep {
     this.targetCadence = '165-175 spm',
     required this.tipEn,
     required this.tipVi,
-  });
+  }) : isWalking = isWalking ?? phaseType == ProgramPhaseType.walk;
 
   Color get phaseColor {
     switch (phaseType) {

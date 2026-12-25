@@ -354,7 +354,10 @@ void main() {
           '',
         );
         expect(
-          codec.decode('', precision: PolylineCompressionService.kHighPrecision),
+          codec.decode(
+            '',
+            precision: PolylineCompressionService.kHighPrecision,
+          ),
           isEmpty,
         );
         final single = codec.decode(
@@ -504,6 +507,59 @@ void main() {
             storedConfirmed.filteredRouteJson.startsWith('polyline6:'),
             isTrue,
           );
+        },
+      );
+
+      test(
+        'declared GPS custody deficit blocks job and recovers with late observation',
+        () async {
+          await clearIsar();
+          final client = _FakeSupabaseClient(
+            MockClient((_) async => http.Response('[]', 200)),
+          );
+          addTearDown(client.dispose);
+          final raw = _FaultRawTrackingRemote(client);
+          final processing = _FaultProcessingRemote(client);
+          final remote = _FaultWorkoutRemote(client);
+          final store = _InMemoryPendingStore();
+          WorkoutRepositoryImpl repository() => WorkoutRepositoryImpl(
+            remote,
+            raw,
+            processing,
+            client,
+            pendingSyncStore: store,
+          );
+          final session = _makeSession(
+            'custody-deficit',
+            routeMatchMetricsJson: jsonEncode({'raw_gps_fix_count': 2}),
+          );
+          await LocalDB.saveSession(
+            LocalWorkout.fromEntity(session, isSynced: false),
+          );
+          Future<void> addPoint(int offset) => LocalDB.saveRawGpsPoint(
+            LocalGPSPoint()
+              ..sessionId = session.id
+              ..timestamp = DateTime.utc(
+                2026,
+                1,
+                1,
+              ).add(Duration(seconds: offset))
+              ..latitude = 10
+              ..longitude = 106
+              ..confidence = 'high',
+          );
+          await addPoint(1);
+          await repository().syncPendingData();
+          expect(processing.deterministicEnqueueCalls, 0);
+          expect((await LocalDB.getSessionById(session.id))!.isSynced, isFalse);
+          await addPoint(2);
+          await Future.wait([
+            repository().syncPendingData(),
+            repository().syncPendingData(),
+          ]);
+          expect(processing.deterministicEnqueueCalls, 1);
+          expect((await LocalDB.getSessionById(session.id))!.isSynced, isTrue);
+          expect(raw.uploadedBatches.expand((batch) => batch).length, 2);
         },
       );
 

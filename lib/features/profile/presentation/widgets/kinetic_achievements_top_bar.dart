@@ -54,8 +54,12 @@ class KineticAchievementsTopBar extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 currentLang == AppLanguage.vi ? 'Kho Huy Hiệu' : 'Badge Vault',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                    ? null
+                    : 1,
+                overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                    ? TextOverflow.visible
+                    : TextOverflow.ellipsis,
                 style: KineticTypography.pageTitleCompact.copyWith(
                   color: colors.textPrimary,
                 ),

@@ -1,6 +1,9 @@
+import 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_validation_models.dart';
 import 'package:latlong2/latlong.dart';
+
+export 'package:fitness_exercise_application/features/workout/domain/models/gps_gap_segment.dart';
 
 enum RecordingState {
   idle,
@@ -12,25 +15,19 @@ enum RecordingState {
   error,
 }
 
-class GpsGapSegment {
-  final LatLng start;
-  final LatLng end;
-  final double durationSec;
-
-  const GpsGapSegment({
-    required this.start,
-    required this.end,
-    required this.durationSec,
-  });
-}
-
 class WorkoutSessionState {
   final RecordingState status;
   final String? sessionId;
   final String activityType;
 
   final String trackingMode;
-  final String environmentHint;
+  // Preserve the classifier input so travel never corroborates itself.
+  final String sensorEnvironmentHint;
+  final bool gpsTravelConfirmed;
+  String get environmentHint => gpsTravelConfirmed && recordingSource == 'gps'
+      ? 'outdoor'
+      : sensorEnvironmentHint;
+
   final String recordingSource;
   final bool gpsFallbackActive;
   final bool modeDecisionLocked;
@@ -91,7 +88,8 @@ class WorkoutSessionState {
     this.sessionId,
     required this.activityType,
     required this.trackingMode,
-    this.environmentHint = 'detecting',
+    String environmentHint = 'detecting',
+    this.gpsTravelConfirmed = false,
     this.recordingSource = 'gps',
     this.gpsFallbackActive = false,
     this.modeDecisionLocked = false,
@@ -139,7 +137,7 @@ class WorkoutSessionState {
     this.recenterRequestId = 0,
     this.errorMessage,
     this.startedAt,
-  });
+  }) : sensorEnvironmentHint = environmentHint;
 
   WorkoutSessionState copyWith({
     RecordingState? status,
@@ -147,6 +145,7 @@ class WorkoutSessionState {
     String? activityType,
     String? trackingMode,
     String? environmentHint,
+    bool? gpsTravelConfirmed,
     String? recordingSource,
     bool? gpsFallbackActive,
     bool? modeDecisionLocked,
@@ -200,7 +199,10 @@ class WorkoutSessionState {
       sessionId: sessionId ?? this.sessionId,
       activityType: activityType ?? this.activityType,
       trackingMode: trackingMode ?? this.trackingMode,
-      environmentHint: environmentHint ?? this.environmentHint,
+      environmentHint: environmentHint ?? sensorEnvironmentHint,
+      gpsTravelConfirmed:
+          (status ?? this.status) == RecordingState.active &&
+          (gpsTravelConfirmed ?? this.gpsTravelConfirmed),
       recordingSource: recordingSource ?? this.recordingSource,
       gpsFallbackActive: gpsFallbackActive ?? this.gpsFallbackActive,
       modeDecisionLocked: modeDecisionLocked ?? this.modeDecisionLocked,
@@ -223,7 +225,8 @@ class WorkoutSessionState {
           forestOakDetectedSteps ?? this.forestOakDetectedSteps,
       xuDetectedSteps: xuDetectedSteps ?? this.xuDetectedSteps,
       caloriesBurned: caloriesBurned ?? this.caloriesBurned,
-      liveCaloriesAvailable: liveCaloriesAvailable ?? this.liveCaloriesAvailable,
+      liveCaloriesAvailable:
+          liveCaloriesAvailable ?? this.liveCaloriesAvailable,
       finalRouteMatchMetricsJson:
           finalRouteMatchMetricsJson ?? this.finalRouteMatchMetricsJson,
       filteredRoutePoints: filteredRoutePoints ?? this.filteredRoutePoints,

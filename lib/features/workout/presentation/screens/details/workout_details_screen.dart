@@ -1,4 +1,11 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/field_trial_export_button.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
@@ -10,12 +17,13 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_splits_card.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_telemetry_list_card.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/details/kinetic_details_top_bar.dart';
+import 'package:fitness_exercise_application/features/workout/presentation/widgets/workout_eligibility_notice.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
-class WorkoutDetailsScreen extends ConsumerWidget {
+class WorkoutDetailsScreen extends ConsumerStatefulWidget {
   final String workoutId;
   final bool showMapTiles;
   final WorkoutSession? initialWorkout;
@@ -27,45 +35,111 @@ class WorkoutDetailsScreen extends ConsumerWidget {
     this.showMapTiles = true,
   });
 
-  void _showDeleteDialog(BuildContext context, WidgetRef ref) {
+  @override
+  ConsumerState<WorkoutDetailsScreen> createState() =>
+      _WorkoutDetailsScreenState();
+}
+
+class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
+  bool _deleteFlowActive = false;
+  bool _openingCaptured = false;
+  bool _openingRejected = false;
+  DataView? _openingView;
+  int? _openingGeneration;
+
+  bool _isOpeningViewCurrent() {
+    String? owner;
+    try {
+      // Avoid instantiating auth providers before Supabase is ready.
+      final auth = Supabase.instance.client.auth;
+      owner = ref.watch(currentUserIdProvider) ?? auth.currentUser?.id;
+    } catch (_) {
+      // Details can also be opened in an unauthenticated local test harness.
+    }
+    if (!_openingCaptured) {
+      _openingCaptured = true;
+      if (owner != null) {
+        _openingView = ref.read(refreshDataViewSamplerProvider).sample(owner);
+        _openingRejected = _openingView == null;
+        _openingGeneration = ref
+            .read(refreshOwnerDomainLaneProvider)
+            .mutationGeneration(owner, RefreshDomain.workouts);
+      }
+    }
+    final view = _openingView;
+    if (view == null) return !_openingRejected && owner == null;
+    return owner == view.ownerId &&
+        ref.read(refreshDataViewSamplerProvider).accepts(view, owner!) &&
+        ref
+                .read(refreshOwnerDomainLaneProvider)
+                .mutationGeneration(owner, RefreshDomain.workouts) ==
+            _openingGeneration;
+  }
+
+  Future<void> _showDeleteDialog() async {
+    // Keep one confirmation/mutation in flight for this screen, even after
+    // the dialog has started dismissing.
+    if (_deleteFlowActive) return;
+    final route = ModalRoute.of(context);
+    if (route?.isCurrent != true) return;
+    _deleteFlowActive = true;
     final lang = ref.read(appLanguageProvider);
     final colors = context.kinetic;
-
-    showDialog<void>(
-      context: context,
-      builder: (_) => KineticDetailsDeleteDialog(
-        currentLang: lang,
-        onConfirm: () async {
-          try {
-            await ref.read(workoutListProvider.notifier).deleteWorkout(workoutId);
-            if (context.mounted) {
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    lang == AppLanguage.vi ? 'Đã xóa buổi tập' : 'Workout deleted',
-                    style: KineticTypography.label.copyWith(color: colors.background),
-                  ),
-                  backgroundColor: colors.primary,
-                ),
-              );
-            }
-          } catch (e) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    lang == AppLanguage.vi ? 'Lỗi: $e' : 'Error: $e',
-                    style: KineticTypography.label.copyWith(color: Colors.white),
-                  ),
-                  backgroundColor: colors.error,
-                ),
-              );
-            }
-          }
-        },
-      ),
-    );
+    final messenger = ScaffoldMessenger.of(context);
+    var confirmed = false;
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => KineticDetailsDeleteDialog(
+          currentLang: lang,
+          onConfirm: () => confirmed = true,
+        ),
+      );
+      if (!confirmed || !mounted || route?.isCurrent != true) return;
+      await ref
+          .read(workoutListProvider.notifier)
+          .deleteWorkout(widget.workoutId);
+      if (!mounted) return;
+      // Do not pop a different screen if the user navigated while deleting.
+      if (route?.isCurrent == true) Navigator.of(context).pop();
+      if (messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              lang == AppLanguage.vi ? 'Đã xóa buổi tập' : 'Workout deleted',
+              style: KineticTypography.label.copyWith(color: colors.background),
+            ),
+            backgroundColor: colors.primary,
+          ),
+        );
+      }
+    } on WorkoutMutationCancelled {
+      if (mounted && route?.isCurrent == true && messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              lang == AppLanguage.vi
+                  ? 'Đã hủy xóa do tài khoản thay đổi.'
+                  : 'Deletion cancelled because the account changed.',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted && messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              lang == AppLanguage.vi ? 'Lỗi: $e' : 'Error: $e',
+              style: KineticTypography.label.copyWith(color: Colors.white),
+            ),
+            backgroundColor: colors.error,
+          ),
+        );
+      }
+    } finally {
+      _deleteFlowActive = false;
+    }
   }
 
   Widget _buildContent(
@@ -91,9 +165,17 @@ class WorkoutDetailsScreen extends ConsumerWidget {
         // 1. Activity Header
         KineticDetailsHeader(
           workout: workout,
-          dateLabel: DateFormat('dd/MM/yyyy · HH:mm').format(workout.startedAt.toLocal()),
+          dateLabel: DateFormat(
+            'dd/MM/yyyy · HH:mm',
+          ).format(workout.startedAt.toLocal()),
           currentLang: currentLang,
         ),
+        WorkoutEligibilityNotice(
+          metadata: workout.routeMatchMetricsJson,
+          recordedDistanceKm: workout.distanceKm,
+          workout: workout,
+        ),
+        if (kFieldBenchmarkMode) FieldTrialExportButton(workoutId: workout.id),
         const SizedBox(height: 14),
 
         // 2. Route Map Card
@@ -102,8 +184,8 @@ class WorkoutDetailsScreen extends ConsumerWidget {
           routeSegments: routeSegments,
           activityType: workout.activityType,
           currentLang: currentLang,
-          showMapTiles: showMapTiles,
-          onViewFullMap: routePoints.length < 2
+          showMapTiles: widget.showMapTiles,
+          onViewFullMap: routePoints.isEmpty
               ? null
               : () {
                   Navigator.of(context).push(
@@ -142,16 +224,45 @@ class WorkoutDetailsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final colors = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
-    final workoutAsync = ref.watch(workoutProvider(workoutId));
-    final routeAsync = ref.watch(workoutRoutePresentationProvider(workoutId));
-    final useMetricUnits = ref.watch(metricUnitsPreferenceProvider).value ?? true;
+    if (!_isOpeningViewCurrent()) {
+      return Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BackButton(color: colors.textPrimary),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    currentLang == AppLanguage.vi
+                        ? 'Không thể tải buổi tập'
+                        : 'Workout unavailable',
+                    style: KineticTypography.bodyMedium.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final workoutAsync = ref.watch(workoutProvider(widget.workoutId));
+    final routeAsync = ref.watch(
+      workoutRoutePresentationProvider(widget.workoutId),
+    );
+    final useMetricUnits =
+        ref.watch(metricUnitsPreferenceProvider).value ?? true;
 
     // Fast-path: use in-memory workout immediately to prevent skeleton jank on push
-    final resolvedWorkout = workoutAsync.valueOrNull ?? initialWorkout;
-    final routePresentation = routeAsync.valueOrNull ??
+    final resolvedWorkout = workoutAsync.valueOrNull ?? widget.initialWorkout;
+    final routePresentation =
+        routeAsync.valueOrNull ??
         (resolvedWorkout != null
             ? WorkoutRoutePresentation.fromWorkout(resolvedWorkout)
             : null);
@@ -168,7 +279,7 @@ class WorkoutDetailsScreen extends ConsumerWidget {
             KineticDetailsTopBar(
               currentLang: currentLang,
               onBack: () => Navigator.of(context).pop(),
-              onDelete: () => _showDeleteDialog(context, ref),
+              onDelete: _showDeleteDialog,
             ),
 
             // Content
@@ -189,7 +300,9 @@ class WorkoutDetailsScreen extends ConsumerWidget {
                         child: Padding(
                           padding: const EdgeInsets.all(24),
                           child: Text(
-                            currentLang == AppLanguage.vi ? 'Lỗi: $error' : 'Error: $error',
+                            currentLang == AppLanguage.vi
+                                ? 'Lỗi: $error'
+                                : 'Error: $error',
                             style: KineticTypography.bodyMedium.copyWith(
                               color: colors.error,
                             ),

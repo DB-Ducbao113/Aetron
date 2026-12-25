@@ -12,6 +12,20 @@ import 'package:fitness_exercise_application/features/workout/domain/services/sc
 class WorkoutRemoteDataSource {
   final SupabaseClient _supabase;
 
+  // Keep complete canonical routes/metadata for offline detail and cache merge.
+  // The computed field omits only archive geometry the decoder already ignores.
+  static const historyColumns =
+      'id,user_id,activity_type,mode,started_at,ended_at,created_at,'
+      'duration_sec,moving_time_sec,distance_km,steps,avg_speed_kmh,calories_kcal,'
+      'lap_splits,filtered_route_json,matched_route_json,route_match_status,'
+      'route_match_confidence,route_distance_source,matched_distance_km,'
+      'route_match_metrics_json,processing_status,metrics_version,'
+      'achievement_eligibility_status,achievement_eligibility_version,'
+      'achievement_eligibility_reasons,achievement_eligibility_evidence,'
+      'achievement_eligibility_decided_at,'
+      'gps_analysis:workout_history_gps_analysis,'
+      'client_research_result_json:workout_history_client_result';
+
   WorkoutRemoteDataSource(this._supabase);
 
   String _requireOwner([String? expected]) {
@@ -163,7 +177,8 @@ class WorkoutRemoteDataSource {
     final serverAudit = ScientificResultMetadata.decode(metadata);
     final recordedValidity =
         row['processing_status'] == kClientFinalizedStatus &&
-            ScientificResultMetadata.usesRecordedGpsDistance(serverAudit)
+            (ScientificResultMetadata.usesRecordedGpsDistance(serverAudit) ||
+                serverAudit['measurement_verification'] is String)
         ? serverAudit['workout_validity_status']
         : null;
     return session.copyWith(
@@ -190,15 +205,35 @@ class WorkoutRemoteDataSource {
       const pageSize = 200;
       final sessions = <WorkoutSession>[];
       String? cursor;
+      var columns = historyColumns;
       while (true) {
         _requireOwner(userId);
-        var query = _supabase
-            .from(DbTables.workoutSessions)
-            .select()
-            .eq('user_id', userId)
-            .neq('processing_status', kClientRecordingStatus);
-        if (cursor != null) query = query.gt('id', cursor);
-        final page = await query.order('id', ascending: true).limit(pageSize);
+        Future<List<Map<String, dynamic>>> fetchPage() {
+          var query = _supabase
+              .from(DbTables.workoutSessions)
+              .select(columns)
+              .eq('user_id', userId)
+              .neq('processing_status', kClientRecordingStatus);
+          if (cursor != null) query = query.gt('id', cursor);
+          return query.order('id', ascending: true).limit(pageSize);
+        }
+
+        List<Map<String, dynamic>> page;
+        try {
+          page = await fetchPage();
+        } on PostgrestException catch (error) {
+          // Mixed deployment: keep older backends readable until the additive
+          // migration/schema reload arrives. Other errors still reject the list.
+          if (columns == '*' ||
+              !{'42703', 'PGRST200', 'PGRST204'}.contains(error.code) ||
+              !(error.message.contains('workout_history_client_result') ||
+                  error.message.contains('workout_history_gps_analysis'))) {
+            rethrow;
+          }
+          _requireOwner(userId);
+          columns = '*';
+          page = await fetchPage();
+        }
         _requireOwner(userId);
         if (page.isEmpty) break;
         for (final row in page) {
@@ -234,6 +269,22 @@ class WorkoutRemoteDataSource {
   }
 
   /// Fetch single workout
+  /// Read the original server row for a field export. No processing mutation.
+  Future<Map<String, dynamic>?> getFieldEvidence(
+    String id,
+    String ownerId,
+  ) async {
+    _requireOwner(ownerId);
+    final row = await _supabase
+        .from(DbTables.workoutSessions)
+        .select()
+        .eq('id', id)
+        .eq('user_id', ownerId)
+        .maybeSingle();
+    _requireOwner(ownerId);
+    return row;
+  }
+
   Future<WorkoutSession?> getSessionById(String id) async {
     try {
       final userId = _requireOwner();

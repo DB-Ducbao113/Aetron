@@ -51,8 +51,12 @@ class KineticRecentActivityCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   isVi ? 'Hoạt động gần đây' : 'Recent activity',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? null
+                      : 1,
+                  overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: KineticTypography.sectionTitleOf(colors),
                 ),
               ),
@@ -177,18 +181,25 @@ class _RecentWorkoutItem extends ConsumerWidget {
     final isCycling = workout.activityType.toLowerCase() == 'cycling';
 
     final effectiveDistanceKm = workout.distanceKm;
+    final measurement = workout.measurementCoverage;
     final distanceNumber =
-        (useMetricUnits
-                ? effectiveDistanceKm
-                : WorkoutFormatters.kmToMi(effectiveDistanceKm))
-            .toStringAsFixed(2);
+        WorkoutFormatters.canDisplayDistance(
+          distanceKm: effectiveDistanceKm,
+          distanceAvailability:
+              measurement.coverage?.metricAvailability.distance,
+          isCoverageMalformed: measurement.isMalformed,
+        )
+        ? (useMetricUnits
+                  ? effectiveDistanceKm
+                  : WorkoutFormatters.kmToMi(effectiveDistanceKm))
+              .toStringAsFixed(2)
+        : '--';
     final distanceUnit = useMetricUnits ? 'km' : 'mi';
 
     final durationStr = WorkoutFormatters.formatElapsedClock(
       workout.durationSec,
     );
 
-    final measurement = workout.measurementCoverage;
     final primarySpeedKmh = WorkoutFormatters.computePrimaryAvgSpeedKmh(
       distanceKm: effectiveDistanceKm,
       elapsedActiveSec: workout.durationSec,
@@ -336,8 +347,12 @@ class _RecentWorkoutItem extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                         fontSize: 13.5,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                          ? null
+                          : 1,
+                      overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -348,8 +363,12 @@ class _RecentWorkoutItem extends ConsumerWidget {
                             : colors.textMuted,
                         fontSize: 11,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                          ? null
+                          : 1,
+                      overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
                     ),
                   ],
                 ),
@@ -364,7 +383,8 @@ class _RecentWorkoutItem extends ConsumerWidget {
           ),
 
           // 2. Route Map Preview (when GPS points exist)
-          if (routePoints.length >= 2) ...[
+          if (routePoints.isNotEmpty ||
+              routeSegments.any((s) => s.isNotEmpty)) ...[
             const SizedBox(height: 12),
             Container(
               height: 140,

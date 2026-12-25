@@ -9,6 +9,7 @@ class IodRecordEntry {
   final String sessionId;
   final int epochIndex;
   final DateTime timestamp;
+  final DateTime? predictionAt;
   final IodSensorSnapshot snapshot;
   final IodPrediction prediction;
   final GroundTruthEnvironment? groundTruth;
@@ -18,6 +19,7 @@ class IodRecordEntry {
     required this.sessionId,
     required this.epochIndex,
     required this.timestamp,
+    this.predictionAt,
     required this.snapshot,
     required this.prediction,
     this.groundTruth,
@@ -32,6 +34,7 @@ class IodRecordEntry {
       sessionId: sessionId,
       epochIndex: epochIndex,
       timestamp: timestamp,
+      predictionAt: predictionAt,
       snapshot: snapshot,
       prediction: prediction,
       groundTruth: groundTruth,
@@ -75,6 +78,7 @@ class IodRecordEntry {
       'native_class',
       'model_version',
       'observational_only',
+      'prediction_at',
     ];
   }
 
@@ -114,6 +118,7 @@ class IodRecordEntry {
       prediction.nativeClass,
       prediction.modelVersion,
       prediction.isObservationalOnly ? '1' : '0',
+      predictionAt?.toUtc().toIso8601String() ?? '',
     ];
   }
 
@@ -122,6 +127,7 @@ class IodRecordEntry {
       'session_id': sessionId,
       'epoch_index': epochIndex,
       'timestamp': timestamp.toUtc().toIso8601String(),
+      'prediction_at': predictionAt?.toUtc().toIso8601String(),
       'snapshot': snapshot.toJson(),
       'prediction': prediction.toJson(),
       'ground_truth': groundTruth?.code,
@@ -134,6 +140,7 @@ class IodRecordEntry {
       sessionId: json['session_id'] as String,
       epochIndex: json['epoch_index'] as int? ?? 0,
       timestamp: DateTime.parse(json['timestamp'] as String),
+      predictionAt: DateTime.tryParse(json['prediction_at'] as String? ?? ''),
       snapshot: IodSensorSnapshot.fromJson(
         json['snapshot'] as Map<String, dynamic>,
       ),

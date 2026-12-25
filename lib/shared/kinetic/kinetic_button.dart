@@ -31,6 +31,7 @@ class KineticButton extends StatefulWidget {
   final bool isFullWidth;
   final double height;
   final String? semanticLabel;
+  final Color? primaryBackgroundColor;
 
   const KineticButton({
     super.key,
@@ -42,6 +43,7 @@ class KineticButton extends StatefulWidget {
     this.isFullWidth = true,
     this.height = KineticTokens.buttonHeight,
     this.semanticLabel,
+    this.primaryBackgroundColor,
   });
 
   @override
@@ -205,7 +207,9 @@ class _KineticButtonState extends State<KineticButton>
             'prominent': prominent,
             'destructive': destructive,
             'enabled': !isDisabled,
-            'accent': colors.primary.toARGB32(),
+            'accent': (widget.variant == KineticButtonVariant.primary && !isDisabled
+                ? widget.primaryBackgroundColor ?? colors.primary
+                : colors.primary).toARGB32(),
             'foreground': colors.textPrimary.toARGB32(),
             'dark': colors.isDark,
             'reduceMotion': KineticTokens.reduceMotionOf(context),
@@ -226,7 +230,7 @@ class _KineticButtonState extends State<KineticButton>
     switch (widget.variant) {
       case KineticButtonVariant.primary:
         // Pill button in Glassline sapphire blue liquid glass matching .phone .action:not(.alt)
-        gradient = !isDisabled
+        gradient = !isDisabled && widget.primaryBackgroundColor == null
             ? (isDark
                 ? const LinearGradient(
                     begin: Alignment.topLeft,
@@ -249,7 +253,9 @@ class _KineticButtonState extends State<KineticButton>
                     stops: [0.0, 0.56, 1.0],
                   ))
             : null;
-        bgColor = isDisabled ? colors.surface3 : colors.primary;
+        bgColor = isDisabled
+            ? colors.surface3
+            : widget.primaryBackgroundColor ?? colors.primary;
         fgColor = isDisabled
             ? colors.textMuted
             : (isDark ? const Color(0xFFF9FCFF) : Colors.white);

@@ -63,8 +63,10 @@ class MockStepSensorAdapter implements StepSensorAdapter {
   void emitSample({
     required int rawSteps,
     DateTime? timestamp,
+    DateTime? capturedAt,
     DateTime? receivedTimestamp,
     double? nativeCadenceStepsPerSec,
+    double? nativeDistanceMeters,
     StepSensorSource source = StepSensorSource.mock,
   }) {
     _currentRawSteps = rawSteps;
@@ -74,8 +76,10 @@ class MockStepSensorAdapter implements StepSensorAdapter {
         StepSensorSample(
           rawSteps: rawSteps,
           timestamp: time,
+          capturedAt: capturedAt,
           receivedTimestamp: receivedTimestamp,
           nativeCadenceStepsPerSec: nativeCadenceStepsPerSec,
+          nativeDistanceMeters: nativeDistanceMeters,
           source: source,
         ),
       );
@@ -98,10 +102,7 @@ class MockStepSensorAdapter implements StepSensorAdapter {
   /// Simulates a device reboot: resets the hardware cumulative counter to 0 or low value.
   void simulateReboot({int rebootInitialSteps = 5, DateTime? timestamp}) {
     _currentRawSteps = rebootInitialSteps;
-    emitSample(
-      rawSteps: _currentRawSteps,
-      timestamp: timestamp,
-    );
+    emitSample(rawSteps: _currentRawSteps, timestamp: timestamp);
   }
 
   /// Injects an error into the stream.

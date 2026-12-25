@@ -9,6 +9,10 @@ import {
   type MeasurementCoverageResolution,
 } from "../_shared/measurement_coverage_contract.ts";
 import { MAX_WORKOUT_CALORIES_KCAL } from "../_shared/security.ts";
+import { validateAdaptiveCanonical } from "./adaptive_canonical_contract.ts";
+import { AdaptiveCanonicalInvalid } from "./adaptive_canonical_invalid.ts";
+import { assessAchievementEligibility } from "./achievement_eligibility_policy.ts";
+import { type ReplayEvidence, utcMicroseconds } from "./eligibility_evidence_alignment.ts";
 
 type WorkoutRow = {
   id: string;
@@ -30,6 +34,10 @@ type WorkoutRow = {
   lap_splits?: unknown;
 };
 
+// Revision is a database/worker publication contract, not a numerical input
+// to the pure canonical-metric computation used by historical test fixtures.
+type FinalizationWorkoutRow = WorkoutRow & { achievement_raw_revision: number };
+
 type ProcessingJobRow = {
   id: string;
   workout_id: string;
@@ -38,6 +46,7 @@ type ProcessingJobRow = {
 };
 
 type RawGpsPoint = {
+  id?: number;
   timestamp: string;
   latitude: number;
   longitude: number;
@@ -48,6 +57,8 @@ type RawGpsPoint = {
   device_source: string | null;
   has_future_at_receipt?: boolean;
   has_future_recovery_at_receipt?: boolean;
+  received_at?: string | null;
+  is_mocked?: boolean | null;
 };
 
 type RawStepInterval = {
@@ -140,7 +151,22 @@ if (import.meta.main) {
   Deno.serve(handleRequest);
 }
 
-async function handleRequest(req: Request): Promise<Response> {
+export function createWorkerHandler(stages: {
+  compute?: typeof computeCanonicalMetrics;
+  evaluate?: typeof evaluateWorkoutCredit;
+  prepare?: typeof prepareMetrics;
+} = {}) {
+  return (req: Request) => handleRequestWithStages(req, stages);
+}
+
+export function handleRequest(req: Request): Promise<Response> {
+  return handleRequestWithStages(req, {});
+}
+
+async function handleRequestWithStages(
+  req: Request,
+  stages: NonNullable<Parameters<typeof createWorkerHandler>[0]>,
+): Promise<Response> {
   try {
     if (req.method !== "POST") {
       return json({ error: "Method not allowed" }, 405);
@@ -190,54 +216,61 @@ async function handleRequest(req: Request): Promise<Response> {
       return json({ status: "noop", reason: "job_already_claimed" });
     }
 
-    const [rawGpsPoints, rawStepIntervals, userProfile] = await Promise.all([
-      fetchRawGpsPoints(supabase, workout.id),
-      fetchRawStepIntervals(supabase, workout.id),
-      fetchUserProfile(supabase, workout.user_id),
-    ]);
-    const incompleteReason = incompleteRawEvidence(
-      workout,
-      rawGpsPoints,
-      rawStepIntervals,
-    );
-    if (incompleteReason) {
-      const exhausted = Number(job.attempt_count ?? 0) + 1 >= MAX_ATTEMPTS;
-      const { error } = await supabase.from("workout_processing_jobs")
-        .update({
-          status: exhausted ? "failed" : "queued",
-          started_at: null,
-          finished_at: exhausted ? new Date().toISOString() : null,
-          error_message: incompleteReason,
-        })
-        .eq("id", job.id).eq("status", "running");
-      if (error) throw error;
-      return json({
-        status: exhausted ? "failed" : "deferred",
-        reason: incompleteReason,
-      });
+    const attempt = Number(job.attempt_count ?? 0) + 1;
+    const revision = workout.achievement_raw_revision;
+    const claimNonce = job.dispatch_nonce;
+    let result: Record<string, unknown> | null = null;
+    let reason: string | null = null;
+    let exhausted = false;
+    let metrics: CanonicalMetrics | undefined;
+    try {
+      const [rawGpsPoints, rawStepIntervals, userProfile] = await Promise.all([
+        fetchRawGpsPoints(supabase, workout.id),
+        fetchRawStepIntervals(supabase, workout.id),
+        fetchUserProfile(supabase, workout.user_id),
+      ]);
+      reason = incompleteRawEvidence(workout, rawGpsPoints, rawStepIntervals);
+      if (reason) {
+        exhausted = attempt >= MAX_ATTEMPTS;
+        result = {
+          raw_gps_point_count: rawGpsPoints.length,
+          raw_step_interval_count: rawStepIntervals.length,
+        };
+      } else {
+        metrics = (stages.compute ?? computeCanonicalMetrics)({
+          workout, rawGpsPoints, rawStepIntervals, userProfile,
+          clientFilteredRoute: workout.filtered_route_json,
+        });
+        const eligibility = (stages.evaluate ?? evaluateWorkoutCredit)(workout, rawGpsPoints, rawStepIntervals, metrics);
+        result = (stages.prepare ?? prepareMetrics)(metrics, {
+          ...eligibility,
+          evidence: { ...eligibility.evidence, source: JOB_TYPE, job_id: job.id },
+        });
+      }
+    } catch (error) {
+      result = null;
+      reason = error instanceof AdaptiveCanonicalInvalid
+        ? "ADAPTIVE_CANONICAL_INVALID"
+        : "processing_error";
+      exhausted = error instanceof AdaptiveCanonicalInvalid || attempt >= MAX_ATTEMPTS;
     }
 
-    const metrics = computeCanonicalMetrics({
-      workout,
-      rawGpsPoints,
-      rawStepIntervals,
-      userProfile,
-      clientFilteredRoute: workout.filtered_route_json,
-    });
-
-    await persistSegmentAudits(supabase, workout.id, metrics.segmentAudits);
-    await insertLog(
-      supabase,
-      workout.id,
-      job.id,
-      "info",
-      "deterministic_finalize_completed",
-      "Server validation and metric reconciliation completed.",
-      metrics.logSummary,
+    // This is the sole persistence attempt; an uncertain response is never retried here.
+    const outcome = await finishEligibilityProcessing(
+      supabase, job.id, claimNonce, revision, result, reason, exhausted,
     );
-    // Publish finalized status only after dependent audit evidence exists.
-    await persistMetrics(supabase, workout.id, metrics);
-    await completeJob(supabase, job.id);
+    if (outcome === "stale_requeued") {
+      return json({ status: "deferred", reason: "new_raw_evidence_requires_replay" });
+    }
+    if (outcome === "stale_claim" || outcome === "not_running" || outcome === "not_found") {
+      return json({ status: "noop", reason: outcome });
+    }
+    if (reason && (outcome === "failed" || outcome === "deferred")) {
+      return json({ status: outcome, reason });
+    }
+    if (outcome !== "completed" || reason || !metrics) {
+      throw new Error("unconfirmed finish");
+    }
 
     return json({
       status: "completed",
@@ -245,14 +278,9 @@ async function handleRequest(req: Request): Promise<Response> {
       job_id: job.id,
       metrics: metrics.logSummary,
     });
-  } catch (error) {
-    console.error("[deterministic-finalize-worker] fatal error", error);
-    return json(
-      {
-        error: error instanceof Error ? error.message : "Internal error",
-      },
-      500,
-    );
+  } catch (_) {
+    console.error("[deterministic-finalize-worker] failure_persistence_unconfirmed");
+    return json({ error: "processing_unavailable" }, 500);
   }
 }
 
@@ -280,11 +308,11 @@ async function fetchQueuedJob(
 async function fetchWorkout(
   supabase: SupabaseAdminClient,
   workoutId: string,
-): Promise<WorkoutRow | null> {
+): Promise<FinalizationWorkoutRow | null> {
   const { data, error } = await supabase
     .from("workout_sessions")
     .select(
-      "id, user_id, activity_type, mode, started_at, ended_at, duration_sec, moving_time_sec, distance_km, avg_speed_kmh, calories_kcal, steps, filtered_route_json, client_research_result_json, lap_splits",
+      "id, user_id, activity_type, mode, started_at, ended_at, duration_sec, moving_time_sec, distance_km, avg_speed_kmh, calories_kcal, steps, filtered_route_json, client_research_result_json, lap_splits, achievement_raw_revision",
     )
     .eq("id", workoutId)
     .maybeSingle();
@@ -314,7 +342,7 @@ async function fetchRawGpsPoints(
     const { data, error } = await supabase
       .from("raw_gps_points_for_audit")
       .select(
-        "timestamp, latitude, longitude, altitude, speed, accuracy, heading, device_source, has_future_at_receipt, has_future_recovery_at_receipt",
+        "id, timestamp, latitude, longitude, altitude, speed, accuracy, heading, device_source, has_future_at_receipt, has_future_recovery_at_receipt, received_at, is_mocked",
       )
       .eq("workout_id", workoutId)
       .order("timestamp", { ascending: true })
@@ -365,7 +393,7 @@ async function markJobStarted(
       status: "running",
       started_at: new Date().toISOString(),
       attempt_count: Number(job.attempt_count ?? 0) + 1,
-      dispatch_nonce: null,
+      // Retain the dispatch nonce as the running invocation's claim token.
       finished_at: null,
       error_message: null,
     })
@@ -378,19 +406,28 @@ async function markJobStarted(
   return data != null;
 }
 
-async function completeJob(
+async function finishEligibilityProcessing(
   supabase: SupabaseAdminClient,
   jobId: string,
-) {
-  const { error } = await supabase
-    .from("workout_processing_jobs")
-    .update({
-      status: "completed",
-      finished_at: new Date().toISOString(),
-      error_message: null,
-    })
-    .eq("id", jobId);
+  claimNonce: string,
+  expectedRevision: number,
+  result: Record<string, unknown> | null,
+  reason: string | null = null,
+  exhausted = false,
+): Promise<string> {
+  const { data, error } = await supabase.rpc(
+    "finish_workout_eligibility_processing",
+    {
+      p_job_id: jobId,
+      p_claim_nonce: claimNonce,
+      p_expected_raw_revision: expectedRevision,
+      p_result: result,
+      p_failure_reason: reason,
+      p_exhausted: exhausted,
+    },
+  );
   if (error) throw error;
+  return data;
 }
 
 async function failJob(
@@ -409,11 +446,10 @@ async function failJob(
   if (error) throw error;
 }
 
-async function persistMetrics(
-  supabase: SupabaseAdminClient,
-  workoutId: string,
+function prepareMetrics(
   metrics: CanonicalMetrics,
-) {
+  eligibility: ReturnType<typeof assessAchievementEligibility>,
+): Record<string, unknown> {
   const update: Record<string, unknown> = {
     duration_sec: metrics.durationSec,
     moving_time_sec: metrics.movingTimeSec,
@@ -425,9 +461,15 @@ async function persistMetrics(
     processing_status: "client_finalized",
     data_quality_score: metrics.dataQualityScore,
     metrics_version: METRICS_VERSION,
+    achievement_eligibility_status: eligibility.status,
+    achievement_eligibility_version: eligibility.version,
+    achievement_eligibility_reasons: eligibility.reasons,
+    achievement_eligibility_evidence: eligibility.evidence,
+    log_summary: metrics.logSummary,
+    segment_audits: segmentAuditPayload(metrics.segmentAudits),
   };
-  // Never clobber a client live-snapshot route with an empty recompute:
-  // route fields are only written when this run actually produced a route.
+  // Publish this revision's deterministic route, including an empty result.
+  // The original client route remains in its separate scientific artifact.
   {
     update.filtered_route_json = metrics.filteredRouteJson;
     update.route_match_status = metrics.routeMatchStatus;
@@ -439,50 +481,11 @@ async function persistMetrics(
     update.matched_distance_km = null;
     update.route_match_confidence = null;
   }
-  const { error } = await supabase
-    .from("workout_sessions")
-    .update(update)
-    .eq("id", workoutId);
-  if (error) throw error;
+  return update;
 }
 
-async function insertLog(
-  supabase: SupabaseAdminClient,
-  workoutId: string,
-  jobId: string,
-  logLevel: string,
-  eventType: string,
-  message: string,
-  payload: Record<string, unknown>,
-) {
-  const { error } = await supabase
-    .from("workout_processing_logs")
-    .insert({
-      workout_id: workoutId,
-      job_id: jobId,
-      log_level: logLevel,
-      event_type: eventType,
-      message,
-      payload,
-    });
-  if (error) throw error;
-}
-
-async function persistSegmentAudits(
-  supabase: SupabaseAdminClient,
-  workoutId: string,
-  segmentAudits: SegmentAuditRow[],
-) {
-  const { error: deleteError } = await supabase
-    .from("workout_segment_audits")
-    .delete()
-    .eq("workout_id", workoutId);
-  if (deleteError) throw deleteError;
-
-  if (segmentAudits.length === 0) return;
-
-  const rows = segmentAudits.map((audit) => ({
-    workout_id: workoutId,
+function segmentAuditPayload(segmentAudits: SegmentAuditRow[]) {
+  return segmentAudits.map((audit) => ({
     segment_index: audit.segmentIndex,
     started_at: audit.startedAt,
     ended_at: audit.endedAt,
@@ -497,8 +500,6 @@ async function persistSegmentAudits(
     features: audit.features,
   }));
 
-  const { error } = await supabase.from("workout_segment_audits").insert(rows);
-  if (error) throw error;
 }
 
 /// Parses the client's live-snapshot route (jsonb array or JSON string of
@@ -543,6 +544,83 @@ export function computeCanonicalMetrics(input: {
   userProfile: UserProfileRow | null;
   clientFilteredRoute?: unknown;
 }): CanonicalMetrics {
+  const adaptive = validateAdaptiveCanonical(input.workout);
+  if (adaptive) {
+    const claim = objectRecord(input.workout.client_research_result_json)!;
+    const audit = objectRecord(claim.audit)!;
+    const coverage = resolveClientCoverageMetadata(
+      claim,
+      input.workout.duration_sec,
+      input.workout.moving_time_sec,
+      adaptive.hasGuidedWalkEstimate,
+    );
+    if (coverage.status === "malformed") {
+      throw new AdaptiveCanonicalInvalid();
+    }
+    if (coverage.status === "valid") {
+      const c = coverage.coverage!;
+      const s = adaptive.snapshot;
+      const distanceStatus = s.elapsed_active_ms === 0
+        ? "not_applicable"
+        : s.distance_availability;
+      const paceStatus = s.elapsed_active_ms === 0
+        ? "not_applicable"
+        : adaptive.distanceKm > 0
+        ? distanceStatus
+        : "unavailable";
+      if (
+        c.elapsed_active_ms !== s.elapsed_active_ms ||
+        c.manual_paused_ms !== s.manual_paused_ms ||
+        Math.floor(c.supported_moving_ms / 1000) !== adaptive.movingTimeSec ||
+        c.metric_availability.distance !== distanceStatus ||
+        c.metric_availability.avg_speed !== distanceStatus ||
+        c.metric_availability.avg_pace !== paceStatus ||
+        ((c.metric_availability.calories === "available" ||
+          c.metric_availability.calories === "partial_estimate") !==
+          s.calories_available)
+      ) {
+        throw new AdaptiveCanonicalInvalid();
+      }
+    }
+    const reconciliation = {
+      version: 1,
+      selected: true,
+      exact_replay: false,
+      reason: "adaptive_canonical_integrity_preserved_physical_unverified",
+      declared_interval_overlap_checked: true,
+    };
+    return {
+      durationSec: adaptive.durationSec,
+      movingTimeSec: adaptive.movingTimeSec,
+      distanceKm: adaptive.distanceKm,
+      avgSpeedKmh: adaptive.avgSpeedKmh,
+      steps: adaptive.steps,
+      caloriesKcal: adaptive.caloriesKcal,
+      lapSplits: validClientLaps(
+        claim.lap_splits,
+        adaptive.distanceKm,
+        adaptive.durationSec,
+      ),
+      filteredRouteJson: parseClientRoute(claim.filtered_route),
+      reconstructedRouteJson: [],
+      dataQualityScore: 0,
+      routeMatchStatus: "not_requested",
+      routeDistanceSource: "filtered",
+      segmentAudits: [],
+      routeMatchMetricsJson: {
+        ...audit,
+        adaptive_tracking: adaptive.snapshot,
+        ...(coverage.status === "valid" ? { coverage: coverage.coverage } : {}),
+        workout_validity_status: adaptive.measurementVerification === "validated" ? "verified"
+          : adaptive.measurementVerification ?? "unverified",
+        physical_activity_verified: false,
+        distance_provenance: "client_exclusive_intervals_integrity_checked",
+        step_distance_verified: false,
+        client_scientific_reconciliation: reconciliation,
+      },
+      logSummary: { adaptive_contract_version: 1, ...reconciliation },
+    };
+  }
   const durationSec = resolveDurationSec(input.workout, input.rawGpsPoints);
   const stepCount = input.workout.activity_type.toLowerCase() === "cycling"
     ? 0
@@ -878,6 +956,86 @@ function reconcileClientResearch(
   const policy = audit.distance_selection_policy;
   // 1% + 1m is an engineering tolerance for distance conventions and rounding.
   const tolerance = 0.001 + raw.distanceKm * 0.01;
+  // iOS CMPedometer reports cumulative device-estimated metres. The canonical
+  // Record authority assigns each native delta to a step-only lane epoch and
+  // separately records GPS-accepted distance. Raw GPS fixes cannot reproduce
+  // native metres or the exclusive lane timeline, so do not replace the saved
+  // result with an independent GPS-only calculation. Validate the bounded
+  // owner totals and preserve explicit UNVERIFIED provenance.
+  if (
+    audit.distance_authority_version === 1 &&
+    audit.step_distance_source === "ios_core_motion_device_estimate" &&
+    (policy === "segmented_gps_plus_step_distance" ||
+      policy === "live_step_distance_only")
+  ) {
+    const activity = input.workout.activity_type.toLowerCase();
+    const distance = record.distance_km;
+    const nativeMeters = audit.step_distance_m;
+    const gpsMeters = audit.gps_live_distance_m;
+    const ownerMeters = audit.distance_owner_total_m;
+    const rawSteps = resolveSteps(input.rawStepIntervals, 0);
+    const mixed = policy === "segmented_gps_plus_step_distance";
+    // Numerical tolerance is only for floating addition/serialization; this
+    // branch is never an accuracy oracle for the source interval authority.
+    const totalDeltaToleranceMeters = 1e-7 *
+      Math.max(1, typeof ownerMeters === "number" ? ownerMeters : 1);
+    if (
+      !["walking", "running"].includes(activity) ||
+      typeof nativeMeters !== "number" ||
+      !Number.isFinite(nativeMeters) || nativeMeters <= 0 ||
+      typeof gpsMeters !== "number" ||
+      !Number.isFinite(gpsMeters) || gpsMeters < 0 ||
+      typeof ownerMeters !== "number" ||
+      !Number.isFinite(ownerMeters) || ownerMeters <= 0 ||
+      (mixed && (gpsMeters <= 0 || input.rawGpsPoints.length === 0)) ||
+      (!mixed && gpsMeters !== 0) ||
+      typeof distance !== "number" ||
+      !Number.isFinite(distance) || distance <= 0 ||
+      Math.abs(gpsMeters + nativeMeters - ownerMeters) >
+        totalDeltaToleranceMeters ||
+      Math.abs(distance * 1000 - ownerMeters) >
+        totalDeltaToleranceMeters ||
+      audit.live_distance_km !== distance ||
+      !matchesPostgresFloat8RoundTrip(distance, input.workout.distance_km) ||
+      audit.raw_gps_fix_count !== input.rawGpsPoints.length ||
+      !Number.isInteger(record.steps) || record.steps !== raw.steps ||
+      rawSteps !== raw.steps ||
+      // The platform can emit a native metre update without an increment in
+      // its aggregated steps; zero steps must remain a valid observation.
+      record.duration_sec !== raw.durationSec ||
+      record.moving_time_sec !== raw.movingTimeSec ||
+      raw.durationSec <= 0 ||
+      distance * 1000 / raw.durationSec > maxExpectedSpeedMs(activity)
+    ) {
+      return mark("native_distance_authority_claim_inconsistent");
+    }
+    const selected = mark("client_native_distance_preserved_unverified", true);
+    const avgSpeedKmh = round2(distance / (raw.durationSec / 3600));
+    return {
+      ...selected,
+      distanceKm: distance,
+      avgSpeedKmh,
+      // No independent cadence/time alignment exists for native batches;
+      // never infer MET energy from these device-estimated intervals.
+      caloriesKcal: 0,
+      lapSplits: validClientLaps(record.lap_splits, distance, raw.durationSec),
+      routeMatchMetricsJson: {
+        ...selected.routeMatchMetricsJson,
+        distance_provenance: "client_ios_core_motion_exclusive_unreplayed",
+        workout_validity_status: "unverified",
+        step_distance_verified: false,
+        source_interval_overlap_verified: false,
+        lap_split_policy: "bounded_client_live_laps_not_replayed",
+      },
+      logSummary: {
+        ...selected.logSummary,
+        distanceKm: distance,
+        avgSpeedKmh,
+        caloriesKcal: 0,
+        workoutValidityStatus: "unverified",
+      },
+    };
+  }
   if (policy === "recorded_gps_distance") {
     const activity = input.workout.activity_type.toLowerCase();
     const distance = record.distance_km;
@@ -1117,10 +1275,13 @@ function resolveClientCoverageMetadata(
   claim: unknown,
   durationSec?: number | null,
   movingTimeSec?: number | null,
+  allowNativePedometerGait = false,
 ): MeasurementCoverageResolution {
-  const top = extractMeasurementCoverage(claim);
+  // Only validated guided Running estimates opt into the newer motion tag.
+  const options = { allowNativePedometerGait };
+  const top = extractMeasurementCoverage(claim, options);
   const audit = objectRecord(objectRecord(claim)?.audit);
-  const nested = audit == null ? null : extractMeasurementCoverage(audit);
+  const nested = audit == null ? null : extractMeasurementCoverage(audit, options);
   const resolution = top.status === "legacy_absent" ? nested ?? top : top;
   if (resolution.status !== "valid") return resolution;
   if (
@@ -1351,7 +1512,12 @@ export function incompleteRawEvidence(
   if (
     workout.activity_type.toLowerCase() !== "cycling" &&
     typeof expectedSteps === "number" && Number.isSafeInteger(expectedSteps) &&
-    expectedSteps > resolveSteps(steps, 0)
+    expectedSteps > (audit.motion_validation ? steps.reduce((sum, interval) => {
+      const count = Number(interval.steps_count);
+      return sum + (Number.isFinite(count) && count > 0 &&
+        interval.device_source !== "forestOak_stationary_observational" &&
+        interval.device_source !== "xuRunning_observational" ? count : 0);
+    }, 0) : resolveSteps(steps, 0))
   ) return "awaiting_raw_step_upload";
   return null;
 }
@@ -1490,8 +1656,7 @@ function resolveSteps(
 ): number {
   const rawSteps = rawStepIntervals.reduce((sum, interval) => {
     if (
-      interval.device_source === "xuRunning_observational" ||
-      interval.device_source === "forestOak_stationary_observational"
+      interval.device_source?.endsWith("_observational")
     ) return sum;
     const safeSteps = Number(interval.steps_count);
     return sum + (Number.isFinite(safeSteps) && safeSteps > 0 ? safeSteps : 0);
@@ -1549,13 +1714,18 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
   const excludedFutureRecoveryTimeSet = new Set<number>();
   const eligibleRawPoints: RawGpsPoint[] = [];
   for (const point of rawPoints) {
-    if (point.has_future_at_receipt || isFutureAtReceiptSource(point.device_source)) {
+    if (
+      point.has_future_at_receipt ||
+      isFutureAtReceiptSource(point.device_source)
+    ) {
       futureAtReceiptGpsCount += 1;
       const parsedMs = Date.parse(point.timestamp);
       if (Number.isFinite(parsedMs)) {
         excludedFutureTimeSet.add(parsedMs);
-        if (point.has_future_recovery_at_receipt ||
-          (point.device_source ?? "").toLowerCase().includes("recovery")) {
+        if (
+          point.has_future_recovery_at_receipt ||
+          (point.device_source ?? "").toLowerCase().includes("recovery")
+        ) {
           excludedFutureRecoveryTimeSet.add(parsedMs);
         }
       }
@@ -1812,6 +1982,7 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
     invalidDistanceM;
   return {
     acceptedSegments: validLegs,
+    stationaryLegs: rawLegs.filter((leg) => leg.distanceM === 0),
     filteredRoute,
     segmentAudits,
     distanceKm: round3(validDistanceM / 1000),
@@ -1840,6 +2011,131 @@ function processRawGpsPoints(rawPoints: RawGpsPoint[], activityType: string) {
       : 0,
     medianSegmentSpeedKmh: median(speedSamplesKmh),
   };
+}
+
+/**
+ * Read-only eligibility evidence: re-use the existing accepted-leg audit.
+ * Its geometry is never substituted into canonical recorded metrics. Recover
+ * exact capture instants from the raw rows only when the millisecond audit
+ * endpoint identifies a single unambiguous stored observation.
+ */
+function eligibilityReplay(
+  points: RawGpsPoint[],
+  accepted: MovementLeg[],
+  stationary: MovementLeg[],
+): ReplayEvidence {
+  const byMs = new Map<number, { us: number; point: RawGpsPoint } | null>();
+  for (const point of points) {
+    const us = utcMicroseconds(point.timestamp);
+    if (us === null) return { edges: null };
+    const ms = Date.parse(point.timestamp);
+    // A real table row is uniquely identified by its primary key. Two
+    // distinct rows at the same millisecond must not be collapsed even if
+    // PostgREST's float rendering happens to make their coordinates equal.
+    if (!Number.isSafeInteger(point.id) || point.id! <= 0) {
+      byMs.set(ms, null);
+      continue;
+    }
+    const prior = byMs.get(ms);
+    if (prior === null) continue;
+    if (prior && (prior.us !== us || prior.point.id !== point.id ||
+        prior.point.latitude !== point.latitude ||
+        prior.point.longitude !== point.longitude ||
+        prior.point.accuracy !== point.accuracy ||
+        prior.point.is_mocked !== point.is_mocked ||
+        prior.point.has_future_at_receipt !== point.has_future_at_receipt ||
+        prior.point.has_future_recovery_at_receipt !== point.has_future_recovery_at_receipt ||
+        prior.point.device_source !== point.device_source ||
+        prior.point.received_at !== point.received_at)) {
+      byMs.set(ms, null);
+    } else if (!prior) {
+      byMs.set(ms, { us, point });
+    }
+  }
+  const endpoint = (point: RoutePoint) => {
+    const value = byMs.get(Date.parse(point.timestamp));
+    if (!value || Number(value.point.latitude) !== point.lat ||
+        Number(value.point.longitude) !== point.lng) return null;
+    const raw = value.point;
+    const receipt = utcMicroseconds(raw.received_at);
+    if (raw.is_mocked !== false || receipt === null || receipt < value.us ||
+        raw.has_future_at_receipt || raw.has_future_recovery_at_receipt ||
+        raw.accuracy === null || !Number.isFinite(raw.accuracy) ||
+        raw.accuracy <= 0 || raw.accuracy > MAX_ACCURACY_METERS) return null;
+    return value.us;
+  };
+  const edges: NonNullable<ReplayEvidence["edges"]> = [];
+  for (const leg of accepted) {
+    if (leg.distanceM <= 0) continue;
+    const startUs = endpoint(leg.from);
+    const endUs = endpoint(leg.to);
+    if (startUs === null || endUs === null || endUs <= startUs ||
+        endUs - startUs > GAP_THRESHOLD_SEC * 1_000_000) {
+      return { edges: null };
+    }
+    edges.push({ startUs, endUs, distanceM: leg.distanceM });
+  }
+  const stationarySpans = [];
+  for (const leg of stationary) {
+    const startUs = endpoint(leg.from);
+    const endUs = endpoint(leg.to);
+    if (startUs !== null && endUs !== null && endUs > startUs &&
+        endUs - startUs <= GAP_THRESHOLD_SEC * 1_000_000) {
+      stationarySpans.push({ startUs, endUs });
+    }
+  }
+  return { edges, stationarySpans };
+}
+
+/** The same pure eligibility entry point is used in the worker and tests. */
+export function evaluateWorkoutCredit(
+  workout: WorkoutRow,
+  rawGpsPoints: RawGpsPoint[],
+  rawStepIntervals: RawStepInterval[],
+  metrics: CanonicalMetrics,
+) {
+  const claim = objectRecord(workout.client_research_result_json);
+  const claimAudit = objectRecord(claim?.audit);
+  const coverage = objectRecord(metrics.routeMatchMetricsJson.coverage);
+  const reconciliation = objectRecord(
+    metrics.routeMatchMetricsJson.client_scientific_reconciliation,
+  );
+  const independent = rawGpsPoints.length >= 2 && workout.mode === "outdoor"
+    ? processRawGpsPoints(rawGpsPoints, workout.activity_type)
+    : null;
+  // A retained client snapshot is not itself evidence of physical movement.
+  // Only the already-validated adaptive canonical branch exposes this ledger;
+  // the raw replay must independently match each positive edge.
+  const snapshot = reconciliation?.reason ===
+      "adaptive_canonical_integrity_preserved_physical_unverified"
+    ? metrics.routeMatchMetricsJson.adaptive_tracking
+    : null;
+  const expected = claimAudit?.raw_gps_fix_count;
+  const complete = typeof expected === "number" &&
+    Number.isSafeInteger(expected) && expected === rawGpsPoints.length;
+  const recorded = claim?.distance_km;
+  const sameRecorded = typeof recorded === "number" &&
+    matchesPostgresFloat8RoundTrip(recorded, metrics.distanceKm);
+  return assessAchievementEligibility({
+    activityType: workout.activity_type,
+    mode: workout.mode,
+    startedAt: workout.started_at,
+    endedAt: workout.ended_at,
+    recordedDistanceKm: metrics.distanceKm,
+    recordedDurationSec: metrics.durationSec,
+    recordedSteps: metrics.steps,
+    rawGpsCount: rawGpsPoints.length,
+    rawSteps: rawStepIntervals,
+    segments: independent?.segmentAudits ?? [],
+    measurementCoverage: coverage,
+    droppedSegmentCount: independent?.droppedSegmentCount,
+    rawGpsExpectedCount: typeof expected === "number" ? expected : null,
+    rawStepExpectedCount: typeof claim?.steps === "number" ? claim.steps : null,
+    scientificReconciliation: reconciliation,
+    adaptiveSnapshot: complete && sameRecorded ? snapshot : null,
+    replay: independent ? eligibilityReplay(rawGpsPoints, independent.acceptedSegments,
+      independent.stationaryLegs) : undefined,
+  });
 }
 
 function buildSegmentAudits(
@@ -2151,19 +2447,22 @@ function sanitizeNonNegative(value: number | null | undefined): number {
   return safe;
 }
 
-function haversineMeters(
+export function haversineMeters(
   a: { lat: number; lng: number },
   b: { lat: number; lng: number },
 ): number {
   const toRadians = (degrees: number) => (degrees * Math.PI) / 180;
-  const earthRadiusMeters = 6371000;
+  // Same spherical convention as geolocator_platform_interface 4.2.8 on Dart.
+  // This is WGS84's semi-major radius used as a sphere, not ellipsoidal distance.
+  const earthRadiusMeters = 6378137;
   const dLat = toRadians(b.lat - a.lat);
   const dLng = toRadians(b.lng - a.lng);
   const lat1 = toRadians(a.lat);
   const lat2 = toRadians(b.lat);
   const hav = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
     Math.sin(dLng / 2) * Math.sin(dLng / 2) * Math.cos(lat1) * Math.cos(lat2);
-  const c = 2 * Math.atan2(Math.sqrt(hav), Math.sqrt(1 - hav));
+  const boundedHav = Math.max(0, Math.min(1, hav));
+  const c = 2 * Math.atan2(Math.sqrt(boundedHav), Math.sqrt(1 - boundedHav));
   return earthRadiusMeters * c;
 }
 

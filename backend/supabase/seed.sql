@@ -22,29 +22,11 @@ begin
     return;
   end if;
 
-  insert into public.users (id, name, gender, age, weight_kg, height_cm)
-  values (
-    seed_user_id,
-    'Dev User',
-    'male',
-    22,
-    65.0,
-    175.0
-  )
-  on conflict (id) do update set
-    name = excluded.name,
-    gender = excluded.gender,
-    age = excluded.age,
-    weight_kg = excluded.weight_kg,
-    height_cm = excluded.height_cm;
-
   insert into public.user_profiles (
     user_id,
     weight_kg,
     height_cm,
     date_of_birth,
-    height_m,
-    age,
     gender
   )
   values (
@@ -52,16 +34,12 @@ begin
     65.0,
     175.0,
     date '2004-01-01',
-    1.75,
-    22,
     'male'
   )
   on conflict (user_id) do update set
     weight_kg = excluded.weight_kg,
     height_cm = excluded.height_cm,
     date_of_birth = excluded.date_of_birth,
-    height_m = excluded.height_m,
-    age = excluded.age,
     gender = excluded.gender,
     updated_at = now();
 
@@ -159,7 +137,7 @@ begin
   );
 
   if running_workout_id is not null then
-    insert into public.gps_tracks (workout_id, latitude, longitude, recorded_at)
+    insert into public.raw_gps_points (workout_id, latitude, longitude, timestamp)
     values
       (running_workout_id, 10.77690, 106.70090, now() - interval '1 day'),
       (
@@ -173,7 +151,8 @@ begin
         10.77740,
         106.70150,
         now() - interval '1 day' + interval '60 seconds'
-      );
+      )
+    on conflict do nothing;
   end if;
 
   raise notice 'dev_seed.sql completed for auth user %', seed_user_id;

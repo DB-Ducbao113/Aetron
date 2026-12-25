@@ -27,8 +27,9 @@ void main() {
     }
   });
 
+  final liveDb = File('/tmp/iphone_live_check/Documents/default.isar');
+
   test('Inspect live iPhone default.isar contents', () async {
-    final liveDb = File('/tmp/iphone_live_check/Documents/default.isar');
     expect(liveDb.existsSync(), isTrue);
 
     final tempDir = Directory.systemTemp.createTempSync('live_inspect_');
@@ -81,6 +82,10 @@ void main() {
         tempDir.deleteSync(recursive: true);
       }
     }
-  }, tags: 'external-data');
+  },
+      tags: 'external-data',
+      skip: liveDb.existsSync()
+          ? false
+          : 'Local /tmp iPhone DB extract not present');
 }
 

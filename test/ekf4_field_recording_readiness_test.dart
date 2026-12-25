@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/workout/presentation/utils/route_display_sanitizer.dart';
 import 'dart:convert';
 
 import 'package:fitness_exercise_application/features/workout/domain/services/gps_pipeline.dart';
@@ -35,7 +36,7 @@ void main() {
     );
   }
 
-  group('Aetron EKF 4-State Field Recording Readiness Audit', () {
+  group('Synthetic EKF 4-State Readiness', () {
     test('drift-sized sparse edges respect observed and unknown motion', () {
       bool suppress(double speed, double meters, double seconds, bool spatial) {
         return engine.shouldSuppressUnresolvedGpsEdge(
@@ -63,14 +64,14 @@ void main() {
       'Gate 1: Starting immediately after GPS becomes available & first sample initialization',
       () {
         final pipeline = GpsPipeline();
-        final t0 = DateTime.utc(2026, 10, 28, 0, 29, 19);
+        final t0 = DateTime.utc(2000, 1, 1);
 
-        // Row 0 from real field recording fa1af1d3: accuracy = 21.27m
+        // Authored synthetic cycling fix: deliberately outside the first-fix limit.
         final p0 = buildPosition(
-          latitude: 10.738082,
-          longitude: 106.625252,
+          latitude: 1.0,
+          longitude: 1.0,
           timestamp: t0,
-          accuracy: 21.27,
+          accuracy: 25.0,
           speed: 0.0,
         );
 
@@ -84,16 +85,16 @@ void main() {
           shouldResetAnchorOnResume: false,
         );
 
-        // Main's cycling first-fix requirement is 20m. The historical
-        // 21.27m row must wait for a better fix, not silently seed a route.
+        // The synthetic inaccurate fix must wait for an improved fix.
+
         expect(decision.type, TrackingGpsDecisionType.skip);
         expect(decision.reason, GpsRejectReason.waitingForBetterFirstFix);
 
         final betterFix = buildPosition(
-          latitude: 10.738082,
-          longitude: 106.625252,
+          latitude: 1.0,
+          longitude: 1.0,
           timestamp: t0.add(const Duration(seconds: 1)),
-          accuracy: 12.0,
+          accuracy: 10.0,
           speed: 0.0,
         );
         final seeded = engine.evaluateGpsUpdate(
@@ -129,14 +130,14 @@ void main() {
         final smoothingService = GpsSmoothingService(
           algorithm: GpsFilterAlgorithm.ekf4State,
         );
-        final t0 = DateTime.utc(2026, 10, 28, 0, 29, 19);
+        final t0 = DateTime.utc(2000, 1, 1);
 
         // Fix #1 (Seed)
         final p0 = buildPosition(
-          latitude: 10.738082,
-          longitude: 106.625252,
+          latitude: 1.0,
+          longitude: 1.0,
           timestamp: t0,
-          accuracy: 15.0,
+          accuracy: 5.0,
           speed: 0.0,
         );
         final d0 = engine.evaluateGpsUpdate(
@@ -153,8 +154,8 @@ void main() {
         // Fix #2: Moved ~3.3m north, arriving 1 second later
         final t1 = t0.add(const Duration(seconds: 1));
         final p1 = buildPosition(
-          latitude: 10.738112,
-          longitude: 106.625252,
+          latitude: 1.00003,
+          longitude: 1.0,
           timestamp: t1,
           accuracy: 8.0,
           speed: 3.3,
@@ -522,7 +523,7 @@ void main() {
 
         final state = WorkoutSessionState(
           status: RecordingState.active,
-          sessionId: 'fa1af1d3-b209-4649-b928-47bf6e4502f9',
+          sessionId: '00000000-0000-0000-0000-000000000001',
           activityType: 'running',
           trackingMode: 'outdoor',
           startedAt: DateTime.utc(2026, 10, 28, 0, 30, 0),
@@ -543,7 +544,48 @@ void main() {
           enableTrajectoryPreprocessing: false,
         );
 
-        expect(result.session.id, 'fa1af1d3-b209-4649-b928-47bf6e4502f9');
+        // Exercise presentation on the same measurement inputs, then replay
+        // finalization. The UI must never replace the stored measurement list.
+        final geometry = RouteDisplayGeometryCache();
+        final before = List<LatLng>.of(smoothedPoints);
+        for (final zoom in [12.0, 18.0, 22.0]) {
+          geometry.update(
+            routePoints: smoothedPoints,
+            routeSegments: [smoothedPoints],
+            activityType: 'running',
+            zoom: zoom,
+          );
+        }
+        expect(smoothedPoints, before);
+        final replay = finalizer.finalize(
+          state: state,
+          userId: 'test_athlete_123',
+          finishedAt: t,
+          caloriesBurned: 15,
+          fallbackStrideLengthMeters: 0.8,
+          trackingEngine: engine,
+          rawGpsPositions: rawPositions,
+          filteredRouteSegments: [smoothedPoints],
+          gpsAlgorithm: 'ekf_4state',
+          enableTrajectoryPreprocessing: false,
+        );
+        expect(replay.session.distanceKm, result.session.distanceKm);
+        expect(replay.session.durationSec, result.session.durationSec);
+        expect(replay.session.movingTimeSec, result.session.movingTimeSec);
+        expect(replay.session.avgSpeedKmh, result.session.avgSpeedKmh);
+        expect(replay.session.caloriesKcal, result.session.caloriesKcal);
+        expect(replay.session.steps, result.session.steps);
+        expect(replay.session.lapSplits, result.session.lapSplits);
+        expect(
+          replay.session.filteredRouteJson,
+          result.session.filteredRouteJson,
+        );
+        expect(
+          replay.session.gpsAnalysis.toJson(),
+          result.session.gpsAnalysis.toJson(),
+        );
+
+        expect(result.session.id, '00000000-0000-0000-0000-000000000001');
         expect(result.session.distanceKm, closeTo(0.03, 0.005));
         expect(result.session.filteredRouteJson, contains('106.63'));
 
@@ -552,15 +594,30 @@ void main() {
                 as Map<String, dynamic>;
         expect(metrics['gps_algorithm'], 'ekf_4state');
         expect(metrics['dbscan_enabled'], isFalse);
-        expect(metrics['filter_branch'], 'experiment/ekf4-field-recording');
-        expect(metrics['source_revision'], isNotEmpty);
-        expect(metrics['source_fingerprint'], isNotEmpty);
+        expect(
+          metrics['filter_branch'],
+          const String.fromEnvironment(
+            'GIT_BRANCH',
+            defaultValue: 'unreported',
+          ),
+        );
+        expect(
+          metrics['source_revision'],
+          const String.fromEnvironment(
+            'GIT_COMMIT_SHA',
+            defaultValue: 'unreported',
+          ),
+        );
+        expect(
+          metrics['source_fingerprint'],
+          const String.fromEnvironment(
+            'FLOWFIT_SOURCE_FINGERPRINT',
+            defaultValue: 'unreported',
+          ),
+        );
         expect(metrics['filtered_route_distance_km'], closeTo(0.03, 0.005));
         expect(metrics['raw_valid_distance_km'], closeTo(0.03, 0.005));
-        expect(
-          metrics['distance_selection_policy'],
-          'recorded_gps_distance',
-        );
+        expect(metrics['distance_selection_policy'], 'recorded_gps_distance');
         expect(metrics['raw_gps_fix_count'], 11);
         expect(metrics['live_distance_km'], closeTo(0.03, 0.005));
         expect(

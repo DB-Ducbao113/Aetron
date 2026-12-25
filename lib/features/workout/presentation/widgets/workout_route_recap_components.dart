@@ -162,15 +162,12 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
     final colors = context.kinetic;
     final isLight = Theme.of(context).brightness == Brightness.light;
     final badgeTextColor = isLight ? colors.textPrimary : Colors.white;
-    final displayRoute = refineRouteForSavedDisplay(
-      routePoints,
-      activityType: activityType,
-    );
-    final displaySegments = refineRouteSegmentsForSavedDisplay(
+    final displaySegments = measurementDisplaySegments(
       routePoints: routePoints,
       routeSegments: routeSegments,
-      activityType: activityType,
     );
+    final displayRoute = displaySegments.expand((segment) => segment).toList();
+    if (displayRoute.isEmpty) return const SizedBox.shrink();
     final bounds = _computeBounds(displayRoute);
 
     return AetronMapTypeBuilder(
@@ -196,14 +193,14 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
               ),
               children: [
                 if (showMapTiles) ...buildAetronMapTileLayers(mapType),
-                PolylineLayer(
-                  simplificationTolerance: 0.25,
-                  polylines: buildAetronRoutePolylines(
-                    segments: displaySegments,
-                    mapType: mapType,
-                    isDark: !isLight,
-                    coreWidth: 4.8,
-                  ),
+                AetronRoutePolylineLayer(
+                  routePoints: routePoints,
+                  routeSegments: routeSegments,
+                  activityType: activityType,
+                  mapType: mapType,
+                  isDark: !isLight,
+                  coreWidth: 4.8,
+                  lite: displayRoute.length > 700,
                 ),
                 MarkerLayer(
                   markers: [
@@ -212,15 +209,19 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
                       width: 24,
                       height: 24,
                       alignment: Alignment.center,
-                      child: const _RouteAnchorOrb(isFinish: false),
+                      child: const _RouteAnchorOrb(
+                        key: ValueKey('route-start'),
+                        isFinish: false,
+                      ),
                     ),
-                    Marker(
-                      point: displayRoute.last,
-                      width: 28,
-                      height: 28,
-                      alignment: Alignment.center,
-                      child: const _RouteAnchorOrb(isFinish: true),
-                    ),
+                    if (displayRoute.length > 1)
+                      Marker(
+                        point: displayRoute.last,
+                        width: 28,
+                        height: 28,
+                        alignment: Alignment.center,
+                        child: const _RouteAnchorOrb(isFinish: true),
+                      ),
                   ],
                 ),
               ],
@@ -275,7 +276,7 @@ class WorkoutRoutePreviewMap extends StatelessWidget {
 
 /// Minimalist Glassline start/finish route anchor aligned with Aetron's blue palette.
 class _RouteAnchorOrb extends StatelessWidget {
-  const _RouteAnchorOrb({required this.isFinish});
+  const _RouteAnchorOrb({super.key, required this.isFinish});
 
   final bool isFinish;
 
@@ -318,14 +319,13 @@ class _RouteAnchorOrb extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: coreColors,
             ),
-            border: Border.all(color: Colors.white, width: isFinish ? 2.2 : 2.0),
+            border: Border.all(
+              color: Colors.white,
+              width: isFinish ? 2.2 : 2.0,
+            ),
           ),
           child: isFinish
-              ? const Icon(
-                  Icons.flag_rounded,
-                  color: Colors.white,
-                  size: 10,
-                )
+              ? const Icon(Icons.flag_rounded, color: Colors.white, size: 10)
               : null,
         ),
       ),

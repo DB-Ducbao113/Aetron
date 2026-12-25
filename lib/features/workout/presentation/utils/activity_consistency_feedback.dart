@@ -37,9 +37,7 @@ String activityConsistencyWarningText(
   final isVi = lang == AppLanguage.vi;
   switch (assessment.validityFlag) {
     case WorkoutValidityFlag.verified:
-      return isVi
-          ? 'Buổi tập GPS đã xác minh.'
-          : 'Verified GPS workout.';
+      return isVi ? 'Buổi tập GPS đã xác minh.' : 'Verified GPS workout.';
     case WorkoutValidityFlag.partial:
       return isVi
           ? 'Một số đoạn lộ trình bị gắn cờ và loại khỏi cự ly mục tiêu.'
@@ -64,7 +62,7 @@ String workoutValidityLabel(WorkoutValidityFlag flag, [AppLanguage? lang]) {
   }
   switch (flag) {
     case WorkoutValidityFlag.verified:
-      return 'Verified';
+      return 'Validated';
     case WorkoutValidityFlag.partial:
       return 'Partial';
     case WorkoutValidityFlag.unverified:
@@ -72,18 +70,24 @@ String workoutValidityLabel(WorkoutValidityFlag flag, [AppLanguage? lang]) {
   }
 }
 
-String workoutRouteQualityExplanation(WorkoutValidityFlag flag, AppLanguage lang) {
+String workoutRouteQualityExplanation(
+  WorkoutValidityFlag flag,
+  AppLanguage lang,
+) {
   final isVi = lang == AppLanguage.vi;
   return switch (flag) {
-    WorkoutValidityFlag.verified => isVi
-        ? 'Dữ liệu lộ trình đạt các kiểm tra chất lượng của ứng dụng.'
-        : 'Route data passed the app’s quality checks.',
-    WorkoutValidityFlag.partial => isVi
-        ? 'Một phần dữ liệu lộ trình bị thiếu hoặc có độ tin cậy thấp hơn.'
-        : 'Some route data had gaps or lower confidence.',
-    WorkoutValidityFlag.unverified => isVi
-        ? 'Chưa thể xác minh chất lượng dữ liệu lộ trình.'
-        : 'Route data could not be verified.',
+    WorkoutValidityFlag.verified =>
+      isVi
+          ? 'Số đo đạt các kiểm tra nhất quán của ứng dụng; chưa xác thực hoạt động thực tế.'
+          : 'Measurements passed consistency checks; physical activity is unverified.',
+    WorkoutValidityFlag.partial =>
+      isVi
+          ? 'Một phần số đo bị thiếu, bị loại hoặc chưa có đủ bằng chứng hỗ trợ.'
+          : 'Some measurements were missing, rejected or insufficiently supported.',
+    WorkoutValidityFlag.unverified =>
+      isVi
+          ? 'Chưa đủ bằng chứng để xác minh chất lượng số đo.'
+          : 'Insufficient evidence to validate measurements.',
   };
 }
 

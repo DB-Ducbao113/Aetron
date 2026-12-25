@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "role": "development_calibration",
+  "protocol_id": null,
+  "registered_at_utc": null,
+  "gait": null,
+  "device_key": null,
+  "participant_key": null,
+  "placement_key": null,
+  "acceptance": {
+    "max_native_count_relative_error": null,
+    "max_validation_distance_relative_error": null
+  },
+  "trials": [],
+  "trial_template": {
+    "trial_id": null,
+    "group_id": null,
+    "evidence_id": null,
+    "split": null,
+    "started_at_utc": null,
+    "ended_at_utc": null,
+    "distance_reference": null,
+    "step_reference": null,
+    "reference_distance_m": null,
+    "reference_steps": null,
+    "android_counter_start": null,
+    "android_counter_end": null,
+    "pace_context": null,
+    "observer_1_steps": null,
+    "observer_2_steps": null,
+    "adjudication_evidence": null
+  }
+}

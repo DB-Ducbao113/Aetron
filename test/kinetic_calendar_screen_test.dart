@@ -1,3 +1,4 @@
+import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
 import 'package:fitness_exercise_application/features/activity/presentation/screens/activity_screen.dart';
@@ -13,6 +14,7 @@ import 'package:fitness_exercise_application/features/shell/presentation/provide
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +60,40 @@ void main() {
   );
 
   group('KineticHistoryTopBar Widget Tests', () {
+    testWidgets('omits Calendar action when no navigation is implemented', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestable(
+          const KineticHistoryTopBar(
+            totalCount: 5,
+            currentLang: AppLanguage.en,
+          ),
+        ),
+      );
+      expect(find.byType(KineticGlassIconButton), findsNothing);
+      expect(find.text('Workout history'), findsOneWidget);
+      expect(find.text('5 workouts'), findsOneWidget);
+    });
+
+    testWidgets(
+      'available Calendar action invokes its supplied callback once',
+      (tester) async {
+        var calls = 0;
+        await tester.pumpWidget(
+          buildTestable(
+            KineticHistoryTopBar(
+              totalCount: 5,
+              currentLang: AppLanguage.en,
+              onCalendarTap: () => calls++,
+            ),
+          ),
+        );
+        await tester.tap(find.byType(KineticGlassIconButton));
+        expect(calls, 1);
+      },
+    );
+
     testWidgets('renders title and total workout count badge', (tester) async {
       await tester.pumpWidget(
         buildTestable(
@@ -112,7 +148,7 @@ void main() {
       expect(find.text('Đạp xe'), findsOneWidget);
       expect(find.text('Đi bộ'), findsOneWidget);
 
-      await tester.tap(find.text('Chạy bộ'));
+      await tapSelectionItem(tester, find.text('Chạy bộ'));
       await tester.pump();
       expect(selected, 'running');
     });
@@ -139,7 +175,7 @@ void main() {
       expect(find.text('Tháng'), findsOneWidget);
       expect(find.text('Năm'), findsOneWidget);
 
-      await tester.tap(find.text('Tuần'));
+      await tapSelectionItem(tester, find.text('Tuần'));
       await tester.pump();
       expect(selectedRange, HistoryRange.week);
     });

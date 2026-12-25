@@ -11,6 +11,7 @@ import 'package:fitness_exercise_application/features/workout/presentation/widge
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -76,6 +77,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
   String _selectedType = 'running';
   final WorkoutTarget _selectedTarget = WorkoutTarget.free;
   int _recenterCount = 0;
+  bool _gpsPillFocused = false;
+  bool _gpsRecenterFocused = false;
 
   bool get _isOutdoor => _selectedOption.requireGps;
 
@@ -186,9 +189,35 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
     await _refreshLocationStatus();
   }
 
+  void _recenterGps() {
+    if (!NativeLiquidGlass.enabledOf(context)) {
+      HapticFeedback.selectionClick();
+    }
+    HapticFeedback.lightImpact();
+    setState(() => _recenterCount++);
+    _refreshLocationStatus(requestIfNeeded: true);
+  }
+
+  Widget _headerFocusFrame({
+    required bool focused,
+    required Key focusKey,
+    required double radius,
+    required Widget child,
+  }) {
+    return Container(
+      key: focused ? focusKey : null,
+      foregroundDecoration: focused
+          ? BoxDecoration(
+              border: Border.all(color: context.kinetic.primary, width: 2),
+              borderRadius: BorderRadius.circular(radius),
+            )
+          : null,
+      child: child,
+    );
+  }
+
   void _selectSport(String type) {
     if (_selectedType == type) return;
-    HapticFeedback.selectionClick();
     setState(() {
       _selectedType = type;
     });
@@ -257,7 +286,21 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
     final hPad = AetronBottomBar.horizontalPagePaddingOf(context);
     final dockFootprint = AetronBottomBar.bottomFootprintOf(context);
     final isCompactHeight = MediaQuery.sizeOf(context).height < 700;
-    final sheetBottomGap = dockFootprint + (isCompactHeight ? 8.0 : 10.0);
+    // The outer MainShell paints its dock using the OS bottom inset, while an
+    // inner Scaffold may inherit a MediaQuery with that inset removed. Using
+    // only the inner dock footprint would place the Start CTA under the dock
+    // on Android three-button navigation devices.
+    final inheritedBottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final physicalBottomInset = MediaQueryData.fromView(
+      View.of(context),
+    ).viewPadding.bottom;
+    final missingAndroidInset =
+        Theme.of(context).platform == TargetPlatform.android &&
+            physicalBottomInset > inheritedBottomInset
+        ? physicalBottomInset - inheritedBottomInset
+        : 0.0;
+    final sheetBottomGap =
+        dockFootprint + missingAndroidInset + (isCompactHeight ? 8.0 : 10.0);
 
     return Scaffold(
       backgroundColor: colors.background,
@@ -323,179 +366,250 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                    Flexible(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusPill,
-                        ),
-                        child: BackdropFilter(
-                          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                          child: Container(
-                            key: const Key('activity-top-sport-pill'),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
-                              vertical: 9,
-                            ),
-                            decoration: BoxDecoration(
-                              gradient: colors.isDark
-                                  ? const LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        Color(0x38344D6D),
-                                        Color(0x28183252),
-                                      ],
-                                    )
-                                  : const LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: [
-                                        Color(0xD9FFFFFF),
-                                        Color(0x4D4EABE7),
-                                      ],
-                                    ),
-                              borderRadius: BorderRadius.circular(
-                                KineticTokens.radiusPill,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(
+                            KineticTokens.radiusPill,
+                          ),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                            child: Container(
+                              key: const Key('activity-top-sport-pill'),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
                               ),
-                              boxShadow: colors.isDark
-                                  ? KineticTokens.shadowCardDark()
-                                  : KineticTokens.shadowCardLight(),
-                              border: Border.all(
-                                color: colors.isDark
-                                    ? const Color(0x4DB6DCFF)
-                                    : Colors.white.withValues(alpha: 0.90),
-                                width: 1.0,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                BladeIcon(
-                                  _selectedOption.icon,
-                                  size: 16,
-                                  color: colors.primary,
+                              decoration: BoxDecoration(
+                                gradient: colors.isDark
+                                    ? const LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color(0x38344D6D),
+                                          Color(0x28183252),
+                                        ],
+                                      )
+                                    : const LinearGradient(
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
+                                        colors: [
+                                          Color(0xD9FFFFFF),
+                                          Color(0x4D4EABE7),
+                                        ],
+                                      ),
+                                borderRadius: BorderRadius.circular(
+                                  KineticTokens.radiusPill,
                                 ),
-                                const SizedBox(width: 8),
-                                Flexible(
-                                  child: Text(
-                                    isVi
-                                        ? _selectedOption.nameVi
-                                        : _selectedOption.nameEn,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: KineticTypography.label.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.textPrimary,
+                                boxShadow: colors.isDark
+                                    ? KineticTokens.shadowCardDark()
+                                    : KineticTokens.shadowCardLight(),
+                                border: Border.all(
+                                  color: colors.isDark
+                                      ? const Color(0x4DB6DCFF)
+                                      : Colors.white.withValues(alpha: 0.90),
+                                  width: 1.0,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  BladeIcon(
+                                    _selectedOption.icon,
+                                    size: 16,
+                                    color: colors.primary,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      isVi
+                                          ? _selectedOption.nameVi
+                                          : _selectedOption.nameEn,
+                                      style: KineticTypography.label.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                        color: colors.textPrimary,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        GestureDetector(
-                          key: const Key('activity-gps-pill'),
-                          onTap: isGpsReady
-                              ? () => _refreshLocationStatus(requestIfNeeded: true)
-                              : _handleGpsAction,
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              KineticTokens.radiusPill,
-                            ),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 9,
-                                ),
-                                decoration: BoxDecoration(
-                                  gradient: colors.isDark
-                                      ? const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            Color(0x38344D6D),
-                                            Color(0x28183252),
-                                          ],
-                                        )
-                                      : const LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: [
-                                            Color(0xD9FFFFFF),
-                                            Color(0x4D4EABE7),
-                                          ],
-                                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  key: const Key('activity-gps-pill'),
+                                  enableFeedback: false,
                                   borderRadius: BorderRadius.circular(
                                     KineticTokens.radiusPill,
                                   ),
-                                  boxShadow: colors.isDark
-                                  ? KineticTokens.shadowCardDark()
-                                  : KineticTokens.shadowCardLight(),
-                              border: Border.all(
-                                color: colors.isDark
-                                    ? gpsColor.withValues(alpha: 0.55)
-                                    : Colors.white.withValues(alpha: 0.90),
-                                width: 1.0,
+                                  onFocusChange: (focused) =>
+                                      setState(() => _gpsPillFocused = focused),
+                                  onTap: isGpsReady
+                                      ? () => _refreshLocationStatus(
+                                          requestIfNeeded: true,
+                                        )
+                                      : _handleGpsAction,
+                                  child: _headerFocusFrame(
+                                    focused: _gpsPillFocused,
+                                    focusKey: const Key(
+                                      'activity-gps-pill-focus',
+                                    ),
+                                    radius: KineticTokens.radiusPill,
+                                    child: ConstrainedBox(
+                                      constraints: const BoxConstraints(
+                                        minWidth: 44,
+                                        minHeight: 44,
+                                      ),
+                                      child: Center(
+                                        widthFactor: 1,
+                                        heightFactor: 1,
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(
+                                            KineticTokens.radiusPill,
+                                          ),
+                                          child: BackdropFilter(
+                                            filter: ImageFilter.blur(
+                                              sigmaX: 16,
+                                              sigmaY: 16,
+                                            ),
+                                            child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 9,
+                                                  ),
+                                              decoration: BoxDecoration(
+                                                gradient: colors.isDark
+                                                    ? const LinearGradient(
+                                                        begin:
+                                                            Alignment.topLeft,
+                                                        end: Alignment
+                                                            .bottomRight,
+                                                        colors: [
+                                                          Color(0x38344D6D),
+                                                          Color(0x28183252),
+                                                        ],
+                                                      )
+                                                    : const LinearGradient(
+                                                        begin:
+                                                            Alignment.topLeft,
+                                                        end: Alignment
+                                                            .bottomRight,
+                                                        colors: [
+                                                          Color(0xD9FFFFFF),
+                                                          Color(0x4D4EABE7),
+                                                        ],
+                                                      ),
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      KineticTokens.radiusPill,
+                                                    ),
+                                                boxShadow: colors.isDark
+                                                    ? KineticTokens.shadowCardDark()
+                                                    : KineticTokens.shadowCardLight(),
+                                                border: Border.all(
+                                                  color: colors.isDark
+                                                      ? gpsColor.withValues(
+                                                          alpha: 0.55,
+                                                        )
+                                                      : Colors.white.withValues(
+                                                          alpha: 0.90,
+                                                        ),
+                                                  width: 1.0,
+                                                ),
+                                              ),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Container(
+                                                    width: 8,
+                                                    height: 8,
+                                                    decoration: BoxDecoration(
+                                                      color: gpsColor,
+                                                      shape: BoxShape.circle,
+                                                    ),
+                                                  ),
+                                                  const SizedBox(width: 7),
+                                                  Flexible(
+                                                    child: Text(
+                                                      _gpsBadgeLabel(isVi),
+                                                      style: KineticTypography
+                                                          .caption
+                                                          .copyWith(
+                                                            fontWeight:
+                                                                FontWeight.w700,
+                                                            color: colors
+                                                                .textPrimary,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 8,
-                                  height: 8,
-                                  decoration: BoxDecoration(
-                                    color: gpsColor,
-                                    shape: BoxShape.circle,
+                            const SizedBox(width: 8),
+                            Semantics(
+                              button: true,
+                              label: 'GPS',
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  key: const Key('activity-header-recenter'),
+                                  enableFeedback: false,
+                                  borderRadius: BorderRadius.circular(22),
+                                  onFocusChange: (focused) => setState(
+                                    () => _gpsRecenterFocused = focused,
+                                  ),
+                                  onTap: _recenterGps,
+                                  child: _headerFocusFrame(
+                                    focused: _gpsRecenterFocused,
+                                    focusKey: const Key(
+                                      'activity-header-recenter-focus',
+                                    ),
+                                    radius: 22,
+                                    child: NativeLiquidGlassScope(
+                                      enabled: false,
+                                      child: ExcludeSemantics(
+                                        child: IgnorePointer(
+                                          child: KineticGlassIconButton(
+                                            label: 'GPS',
+                                            size: 44,
+                                            visualSize: 37,
+                                            onPressed: () {},
+                                            icon: BladeIcon(
+                                              BladeIconName.pin,
+                                              size: 18,
+                                              color: colors.primary,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(width: 7),
-                                Text(
-                                  _gpsBadgeLabel(isVi),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: KineticTypography.caption.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: colors.textPrimary,
-                                  ),
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                        ),
-                      ),
-                    ),
-                        const SizedBox(width: 8),
-                        KineticGlassIconButton(
-                          label: 'GPS',
-                          size: 37,
-                          visualSize: 37,
-                          onPressed: () {
-                            HapticFeedback.lightImpact();
-                            setState(() => _recenterCount++);
-                            _refreshLocationStatus(requestIfNeeded: true);
-                          },
-                          icon: BladeIcon(
-                            BladeIconName.pin,
-                            size: 18,
-                            color: colors.primary,
-                          ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
                   ),
                 ),
               ),
@@ -525,7 +639,8 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
                         children: [
                           AetronMapTypeBuilder(
                             builder: (context, mapType) {
-                              final isSatellite = mapType == AppMapType.satellite;
+                              final isSatellite =
+                                  mapType == AppMapType.satellite;
                               return _MapCircleControlButton(
                                 buttonKey: const Key('activity-map-layer-btn'),
                                 tooltip: isVi
@@ -584,101 +699,95 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-
                           // 3-sport pill segmented bar
-                          if (NativeLiquidGlass.enabledOf(context))
-                            SizedBox(
-                              height: KineticTokens.segmentedControlHeight,
-                              child: NativeGlassSegmentedControl(
-                                labels: _kActivities
-                                    .map(
-                                      (option) =>
-                                          isVi ? option.nameVi : option.nameEn,
+                          Container(
+                            padding: const EdgeInsets.all(
+                              KineticTokens.spaceXXS,
+                            ),
+                            decoration: BoxDecoration(
+                              color: colors.surface1,
+                              borderRadius: BorderRadius.circular(
+                                KineticTokens.radiusPill,
+                              ),
+                              border: Border.all(color: colors.borderSubtle),
+                            ),
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final width =
+                                    constraints.maxWidth / _kActivities.length;
+                                final active =
+                                    _kActivities.any(
+                                      (item) => item.type == _selectedType,
                                     )
-                                    .toList(growable: false),
-                                symbols: const [],
-                                selectedIndex: _kActivities.indexWhere(
-                                  (option) =>
-                                      option.type == _selectedOption.type,
-                                ),
-                                onChanged: (index) {
-                                  if (index < 0 ||
-                                      index >= _kActivities.length) {
-                                    return;
-                                  }
-                                  _selectSport(_kActivities[index].type);
-                                },
-                              ),
-                            )
-                          else
-                            Container(
-                              padding: const EdgeInsets.all(KineticTokens.spaceXXS),
-                              decoration: BoxDecoration(
-                                color: colors.surface1,
-                                borderRadius: BorderRadius.circular(
-                                  KineticTokens.radiusPill,
-                                ),
-                                border: Border.all(
-                                  color: colors.borderSubtle,
-                                ),
-                              ),
-                              child: KineticSlidingSelection(
-                                index: _kActivities.indexWhere(
-                                  (option) =>
-                                      option.type == _selectedOption.type,
-                                ),
-                                count: _kActivities.length,
-                                child: Row(
-                                  children: _kActivities.map((option) {
-                                    final isSelected =
-                                        option.type == _selectedOption.type;
-                                    final label =
-                                        isVi ? option.nameVi : option.nameEn;
-                                    final ios = Theme.of(context).platform ==
-                                        TargetPlatform.iOS;
-                                    return Expanded(
-                                      child: GestureDetector(
+                                    ? _selectedType
+                                    : null;
+                                return KineticDragSelection<String>(
+                                  snapshot: SelectionSnapshot(
+                                    items: [
+                                      for (final option in _kActivities)
+                                        SelectionItem(
+                                          id: option.type,
+                                          label: isVi
+                                              ? option.nameVi
+                                              : option.nameEn,
+                                        ),
+                                    ],
+                                    visualMatchIds: {?active},
+                                    lensAnchorId: active,
+                                  ),
+                                  onCommit: _selectSport,
+                                  feedback: HapticFeedback.selectionClick,
+                                  notifySameValue: false,
+                                  isSameValue: (id) => id == _selectedType,
+                                  commitFeedback: true,
+                                  itemBuilder: (context, view) {
+                                    final option = _kActivities.firstWhere(
+                                      (item) => item.type == view.id,
+                                    );
+                                    return SizedBox(
+                                      key: view.layoutKey,
+                                      width: width,
+                                      child: KeyedSubtree(
                                         key: Key('sport-pill-${option.type}'),
-                                        onTap: () => _selectSport(option.type),
-                                        child: AnimatedContainer(
-                                          duration: KineticTokens.respectingReduceMotion(
-                                            context,
-                                            KineticTokens.motionTab,
+                                        child: ConstrainedBox(
+                                          constraints: const BoxConstraints(
+                                            minHeight:
+                                                KineticTokens.minTouchTarget,
                                           ),
-                                          height: 34,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            color: isSelected && !ios
-                                                ? colors.primary
-                                                : Colors.transparent,
-                                            borderRadius: BorderRadius.circular(
-                                              KineticTokens.radiusPill,
+                                          child: Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 2,
+                                              vertical: 5,
                                             ),
-                                          ),
-                                          child: Text(
-                                            label,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: KineticTypography
-                                                .segmentedLabel
-                                                .copyWith(
-                                                  fontWeight: isSelected
-                                                      ? FontWeight.w700
-                                                      : FontWeight.w500,
-                                                  color: isSelected
-                                                      ? (ios
-                                                            ? colors.primary
-                                                            : colors.onPrimary)
-                                                      : colors.textMuted,
-                                                ),
+                                            child: Center(
+                                              child: Text(
+                                                isVi
+                                                    ? option.nameVi
+                                                    : option.nameEn,
+                                                textAlign: TextAlign.center,
+                                                style: KineticTypography
+                                                    .segmentedLabel
+                                                    .copyWith(
+                                                      fontWeight:
+                                                          view.isCommittedMatch
+                                                          ? FontWeight.w700
+                                                          : FontWeight.w500,
+                                                      color:
+                                                          view.isCommittedMatch
+                                                          ? colors.primary
+                                                          : colors.textMuted,
+                                                    ),
+                                              ),
+                                            ),
                                           ),
                                         ),
                                       ),
                                     );
-                                  }).toList(),
-                                ),
-                              ),
+                                  },
+                                );
+                              },
                             ),
+                          ),
                           const SizedBox(height: 12),
 
                           // Compact shortcut to guided running programs
@@ -712,8 +821,20 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen>
                                       isVi
                                           ? 'Giáo án luyện tập có hướng dẫn'
                                           : 'Guided training programs',
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
+                                      maxLines:
+                                          MediaQuery.textScalerOf(
+                                                context,
+                                              ).scale(14) >
+                                              21
+                                          ? null
+                                          : 1,
+                                      overflow:
+                                          MediaQuery.textScalerOf(
+                                                context,
+                                              ).scale(14) >
+                                              21
+                                          ? TextOverflow.visible
+                                          : TextOverflow.ellipsis,
                                       style: KineticTypography.caption.copyWith(
                                         color: colors.textSecondary,
                                         fontWeight: FontWeight.w600,

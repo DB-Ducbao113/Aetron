@@ -1,3 +1,4 @@
+import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/kinetic_activity_mix_bento.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/kinetic_analytics_header.dart';
@@ -34,6 +35,8 @@ void main() {
       avgSpeedKmh: 25.5,
       caloriesKcal: 520,
       mode: 'outdoor',
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
       createdAt: DateTime.now().subtract(const Duration(days: 1)),
     ),
     WorkoutSession(
@@ -48,6 +51,8 @@ void main() {
       avgSpeedKmh: 10.4,
       caloriesKcal: 310,
       mode: 'outdoor',
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
       createdAt: DateTime.now().subtract(const Duration(days: 2)),
     ),
     WorkoutSession(
@@ -62,6 +67,8 @@ void main() {
       avgSpeedKmh: 4.6,
       caloriesKcal: 140,
       mode: 'indoor',
+      routeMatchMetricsJson:
+          '{"achievement_eligibility":{"version":1,"authority":"server","status":"legacy"}}',
       createdAt: DateTime.now().subtract(const Duration(days: 3)),
     ),
   ];
@@ -84,11 +91,11 @@ void main() {
       expect(find.text('Phân tích'), findsOneWidget);
       expect(find.text('NHỊP ĐIỆU VẬN ĐỘNG'), findsNothing);
       expect(find.text('Hiệu suất'), findsOneWidget);
-      expect(find.text('Tuần này'), findsOneWidget);
-      expect(find.text('Tháng này'), findsOneWidget);
+      expect(find.text('7 ngày qua'), findsOneWidget);
+      expect(find.text('30 ngày qua'), findsOneWidget);
       expect(find.text('Năm nay'), findsOneWidget);
 
-      await tester.tap(find.text('Tháng này'));
+      await tapSelectionItem(tester, find.text('30 ngày qua'));
       await tester.pump();
 
       expect(selected, equals(TimePeriod.month));
@@ -96,6 +103,226 @@ void main() {
   });
 
   group('Kinetic Performance Story Bento Tests', () {
+    for (final isVi in [false, true]) {
+      testWidgets('chart uses local workout dates, not upload dates ($isVi)', (
+        tester,
+      ) async {
+        final uploadedAt = DateTime(2026, 12, 6, 18).toUtc();
+        await tester.pumpWidget(
+          buildTestable(
+            KineticPerformanceStoryBento(
+              workouts: [
+                mockWorkouts.first.copyWith(
+                  startedAt: DateTime(2026, 11, 30, 0, 30).toUtc(),
+                  createdAt: uploadedAt,
+                  distanceKm: 40,
+                ),
+                mockWorkouts.last.copyWith(
+                  startedAt: DateTime(2026, 12, 6, 10).toUtc(),
+                  createdAt: uploadedAt,
+                  distanceKm: 20,
+                ),
+              ],
+              period: TimePeriod.week,
+              currentDistanceKm: 60,
+              previousDistanceKm: 0,
+              useMetricUnits: true,
+              isVi: isVi,
+            ),
+          ),
+        );
+
+        expect(find.text('40.0 km'), findsOneWidget);
+        expect(
+          find.text(
+            isVi
+                ? 'Ngày bùng nổ: T2 (67% khối lượng)'
+                : 'Peak Day: Mon (67% volume)',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('60.0'), findsOneWidget);
+        expect(find.text('60.0 km'), findsNothing);
+      });
+
+      for (final period in TimePeriod.values) {
+        testWidgets('chart footer describes ${period.name} total ($isVi)', (
+          tester,
+        ) async {
+          await tester.pumpWidget(
+            buildTestable(
+              KineticPerformanceStoryBento(
+                workouts: [mockWorkouts.first],
+                period: period,
+                currentDistanceKm: 25.5,
+                previousDistanceKm: 0,
+                useMetricUnits: true,
+                isVi: isVi,
+              ),
+            ),
+          );
+
+          final expected = switch (period) {
+            TimePeriod.week => isVi ? 'Tổng 7 ngày' : '7-Day Total',
+            TimePeriod.month => isVi ? 'Tổng 30 ngày' : '30-Day Total',
+            TimePeriod.year => isVi ? 'Tổng năm' : 'Year Total',
+          };
+          expect(find.text(expected), findsOneWidget);
+          if (period != TimePeriod.week) {
+            expect(
+              find.text(isVi ? 'Tổng 7 ngày' : '7-Day Total'),
+              findsNothing,
+            );
+          }
+        });
+      }
+    }
+
+    for (final isVi in [false, true]) {
+      final emptyMessage = isVi
+          ? 'Chưa ghi nhận hoạt động trong giai đoạn này. Hãy chọn một môn tập và bắt đầu ngay hôm nay!'
+          : 'No workouts tracked yet in this timeframe. Pick a sport and lace up!';
+      testWidgets(
+        'four saved zero-distance sessions never imply measured training volume ($isVi)',
+        (tester) async {
+          final zeroOnly = [
+            for (var i = 0; i < 4; i++)
+              mockWorkouts.first.copyWith(
+                id: 'zero-only-$i',
+                startedAt: DateTime.now().subtract(const Duration(hours: 1)),
+                distanceKm: 0,
+              ),
+          ];
+          await tester.pumpWidget(
+            buildTestable(
+              KineticPerformanceStoryBento(
+                workouts: zeroOnly,
+                period: TimePeriod.week,
+                currentDistanceKm: 0,
+                previousDistanceKm: 5,
+                useMetricUnits: true,
+                isVi: isVi,
+              ),
+            ),
+          );
+          expect(find.text(emptyMessage), findsNothing);
+          expect(
+            find.textContaining(
+              isVi
+                  ? 'Giai đoạn này đã ghi nhận 4 buổi tập.'
+                  : 'Sessions recorded in this timeframe: 4.',
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.textContaining(
+              isVi
+                  ? 'Khối lượng tập luyện được phân bổ'
+                  : 'Training volume evenly distributed',
+            ),
+            findsNothing,
+            reason:
+                'Zero or unavailable GPS distance cannot support a claim of distributed volume',
+          );
+          expect(
+            find.textContaining('-100%'),
+            findsNothing,
+            reason: 'Unknown current distance cannot support a 100% decline',
+          );
+          expect(
+            find.text('0.0'),
+            findsNothing,
+            reason:
+                'Missing-distance sessions must not show a numeric zero in the hero',
+          );
+          expect(find.text('—'), findsOneWidget);
+        },
+      );
+      testWidgets(
+        'four uneven positive sessions never imply equal training volume ($isVi)',
+        (tester) async {
+          final skewed = [
+            for (var i = 0; i < 4; i++)
+              mockWorkouts.first.copyWith(
+                id: 'skewed-$i',
+                startedAt: DateTime.now().subtract(const Duration(hours: 1)),
+                distanceKm: i == 0 ? 4.0 : 0.1,
+              ),
+          ];
+          await tester.pumpWidget(
+            buildTestable(
+              KineticPerformanceStoryBento(
+                workouts: skewed,
+                period: TimePeriod.week,
+                currentDistanceKm: 4.3,
+                previousDistanceKm: 0,
+                useMetricUnits: true,
+                isVi: isVi,
+              ),
+            ),
+          );
+          expect(
+            find.textContaining(
+              isVi
+                  ? 'Khối lượng tập luyện được phân bổ đều đặn'
+                  : 'Training volume evenly distributed',
+            ),
+            findsNothing,
+            reason: 'One 4km session and three 0.1km sessions are unequal',
+          );
+        },
+      );
+      for (final distance in [0.0, 0.06, 0.099]) {
+        testWidgets(
+          'saved short activity $distance keeps its narrative ($isVi)',
+          (tester) async {
+            await tester.pumpWidget(
+              buildTestable(
+                KineticPerformanceStoryBento(
+                  workouts: [mockWorkouts.first.copyWith(distanceKm: distance)],
+                  period: TimePeriod.week,
+                  currentDistanceKm: distance,
+                  previousDistanceKm: 0,
+                  useMetricUnits: true,
+                  isVi: isVi,
+                ),
+              ),
+            );
+            expect(find.text(emptyMessage), findsNothing);
+            expect(
+              find.textContaining(
+                distance == 0
+                    ? (isVi
+                          ? 'Giai đoạn này đã ghi nhận 1 buổi tập.'
+                          : 'Sessions recorded in this timeframe: 1.')
+                    : (isVi
+                          ? 'qua 1 buổi tập hiệu quả.'
+                          : 'across 1 structured sessions.'),
+              ),
+              findsOneWidget,
+            );
+          },
+        );
+      }
+      testWidgets('empty activity narrative is retained ($isVi)', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          buildTestable(
+            KineticPerformanceStoryBento(
+              workouts: const [],
+              period: TimePeriod.week,
+              currentDistanceKm: 0,
+              previousDistanceKm: 0,
+              useMetricUnits: true,
+              isVi: isVi,
+            ),
+          ),
+        );
+        expect(find.text(emptyMessage), findsOneWidget);
+      });
+    }
+
     testWidgets(
       'renders dynamic narrative and 7-day slender bars with peak day',
       (tester) async {
@@ -125,6 +352,29 @@ void main() {
   });
 
   group('Kinetic Key Telemetry Bento Tests', () {
+    testWidgets(
+      'distance and session credit survive unavailable calories and time',
+      (tester) async {
+        final session = mockWorkouts[1].copyWith(
+          routeMatchMetricsJson:
+              '{"achievement_eligibility":{"version":1,"authority":"server","status":"valid","evidence":{"credit_contract":{"version":1,"distance":true,"duration":false,"steps":false,"calories":false,"workout":true,"personal_records":false,"distance_km":5.2,"duration_sec":null,"steps_count":null,"calories_kcal":null}}}}',
+        );
+        await tester.pumpWidget(
+          buildTestable(
+            KineticKeyTelemetryBento(
+              workouts: [session],
+              useMetricUnits: true,
+              isVi: true,
+            ),
+          ),
+        );
+        expect(find.text('5.2'), findsOneWidget);
+        expect(find.text('1'), findsOneWidget);
+        expect(find.text('310'), findsNothing);
+        expect(find.text('00:00'), findsOneWidget);
+      },
+    );
+
     testWidgets('renders 4 endurance telemetry cards correctly', (
       tester,
     ) async {

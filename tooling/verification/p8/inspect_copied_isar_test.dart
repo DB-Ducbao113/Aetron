@@ -125,6 +125,8 @@ void main() {
           expect(result['R01']?['snapshot_sha256'], before.toString());
           expect(result['R01']?['distance_km'], .003);
           expect(result['R01']?['raw_gps_rows'], 1);
+          expect(result['R01']?['unique_gps_identities'], 1);
+          expect(result['R01']?['observed_step_total'], 3);
           expect(result['R01']?['step_source_counts'], {'forestOak': 1});
           expect(result['R02']?['row_found'], isFalse);
           final output = jsonEncode(result);
@@ -164,6 +166,8 @@ Future<Map<String, Map<String, Object?>>> inspect(
       throw StateError('Export and declared record mode differ');
     }
     final meta = ScientificResultMetadata.decode(row?.routeMatchMetricsJson);
+    final decision = meta['achievement_eligibility'];
+    final evidence = decision is Map ? decision['evidence'] : null;
     results[entry.key] = {
       'snapshot_sha256': originalHash,
       'row_found': row != null,
@@ -176,7 +180,19 @@ Future<Map<String, Map<String, Object?>>> inspect(
       'avg_speed_kmh': row?.avgSpeedKmh,
       'calories_kcal': row?.caloriesKcal,
       'raw_gps_rows': gps.length,
+      'unique_gps_identities': {
+        for (final point in gps)
+          (
+            point.timestamp.microsecondsSinceEpoch,
+            point.latitude,
+            point.longitude,
+          ),
+      }.length,
       'raw_step_rows': steps.length,
+      'observed_step_total': steps.fold<int>(
+        0,
+        (sum, item) => sum + item.stepsCount,
+      ),
       'unsynced_gps_rows': gps.where((point) => !point.isSynced).length,
       'unsynced_step_rows': steps
           .where((interval) => !interval.isSynced)
@@ -199,6 +215,13 @@ Future<Map<String, Map<String, Object?>>> inspect(
           'source_fingerprint',
         ])
           if (meta.containsKey(field)) field: meta[field],
+        if (decision is Map)
+          'achievement_eligibility': {
+            for (final key in ['version', 'status', 'authority', 'reasons'])
+              if (decision.containsKey(key)) key: decision[key],
+            if (evidence is Map)
+              'evidence': {'credit_contract': evidence['credit_contract']},
+          },
       },
     };
   }

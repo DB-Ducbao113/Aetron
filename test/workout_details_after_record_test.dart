@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
@@ -21,6 +22,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// These tests pin the lookup contract: a finished workout must be retrievable
 /// by id even when the list query does not return it.
 class _DetailLookupRepository implements WorkoutRepository {
+  @override
+  Future<FieldMetadataResult> readEligibleFieldMetadata({
+    required OperationStamp stamp,
+    required String featureOwner,
+    required String workoutId,
+  }) async => const FieldMetadataResult(FieldMetadataState.unavailable);
+
   _DetailLookupRepository({required this.byId, required this.listResult});
 
   final Map<String, WorkoutSession> byId;

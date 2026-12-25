@@ -1,5 +1,5 @@
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:flutter/material.dart';
@@ -19,19 +19,25 @@ class KineticActivityMixBento extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final credited = WorkoutEligibility.creditedForMetrics(workouts, [
+      FitnessCreditMetric.distance,
+      FitnessCreditMetric.workout,
+    ]);
 
     // Aggregate by the 3 core disciplines
     double cyclingKm = 0.0;
     double runningKm = 0.0;
     double walkingKm = 0.0;
-    int totalActiveMs = 0;
+    final totalActiveSec = WorkoutEligibility.credited(
+      workouts,
+      metric: FitnessCreditMetric.duration,
+    ).fold<int>(0, (sum, w) => sum + w.durationSec);
 
     int cyclingSessions = 0;
     int runningSessions = 0;
     int walkingSessions = 0;
 
-    for (final w in workouts) {
-      totalActiveMs += w.elapsedActiveMs;
+    for (final w in credited) {
       switch (w.activityType.toLowerCase()) {
         case 'cycling':
           cyclingKm += w.distanceKm;
@@ -68,11 +74,8 @@ class KineticActivityMixBento extends StatelessWidget {
         ? walkingKm
         : WorkoutFormatters.kmToMi(walkingKm);
 
-    final durationFormatted =
-        (totalActiveMs ~/ Duration.millisecondsPerSecond) > 0
-        ? WorkoutFormatters.formatDurationFromSeconds(
-            (totalActiveMs ~/ Duration.millisecondsPerSecond),
-          )
+    final durationFormatted = totalActiveSec > 0
+        ? WorkoutFormatters.formatDurationFromSeconds(totalActiveSec)
         : '00:00';
 
     return KineticCard(

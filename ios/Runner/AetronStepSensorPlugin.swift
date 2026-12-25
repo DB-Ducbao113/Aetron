@@ -3,9 +3,15 @@ import Flutter
 import UIKit
 
 public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandler {
-    private let pedometer = CMPedometer()
+    private let pedometer: AetronPedometerDriver
     private var isTracking = false
+    private var trackingGeneration = 0
     private var eventSink: FlutterEventSink?
+
+    init(pedometer: AetronPedometerDriver = CoreMotionPedometerDriver()) {
+        self.pedometer = pedometer
+        super.init()
+    }
 
     public static func register(with registrar: FlutterPluginRegistrar) {
         let instance = AetronStepSensorPlugin()
@@ -26,23 +32,24 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
     public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "checkStatus":
-            let isAvailable = CMPedometer.isStepCountingAvailable()
+            let isAvailable = pedometer.stepCountingAvailable
             var hasPermission = false
             if #available(iOS 11.0, *) {
-                hasPermission = CMPedometer.authorizationStatus() == .authorized
+                hasPermission = pedometer.authorizationStatus == .authorized
             } else {
                 hasPermission = isAvailable
             }
 
             var isCadenceAvailable = false
             if #available(iOS 9.0, *) {
-                isCadenceAvailable = CMPedometer.isCadenceAvailable()
+                isCadenceAvailable = pedometer.cadenceAvailable
             }
 
             result([
                 "isAvailable": isAvailable,
                 "hasPermission": hasPermission,
                 "isCadenceAvailable": isCadenceAvailable,
+                "isDistanceAvailable": pedometer.distanceAvailable,
                 "isHistoricalQueryAvailable": isAvailable,
                 "message": isAvailable ? nil : "CMPedometer step counting is not available"
             ])
@@ -60,8 +67,9 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
 
         case "queryHistoricalSteps":
             guard let args = call.arguments as? [String: Any],
-                  let startMs = args["startMs"] as? Double,
-                  let endMs = args["endMs"] as? Double else {
+                  let startMs = (args["startMs"] as? NSNumber)?.doubleValue,
+                  let endMs = (args["endMs"] as? NSNumber)?.doubleValue,
+                  startMs.isFinite, endMs.isFinite, startMs <= endMs else {
                 result(nil)
                 return
             }
@@ -69,12 +77,12 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
             let startDate = Date(timeIntervalSince1970: startMs / 1000.0)
             let endDate = Date(timeIntervalSince1970: endMs / 1000.0)
 
-            guard CMPedometer.isStepCountingAvailable() else {
+            guard pedometer.stepCountingAvailable else {
                 result(nil)
                 return
             }
 
-            pedometer.queryPedometerData(from: startDate, to: endDate) { data, error in
+            pedometer.query(from: startDate, to: endDate) { data, error in
                 guard let data = data, error == nil else {
                     DispatchQueue.main.async {
                         result(nil)
@@ -83,7 +91,7 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
                 }
 
                 let response: [String: Any] = [
-                    "steps": data.numberOfSteps.intValue,
+                    "steps": data.steps,
                     "startMs": Int64(data.startDate.timeIntervalSince1970 * 1000),
                     "endMs": Int64(data.endDate.timeIntervalSince1970 * 1000)
                 ]
@@ -98,7 +106,7 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
     }
 
     private func requestMotionPermission(_ result: @escaping FlutterResult) {
-        guard CMPedometer.isStepCountingAvailable() else {
+        guard pedometer.stepCountingAvailable else {
             result(false)
             return
         }
@@ -106,16 +114,16 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
             result(true)
             return
         }
-        let status = CMPedometer.authorizationStatus()
+        let status = pedometer.authorizationStatus
         guard status == .notDetermined else {
             result(status == .authorized)
             return
         }
         // Access through Core Motion so iOS owns the first-use prompt.
         let now = Date()
-        pedometer.queryPedometerData(from: now.addingTimeInterval(-1), to: now) { _, _ in
+        pedometer.query(from: now.addingTimeInterval(-1), to: now) { [weak self] _, _ in
             DispatchQueue.main.async {
-                result(CMPedometer.authorizationStatus() == .authorized)
+                result(self?.pedometer.authorizationStatus == .authorized)
             }
         }
     }
@@ -134,7 +142,7 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
 
     private func startPedometer() {
         guard !isTracking else { return }
-        guard CMPedometer.isStepCountingAvailable() else {
+        guard pedometer.stepCountingAvailable else {
             eventSink?(FlutterError(code: "UNAVAILABLE", message: "Step counting not available", details: nil))
             return
         }
@@ -144,35 +152,47 @@ public class AetronStepSensorPlugin: NSObject, FlutterPlugin, FlutterStreamHandl
         let dateOfLastReboot = Date(timeIntervalSince1970: timeNow - systemUptime)
 
         isTracking = true
+        trackingGeneration += 1
+        let generation = trackingGeneration
         pedometer.startUpdates(from: dateOfLastReboot) { [weak self] data, error in
             guard let self = self, let data = data, error == nil else {
                 if let error = error {
                     DispatchQueue.main.async {
-                        self?.eventSink?(FlutterError(code: "ERROR", message: error.localizedDescription, details: nil))
+                        guard let self = self, self.isTracking,
+                              self.trackingGeneration == generation else { return }
+                        self.eventSink?(FlutterError(code: "ERROR", message: error.localizedDescription, details: nil))
                     }
                 }
                 return
             }
 
             var nativeCadence: Double? = nil
-            if #available(iOS 9.0, *), let cadence = data.currentCadence {
-                nativeCadence = cadence.doubleValue
+            if #available(iOS 9.0, *) {
+                nativeCadence = data.cadenceStepsPerSecond
+            }
+
+            var nativeDistanceMeters: Double? = nil
+            if self.pedometer.distanceAvailable, let dist = data.distanceMeters {
+                nativeDistanceMeters = dist
             }
 
             let payload: [String: Any] = [
-                "rawSteps": data.numberOfSteps.intValue,
+                "rawSteps": data.steps,
                 "timestampMs": Int64(data.endDate.timeIntervalSince1970 * 1000),
                 "nativeCadenceSps": nativeCadence as Any,
+                "distance": nativeDistanceMeters as Any,
                 "source": "iosCoreMotion"
             ]
 
             DispatchQueue.main.async {
+                guard self.isTracking, self.trackingGeneration == generation else { return }
                 self.eventSink?(payload)
             }
         }
     }
 
     private func stopPedometer() {
+        trackingGeneration += 1
         if isTracking {
             pedometer.stopUpdates()
             isTracking = false

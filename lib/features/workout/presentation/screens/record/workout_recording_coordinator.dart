@@ -42,6 +42,8 @@ class WorkoutRecordingCoordinator {
        _currentUserId = currentUserId,
        _persistGps = persistGps ?? LocalDB.saveRawGpsPoint,
        _persistStep = persistStep ?? LocalDB.saveRawStepInterval,
+       _usesDefaultPersistGps = persistGps == null,
+       _usesDefaultPersistStep = persistStep == null,
        _snapshotClock = snapshotClock ?? DateTime.now;
 
   final RawTrackingRemoteDataSource _rawTracking;
@@ -50,6 +52,8 @@ class WorkoutRecordingCoordinator {
   final String? Function() _currentUserId;
   final Future<void> Function(LocalGPSPoint) _persistGps;
   final Future<void> Function(LocalStepInterval) _persistStep;
+  final bool _usesDefaultPersistGps;
+  final bool _usesDefaultPersistStep;
   final DateTime Function() _snapshotClock;
   final _localWrites = <Future<void>>{};
   final _failedLocalWrites = <Future<void> Function()>[];
@@ -68,6 +72,10 @@ class WorkoutRecordingCoordinator {
   DateTime? _lastRawStepIntervalEnd;
   DateTime? _lastLiveRouteSnapshotAttemptAt;
   String? _activeWorkoutId;
+  String? _activeOwnerId;
+  int? _activeDeleteGeneration;
+  int _lifecycleEpoch = 0;
+  bool _ownerInvalidated = false;
   bool _remoteWorkoutShellReady = false;
   bool _isFlushingRawGpsPoints = false;
   bool _isFlushingRawStepIntervals = false;
@@ -120,13 +128,14 @@ class WorkoutRecordingCoordinator {
   }
 
   void reset() {
+    _lifecycleEpoch++;
     if (_pendingRawGpsPoints.isNotEmpty ||
         _pendingRawStepIntervals.isNotEmpty) {
       debugPrint(
         '[WorkoutRecordingCoordinator] reset called with '
         '${_pendingRawGpsPoints.length} GPS points and '
         '${_pendingRawStepIntervals.length} step intervals pending in memory '
-        '(persisted in LocalDB).',
+        '(local persistence may still be in flight).',
       );
     }
     _pendingRawGpsPoints.clear();
@@ -135,6 +144,9 @@ class WorkoutRecordingCoordinator {
     _lastRawStepIntervalEnd = null;
     _lastLiveRouteSnapshotAttemptAt = null;
     _activeWorkoutId = null;
+    _activeOwnerId = null;
+    _activeDeleteGeneration = null;
+    _ownerInvalidated = false;
     _remoteWorkoutShellReady = false;
     _isFlushingRawGpsPoints = false;
     _isFlushingRawStepIntervals = false;
@@ -151,7 +163,14 @@ class WorkoutRecordingCoordinator {
     required String mode,
   }) async {
     final userId = _currentUserId();
-    if (sessionId == null || startedAt == null || userId == null) return;
+    if (sessionId == null ||
+        startedAt == null ||
+        userId == null ||
+        userId.isEmpty) {
+      return;
+    }
+    if (!_bindWorkout(sessionId) || _activeOwnerId != userId) return;
+    final epoch = _lifecycleEpoch;
 
     try {
       await _workoutRemote.createSessionShell(
@@ -162,7 +181,7 @@ class WorkoutRecordingCoordinator {
         startedAt: startedAt,
         createdAt: startedAt,
       );
-      _activeWorkoutId = sessionId;
+      if (!_isCurrentWorkout(sessionId, epoch)) return;
       _remoteWorkoutShellReady = true;
       debugPrint('[Workout][RemoteShell] ready for session $sessionId');
       _ensurePeriodicFlushTimer();
@@ -177,50 +196,77 @@ class WorkoutRecordingCoordinator {
     Position position, {
     required String? workoutId,
     String deviceSource = 'geolocator_position_stream',
+    DateTime? receivedAt,
   }) {
-    LocalGPSPoint? localPoint;
-    if (workoutId != null && workoutId.isNotEmpty) {
-      localPoint = LocalGPSPoint()
-        ..sessionId = workoutId
-        ..localWorkoutId = 0
-        ..timestamp = position.timestamp.toUtc()
-        ..latitude = position.latitude
-        ..longitude = position.longitude
-        ..altitude = position.altitude
-        ..speed = position.speed >= 0 ? position.speed : null
-        ..accuracy = position.accuracy >= 0 ? position.accuracy : null
-        ..heading = position.heading >= 0 ? position.heading : null
-        ..deviceSource = deviceSource
-        ..confidence = _trackingEngine.confidenceForAccuracy(
-          position.accuracy >= 0 ? position.accuracy : null,
-        );
-    }
+    if (workoutId == null || !_bindWorkout(workoutId)) return;
+    final receipt = (receivedAt ?? _snapshotClock()).toUtc();
+    final localPoint = LocalGPSPoint()
+      ..sessionId = workoutId
+      ..localWorkoutId = 0
+      ..timestamp = position.timestamp.toUtc()
+      ..receivedAt = receipt
+      ..latitude = position.latitude
+      ..longitude = position.longitude
+      ..altitude = position.altitude
+      // Preserve signed platform invalidity sentinels for research replay.
+      // Suitability filtering belongs to the measurement pipeline.
+      ..speed = position.speed
+      ..accuracy = position.accuracy
+      ..heading = position.heading
+      ..headingAccuracy = position.headingAccuracy
+      ..speedAccuracy = position.speedAccuracy
+      ..altitudeAccuracy = position.altitudeAccuracy
+      ..isMocked = position.isMocked
+      ..deviceSource = deviceSource
+      ..confidence = _trackingEngine.confidenceForAccuracy(
+        position.accuracy >= 0 ? position.accuracy : null,
+      );
 
     final buffered = _BufferedRawGpsPoint(
       workoutId: workoutId,
       timestamp: position.timestamp.toUtc(),
+      receivedAt: receipt,
       latitude: position.latitude,
       longitude: position.longitude,
       altitude: position.altitude,
-      speed: position.speed >= 0 ? position.speed : null,
-      accuracy: position.accuracy >= 0 ? position.accuracy : null,
-      heading: position.heading >= 0 ? position.heading : null,
+      speed: position.speed,
+      accuracy: position.accuracy,
+      heading: position.heading,
+      headingAccuracy: position.headingAccuracy,
+      speedAccuracy: position.speedAccuracy,
+      altitudeAccuracy: position.altitudeAccuracy,
+      isMocked: position.isMocked,
       deviceSource: deviceSource,
       localPoint: localPoint,
     );
-    if (localPoint != null) {
-      final target = localPoint;
-      buffered.localWriteFuture = _persistRaw(() async {
-        await _persistGps(target);
-        buffered.localWriteSucceeded = true;
-      });
-    }
+    final capturedEpoch = _lifecycleEpoch;
+    final capturedOwner = _activeOwnerId!;
+    final capturedDeleteGeneration = _activeDeleteGeneration;
+    buffered.localWriteFuture = _persistRaw(() async {
+      await _assertRawCustody(
+        workoutId: workoutId,
+        capturedOwner: capturedOwner,
+        capturedEpoch: capturedEpoch,
+        capturedDeleteGeneration: capturedDeleteGeneration,
+        // Default LocalDB.saveRawGpsPoint performs the marker/txn custody check
+        // itself; keep the pre-call check for custom persistence callbacks.
+        checkLocalDb: !_usesDefaultPersistGps,
+      );
+      if (_usesDefaultPersistGps) {
+        await LocalDB.saveRawGpsPoint(
+          localPoint,
+          ownerId: capturedOwner,
+          deleteGeneration: capturedDeleteGeneration,
+        );
+      } else {
+        await _persistGps(localPoint);
+      }
+      buffered.localWriteSucceeded = true;
+    });
 
     _pendingRawGpsPoints.add(buffered);
     debugPrint(
       '[Workout][RawTracking] buffered raw fix #$pendingRawGpsPointCount: '
-      'lat=${position.latitude.toStringAsFixed(6)}, '
-      'lng=${position.longitude.toStringAsFixed(6)}, '
       'acc=${position.accuracy.toStringAsFixed(1)}m, '
       'time=${position.timestamp.toUtc().toIso8601String()}',
     );
@@ -235,6 +281,7 @@ class WorkoutRecordingCoordinator {
     String deviceSource = 'pedometer_step_count_stream',
   }) {
     if (stepsCount <= 0) return;
+    if (workoutId == null || !_bindWorkout(workoutId)) return;
     final nowUtc = (observationTime ?? DateTime.now()).toUtc();
     final intervalStart = (_lastRawStepIntervalEnd ?? startedAt ?? nowUtc)
         .toUtc();
@@ -242,29 +289,57 @@ class WorkoutRecordingCoordinator {
         ? nowUtc
         : intervalStart.add(const Duration(milliseconds: 1));
 
-    if (workoutId != null && workoutId.isNotEmpty) {
-      final localInterval = LocalStepInterval()
-        ..sessionId = workoutId
-        ..intervalStart = intervalStart
-        ..intervalEnd = intervalEnd
-        ..stepsCount = stepsCount
-        ..deviceSource = deviceSource;
-      _persistRaw(() => _persistStep(localInterval));
-    }
-
-    _pendingRawStepIntervals.add(
-      _BufferedRawStepInterval(
-        intervalStart: intervalStart,
-        intervalEnd: intervalEnd,
-        stepsCount: stepsCount,
-        deviceSource: deviceSource,
-      ),
+    final localInterval = LocalStepInterval()
+      ..sessionId = workoutId
+      ..intervalStart = intervalStart
+      ..intervalEnd = intervalEnd
+      ..stepsCount = stepsCount
+      ..deviceSource = deviceSource;
+    final buffered = _BufferedRawStepInterval(
+      workoutId: workoutId,
+      intervalStart: intervalStart,
+      intervalEnd: intervalEnd,
+      stepsCount: stepsCount,
+      deviceSource: deviceSource,
     );
+    final capturedEpoch = _lifecycleEpoch;
+    final capturedOwner = _activeOwnerId!;
+    final capturedDeleteGeneration = _activeDeleteGeneration;
+    buffered.localInterval = localInterval;
+    buffered.localWriteFuture = _persistRaw(() async {
+      await _assertRawCustody(
+        workoutId: workoutId,
+        capturedOwner: capturedOwner,
+        capturedEpoch: capturedEpoch,
+        capturedDeleteGeneration: capturedDeleteGeneration,
+        // Default LocalDB.saveRawStepInterval performs the marker/txn custody
+        // check itself; keep the pre-call check for custom persistence callbacks.
+        checkLocalDb: !_usesDefaultPersistStep,
+      );
+      if (_usesDefaultPersistStep) {
+        await LocalDB.saveRawStepInterval(
+          localInterval,
+          ownerId: capturedOwner,
+          deleteGeneration: capturedDeleteGeneration,
+        );
+      } else {
+        await _persistStep(localInterval);
+      }
+      buffered.localWriteSucceeded = true;
+    });
+    _pendingRawStepIntervals.add(buffered);
     _lastRawStepIntervalEnd = intervalEnd;
     _maybeFlushRawTrackingBuffers(workoutId);
   }
 
   void markRemoteWorkoutShellReady() {
+    final userId = _currentUserId();
+    if (userId == null ||
+        userId.isEmpty ||
+        (_activeOwnerId != null && _activeOwnerId != userId)) {
+      return;
+    }
+    _activeOwnerId ??= userId;
     _remoteWorkoutShellReady = true;
     _ensurePeriodicFlushTimer();
     final workoutId = _activeWorkoutId;
@@ -279,9 +354,7 @@ class WorkoutRecordingCoordinator {
     required double lastGpsGapDurationSec,
     required bool isGpsSignalWeak,
   }) {
-    if (workoutId == null || workoutId.isEmpty) return;
-
-    _activeWorkoutId = workoutId;
+    if (workoutId == null || !_bindWorkout(workoutId)) return;
 
     final now = _snapshotClock();
     final lastAttempt = _lastLiveRouteSnapshotAttemptAt;
@@ -310,9 +383,11 @@ class WorkoutRecordingCoordinator {
     if (kIsWeb) {
       return; // web has no Isar; raw points uploaded via live snapshot
     }
-    if (!_remoteWorkoutShellReady) return;
+    if (!_remoteWorkoutShellReady || !_bindWorkout(workoutId)) return;
+    final epoch = _lifecycleEpoch;
+    if (!_isCurrentWorkout(workoutId, epoch)) return;
 
-    // Handle concurrent forced flush by waiting briefly for any active flush to complete
+    // A forced final flush must observe a previously started batch settling.
     if (force) {
       var waitCycles = 0;
       while ((_isFlushingRawGpsPoints || _isFlushingRawStepIntervals) &&
@@ -320,43 +395,45 @@ class WorkoutRecordingCoordinator {
         await Future<void>.delayed(const Duration(milliseconds: 50));
         waitCycles++;
       }
+      if (!_isCurrentWorkout(workoutId, epoch)) return;
     }
 
     if ((force || _pendingRawGpsPoints.length >= _kRawGpsFlushThreshold) &&
         !_isFlushingRawGpsPoints) {
-      List<RawGpsPointPayload> payloadsToUpload = [];
-      List<_BufferedRawGpsPoint>? memoryBatch;
-      List<int>? localIdsToMark;
-
-      final matchingMemory = _pendingRawGpsPoints
-          .where((p) => p.workoutId == null || p.workoutId == workoutId)
-          .toList(growable: false);
-
-      if (matchingMemory.isNotEmpty) {
-        memoryBatch = matchingMemory;
-        payloadsToUpload = memoryBatch
+      _isFlushingRawGpsPoints = true;
+      try {
+        final memoryBatch = _pendingRawGpsPoints
+            .where((p) => p.workoutId == workoutId)
+            .toList(growable: false);
+        await Future.wait(
+          memoryBatch.map((p) => p.localWriteFuture).whereType<Future<void>>(),
+        );
+        if (!_isCurrentWorkout(workoutId, epoch)) return;
+        if (memoryBatch.any((p) => !p.localWriteSucceeded)) {
+          throw StateError('GPS batch waiting for durable local persistence');
+        }
+        var payloadsToUpload = memoryBatch
             .map((point) => point.toPayload(workoutId))
             .toList(growable: false);
-      } else if (force) {
-        final unsyncedLocal = await LocalDB.getUnsyncedGpsPointsForSession(
-          workoutId,
-        );
-        if (unsyncedLocal.isNotEmpty) {
+        List<int> localIdsToMark = [];
+        if (memoryBatch.isEmpty && force) {
+          final unsyncedLocal = await LocalDB.getUnsyncedGpsPointsForSession(
+            workoutId,
+          );
           localIdsToMark = unsyncedLocal
-              .map((p) => p.id)
+              .map((point) => point.id)
               .where((id) => id != Isar.autoIncrement)
               .toList(growable: false);
           payloadsToUpload = unsyncedLocal
               .map(LocalDB.rawGpsPointToPayload)
               .toList(growable: false);
         }
-      }
+        if (!_isCurrentWorkout(workoutId, epoch)) return;
 
-      if (payloadsToUpload.isNotEmpty) {
-        _isFlushingRawGpsPoints = true;
-        try {
+        if (payloadsToUpload.isNotEmpty) {
           await _rawTracking.saveRawGpsPoints(payloadsToUpload);
-          if (memoryBatch != null) {
+          if (!_isCurrentWorkout(workoutId, epoch)) return;
+          if (memoryBatch.isNotEmpty) {
             final pendingWrites = memoryBatch
                 .map((p) => p.localWriteFuture)
                 .whereType<Future<void>>()
@@ -364,23 +441,25 @@ class WorkoutRecordingCoordinator {
             if (pendingWrites.isNotEmpty) {
               await Future.wait(pendingWrites);
             }
-            final persistedIds = <int>[];
-            for (final point in memoryBatch) {
-              final localId = point.persistedLocalId;
-              if (localId != null) {
-                persistedIds.add(localId);
-              }
-            }
+            if (!_isCurrentWorkout(workoutId, epoch)) return;
+            final durableBatch = memoryBatch
+                .where((point) => point.localWriteSucceeded)
+                .toList(growable: false);
+            final persistedIds = durableBatch
+                .map((point) => point.persistedLocalId)
+                .whereType<int>()
+                .toList(growable: false);
             if (persistedIds.isNotEmpty) {
               await LocalDB.markGpsPointsAsSyncedByIds(
                 sessionId: workoutId,
                 pointIds: persistedIds,
               );
             }
+            if (!_isCurrentWorkout(workoutId, epoch)) return;
             final acked = Set<_BufferedRawGpsPoint>.identity()
-              ..addAll(memoryBatch);
+              ..addAll(durableBatch);
             _pendingRawGpsPoints.removeWhere(acked.contains);
-          } else if (localIdsToMark != null && localIdsToMark.isNotEmpty) {
+          } else if (localIdsToMark.isNotEmpty) {
             await LocalDB.markGpsPointsAsSyncedByIds(
               sessionId: workoutId,
               pointIds: localIdsToMark,
@@ -389,74 +468,93 @@ class WorkoutRecordingCoordinator {
           debugPrint(
             '[Workout][RawTracking] uploaded ${payloadsToUpload.length} raw GPS points',
           );
-        } catch (e) {
-          debugPrint(
-            '[Workout][RawTracking] GPS upload failed for $workoutId: $e',
-          );
-        } finally {
-          _isFlushingRawGpsPoints = false;
         }
+      } catch (e) {
+        debugPrint(
+          '[Workout][RawTracking] GPS upload failed for $workoutId: $e',
+        );
+      } finally {
+        if (epoch == _lifecycleEpoch) _isFlushingRawGpsPoints = false;
       }
     }
 
+    if (!_isCurrentWorkout(workoutId, epoch)) return;
     if ((force || _pendingRawStepIntervals.length >= _kRawStepFlushThreshold) &&
         !_isFlushingRawStepIntervals) {
-      List<RawStepIntervalPayload> payloadsToUpload = [];
-      DateTime? maxEndTimestamp;
-      List<int>? localIdsToMark;
-      int memoryBatchCount = 0;
-
-      if (_pendingRawStepIntervals.isNotEmpty) {
-        final memoryBatch = List<_BufferedRawStepInterval>.from(
-          _pendingRawStepIntervals,
+      _isFlushingRawStepIntervals = true;
+      try {
+        final memoryBatch = _pendingRawStepIntervals
+            .where((interval) => interval.workoutId == workoutId)
+            .toList(growable: false);
+        await Future.wait(
+          memoryBatch.map((p) => p.localWriteFuture).whereType<Future<void>>(),
         );
-        memoryBatchCount = memoryBatch.length;
-        payloadsToUpload = memoryBatch
+        if (!_isCurrentWorkout(workoutId, epoch)) return;
+        if (memoryBatch.any((p) => !p.localWriteSucceeded)) {
+          throw StateError('Step batch waiting for durable local persistence');
+        }
+        var payloadsToUpload = memoryBatch
             .map((interval) => interval.toPayload(workoutId))
             .toList(growable: false);
-        maxEndTimestamp = memoryBatch.last.intervalEnd;
-      } else if (force) {
-        final unsyncedLocal = await LocalDB.getUnsyncedStepIntervalsForSession(
-          workoutId,
-        );
-        if (unsyncedLocal.isNotEmpty) {
-          localIdsToMark = unsyncedLocal.map((i) => i.id).toList();
+        List<int> localIdsToMark = [];
+        if (memoryBatch.isEmpty && force) {
+          final unsyncedLocal =
+              await LocalDB.getUnsyncedStepIntervalsForSession(workoutId);
+          localIdsToMark = unsyncedLocal
+              .map((interval) => interval.id)
+              .where((id) => id != Isar.autoIncrement)
+              .toList(growable: false);
           payloadsToUpload = unsyncedLocal
               .map((interval) => interval.toPayload())
-              .toList();
-          maxEndTimestamp = unsyncedLocal.last.intervalEnd;
+              .toList(growable: false);
         }
-      }
+        if (!_isCurrentWorkout(workoutId, epoch)) return;
 
-      if (payloadsToUpload.isNotEmpty) {
-        _isFlushingRawStepIntervals = true;
-        try {
+        if (payloadsToUpload.isNotEmpty) {
           await _rawTracking.saveRawStepIntervals(payloadsToUpload);
-          if (memoryBatchCount > 0) {
-            final removeCount =
-                memoryBatchCount > _pendingRawStepIntervals.length
-                ? _pendingRawStepIntervals.length
-                : memoryBatchCount;
-            _pendingRawStepIntervals.removeRange(0, removeCount);
-          }
-          if (localIdsToMark != null && localIdsToMark.isNotEmpty) {
-            await LocalDB.markStepIntervalsAsSynced(localIdsToMark);
-          } else if (maxEndTimestamp != null) {
-            await LocalDB.markStepIntervalsAsSyncedForSession(
-              workoutId,
-              upToTimestamp: maxEndTimestamp,
+          if (!_isCurrentWorkout(workoutId, epoch)) return;
+          if (memoryBatch.isNotEmpty) {
+            final pendingWrites = memoryBatch
+                .map((interval) => interval.localWriteFuture)
+                .whereType<Future<void>>()
+                .toList(growable: false);
+            if (pendingWrites.isNotEmpty) {
+              await Future.wait(pendingWrites);
+            }
+            if (!_isCurrentWorkout(workoutId, epoch)) return;
+            final durableBatch = memoryBatch
+                .where((interval) => interval.localWriteSucceeded)
+                .toList(growable: false);
+            final persistedIds = durableBatch
+                .map((interval) => interval.persistedLocalId)
+                .whereType<int>()
+                .toList(growable: false);
+            if (persistedIds.isNotEmpty) {
+              await LocalDB.markStepIntervalsAsSyncedByIds(
+                sessionId: workoutId,
+                intervalIds: persistedIds,
+              );
+            }
+            if (!_isCurrentWorkout(workoutId, epoch)) return;
+            final acked = Set<_BufferedRawStepInterval>.identity()
+              ..addAll(durableBatch);
+            _pendingRawStepIntervals.removeWhere(acked.contains);
+          } else if (localIdsToMark.isNotEmpty) {
+            await LocalDB.markStepIntervalsAsSyncedByIds(
+              sessionId: workoutId,
+              intervalIds: localIdsToMark,
             );
           }
           debugPrint(
             '[Workout][RawTracking] uploaded ${payloadsToUpload.length} raw step intervals',
           );
-        } catch (e) {
-          debugPrint(
-            '[Workout][RawTracking] step upload failed for $workoutId: $e',
-          );
-        } finally {
-          _isFlushingRawStepIntervals = false;
         }
+      } catch (e) {
+        debugPrint(
+          '[Workout][RawTracking] step upload failed for $workoutId: $e',
+        );
+      } finally {
+        if (epoch == _lifecycleEpoch) _isFlushingRawStepIntervals = false;
       }
     }
   }
@@ -466,6 +564,15 @@ class WorkoutRecordingCoordinator {
   /// server audit. Server count checks are still required.
   Future<bool> flushForFinalization(String workoutId) async {
     if (kIsWeb) return true;
+    if (!_bindWorkout(workoutId) ||
+        !_isCurrentWorkout(workoutId, _lifecycleEpoch)) {
+      return false;
+    }
+    try {
+      await drainLocalWrites();
+    } on StateError {
+      return false;
+    }
     for (var i = 0; i < 2; i++) {
       await flushPendingRawTracking(workoutId: workoutId, force: true);
     }
@@ -473,6 +580,7 @@ class WorkoutRecordingCoordinator {
         _isFlushingRawStepIntervals ||
         _pendingRawGpsPoints.isNotEmpty ||
         _pendingRawStepIntervals.isNotEmpty ||
+        _localWrites.isNotEmpty ||
         _hasLocalStorageError ||
         _failedLocalWrites.isNotEmpty) {
       return false;
@@ -484,6 +592,8 @@ class WorkoutRecordingCoordinator {
   Future<void> syncLiveRouteSnapshot({required bool force}) async {
     final snapshot = _pendingLiveRouteSnapshot;
     if (!_remoteWorkoutShellReady || snapshot == null) return;
+    final epoch = _lifecycleEpoch;
+    if (!_isCurrentWorkout(snapshot.workoutId, epoch)) return;
     if (_isSyncingLiveRouteSnapshot) return;
 
     final now = _snapshotClock();
@@ -510,6 +620,7 @@ class WorkoutRecordingCoordinator {
             : null,
         isGpsSignalWeak: snapshot.isGpsSignalWeak,
       );
+      if (!_isCurrentWorkout(snapshot.workoutId, epoch)) return;
       if (identical(_pendingLiveRouteSnapshot, snapshot)) {
         _pendingLiveRouteSnapshot = null;
       }
@@ -522,7 +633,7 @@ class WorkoutRecordingCoordinator {
         '[Workout][RouteSnapshot] sync failed for ${snapshot.workoutId}: $e',
       );
     } finally {
-      _isSyncingLiveRouteSnapshot = false;
+      if (epoch == _lifecycleEpoch) _isSyncingLiveRouteSnapshot = false;
     }
   }
 
@@ -631,8 +742,7 @@ class WorkoutRecordingCoordinator {
   }
 
   void _maybeFlushRawTrackingBuffers(String? workoutId) {
-    if (workoutId == null || workoutId.isEmpty) return;
-    _activeWorkoutId = workoutId;
+    if (workoutId == null || !_bindWorkout(workoutId)) return;
     if (!_remoteWorkoutShellReady) return;
 
     final gpsReady = _pendingRawGpsPoints.length >= _kRawGpsFlushThreshold;
@@ -642,6 +752,55 @@ class WorkoutRecordingCoordinator {
 
     unawaited(flushPendingRawTracking(workoutId: workoutId, force: false));
   }
+
+  // Keep the recording's UUID and owner fixed across async shell creation,
+  // flushes, and callbacks from an earlier recording lifecycle.
+  bool _bindWorkout(String workoutId) {
+    if (workoutId.isEmpty ||
+        (_activeWorkoutId != null && _activeWorkoutId != workoutId)) {
+      return false;
+    }
+    _activeWorkoutId ??= workoutId;
+    _activeOwnerId ??= _currentUserId() ?? 'local_user';
+    _activeDeleteGeneration ??= LocalDB.currentDeleteGeneration(_activeOwnerId!);
+    return true;
+  }
+
+  Future<void> _assertRawCustody({
+    required String workoutId,
+    required String capturedOwner,
+    required int capturedEpoch,
+    required int? capturedDeleteGeneration,
+    required bool checkLocalDb,
+  }) async {
+    final liveOwner = _currentUserId() ?? 'local_user';
+    if (capturedOwner.isEmpty || liveOwner != capturedOwner) {
+      if (capturedEpoch == _lifecycleEpoch && liveOwner != _activeOwnerId) {
+        _ownerInvalidated = true;
+      }
+      throw StateError('Recording owner changed before raw write');
+    }
+    if (_ownerInvalidated ||
+        capturedEpoch != _lifecycleEpoch ||
+        _activeWorkoutId != workoutId) {
+      throw StateError('Recording lifecycle invalidated before raw write');
+    }
+    if (checkLocalDb) {
+      await LocalDB.assertRawWriteAllowed(
+        workoutId,
+        ownerId: capturedOwner,
+        deleteGeneration: capturedDeleteGeneration,
+      );
+    }
+  }
+
+  bool _isCurrentWorkout(String workoutId, int epoch) =>
+      !_ownerInvalidated &&
+      epoch == _lifecycleEpoch &&
+      _activeWorkoutId == workoutId &&
+      _activeOwnerId != 'local_user' &&
+      _activeOwnerId != '' &&
+      _activeOwnerId == _currentUserId();
 
   void _ensurePeriodicFlushTimer() {
     if (_rawTrackingFlushTimer != null) return;
@@ -714,12 +873,17 @@ class _RouteSegmentSummary {
 class _BufferedRawGpsPoint {
   final String? workoutId;
   final DateTime timestamp;
+  final DateTime receivedAt;
   final double latitude;
   final double longitude;
   final double? altitude;
   final double? speed;
   final double? accuracy;
   final double? heading;
+  final double? headingAccuracy;
+  final double? speedAccuracy;
+  final double? altitudeAccuracy;
+  final bool? isMocked;
   final String? deviceSource;
   final LocalGPSPoint? localPoint;
   Future<void>? localWriteFuture;
@@ -728,12 +892,17 @@ class _BufferedRawGpsPoint {
   _BufferedRawGpsPoint({
     required this.workoutId,
     required this.timestamp,
+    required this.receivedAt,
     required this.latitude,
     required this.longitude,
     this.altitude,
     this.speed,
     this.accuracy,
     this.heading,
+    this.headingAccuracy,
+    this.speedAccuracy,
+    this.altitudeAccuracy,
+    this.isMocked,
     this.deviceSource,
     this.localPoint,
   });
@@ -749,29 +918,46 @@ class _BufferedRawGpsPoint {
     return RawGpsPointPayload(
       workoutId: workoutId,
       timestamp: timestamp,
+      receivedAt: receivedAt,
       latitude: latitude,
       longitude: longitude,
       altitude: altitude,
       speed: speed,
       accuracy: accuracy,
       heading: heading,
+      headingAccuracy: headingAccuracy,
+      speedAccuracy: speedAccuracy,
+      altitudeAccuracy: altitudeAccuracy,
+      isMocked: isMocked,
       deviceSource: deviceSource,
     );
   }
 }
 
 class _BufferedRawStepInterval {
+  final String workoutId;
   final DateTime intervalStart;
   final DateTime intervalEnd;
   final int stepsCount;
   final String? deviceSource;
+  LocalStepInterval? localInterval;
+  Future<void>? localWriteFuture;
+  bool localWriteSucceeded = false;
 
-  const _BufferedRawStepInterval({
+  _BufferedRawStepInterval({
+    required this.workoutId,
     required this.intervalStart,
     required this.intervalEnd,
     required this.stepsCount,
     this.deviceSource,
   });
+
+  int? get persistedLocalId {
+    final interval = localInterval;
+    if (interval == null || !localWriteSucceeded) return null;
+    if (interval.id == Isar.autoIncrement) return null;
+    return interval.id;
+  }
 
   RawStepIntervalPayload toPayload(String workoutId) {
     return RawStepIntervalPayload(

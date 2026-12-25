@@ -93,6 +93,8 @@ class KineticLiveMetricsHud extends StatelessWidget {
           child: Semantics(
             container: true,
             label: isVi ? 'Quãng đường' : 'Distance',
+            value: '${displayDistance.toStringAsFixed(2)} $distanceUnit',
+            excludeSemantics: true,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: Row(
@@ -137,9 +139,7 @@ class KineticLiveMetricsHud extends StatelessWidget {
             Expanded(
               child: _MetricTile(
                 label: primarySecondaryLabel,
-                icon: isCycling
-                    ? BladeIconName.bolt
-                    : BladeIconName.run,
+                icon: isCycling ? BladeIconName.bolt : BladeIconName.run,
                 value: primarySecondaryValue,
                 unit: primarySecondaryUnit,
                 note: comparisonNote,
@@ -165,7 +165,7 @@ class KineticLiveMetricsHud extends StatelessWidget {
         ),
         const SizedBox(height: 10),
 
-        // 3. Tertiary Row: Calories & Steps/Cadence or Avg Speed
+        // 3. Tertiary Row: Calories & Average Speed
         Row(
           children: [
             // Left: Calories burned
@@ -181,32 +181,21 @@ class KineticLiveMetricsHud extends StatelessWidget {
             ),
             const SizedBox(width: 2),
 
-            // Right: Steps or Avg Speed (when Cycling)
+            // Right: Average Speed
             Expanded(
-              child: isCycling
-                  ? _MetricTile(
-                      label: isVi ? 'Tốc độ TB' : 'Avg Speed',
-                      icon: BladeIconName.chart,
-                      value: (useMetricUnits
-                              ? avgSpeedKmh
-                              : WorkoutFormatters.kmhToMph(avgSpeedKmh))
-                          .toStringAsFixed(1),
-                      unit: useMetricUnits ? 'km/h' : 'mph',
-                      note: null,
-                      isNotePositive: null,
-                      showLeftDivider: true,
-                    )
-                  : _MetricTile(
-                      label: isVi ? 'Bước chân' : 'Steps',
-                      icon: BladeIconName.walk,
-                      value: '$stepCount',
-                      unit: isVi ? 'bước' : 'steps',
-                      note: cadenceSpm > 0
-                          ? '$cadenceSpm spm'
-                          : (isVi ? 'Tổng số bước' : 'Total steps'),
-                      isNotePositive: cadenceSpm > 0 ? true : null,
-                      showLeftDivider: true,
-                    ),
+              child: _MetricTile(
+                label: isVi ? 'Tốc độ TB' : 'Avg Speed',
+                icon: BladeIconName.chart,
+                value:
+                    (useMetricUnits
+                            ? avgSpeedKmh
+                            : WorkoutFormatters.kmhToMph(avgSpeedKmh))
+                        .toStringAsFixed(1),
+                unit: useMetricUnits ? 'km/h' : 'mph',
+                note: null,
+                isNotePositive: null,
+                showLeftDivider: true,
+              ),
             ),
           ],
         ),
@@ -241,99 +230,103 @@ class _MetricTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(showLeftDivider ? 14 : 2, 6, 2, 6),
-      decoration: BoxDecoration(
-        border: showLeftDivider
-            ? Border(
-                left: BorderSide(
-                  color: colors.borderSubtle.withValues(alpha: 0.7),
-                  width: 1,
-                ),
-              )
-            : null,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Header row with Icon
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                label,
-                style: KineticTypography.unitLabel.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colors.textSecondary,
-                  letterSpacing: 0.6,
-                ),
-              ),
-              BladeIcon(
-                icon,
-                size: 14,
-                color: colors.primary,
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-
-          // Big Value + Unit
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                value,
-                style: KineticTypography.metricCard.copyWith(
-                  color: colors.textPrimary,
-                  letterSpacing: -0.5,
-                ),
-              ),
-              if (unit.isNotEmpty) ...[
-                const SizedBox(width: 4),
-                Text(
-                  unit,
-                  style: KineticTypography.unitLabel.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: colors.textSecondary,
+    return Semantics(
+      container: true,
+      label: label,
+      value: ['$value $unit'.trim(), ?note].join(', '),
+      excludeSemantics: true,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(showLeftDivider ? 14 : 2, 6, 2, 6),
+        decoration: BoxDecoration(
+          border: showLeftDivider
+              ? Border(
+                  left: BorderSide(
+                    color: colors.borderSubtle.withValues(alpha: 0.7),
+                    width: 1,
                   ),
-                ),
-              ],
-            ],
-          ),
-
-          // Footnote / delta comparison
-          if (note != null) ...[
-            const SizedBox(height: 2),
+                )
+              : null,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header row with Icon
             Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                if (isNotePositive != null) ...[
-                  Icon(
-                    isNotePositive!
-                        ? Icons.arrow_upward_rounded
-                        : Icons.arrow_downward_rounded,
-                    size: 11,
-                    color: isNotePositive! ? colors.primary : colors.tertiary,
-                  ),
-                  const SizedBox(width: 2),
-                ],
-                Expanded(
-                  child: Text(
-                    note!,
-                    style: KineticTypography.unitLabel.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: isNotePositive != null
-                          ? (isNotePositive! ? colors.primary : colors.tertiary)
-                          : colors.textSecondary.withValues(alpha: 0.8),
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                Text(
+                  label,
+                  style: KineticTypography.unitLabel.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colors.textSecondary,
+                    letterSpacing: 0.6,
                   ),
                 ),
+                BladeIcon(icon, size: 14, color: colors.primary),
               ],
             ),
+            const SizedBox(height: 4),
+
+            // Big Value + Unit
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  value,
+                  style: KineticTypography.metricCard.copyWith(
+                    color: colors.textPrimary,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                if (unit.isNotEmpty) ...[
+                  const SizedBox(width: 4),
+                  Text(
+                    unit,
+                    style: KineticTypography.unitLabel.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+
+            // Footnote / delta comparison
+            if (note != null) ...[
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  if (isNotePositive != null) ...[
+                    Icon(
+                      isNotePositive!
+                          ? Icons.arrow_upward_rounded
+                          : Icons.arrow_downward_rounded,
+                      size: 11,
+                      color: isNotePositive! ? colors.primary : colors.tertiary,
+                    ),
+                    const SizedBox(width: 2),
+                  ],
+                  Expanded(
+                    child: Text(
+                      note!,
+                      style: KineticTypography.unitLabel.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: isNotePositive != null
+                            ? (isNotePositive!
+                                  ? colors.primary
+                                  : colors.tertiary)
+                            : colors.textSecondary.withValues(alpha: 0.8),
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -408,8 +401,9 @@ class KineticMiniMetricsCard extends StatelessWidget {
       paceOrSpeedUnit = '';
     }
 
-    final durationFormatted =
-        WorkoutFormatters.formatElapsedClock(durationSeconds);
+    final durationFormatted = WorkoutFormatters.formatElapsedClock(
+      durationSeconds,
+    );
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -496,6 +490,9 @@ class KineticMiniMetricsCard extends StatelessWidget {
                     Semantics(
                       container: true,
                       label: isVi ? 'Quãng đường' : 'Distance',
+                      value:
+                          '${displayDistance.toStringAsFixed(2)} $distanceUnit',
+                      excludeSemantics: true,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
@@ -524,10 +521,7 @@ class KineticMiniMetricsCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    Container(
-                      height: 0.5,
-                      color: colors.borderSubtle,
-                    ),
+                    Container(height: 0.5, color: colors.borderSubtle),
                     const SizedBox(height: 12),
 
                     // 3-stat row: time / pace-or-speed / calories
@@ -598,51 +592,57 @@ class _MiniMetricColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: KineticTypography.caption.copyWith(
-            fontWeight: FontWeight.w700,
-            color: colors.textSecondary.withValues(alpha: 0.85),
-            letterSpacing: 0.4,
-            fontSize: 9.5,
-          ),
-        ),
-        const SizedBox(height: 2),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Flexible(
-              child: Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: KineticTypography.metricSmall.copyWith(
-                  color: valueColor,
-                  letterSpacing: -0.3,
-                ),
-              ),
+    return Semantics(
+      container: true,
+      label: label,
+      value: '$value $unit'.trim(),
+      excludeSemantics: true,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: KineticTypography.caption.copyWith(
+              fontWeight: FontWeight.w700,
+              color: colors.textSecondary.withValues(alpha: 0.85),
+              letterSpacing: 0.4,
+              fontSize: 9.5,
             ),
-            if (unit.isNotEmpty) ...[
-              const SizedBox(width: 2),
-              Text(
-                unit,
-                style: KineticTypography.unitLabel.copyWith(
-                  fontWeight: FontWeight.w800,
-                  color: colors.textSecondary,
+          ),
+          const SizedBox(height: 2),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: KineticTypography.metricSmall.copyWith(
+                    color: valueColor,
+                    letterSpacing: -0.3,
+                  ),
                 ),
               ),
+              if (unit.isNotEmpty) ...[
+                const SizedBox(width: 2),
+                Text(
+                  unit,
+                  style: KineticTypography.unitLabel.copyWith(
+                    fontWeight: FontWeight.w800,
+                    color: colors.textSecondary,
+                  ),
+                ),
+              ],
             ],
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }

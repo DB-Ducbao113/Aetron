@@ -12,11 +12,13 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
   final double avgSpeedKmh;
   final double? distanceKm;
   final double? maxSpeedKmh;
+  final double? supportedCadenceSpm;
   final double? effectivePaceSecPerKm;
   final MeasurementCoverage? coverage;
   final bool isCoverageMalformed;
   final int calories;
   final int steps;
+  final int? sensorObservedSteps;
   final bool useMetricUnits;
   final AppLanguage currentLang;
 
@@ -28,11 +30,13 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
     required this.avgSpeedKmh,
     this.distanceKm,
     this.maxSpeedKmh,
+    this.supportedCadenceSpm,
     this.effectivePaceSecPerKm,
     this.coverage,
     this.isCoverageMalformed = false,
     required this.calories,
     required this.steps,
+    this.sensorObservedSteps,
     required this.useMetricUnits,
     required this.currentLang,
   });
@@ -176,12 +180,20 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
                     MetricAvailabilityStatus.unavailable ||
                 coverage!.metricAvailability.calories ==
                     MetricAvailabilityStatus.notApplicable));
-    final caloriesValue = caloriesUnavailable ? '--' : '$calories';
+    final partialCalories =
+        coverage?.metricAvailability.calories ==
+        MetricAvailabilityStatus.partialEstimate;
+    final caloriesValue = caloriesUnavailable
+        ? '--'
+        : partialCalories
+        ? (calories == 0 ? '<1' : '~$calories')
+        : '$calories';
     final caloriesUnit = caloriesUnavailable ? null : 'kcal';
-    final caloriesSubtitle = AppTranslations.get(
-      'est_calories_gross',
-      currentLang,
-    );
+    final caloriesSubtitle = partialCalories
+        ? (currentLang == AppLanguage.vi
+              ? 'Chỉ phần GPS đủ dữ liệu'
+              : 'Supported GPS portion only')
+        : AppTranslations.get('est_calories_gross', currentLang);
 
     // Fourth Tile: Steps + standardized Cadence (Run/Walk) or measured Max Speed (Cycling)
     final String fourthLabel;
@@ -227,14 +239,23 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
           ? (currentLang == AppLanguage.vi ? 'bước' : 'steps')
           : null;
       fourthIcon = BladeIconName.walk;
-      final cadenceSpm = WorkoutFormatters.computeAverageCadenceSpm(
-        activityType: activityType,
-        steps: steps,
-        supportedMovingSec: supportedMovingSec,
-        cadenceAvailability: coverage?.metricAvailability.cadence,
-        isCoverageMalformed: isCoverageMalformed,
-      );
-      if (cadenceSpm != null) {
+      final cadenceSpm = isCoverageMalformed
+          ? null
+          : supportedCadenceSpm?.round() ??
+                WorkoutFormatters.computeAverageCadenceSpm(
+                  activityType: activityType,
+                  steps: steps,
+                  supportedMovingSec: supportedMovingSec,
+                  cadenceAvailability: coverage?.metricAvailability.cadence,
+                  isCoverageMalformed: isCoverageMalformed,
+                );
+      if (sensorObservedSteps != null &&
+          sensorObservedSteps! >= steps &&
+          sensorObservedSteps! > 0) {
+        fourthSubtitle = currentLang == AppLanguage.vi
+            ? 'Cảm biến: $sensorObservedSteps bước'
+            : 'Sensor: $sensorObservedSteps steps';
+      } else if (cadenceSpm != null) {
         fourthSubtitle =
             '$cadenceSpm spm ${currentLang == AppLanguage.vi ? 'nhịp bước' : 'cadence'}';
       } else if (steps > 0) {
@@ -274,8 +295,8 @@ class KineticSummaryTelemetryGrid extends StatelessWidget {
                     icon: BladeIconName.clock,
                     subtitle: showElapsedSubtitle
                         ? (currentLang == AppLanguage.vi
-                            ? 'Tổng: $totalTimeFormatted'
-                            : 'Elapsed: $totalTimeFormatted')
+                              ? 'Tổng: $totalTimeFormatted'
+                              : 'Elapsed: $totalTimeFormatted')
                         : null,
                   ),
                 ),

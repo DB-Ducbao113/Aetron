@@ -7,6 +7,7 @@ import 'package:fitness_exercise_application/features/auth/presentation/helpers/
 import 'package:fitness_exercise_application/features/auth/presentation/screens/auth_wrapper.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
+import 'package:fitness_exercise_application/features/profile/presentation/helpers/account_deletion_flow.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
@@ -21,9 +22,11 @@ import 'package:fitness_exercise_application/features/profile/presentation/widge
 import 'package:fitness_exercise_application/features/settings/presentation/screens/settings_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logout_dialog.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_pull_to_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -44,24 +47,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  bool _isRefreshing = false;
-
-  Future<void> _handleRefresh(String? userId) async {
-    setState(() => _isRefreshing = true);
-    try {
-      if (userId != null) {
-        ref.invalidate(userProfileProvider(userId));
-        await ref.read(userProfileProvider(userId).future);
-      }
-      await ref.read(userGoalProvider.notifier).refresh();
-      await ref.read(workoutListProvider.notifier).refresh();
-    } catch (_) {
-      // Ignore network errors during pull-to-refresh
-    } finally {
-      if (mounted) setState(() => _isRefreshing = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
@@ -72,6 +57,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final avatar = ref.watch(avatarUploadProvider);
     final streak = ref.watch(streakProvider);
     final workoutsAsync = ref.watch(workoutListProvider);
+    final eligibleWorkouts = WorkoutEligibility.credited(
+      workoutsAsync.valueOrNull ?? [],
+    );
     final activeGoal = ref.watch(userGoalProvider).valueOrNull;
     final useMetricUnits =
         ref.watch(metricUnitsPreferenceProvider).value ?? true;
@@ -82,13 +70,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       body: KineticGlasslineScaffoldBody(
-        child: RefreshIndicator(
-          color: colors.primary,
-          backgroundColor: colors.surface1,
-          onRefresh: () => _handleRefresh(userId),
-          child: _isRefreshing
+        child: KineticPullToRefresh(
+          hasError: profileAsync.hasError || workoutsAsync.hasError,
+          hasData: profileAsync.hasValue && workoutsAsync.hasValue,
+          isSkeleton:
+              (profileAsync.isLoading && !profileAsync.hasValue) ||
+              (workoutsAsync.isLoading && !workoutsAsync.hasValue),
+          child: workoutsAsync.isLoading && !workoutsAsync.hasValue
               ? KineticSkeleton.profile()
               : profileAsync.when(
+                  skipError: profileAsync.hasValue,
                   skipLoadingOnReload: true,
                   skipLoadingOnRefresh: true,
                   loading: () => KineticSkeleton.profile(),
@@ -203,21 +194,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 currentLang,
                               ),
                               badgeText:
-                                  '${workoutsAsync.valueOrNull?.length ?? 0} ${currentLang == AppLanguage.vi ? 'buổi' : 'runs'}',
+                                  '${eligibleWorkouts.length} ${currentLang == AppLanguage.vi ? 'buổi' : 'runs'}',
                               onTap: () => _openAchievements(
                                 context,
                                 currentLang: currentLang,
-                                totalWorkouts:
-                                    workoutsAsync.valueOrNull?.length ?? 0,
+                                totalWorkouts: eligibleWorkouts.length,
                                 currentStreak: streak.currentStreak,
                                 longestStreak: streak.longestStreak,
                                 totalDistanceKm:
-                                    workoutsAsync.valueOrNull?.fold<double>(
+                                    WorkoutEligibility.credited(
+                                      workoutsAsync.valueOrNull ?? [],
+                                      metric: FitnessCreditMetric.distance,
+                                    ).fold<double>(
                                       0,
                                       (sum, workout) =>
                                           sum + workout.distanceKm,
-                                    ) ??
-                                    0,
+                                    ),
                               ),
                             ),
                             const SizedBox(height: KineticTokens.spaceXXS),
@@ -644,90 +636,22 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
 
     if (confirmed == true && context.mounted) {
-      final user = Supabase.instance.client.auth.currentUser;
+      final user = _getSafeUser();
       if (user != null) {
-        showDialog<void>(
+        await executeAccountDeletionWithDialog(
           context: context,
-          barrierDismissible: false,
-          builder: (ctx) => PopScope(
-            canPop: false,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40),
-                child: KineticCard(
-                  useLiquidGlass: true,
-                  borderRadius: 21,
-                  borderColor: colors.error.withValues(alpha: 0.4),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 28,
-                    vertical: 24,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularProgressIndicator(color: colors.error),
-                      const SizedBox(height: 18),
-                      Text(
-                        isVi ? 'Đang xóa tài khoản...' : 'Deleting account...',
-                        style: KineticTypography.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+          lang: lang,
+          onDelete: () async {
+            ref.invalidate(workoutListProvider);
+            ref.invalidate(userProfileProvider(user.id));
+            ref.invalidate(currentAvatarDisplayProvider);
+            ref.invalidate(userGoalProvider);
+
+            await ref
+                .read(userProfileRepositoryProvider)
+                .deleteAccount(user.id);
+          },
         );
-
-        try {
-          ref.invalidate(workoutListProvider);
-          ref.invalidate(userProfileProvider(user.id));
-          ref.invalidate(currentAvatarDisplayProvider);
-          ref.invalidate(userGoalProvider);
-
-          await ref.read(userProfileRepositoryProvider).deleteAccount(user.id);
-
-          if (context.mounted) {
-            Navigator.of(context, rootNavigator: true).pop();
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const AuthWrapper()),
-              (route) => false,
-            );
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                backgroundColor: colors.surface1,
-                content: Text(
-                  isVi
-                      ? 'Tài khoản và toàn bộ dữ liệu đã được xóa thành công.'
-                      : 'Account and all data deleted successfully.',
-                  style: KineticTypography.bodySmall.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
-              ),
-            );
-          }
-        } catch (e) {
-          if (context.mounted) {
-            Navigator.of(context, rootNavigator: true).pop();
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                backgroundColor: colors.error,
-                content: Text(
-                  isVi
-                      ? 'Lỗi khi xóa tài khoản: $e'
-                      : 'Error deleting account: $e',
-                  style: KineticTypography.bodySmall.copyWith(
-                    color: colors.onPrimary,
-                  ),
-                ),
-              ),
-            );
-          }
-        }
       }
     }
   }

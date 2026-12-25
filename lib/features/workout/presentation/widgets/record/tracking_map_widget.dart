@@ -7,7 +7,7 @@ import "package:fitness_exercise_application/features/workout/presentation/utils
 import "package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart";
 import "package:fitness_exercise_application/shared/kinetic/blade_icons.dart";
 import "package:fitness_exercise_application/shared/kinetic/kinetic.dart";
-import "package:flutter/foundation.dart";
+import "package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_map/flutter_map.dart";
@@ -134,6 +134,7 @@ class TrackingMapWidget extends StatefulWidget {
   final LatLng? gpsGapMarker;
   final List<GpsGapSegment> gpsGapSegments;
   final bool isGpsSignalWeak;
+  final double? headingDegrees;
   final bool followUser;
   final int recenterRequestId;
   final bool showRoute;
@@ -156,6 +157,7 @@ class TrackingMapWidget extends StatefulWidget {
     this.gpsGapMarker,
     this.gpsGapSegments = const [],
     this.isGpsSignalWeak = false,
+    this.headingDegrees,
     this.followUser = true,
     this.recenterRequestId = 0,
     this.showRoute = true,
@@ -185,9 +187,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
   late bool _is3DMode;
   AppMapType _fallbackMapType = AppMapType.satellite;
   bool _checkedLocalPrefs = false;
-  List<LatLng> _cachedDisplayRoute = const <LatLng>[];
-  List<List<LatLng>> _cachedDisplaySegments = const <List<LatLng>>[];
-  int? _zoomBucket;
 
   static const LatLng _defaultCenter = LatLng(10.7769, 106.7009);
   static const double _minMapZoom = 4.0;
@@ -243,7 +242,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
     if (_is3DMode) {
       _tiltController.value = 1.0;
     }
-    _refreshDisplayRoute();
   }
 
   @override
@@ -313,13 +311,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
   void didUpdateWidget(TrackingMapWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (widget.showRoute != oldWidget.showRoute ||
-        widget.activityType != oldWidget.activityType ||
-        !listEquals(widget.routePoints, oldWidget.routePoints) ||
-        !_segmentsEqual(widget.routeSegments, oldWidget.routeSegments)) {
-      _refreshDisplayRoute();
-    }
-
     final target = widget.currentLocation ?? widget.initialPosition;
     final prevTarget = oldWidget.currentLocation ?? oldWidget.initialPosition;
 
@@ -342,13 +333,15 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
 
     final now = DateTime.now();
     final last = _lastCameraMove;
-    if (signalChanged || last == null || now.difference(last) >= _cameraThrottle) {
+    if (signalChanged ||
+        last == null ||
+        now.difference(last) >= _cameraThrottle) {
       _lastCameraMove = now;
       final currentZoom = _mapController.camera.zoom;
       final desiredZoom = _userAdjustedZoom
           ? currentZoom
           : (currentZoom + (_recommendedTrackingZoom() - currentZoom) * 0.35)
-              .clamp(_minMapZoom, _maxMapZoom);
+                .clamp(_minMapZoom, _maxMapZoom);
       final camTarget = _visualCameraTarget(target, desiredZoom);
       _mapController.move(camTarget, desiredZoom);
     }
@@ -385,150 +378,6 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
     _mapController.move(camTarget, zoom);
   }
 
-  void _refreshDisplayRoute() {
-    final raw = widget.routePoints;
-    final rawSegments = widget.routeSegments;
-    if (raw.isEmpty) {
-      _cachedDisplayRoute = const <LatLng>[];
-      _cachedDisplaySegments = const <List<LatLng>>[];
-      return;
-    }
-
-    final zoom = _zoomBucket ?? _recommendedTrackingZoom().round();
-    final tolerance = _simplificationTolerance(zoom);
-
-    List<LatLng> prepareSegment(List<LatLng> segment) {
-      final simplified = _simplifyPoints(segment, tolerance);
-      final sanitized = sanitizeRouteForDisplay(
-        simplified,
-        activityType: widget.activityType,
-        applyCurveSmoothing: true,
-      );
-      return sanitized.length >= 2 ? sanitized : simplified;
-    }
-
-    if (rawSegments.isNotEmpty) {
-      // Bridge short indoor/signal-hiccup breaks (<= 45m) before curve smoothing
-      // so single-point recoveries are preserved and short gaps look seamless.
-      final bridgedRaw = bridgeShortDisplayGaps(
-        rawSegments,
-        maxSeamlessGapMeters: 45.0,
-      );
-      final outSegments = <List<LatLng>>[];
-      for (final segment in bridgedRaw) {
-        if (segment.length < 2) continue;
-        final curved = prepareSegment(segment);
-        if (curved.length >= 2) {
-          outSegments.add(curved);
-        }
-      }
-      _cachedDisplaySegments = outSegments;
-      _cachedDisplayRoute = outSegments.isNotEmpty
-          ? outSegments.expand((element) => element).toList()
-          : prepareSegment(raw);
-      return;
-    }
-
-    _cachedDisplayRoute = prepareSegment(raw);
-    _cachedDisplaySegments = _cachedDisplayRoute.isNotEmpty
-        ? <List<LatLng>>[_cachedDisplayRoute]
-        : const <List<LatLng>>[];
-  }
-
-  bool _segmentsEqual(List<List<LatLng>> a, List<List<LatLng>> b) {
-    if (identical(a, b)) return true;
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (!listEquals(a[i], b[i])) return false;
-    }
-    return true;
-  }
-
-  double _simplificationTolerance(int zoom) {
-    if (zoom >= 18) return 0.000006;
-    if (zoom >= 16) return 0.000015;
-    if (zoom >= 14) return 0.000035;
-    return 0.00008;
-  }
-
-  List<LatLng> _simplifyPoints(List<LatLng> points, double tolerance) {
-    if (points.length <= 2) return points;
-    final sqTolerance = tolerance * tolerance;
-    final result = <LatLng>[points.first];
-    _douglasPeucker(points, 0, points.length - 1, sqTolerance, result);
-    result.add(points.last);
-    return result;
-  }
-
-  void _douglasPeucker(
-    List<LatLng> points,
-    int first,
-    int last,
-    double sqTolerance,
-    List<LatLng> result,
-  ) {
-    var maxSqDist = 0.0;
-    var index = first;
-
-    final p1 = points[first];
-    final p2 = points[last];
-
-    for (var i = first + 1; i < last; i++) {
-      final sqDist = _pointToSegmentDistanceSq(points[i], p1, p2);
-      if (sqDist > maxSqDist) {
-        maxSqDist = sqDist;
-        index = i;
-      }
-    }
-
-    if (maxSqDist > sqTolerance) {
-      if (index - first > 1) {
-        _douglasPeucker(points, first, index, sqTolerance, result);
-      }
-      result.add(points[index]);
-      if (last - index > 1) {
-        _douglasPeucker(points, index, last, sqTolerance, result);
-      }
-    }
-  }
-
-  double _pointToSegmentDistanceSq(LatLng p, LatLng p1, LatLng p2) {
-    final x = p.longitude;
-    final y = p.latitude;
-    final x1 = p1.longitude;
-    final y1 = p1.latitude;
-    final x2 = p2.longitude;
-    final y2 = p2.latitude;
-
-    final dx = x2 - x1;
-    final dy = y2 - y1;
-
-    if (dx == 0 && dy == 0) {
-      final px = x - x1;
-      final py = y - y1;
-      return px * px + py * py;
-    }
-
-    final t = ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy);
-
-    if (t < 0) {
-      final px = x - x1;
-      final py = y - y1;
-      return px * px + py * py;
-    }
-    if (t > 1) {
-      final px = x - x2;
-      final py = y - y2;
-      return px * px + py * py;
-    }
-
-    final projX = x1 + t * dx;
-    final projY = y1 + t * dy;
-    final px = x - projX;
-    final py = y - projY;
-    return px * px + py * py;
-  }
-
   @override
   Widget build(BuildContext context) {
     final center =
@@ -538,12 +387,11 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
             ? widget.routePoints.last
             : _defaultCenter);
 
-    final displayRoute = _cachedDisplayRoute;
-    final displaySegments = _cachedDisplaySegments.isNotEmpty
-        ? _cachedDisplaySegments
-        : (displayRoute.isNotEmpty
-              ? <List<LatLng>>[displayRoute]
-              : const <List<LatLng>>[]);
+    final displaySegments = measurementDisplaySegments(
+      routePoints: widget.routePoints,
+      routeSegments: widget.routeSegments,
+    );
+    final displayRoute = displaySegments.expand((segment) => segment).toList();
 
     final markerPos = widget.currentLocation ?? widget.initialPosition;
     final useLitePolyline =
@@ -582,17 +430,10 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                     flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                   ),
                   onPositionChanged: (camera, hasGesture) {
-                    final nextZoomBucket = camera.zoom.round();
                     if (hasGesture &&
                         (camera.zoom - _recommendedTrackingZoom()).abs() >
                             0.25) {
                       _userAdjustedZoom = true;
-                    }
-                    if (nextZoomBucket != _zoomBucket) {
-                      setState(() {
-                        _zoomBucket = nextZoomBucket;
-                        _refreshDisplayRoute();
-                      });
                     }
                     if (hasGesture) {
                       widget.onUserGesturePan?.call();
@@ -603,15 +444,14 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                   if (widget.showMapTiles)
                     ...buildAetronMapTileLayers(activeMapType),
                   if (widget.showRoute && displaySegments.isNotEmpty)
-                    PolylineLayer(
-                      simplificationTolerance: 0.25,
-                      polylines: buildAetronRoutePolylines(
-                        segments: displaySegments,
-                        mapType: activeMapType,
-                        isDark: !isLight,
-                        coreWidth: useLitePolyline ? 4.4 : 5.4,
-                        lite: useLitePolyline,
-                      ),
+                    AetronRoutePolylineLayer(
+                      routePoints: widget.routePoints,
+                      routeSegments: widget.routeSegments,
+                      activityType: widget.activityType,
+                      mapType: activeMapType,
+                      isDark: !isLight,
+                      coreWidth: useLitePolyline ? 4.4 : 5.4,
+                      lite: useLitePolyline,
                     ),
                   MarkerLayer(
                     markers: [
@@ -626,13 +466,14 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                       if (markerPos != null)
                         Marker(
                           point: markerPos,
-                          width: 48,
-                          height: 56,
+                          width: 58,
+                          height: 74,
                           alignment: Alignment.bottomCenter,
                           child: _Aetron3DUserAvatarMarker(
                             avatarImage: widget.avatarImage,
                             initials: widget.initials,
                             tiltAnimation: _tiltAnimation,
+                            headingDegrees: widget.headingDegrees,
                           ),
                         ),
                     ],
@@ -660,6 +501,13 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
                       isVi: widget.currentLang == AppLanguage.vi,
                       onTap: () => _openMapStylePicker(activeMapType),
                     ),
+                    if (widget.headingDegrees != null) ...[
+                      const SizedBox(height: 10),
+                      _MapDirectionCompass(
+                        headingDegrees: widget.headingDegrees!,
+                        isVi: widget.currentLang == AppLanguage.vi,
+                      ),
+                    ],
                     if (widget.isGpsSignalWeak) ...[
                       const SizedBox(height: 10),
                       const _GpsWeakBadge(),
@@ -698,31 +546,111 @@ class _TrackingMapWidgetState extends State<TrackingMapWidget>
   }
 }
 
-const Distance _routeBridgeDistance = Distance();
+/// Shared live and saved route layer; map camera controls tessellation.
+class AetronRoutePolylineLayer extends StatefulWidget {
+  const AetronRoutePolylineLayer({
+    super.key,
+    required this.routePoints,
+    required this.routeSegments,
+    required this.activityType,
+    required this.mapType,
+    required this.isDark,
+    required this.coreWidth,
+    this.lite = false,
+  });
 
-/// Builds Aetron's unified Glassline luminous route ribbon polylines for both
-/// live tracking and saved workout route previews.
-///
-/// Segment continuity (display-only, never alters distance metrics):
-/// - Short indoor/signal-hiccup gaps (`<= maxSeamlessGapMeters`, default 45m)
-///   are seamlessly merged and curve-smoothed so routes never show ragged holes.
-/// - Longer GPS blackouts/tunnels (`> 45m` and `<= 2000m`) are bridged with a
-///   sleek translucent Glassline dashed connector so continuity stays clear.
-///
-/// Solid Ribbon Layers:
-/// 1. Soft ambient sky-blue halo (stays anchored at every zoom up to 22)
-/// 2. Crisp frosted casing for legibility over satellite and street tiles
-/// 3. Directional Aetron brand gradient (`#1166DB` Cobalt -> `#2A85FF` -> `#93BFFF` Sky)
-/// 4. Subtle frost specular filament along the center ridge
+  final List<LatLng> routePoints;
+  final List<List<LatLng>> routeSegments;
+  final String activityType;
+  final AppMapType mapType;
+  final bool isDark;
+  final double coreWidth;
+  final bool lite;
+
+  @override
+  State<AetronRoutePolylineLayer> createState() =>
+      _AetronRoutePolylineLayerState();
+}
+
+class _AetronRoutePolylineLayerState extends State<AetronRoutePolylineLayer> {
+  final _geometry = RouteDisplayGeometryCache();
+  List<List<LatLng>>? _lastSegments;
+  (AppMapType, bool, double, bool)? _lastStyle;
+  List<Polyline> _polylines = const [];
+  List<LatLngBounds> _polylineBounds = const [];
+
+  @override
+  Widget build(BuildContext context) {
+    // Use the upper edge of the zoom bucket so tessellation never lags zoom.
+    final camera = MapCamera.of(context);
+    final zoom = camera.zoom.ceilToDouble();
+    final segments = _geometry.update(
+      routePoints: widget.routePoints,
+      routeSegments: widget.routeSegments,
+      activityType: widget.activityType,
+      zoom: zoom,
+    );
+    final style = (
+      widget.mapType,
+      widget.isDark,
+      widget.coreWidth,
+      widget.lite,
+    );
+    if (!identical(_lastSegments, segments) || _lastStyle != style) {
+      _lastSegments = segments;
+      _lastStyle = style;
+      _polylines = buildAetronRoutePolylines(
+        segments: segments,
+        mapType: widget.mapType,
+        isDark: widget.isDark,
+        coreWidth: widget.coreWidth,
+        lite: widget.lite,
+      );
+      _polylineBounds = _polylines
+          .map((line) => LatLngBounds.fromPoints(line.points))
+          .toList(growable: false);
+    }
+    final viewport = camera.visibleBounds;
+    return PolylineLayer(
+      simplificationTolerance: 0,
+      polylines: [
+        for (var i = 0; i < _polylines.length; i++)
+          if (routePolylineMayBeVisible(_polylineBounds[i], viewport))
+            _polylines[i],
+      ],
+    );
+  }
+}
+
+/// Conservative whole-stroke culling. Flutter Map 7 skips its internal
+/// culling for gradient polylines. Keep crossing lines and a generous stroke
+/// margin; do not crop geometry or guess across the antimeridian.
+@visibleForTesting
+bool routePolylineMayBeVisible(LatLngBounds line, LatLngBounds viewport) {
+  final latMargin = (viewport.north - viewport.south) * 0.2;
+  final lngMargin = (viewport.east - viewport.west) * 0.2;
+  if (viewport.east - viewport.west > 180 ||
+      line.east - line.west > 180 ||
+      viewport.west - lngMargin < -180 ||
+      viewport.east + lngMargin > 180) {
+    return true;
+  }
+  return line.north >= viewport.south - latMargin &&
+      line.south <= viewport.north + latMargin &&
+      line.east >= viewport.west - lngMargin &&
+      line.west <= viewport.east + lngMargin;
+}
+
+/// Solid display strokes are shared by live and saved maps.
 List<Polyline> buildAetronRoutePolylines({
   required List<List<LatLng>> segments,
   required AppMapType mapType,
   required bool isDark,
   double coreWidth = 5.0,
   bool lite = false,
-  double maxSeamlessGapMeters = 45.0,
-  double maxDashedBridgeMeters = 2000.0,
+  double maxBridgeMeters = 2000.0,
 }) {
+  if (!coreWidth.isFinite || coreWidth <= 0) coreWidth = 5.0;
   final useLightCasing = !isDark || mapType == AppMapType.satellite;
   final haloColor = isDark
       ? AetronLogoPaths.darkAccentColor.withValues(alpha: 0.24)
@@ -737,52 +665,15 @@ List<Polyline> buildAetronRoutePolylines({
   ];
   const stops = <double>[0.0, 0.55, 1.0];
 
-  final visualSegments = bridgeShortDisplayGaps(
-    segments,
-    maxSeamlessGapMeters: maxSeamlessGapMeters,
-  );
-
   final polylines = <Polyline>[];
-
-  // Draw sleek Glassline dashed bridges across longer GPS blackout / tunnel gaps
-  // BEFORE solid segments so solid endpoints sit cleanly on top.
-  for (var i = 0; i < visualSegments.length - 1; i++) {
-    final prevEnd = visualSegments[i].last;
-    final nextStart = visualSegments[i + 1].first;
-    final gapM = _routeBridgeDistance.distance(prevEnd, nextStart);
-    if (gapM > 0.5 && gapM <= maxDashedBridgeMeters) {
-      final bridgePoints = <LatLng>[prevEnd, nextStart];
-      final dashedPattern = StrokePattern.dashed(segments: const <double>[7, 7]);
-      polylines.add(
-        Polyline(
-          points: bridgePoints,
-          strokeWidth: (coreWidth * 0.72) + 2.4,
-          color: casingColor.withValues(alpha: 0.75),
-          pattern: dashedPattern,
-          strokeCap: StrokeCap.round,
-          strokeJoin: StrokeJoin.round,
-        ),
-      );
-      polylines.add(
-        Polyline(
-          points: bridgePoints,
-          strokeWidth: coreWidth * 0.72,
-          color: (isDark
-                  ? AetronLogoPaths.darkAccentColor
-                  : AetronLogoPaths.lightAccentColor)
-              .withValues(alpha: 0.78),
-          pattern: dashedPattern,
-          strokeCap: StrokeCap.round,
-          strokeJoin: StrokeJoin.round,
-        ),
-      );
-    }
-  }
-
+  final visualSegments = continuousRouteLines(
+    segments,
+    maxBridgeMeters: maxBridgeMeters,
+  );
   for (final segment in visualSegments) {
-    if (segment.length < 2) continue;
-    final curved = smoothCurveForDisplay(segment, iterations: 1);
-    final renderPoints = curved.length >= 2 ? curved : segment;
+    // Geometry is prepared by the caller exactly once. A second subdivision
+    // here would progressively cut corners in live and historical views.
+    final renderPoints = segment;
     if (!lite) {
       polylines.add(
         Polyline(
@@ -1007,6 +898,72 @@ class _MapLayerPickerOrb extends StatelessWidget {
   }
 }
 
+class _MapDirectionCompass extends StatelessWidget {
+  const _MapDirectionCompass({
+    required this.headingDegrees,
+    required this.isVi,
+  });
+
+  final double headingDegrees;
+  final bool isVi;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.kinetic;
+    final label = isVi
+        ? 'Hướng di chuyển: ${headingDegrees.round()}°'
+        : 'Travel direction: ${headingDegrees.round()}°';
+
+    return Semantics(
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: IgnorePointer(
+          child: SizedBox.square(
+            key: const Key('record-direction-compass'),
+            dimension: KineticTokens.minTouchTarget,
+            child: Center(
+              child: Container(
+                width: KineticTokens.iconControlVisualSize,
+                height: KineticTokens.iconControlVisualSize,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.surface1.withValues(alpha: 0.94),
+                  border: Border.all(color: colors.borderSubtle),
+                ),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(
+                      top: 2,
+                      child: Text(
+                        'N',
+                        style: TextStyle(
+                          color: colors.textSecondary,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 9,
+                        ),
+                      ),
+                    ),
+                    Transform.rotate(
+                      angle: headingDegrees * math.pi / 180,
+                      child: Icon(
+                        Icons.navigation_rounded,
+                        size: 20,
+                        color: colors.primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _MapStylePickerSheet extends StatelessWidget {
   final AppMapType currentType;
   final AppLanguage currentLang;
@@ -1053,8 +1010,6 @@ class _MapStylePickerSheet extends StatelessWidget {
                   Expanded(
                     child: Text(
                       isVi ? "Chọn kiểu bản đồ" : "Select map style",
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: KineticTypography.pageEyebrow.copyWith(
                         color: colors.textPrimary,
                         letterSpacing: 1.1,
@@ -1073,32 +1028,78 @@ class _MapStylePickerSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              _buildMapOption(
-                context: context,
-                optionKey: const Key('map-style-option-satellite'),
-                type: AppMapType.satellite,
-                activeType: activeType,
-                title: isVi ? "Ảnh vệ tinh 3D" : "3D satellite imagery",
-                subtitle: isVi
-                    ? "Ảnh chụp thực tế độ phân giải cao"
-                    : "Photorealistic aerial satellite imagery",
-                iconBuilder: (color, size) =>
-                    Icon(Icons.satellite_alt_rounded, color: color, size: size),
-                badge: isVi ? "Chân thực" : "Realistic",
-              ),
-              const SizedBox(height: 12),
-              _buildMapOption(
-                context: context,
-                optionKey: const Key('map-style-option-streets'),
-                type: AppMapType.streets,
-                activeType: activeType,
-                title: isVi ? "Đường phố rõ nét" : "Clean street map",
-                subtitle: isVi
-                    ? "Bản đồ đường xá, công viên tinh tế"
-                    : "Clean minimal street & sports map",
-                iconBuilder: (color, size) =>
-                    BladeIcon(BladeIconName.map, color: color, size: size),
-                badge: isVi ? "Rõ nét" : "Clean",
+              SizedBox(
+                height: math.min(
+                  MediaQuery.sizeOf(context).height * .5,
+                  160 + MediaQuery.textScalerOf(context).scale(80),
+                ),
+                width: double.infinity,
+                child: KineticDragSelection<AppMapType>(
+                  axis: Axis.vertical,
+                  scrollable: true,
+                  snapshot: SelectionSnapshot(
+                    items: [
+                      SelectionItem(
+                        id: AppMapType.satellite,
+                        label: isVi ? "Ảnh vệ tinh 3D, Chân thực, Ảnh chụp thực tế độ phân giải cao" : "3D satellite imagery, Realistic, Photorealistic aerial satellite imagery",
+                      ),
+                      SelectionItem(
+                        id: AppMapType.streets,
+                        label: isVi ? "Đường phố rõ nét, Rõ nét, Bản đồ đường xá, công viên tinh tế" : "Clean street map, Clean, Clean minimal street & sports map",
+                      ),
+                    ],
+                    visualMatchIds: {activeType},
+                    lensAnchorId: activeType,
+                  ),
+                  notifySameValue: true,
+                  commitFeedback: true,
+                  feedback: HapticFeedback.selectionClick,
+                  onCommit: onSelectType,
+                  itemBuilder: (context, view) {
+                    final satellite = view.id == AppMapType.satellite;
+                    return Container(
+                      key: view.layoutKey,
+                      width: double.infinity,
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _buildMapOption(
+                        context: context,
+                        optionKey: satellite
+                            ? const Key('map-style-option-satellite')
+                            : const Key('map-style-option-streets'),
+                        type: view.id,
+                        activeType: activeType,
+                        title: satellite
+                            ? (isVi ? "Ảnh vệ tinh 3D" : "3D satellite imagery")
+                            : (isVi ? "Đường phố rõ nét" : "Clean street map"),
+                        subtitle: satellite
+                            ? (isVi
+                                  ? "Ảnh chụp thực tế độ phân giải cao"
+                                  : "Photorealistic aerial satellite imagery")
+                            : (isVi
+                                  ? "Bản đồ đường xá, công viên tinh tế"
+                                  : "Clean minimal street & sports map"),
+                        iconBuilder: satellite
+                            ? (color, size) => Icon(
+                                Icons.satellite_alt_rounded,
+                                color: color,
+                                size: size,
+                              )
+                            : (color, size) => BladeIcon(
+                                BladeIconName.map,
+                                color: color,
+                                size: size,
+                              ),
+                        badge: satellite
+                            ? (isVi ? "Chân thực" : "Realistic")
+                            : (isVi ? "Rõ nét" : "Clean"),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -1134,10 +1135,7 @@ class _MapStylePickerSheet extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         key: optionKey,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onSelectType(type);
-        },
+        onTap: null,
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
@@ -1190,8 +1188,6 @@ class _MapStylePickerSheet extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           style: KineticTypography.bodySmall.copyWith(
                             fontWeight: isSelected
                                 ? FontWeight.w900
@@ -1249,11 +1245,13 @@ class _Aetron3DUserAvatarMarker extends StatefulWidget {
   final ImageProvider? avatarImage;
   final String initials;
   final Animation<double>? tiltAnimation;
+  final double? headingDegrees;
 
   const _Aetron3DUserAvatarMarker({
     this.avatarImage,
     required this.initials,
     this.tiltAnimation,
+    this.headingDegrees,
   });
 
   @override
@@ -1346,8 +1344,8 @@ class _Aetron3DUserAvatarMarkerState extends State<_Aetron3DUserAvatarMarker>
     }
 
     return SizedBox(
-      width: 48,
-      height: 56,
+      width: 58,
+      height: 74,
       child: Stack(
         alignment: Alignment.bottomCenter,
         clipBehavior: Clip.none,
@@ -1377,6 +1375,19 @@ class _Aetron3DUserAvatarMarkerState extends State<_Aetron3DUserAvatarMarker>
           ),
           // Upright avatar pin pointing directly down at coordinate
           Positioned(bottom: 0, child: standingPin),
+          if (widget.headingDegrees != null)
+            Positioned(
+              top: 0,
+              child: Transform.rotate(
+                angle: widget.headingDegrees! * math.pi / 180,
+                child: Icon(
+                  Icons.navigation_rounded,
+                  color: colors.primary,
+                  size: 22,
+                  shadows: const [Shadow(color: Colors.black87, blurRadius: 5)],
+                ),
+              ),
+            ),
         ],
       ),
     );

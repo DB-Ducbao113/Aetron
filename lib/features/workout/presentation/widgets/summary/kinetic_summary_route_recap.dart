@@ -13,6 +13,7 @@ class KineticSummaryRouteRecap extends StatelessWidget {
   final List<List<LatLng>> routeSegments;
   final String activityType;
   final AppLanguage currentLang;
+  final bool showMapTiles;
 
   const KineticSummaryRouteRecap({
     super.key,
@@ -20,13 +21,14 @@ class KineticSummaryRouteRecap extends StatelessWidget {
     this.routeSegments = const [],
     required this.activityType,
     required this.currentLang,
+    this.showMapTiles = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
 
-    if (routePoints.length < 2) {
+    if (routePoints.isEmpty && routeSegments.every((s) => s.isEmpty)) {
       return const SizedBox.shrink();
     }
 
@@ -45,14 +47,12 @@ class KineticSummaryRouteRecap extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             child: Row(
               children: [
-                BladeIcon(
-                  BladeIconName.map,
-                  size: 15,
-                  color: colors.primary,
-                ),
+                BladeIcon(BladeIconName.map, size: 15, color: colors.primary),
                 const SizedBox(width: 6),
                 Text(
-                  currentLang == AppLanguage.vi ? 'Bản đồ cung đường' : 'Route map',
+                  currentLang == AppLanguage.vi
+                      ? 'Bản đồ cung đường'
+                      : 'Route map',
                   style: KineticTypography.unitLabel.copyWith(
                     color: colors.textPrimary,
                     letterSpacing: 1.1,
@@ -71,6 +71,7 @@ class KineticSummaryRouteRecap extends StatelessWidget {
               height: 220,
               width: double.infinity,
               child: WorkoutRoutePreviewMap(
+                showMapTiles: showMapTiles,
                 routePoints: routePoints,
                 routeSegments: effectiveRouteSegments,
                 activityType: activityType,
