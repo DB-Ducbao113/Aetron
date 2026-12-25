@@ -42,6 +42,8 @@ class WorkoutRecordingCoordinator {
        _currentUserId = currentUserId,
        _persistGps = persistGps ?? LocalDB.saveRawGpsPoint,
        _persistStep = persistStep ?? LocalDB.saveRawStepInterval,
+       _usesDefaultPersistGps = persistGps == null,
+       _usesDefaultPersistStep = persistStep == null,
        _snapshotClock = snapshotClock ?? DateTime.now;
 
   final RawTrackingRemoteDataSource _rawTracking;
@@ -50,6 +52,8 @@ class WorkoutRecordingCoordinator {
   final String? Function() _currentUserId;
   final Future<void> Function(LocalGPSPoint) _persistGps;
   final Future<void> Function(LocalStepInterval) _persistStep;
+  final bool _usesDefaultPersistGps;
+  final bool _usesDefaultPersistStep;
   final DateTime Function() _snapshotClock;
   final _localWrites = <Future<void>>{};
   final _failedLocalWrites = <Future<void> Function()>[];
@@ -69,7 +73,9 @@ class WorkoutRecordingCoordinator {
   DateTime? _lastLiveRouteSnapshotAttemptAt;
   String? _activeWorkoutId;
   String? _activeOwnerId;
+  int? _activeDeleteGeneration;
   int _lifecycleEpoch = 0;
+  bool _ownerInvalidated = false;
   bool _remoteWorkoutShellReady = false;
   bool _isFlushingRawGpsPoints = false;
   bool _isFlushingRawStepIntervals = false;
@@ -139,6 +145,8 @@ class WorkoutRecordingCoordinator {
     _lastLiveRouteSnapshotAttemptAt = null;
     _activeWorkoutId = null;
     _activeOwnerId = null;
+    _activeDeleteGeneration = null;
+    _ownerInvalidated = false;
     _remoteWorkoutShellReady = false;
     _isFlushingRawGpsPoints = false;
     _isFlushingRawStepIntervals = false;
@@ -231,8 +239,28 @@ class WorkoutRecordingCoordinator {
       deviceSource: deviceSource,
       localPoint: localPoint,
     );
+    final capturedEpoch = _lifecycleEpoch;
+    final capturedOwner = _activeOwnerId!;
+    final capturedDeleteGeneration = _activeDeleteGeneration;
     buffered.localWriteFuture = _persistRaw(() async {
-      await _persistGps(localPoint);
+      await _assertRawCustody(
+        workoutId: workoutId,
+        capturedOwner: capturedOwner,
+        capturedEpoch: capturedEpoch,
+        capturedDeleteGeneration: capturedDeleteGeneration,
+        // Default LocalDB.saveRawGpsPoint performs the marker/txn custody check
+        // itself; keep the pre-call check for custom persistence callbacks.
+        checkLocalDb: !_usesDefaultPersistGps,
+      );
+      if (_usesDefaultPersistGps) {
+        await LocalDB.saveRawGpsPoint(
+          localPoint,
+          ownerId: capturedOwner,
+          deleteGeneration: capturedDeleteGeneration,
+        );
+      } else {
+        await _persistGps(localPoint);
+      }
       buffered.localWriteSucceeded = true;
     });
 
@@ -274,9 +302,29 @@ class WorkoutRecordingCoordinator {
       stepsCount: stepsCount,
       deviceSource: deviceSource,
     );
+    final capturedEpoch = _lifecycleEpoch;
+    final capturedOwner = _activeOwnerId!;
+    final capturedDeleteGeneration = _activeDeleteGeneration;
     buffered.localInterval = localInterval;
     buffered.localWriteFuture = _persistRaw(() async {
-      await _persistStep(localInterval);
+      await _assertRawCustody(
+        workoutId: workoutId,
+        capturedOwner: capturedOwner,
+        capturedEpoch: capturedEpoch,
+        capturedDeleteGeneration: capturedDeleteGeneration,
+        // Default LocalDB.saveRawStepInterval performs the marker/txn custody
+        // check itself; keep the pre-call check for custom persistence callbacks.
+        checkLocalDb: !_usesDefaultPersistStep,
+      );
+      if (_usesDefaultPersistStep) {
+        await LocalDB.saveRawStepInterval(
+          localInterval,
+          ownerId: capturedOwner,
+          deleteGeneration: capturedDeleteGeneration,
+        );
+      } else {
+        await _persistStep(localInterval);
+      }
       buffered.localWriteSucceeded = true;
     });
     _pendingRawStepIntervals.add(buffered);
@@ -714,10 +762,40 @@ class WorkoutRecordingCoordinator {
     }
     _activeWorkoutId ??= workoutId;
     _activeOwnerId ??= _currentUserId() ?? 'local_user';
+    _activeDeleteGeneration ??= LocalDB.currentDeleteGeneration(_activeOwnerId!);
     return true;
   }
 
+  Future<void> _assertRawCustody({
+    required String workoutId,
+    required String capturedOwner,
+    required int capturedEpoch,
+    required int? capturedDeleteGeneration,
+    required bool checkLocalDb,
+  }) async {
+    final liveOwner = _currentUserId() ?? 'local_user';
+    if (capturedOwner.isEmpty || liveOwner != capturedOwner) {
+      if (capturedEpoch == _lifecycleEpoch && liveOwner != _activeOwnerId) {
+        _ownerInvalidated = true;
+      }
+      throw StateError('Recording owner changed before raw write');
+    }
+    if (_ownerInvalidated ||
+        capturedEpoch != _lifecycleEpoch ||
+        _activeWorkoutId != workoutId) {
+      throw StateError('Recording lifecycle invalidated before raw write');
+    }
+    if (checkLocalDb) {
+      await LocalDB.assertRawWriteAllowed(
+        workoutId,
+        ownerId: capturedOwner,
+        deleteGeneration: capturedDeleteGeneration,
+      );
+    }
+  }
+
   bool _isCurrentWorkout(String workoutId, int epoch) =>
+      !_ownerInvalidated &&
       epoch == _lifecycleEpoch &&
       _activeWorkoutId == workoutId &&
       _activeOwnerId != 'local_user' &&

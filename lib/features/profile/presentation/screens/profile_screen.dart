@@ -26,6 +26,7 @@ import 'package:fitness_exercise_application/features/workout/domain/services/wo
 import 'package:fitness_exercise_application/shared/aetron/aetron_logout_dialog.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_pull_to_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -46,24 +47,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  bool _isRefreshing = false;
-
-  Future<void> _handleRefresh(String? userId) async {
-    setState(() => _isRefreshing = true);
-    try {
-      if (userId != null) {
-        ref.invalidate(userProfileProvider(userId));
-        await ref.read(userProfileProvider(userId).future);
-      }
-      await ref.read(userGoalProvider.notifier).refresh();
-      await ref.read(workoutListProvider.notifier).refresh();
-    } catch (_) {
-      // Ignore network errors during pull-to-refresh
-    } finally {
-      if (mounted) setState(() => _isRefreshing = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
@@ -87,13 +70,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       body: KineticGlasslineScaffoldBody(
-        child: RefreshIndicator(
-          color: colors.primary,
-          backgroundColor: colors.surface1,
-          onRefresh: () => _handleRefresh(userId),
-          child: _isRefreshing
+        child: KineticPullToRefresh(
+          hasError: profileAsync.hasError || workoutsAsync.hasError,
+          hasData: profileAsync.hasValue && workoutsAsync.hasValue,
+          isSkeleton:
+              (profileAsync.isLoading && !profileAsync.hasValue) ||
+              (workoutsAsync.isLoading && !workoutsAsync.hasValue),
+          child: workoutsAsync.isLoading && !workoutsAsync.hasValue
               ? KineticSkeleton.profile()
               : profileAsync.when(
+                  skipError: profileAsync.hasValue,
                   skipLoadingOnReload: true,
                   skipLoadingOnRefresh: true,
                   loading: () => KineticSkeleton.profile(),

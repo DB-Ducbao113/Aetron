@@ -1,9 +1,13 @@
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'dart:math' as math;
 import 'dart:convert';
 
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
-import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
+import 'package:fitness_exercise_application/core/providers/current_date_provider.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import 'package:fitness_exercise_application/features/home/domain/weekly_distance_goal.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
@@ -15,7 +19,6 @@ import 'package:fitness_exercise_application/features/home/presentation/widgets/
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/avatar_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
-import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/screens/goal_screen.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/screens/notification_settings_screen.dart';
@@ -30,6 +33,7 @@ import 'package:fitness_exercise_application/features/workout/providers/workout_
 import 'package:fitness_exercise_application/shared/aetron/aetron_ui.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_pull_to_refresh.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_lucide/flutter_lucide.dart';
@@ -48,6 +52,7 @@ class _WeeklyHomeStats {
   final DateTime startOfWeek;
   final double weeklyDistanceKm;
   final double? weeklyCalories;
+  final PersonalCalorieSummary calorieSummary;
   final int weeklyWorkoutsDurationSec;
   final int workoutCount;
   final Set<int> activeWeekdays;
@@ -56,6 +61,7 @@ class _WeeklyHomeStats {
     required this.startOfWeek,
     required this.weeklyDistanceKm,
     required this.weeklyCalories,
+    required this.calorieSummary,
     required this.weeklyWorkoutsDurationSec,
     required this.workoutCount,
     required this.activeWeekdays,
@@ -79,7 +85,7 @@ class _WeeklyHeroData {
 final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
   final workouts =
       ref.watch(workoutListProvider).valueOrNull ?? <WorkoutSession>[];
-  final start = _startOfWeek(DateTime.now());
+  final start = _startOfWeek(ref.watch(calendarNowProvider)());
   final end = start.add(const Duration(days: 6));
 
   final weeklyWorkouts = WorkoutEligibility.credited(workouts).where((workout) {
@@ -93,6 +99,16 @@ final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
         return !date.isBefore(start) && !date.isAfter(end);
       }).toList();
 
+  final calories = PersonalCalories.summarize(
+    workouts,
+    ownerId: _calorieOwner(ref),
+    startLocalDate: start,
+    endLocalDate: end,
+    resolveDisplay: (w) => SavedCalorieProjection.resolve(
+      w,
+      proof: LocalCalorieProofStore.resolveForWorkout(w),
+    ),
+  );
   final activeWeekdays = weeklyWorkouts
       .map((workout) => workout.startedAt.toLocal().weekday)
       .toSet();
@@ -102,11 +118,8 @@ final _weeklyHomeStatsProvider = Provider<_WeeklyHomeStats>((ref) {
     weeklyDistanceKm: creditedThisWeek(
       FitnessCreditMetric.distance,
     ).fold(0.0, (sum, w) => sum + w.distanceKm),
-    weeklyCalories: creditedThisWeek(FitnessCreditMetric.calories)
-        .fold<double?>(0.0, (sum, w) {
-          final calories = w.displayCaloriesKcal;
-          return sum != null && calories != null ? sum + calories : null;
-        }),
+    weeklyCalories: calories.available ? calories.totalKcal.toDouble() : null,
+    calorieSummary: calories,
     weeklyWorkoutsDurationSec: creditedThisWeek(
       FitnessCreditMetric.duration,
     ).fold(0, (sum, w) => sum + w.durationSec),
@@ -184,8 +197,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  bool _isRefreshing = false;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
@@ -211,24 +222,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return Scaffold(
       backgroundColor: colors.background,
       body: KineticGlasslineScaffoldBody(
-        child: RefreshIndicator(
-          color: colors.primary,
-          backgroundColor: colors.surface1,
-          onRefresh: () async {
-            setState(() => _isRefreshing = true);
-            try {
-              await ref.read(workoutListProvider.notifier).refresh();
-              final userId = ref.read(currentUserIdProvider);
-              if (userId != null) {
-                ref.invalidate(userProfileProvider(userId));
-              }
-              ref.invalidate(recoverableInterruptedSessionProvider);
-              await ref.read(userGoalProvider.notifier).refresh();
-            } finally {
-              if (mounted) setState(() => _isRefreshing = false);
-            }
-          },
-          child: _isRefreshing
+        child: KineticPullToRefresh(
+          onRefreshLocal: () =>
+              ref.invalidate(recoverableInterruptedSessionProvider),
+          hasError: workoutsAsync.hasError,
+          hasData: workoutsAsync.valueOrNull != null,
+          isSkeleton:
+              workoutsAsync.isLoading && workoutsAsync.valueOrNull == null,
+          child: workoutsAsync.isLoading && workoutsAsync.valueOrNull == null
               ? const HomeSkeletonView()
               : CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -305,6 +306,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           goalUnavailable: hero.current == null,
                           goalTarget: hero.target,
                           goalUnit: hero.unit,
+                          includesPartialEstimates:
+                              weekly.calorieSummary.includesPartialEstimates,
+                          subOneCalorieWorkouts:
+                              weekly.calorieSummary.subOneCalorieWorkouts,
+                          singleWorkoutLessThanOne:
+                              weekly.calorieSummary.singleWorkoutLessThanOne,
                           onSetGoalTap: () => Navigator.of(context).push(
                             MaterialPageRoute(
                               builder: (_) => const GoalScreen(),
@@ -323,6 +330,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: KineticEntrance(
                         index: 1,
                         child: workoutsAsync.when(
+                          skipError: workoutsAsync.valueOrNull != null,
                           skipLoadingOnReload: true,
                           skipLoadingOnRefresh: true,
                           loading: () => Padding(
@@ -719,5 +727,13 @@ class _RecoverableWorkoutBannerState
         ],
       ),
     );
+  }
+}
+
+String _calorieOwner(Ref ref) {
+  try {
+    return ref.watch(currentUserIdProvider) ?? '';
+  } catch (_) {
+    return '';
   }
 }

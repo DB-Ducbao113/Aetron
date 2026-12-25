@@ -302,9 +302,7 @@ void main() {
           confidence: 1,
         ),
       );
-      final expected = boundary == "pause" || boundary == "sensor-switch"
-          ? 0
-          : 2;
+      const expected = 2;
       Future<void> settle(Future<void> operation) async {
         var done = false;
         final pending = operation.then((_) => done = true);
@@ -333,8 +331,8 @@ void main() {
             ),
           );
           await tester.pump();
-          expect(container.read(workoutSessionProvider).stepCount, 0);
-          expect(acquisition.observedSteps, 0);
+          expect(container.read(workoutSessionProvider).stepCount, 2);
+          expect(acquisition.observedSteps, 2);
           if (boundary == "pause") {
             await settle(notifier.pauseWorkout());
             expect(

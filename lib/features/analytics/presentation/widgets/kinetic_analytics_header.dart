@@ -1,6 +1,6 @@
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -32,7 +32,6 @@ class KineticAnalyticsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final useNativeGlass = NativeLiquidGlass.enabledOf(context);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: KineticTokens.spaceXS),
@@ -71,98 +70,62 @@ class KineticAnalyticsHeader extends StatelessWidget {
           const SizedBox(height: KineticTokens.spaceMD),
 
           // Period Filter — pill segmented control (Concept A)
-          if (useNativeGlass)
-            SizedBox(
-              height: KineticTokens.segmentedControlHeight,
-              child: NativeGlassSegmentedControl(
-                labels: TimePeriod.values
-                    .map(_periodLabel)
-                    .toList(growable: false),
-                symbols: const [],
-                selectedIndex: TimePeriod.values.indexOf(selectedPeriod),
-                onChanged: (index) {
-                  if (index < 0 || index >= TimePeriod.values.length) return;
-                  HapticFeedback.selectionClick();
-                  onPeriodChanged(TimePeriod.values[index]);
-                },
-              ),
-            )
-          else
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: colors.surface2,
-                borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-              ),
-              child: KineticSlidingSelection(
-                index: TimePeriod.values.indexOf(selectedPeriod),
-                count: TimePeriod.values.length,
-                gap: KineticTokens.spaceXXS,
-                child: Row(
-                  children: [
-                    for (int i = 0; i < TimePeriod.values.length; i++) ...[
-                      if (i > 0) const SizedBox(width: KineticTokens.spaceXXS),
-                      Expanded(
-                        child: _buildPeriodTab(
-                          context,
-                          colors,
-                          TimePeriod.values[i],
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: colors.surface2,
+              borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+            ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final width = constraints.maxWidth / TimePeriod.values.length;
+                return KineticDragSelection<TimePeriod>(
+                  snapshot: SelectionSnapshot(
+                    items: [
+                      for (final period in TimePeriod.values)
+                        SelectionItem(id: period, label: _periodLabel(period)),
+                    ],
+                    visualMatchIds: {selectedPeriod},
+                    lensAnchorId: selectedPeriod,
+                  ),
+                  onCommit: onPeriodChanged,
+                  feedback: HapticFeedback.selectionClick,
+                  notifySameValue: true,
+                  commitFeedback: true,
+                  itemBuilder: (context, view) => SizedBox(
+                    key: view.layoutKey,
+                    width: width,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight: KineticTokens.minTouchTarget,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 2,
+                          vertical: 5,
+                        ),
+                        child: Center(
+                          child: Text(
+                            _periodLabel(view.id),
+                            textAlign: TextAlign.center,
+                            style: KineticTypography.segmentedLabel.copyWith(
+                              color: view.isCommittedMatch
+                                  ? colors.primary
+                                  : colors.textSecondary,
+                              fontWeight: view.isCommittedMatch
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
+                            ),
+                          ),
                         ),
                       ),
-                    ],
-                  ],
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             ),
+          ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildPeriodTab(
-    BuildContext context,
-    KineticColors colors,
-    TimePeriod period,
-  ) {
-    final isSelected = selectedPeriod == period;
-    final ios = Theme.of(context).platform == TargetPlatform.iOS;
-    final bg = isSelected && !ios
-        ? const Color(0xFF006EE6)
-        : Colors.transparent;
-    final textColor = isSelected
-        ? (ios ? colors.primary : Colors.white)
-        : colors.textSecondary;
-    final label = _periodLabel(period);
-
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onPeriodChanged(period);
-        },
-        borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-        child: AnimatedContainer(
-          duration: KineticTokens.respectingReduceMotion(
-            context,
-            KineticTokens.motionTab,
-          ),
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-          ),
-          child: Text(
-            label,
-            style: KineticTypography.segmentedLabel.copyWith(
-              color: textColor,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-        ),
       ),
     );
   }

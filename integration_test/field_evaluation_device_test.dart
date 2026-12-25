@@ -1,6 +1,10 @@
 import 'dart:convert';
 
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
+import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/features/iod/data/repositories/iod_experiment_storage.dart';
 import 'package:fitness_exercise_application/features/iod/domain/models/ground_truth_label.dart';
 import 'package:fitness_exercise_application/features/iod/domain/models/iod_prediction.dart';
@@ -189,7 +193,46 @@ void main() {
     final exported = await exportFieldTrial(
       workoutId: id,
       ownerId: owner,
-      isCurrentOwner: () => true,
+      stamp: OperationStamp(
+        DataView(
+          owner,
+          Session(
+            accessToken: 'synthetic',
+            tokenType: 'bearer',
+            user: User(
+              id: owner,
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'test',
+              createdAt: '2026-01-01T00:00:00Z',
+            ),
+          ),
+          0,
+          0,
+        ),
+        null,
+        RefreshDomain.workouts,
+        0,
+        0,
+      ),
+      readMetadata:
+          ({required stamp, required featureOwner, required workoutId}) async {
+            final local = await LocalDB.getSessionById(workoutId);
+            if (local == null ||
+                local.userId != featureOwner ||
+                LocalDB.isRecordingCheckpoint(local) ||
+                LocalDB.isRecordingActive(workoutId)) {
+              return const FieldMetadataResult(FieldMetadataState.unavailable);
+            }
+            return FieldMetadataResult(
+              FieldMetadataState.eligible,
+              value: EligibleFieldMetadata(
+                session: local.toEntity(),
+                isSynced: local.isSynced,
+              ),
+            );
+          },
+      isEligible: (stamp, {required featureOwner, required workoutId}) => true,
       fetchRemote: () async => throw StateError('synthetic offline'),
       referenceStepsAfter: 7,
     );
@@ -221,7 +264,53 @@ void main() {
       exportFieldTrial(
         workoutId: id,
         ownerId: owner,
-        isCurrentOwner: () => false,
+        stamp: OperationStamp(
+          DataView(
+            owner,
+            Session(
+              accessToken: 'synthetic',
+              tokenType: 'bearer',
+              user: User(
+                id: owner,
+                appMetadata: const {},
+                userMetadata: const {},
+                aud: 'test',
+                createdAt: '2026-01-01T00:00:00Z',
+              ),
+            ),
+            0,
+            0,
+          ),
+          null,
+          RefreshDomain.workouts,
+          0,
+          0,
+        ),
+        readMetadata:
+            ({
+              required stamp,
+              required featureOwner,
+              required workoutId,
+            }) async {
+              final local = await LocalDB.getSessionById(workoutId);
+              if (local == null ||
+                  local.userId != featureOwner ||
+                  LocalDB.isRecordingCheckpoint(local) ||
+                  LocalDB.isRecordingActive(workoutId)) {
+                return const FieldMetadataResult(
+                  FieldMetadataState.unavailable,
+                );
+              }
+              return FieldMetadataResult(
+                FieldMetadataState.eligible,
+                value: EligibleFieldMetadata(
+                  session: local.toEntity(),
+                  isSynced: local.isSynced,
+                ),
+              );
+            },
+        isEligible: (stamp, {required featureOwner, required workoutId}) =>
+            false,
         fetchRemote: () async => null,
       ),
       throwsStateError,
@@ -229,7 +318,46 @@ void main() {
     final remoteExport = await exportFieldTrial(
       workoutId: id,
       ownerId: owner,
-      isCurrentOwner: () => true,
+      stamp: OperationStamp(
+        DataView(
+          owner,
+          Session(
+            accessToken: 'synthetic',
+            tokenType: 'bearer',
+            user: User(
+              id: owner,
+              appMetadata: const {},
+              userMetadata: const {},
+              aud: 'test',
+              createdAt: '2026-01-01T00:00:00Z',
+            ),
+          ),
+          0,
+          0,
+        ),
+        null,
+        RefreshDomain.workouts,
+        0,
+        0,
+      ),
+      readMetadata:
+          ({required stamp, required featureOwner, required workoutId}) async {
+            final local = await LocalDB.getSessionById(workoutId);
+            if (local == null ||
+                local.userId != featureOwner ||
+                LocalDB.isRecordingCheckpoint(local) ||
+                LocalDB.isRecordingActive(workoutId)) {
+              return const FieldMetadataResult(FieldMetadataState.unavailable);
+            }
+            return FieldMetadataResult(
+              FieldMetadataState.eligible,
+              value: EligibleFieldMetadata(
+                session: local.toEntity(),
+                isSynced: local.isSynced,
+              ),
+            );
+          },
+      isEligible: (stamp, {required featureOwner, required workoutId}) => true,
       fetchRemote: () async => {
         'id': id,
         'user_id': owner,

@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_details_screen.dart';
@@ -52,6 +54,10 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
+    final calorieDisplay = SavedCalorieProjection.resolve(
+      workout,
+      proof: LocalCalorieProofStore.resolveForWorkout(workout),
+    );
     final isCycling = workout.activityType.toLowerCase() == 'cycling';
     final activityIcon = _getActivityIcon(workout.activityType);
     final activityName = _getActivityName(workout.activityType, currentLang);
@@ -123,120 +129,120 @@ class KineticWorkoutHistoryCard extends StatelessWidget {
           // Top Row: Activity Pill + Time + Arrow
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.11),
-                  borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+              Expanded(
+                child: Wrap(
+                  spacing: KineticTokens.spaceXS,
+                  runSpacing: KineticTokens.spaceXS,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    Icon(activityIcon, size: 12, color: colors.primary),
-                    const SizedBox(width: 4),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: 0.11),
+                        borderRadius: BorderRadius.circular(
+                          KineticTokens.radiusPill,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(activityIcon, size: 12, color: colors.primary),
+                          const SizedBox(width: 4),
+                          Text(
+                            activityName,
+                            style: KineticTypography.unitLabel.copyWith(
+                              color: colors.primary,
+                              fontSize: 10,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     Text(
-                      activityName,
-                      style: KineticTypography.unitLabel.copyWith(
-                        color: colors.primary,
-                        fontSize: 10,
-                        letterSpacing: 0.4,
+                      timeStr,
+                      style: KineticTypography.bodySmall.copyWith(
+                        color: colors.textMuted,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: KineticTokens.spaceXS),
-
-              Text(
-                timeStr,
-                style: KineticTypography.bodySmall.copyWith(
-                  color: colors.textMuted,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-
-              const Spacer(),
               BladeIcon(BladeIconName.chevR, size: 16, color: colors.textMuted),
             ],
           ),
           const SizedBox(height: KineticTokens.spaceSM),
 
           // Main Metrics Row
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          Wrap(
+            spacing: KineticTokens.spaceSM,
+            runSpacing: KineticTokens.spaceXS,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              // Distance
-              Text(
-                distanceStr.replaceAll(RegExp(r'[a-zA-Z]'), '').trim(),
-                style: KineticTypography.metricMedium.copyWith(
-                  color: colors.textPrimary,
-                ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                useMetricUnits ? 'KM' : 'MI',
-                style: KineticTypography.label.copyWith(
-                  color: colors.primary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-
-              const SizedBox(width: KineticTokens.spaceSM),
-
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerRight,
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerRight,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Duration
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.timer_rounded,
-                              size: 12,
-                              color: colors.textMuted,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              durationStr,
-                              style: KineticTypography.bodySmall.copyWith(
-                                color: colors.textPrimary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(width: KineticTokens.spaceSM),
-
-                        // Pace or Speed
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.speed_rounded,
-                              size: 12,
-                              color: colors.textMuted,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              paceSpeedStr,
-                              style: KineticTypography.bodySmall.copyWith(
-                                color: colors.textPrimary,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+              Wrap(
+                spacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    distanceStr.replaceAll(RegExp(r'[a-zA-Z]'), '').trim(),
+                    style: KineticTypography.metricMedium.copyWith(
+                      color: colors.textPrimary,
                     ),
+                  ),
+                  Text(
+                    useMetricUnits ? 'KM' : 'MI',
+                    style: KineticTypography.label.copyWith(
+                      color: colors.primary,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Icon(Icons.timer_rounded, size: 12, color: colors.textMuted),
+                  Text(
+                    durationStr,
+                    style: KineticTypography.bodySmall.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              Wrap(
+                spacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Icon(Icons.speed_rounded, size: 12, color: colors.textMuted),
+                  Text(
+                    paceSpeedStr,
+                    style: KineticTypography.bodySmall.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+              Semantics(
+                container: true,
+                excludeSemantics: true,
+                label: calorieDisplay.semantics(
+                  isVi: currentLang == AppLanguage.vi,
+                ),
+                child: Text(
+                  calorieDisplay.format(),
+                  style: KineticTypography.bodySmall.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

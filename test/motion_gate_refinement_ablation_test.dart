@@ -81,15 +81,23 @@ void main() {
         ]) {
           final correctedRamp =
               i >= 2 && trace.name == 'monotonic_non_gait_ramp';
-          final expected = correctedRamp
+          var expected = correctedRamp
               ? ((metric == 'rejected_steps' && i == 3) ||
                         (metric == 'uncertain_steps' && i == 2)
                     ? 12
                     : 0)
               : old[i][metric];
+          if (i == 1) {
+            final flatAcceleration = trace.name == 'rotation';
+            expected = trace.stationaryGps || flatAcceleration
+                ? (metric == 'rejected_steps' ? 12 : 0)
+                : old[0][metric];
+          }
           expect(
             results[i][metric],
-            expected,
+            metric.endsWith('_credited_m')
+                ? closeTo((expected as num).toDouble(), 1e-9)
+                : expected,
             reason: '${trace.name}/$i/$metric',
           );
         }
@@ -161,6 +169,20 @@ void main() {
     }
   });
   test(
+    'production rejects stationary rhythmic GPS conflict without credit',
+    () {
+      final trace = traces.firstWhere(
+        (t) => t.name == 'rhythmic_shaking_stationary_gps',
+      );
+      final result = run(trace, 1);
+      expect(result['accepted_steps'], 0);
+      expect(result['uncertain_steps'], 0);
+      expect(result['rejected_steps'], 12);
+      expect(result['false_credited_m'], 0.0);
+      expect(result['total_credited_m'], 0.0);
+    },
+  );
+  test(
     'magnetic controls retain identical acceleration, rotation and native reports',
     () {
       final quiet = controls[0], varying = controls[1];
@@ -196,7 +218,9 @@ void main() {
         );
       }
       final missing = Trace('missing_sensors', [], traces[8].batches);
-      expect(run(missing, 1)['genuine_credited_m'], greaterThan(0));
+      expect(run(missing, 1)['genuine_credited_m'], closeTo(8.4, 1e-9));
+      expect(run(missing, 1)['genuine_retained_steps'], 12);
+      expect(run(missing, 1)['uncertain_steps'], 0);
       expect(run(missing, 3)['genuine_credited_m'], 0);
       expect(run(missing, 3)['uncertain_steps'], 12);
     },

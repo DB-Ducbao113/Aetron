@@ -20,11 +20,14 @@ import 'package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dar
 import 'package:fitness_exercise_application/shared/aetron/aetron_skeleton.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,18 +122,30 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              _LanguageOptionTile(
-                flag: '🇻🇳',
-                name: 'Tiếng Việt',
-                isSelected: currentLang == AppLanguage.vi,
-                onTap: () => Navigator.of(context).pop(AppLanguage.vi),
-              ),
-              const SizedBox(height: 10),
-              _LanguageOptionTile(
-                flag: '🇬🇧',
-                name: 'English',
-                isSelected: currentLang == AppLanguage.en,
-                onTap: () => Navigator.of(context).pop(AppLanguage.en),
+              _SettingsSelection<AppLanguage>(
+                current: currentLang,
+                choices: [
+                  (
+                    id: AppLanguage.vi,
+                    label: 'Tiếng Việt',
+                    builder: (selected) => _LanguageOptionTile(
+                      flag: '🇻🇳',
+                      name: 'Tiếng Việt',
+                      isSelected: selected,
+                      onTap: () {},
+                    ),
+                  ),
+                  (
+                    id: AppLanguage.en,
+                    label: 'English',
+                    builder: (selected) => _LanguageOptionTile(
+                      flag: '🇬🇧',
+                      name: 'English',
+                      isSelected: selected,
+                      onTap: () {},
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -170,9 +185,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                isVi
-                    ? 'Chọn hệ đơn vị đo lường'
-                    : 'Select Measurement Unit',
+                isVi ? 'Chọn hệ đơn vị đo lường' : 'Select Measurement Unit',
                 style: KineticTypography.headlineMedium.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -180,24 +193,36 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              _UnitOptionTile(
-                icon: Icons.straighten_rounded,
-                title: isVi ? 'Hệ mét (Metric)' : 'Metric System',
-                subtitle: isVi
-                    ? 'Kilômét (km), Mét (m), Vận tốc (km/h), Nhịp độ (phút/km)'
-                    : 'Kilometers (km), Meters (m), Speed (km/h), Pace (min/km)',
-                isSelected: _useMetricUnits,
-                onTap: () => Navigator.of(context).pop(true),
-              ),
-              const SizedBox(height: 10),
-              _UnitOptionTile(
-                icon: Icons.speed_rounded,
-                title: isVi ? 'Hệ Anh (Imperial)' : 'Imperial System',
-                subtitle: isVi
-                    ? 'Dặm (mi), Feet (ft), Vận tốc (mph), Nhịp độ (phút/mi)'
-                    : 'Miles (mi), Feet (ft), Speed (mph), Pace (min/mi)',
-                isSelected: !_useMetricUnits,
-                onTap: () => Navigator.of(context).pop(false),
+              _SettingsSelection<bool>(
+                current: _useMetricUnits,
+                choices: [
+                  (
+                    id: true,
+                    label: isVi ? 'Hệ mét (Metric), Kilômét (km), Mét (m), Vận tốc (km/h), Nhịp độ (phút/km)' : 'Metric System, Kilometers (km), Meters (m), Speed (km/h), Pace (min/km)',
+                    builder: (selected) => _UnitOptionTile(
+                      icon: Icons.straighten_rounded,
+                      title: isVi ? 'Hệ mét (Metric)' : 'Metric System',
+                      subtitle: isVi
+                          ? 'Kilômét (km), Mét (m), Vận tốc (km/h), Nhịp độ (phút/km)'
+                          : 'Kilometers (km), Meters (m), Speed (km/h), Pace (min/km)',
+                      isSelected: selected,
+                      onTap: () {},
+                    ),
+                  ),
+                  (
+                    id: false,
+                    label: isVi ? 'Hệ Anh (Imperial), Dặm (mi), Feet (ft), Vận tốc (mph), Nhịp độ (phút/mi)' : 'Imperial System, Miles (mi), Feet (ft), Speed (mph), Pace (min/mi)',
+                    builder: (selected) => _UnitOptionTile(
+                      icon: Icons.speed_rounded,
+                      title: isVi ? 'Hệ Anh (Imperial)' : 'Imperial System',
+                      subtitle: isVi
+                          ? 'Dặm (mi), Feet (ft), Vận tốc (mph), Nhịp độ (phút/mi)'
+                          : 'Miles (mi), Feet (ft), Speed (mph), Pace (min/mi)',
+                      isSelected: selected,
+                      onTap: () {},
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -244,9 +269,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                isVi
-                    ? 'Chọn giao diện hiển thị'
-                    : 'Select Appearance Theme',
+                isVi ? 'Chọn giao diện hiển thị' : 'Select Appearance Theme',
                 style: KineticTypography.headlineMedium.copyWith(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
@@ -254,34 +277,49 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
                 ),
               ),
               const SizedBox(height: 16),
-              _UnitOptionTile(
-                icon: Icons.dark_mode_rounded,
-                title: isVi ? 'Tối (Nền tối)' : 'Dark Mode',
-                subtitle: isVi
-                    ? 'Nền tối sẫm, độ tương phản cao, dịu mắt ban đêm'
-                    : 'Deep obsidian canvas with azure accents',
-                isSelected: currentMode == ThemeMode.dark,
-                onTap: () => Navigator.of(context).pop(ThemeMode.dark),
-              ),
-              const SizedBox(height: 10),
-              _UnitOptionTile(
-                icon: Icons.light_mode_rounded,
-                title: isVi ? 'Sáng (Trắng xanh)' : 'Light Mode',
-                subtitle: isVi
-                    ? 'Nền sáng trắng xanh rõ nét ngoài trời'
-                    : 'Crisp white & athletic blue daylight interface',
-                isSelected: currentMode == ThemeMode.light,
-                onTap: () => Navigator.of(context).pop(ThemeMode.light),
-              ),
-              const SizedBox(height: 10),
-              _UnitOptionTile(
-                icon: Icons.brightness_auto_rounded,
-                title: isVi ? 'Tự động theo hệ thống' : 'System Default',
-                subtitle: isVi
-                    ? 'Tự động đổi theo chế độ sáng/tối của thiết bị'
-                    : 'Follow device OS light/dark schedule',
-                isSelected: currentMode == ThemeMode.system,
-                onTap: () => Navigator.of(context).pop(ThemeMode.system),
+              _SettingsSelection<ThemeMode>(
+                current: currentMode,
+                choices: [
+                  (
+                    id: ThemeMode.dark,
+                    label: isVi ? 'Tối (Nền tối), Nền tối sẫm, độ tương phản cao, dịu mắt ban đêm' : 'Dark Mode, Deep obsidian canvas with azure accents',
+                    builder: (selected) => _UnitOptionTile(
+                      icon: Icons.dark_mode_rounded,
+                      title: isVi ? 'Tối (Nền tối)' : 'Dark Mode',
+                      subtitle: isVi
+                          ? 'Nền tối sẫm, độ tương phản cao, dịu mắt ban đêm'
+                          : 'Deep obsidian canvas with azure accents',
+                      isSelected: selected,
+                      onTap: () {},
+                    ),
+                  ),
+                  (
+                    id: ThemeMode.light,
+                    label: isVi ? 'Sáng (Trắng xanh), Nền sáng trắng xanh rõ nét ngoài trời' : 'Light Mode, Crisp white & athletic blue daylight interface',
+                    builder: (selected) => _UnitOptionTile(
+                      icon: Icons.light_mode_rounded,
+                      title: isVi ? 'Sáng (Trắng xanh)' : 'Light Mode',
+                      subtitle: isVi
+                          ? 'Nền sáng trắng xanh rõ nét ngoài trời'
+                          : 'Crisp white & athletic blue daylight interface',
+                      isSelected: selected,
+                      onTap: () {},
+                    ),
+                  ),
+                  (
+                    id: ThemeMode.system,
+                    label: isVi ? 'Tự động theo hệ thống, Tự động đổi theo chế độ sáng/tối của thiết bị' : 'System Default, Follow device OS light/dark schedule',
+                    builder: (selected) => _UnitOptionTile(
+                      icon: Icons.brightness_auto_rounded,
+                      title: isVi ? 'Tự động theo hệ thống' : 'System Default',
+                      subtitle: isVi
+                          ? 'Tự động đổi theo chế độ sáng/tối của thiết bị'
+                          : 'Follow device OS light/dark schedule',
+                      isSelected: selected,
+                      onTap: () {},
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -779,9 +817,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
             // Top Bar
             Padding(
               padding: EdgeInsets.fromLTRB(hPad, 12, hPad, 8),
-              child: KineticSettingsTopBar(
-                currentLang: currentLang,
-                appVersion: _appVersion,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: MediaQuery.textScalerOf(context).scale(14) >= 21
+                      ? const TextScaler.linear(1.5)
+                      : MediaQuery.textScalerOf(context),
+                ),
+                child: KineticSettingsTopBar(
+                  currentLang: currentLang,
+                  appVersion: _appVersion,
+                  showVersionPill: MediaQuery.textScalerOf(context).scale(14) < 21,
+                ),
               ),
             ),
 
@@ -1317,6 +1363,51 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen>
     if (status == PermissionState.authorized) return full;
     if (status == PermissionState.limited) return limited;
     return denied;
+  }
+}
+
+class _SettingsSelection<T> extends StatelessWidget {
+  const _SettingsSelection({required this.current, required this.choices});
+  final T current;
+  final List<({T id, String label, Widget Function(bool) builder})> choices;
+
+  @override
+  Widget build(BuildContext context) {
+    final height = math.min(
+      MediaQuery.sizeOf(context).height * .5,
+      choices.length * (72 + MediaQuery.textScalerOf(context).scale(30)),
+    );
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: KineticDragSelection<T>(
+        axis: Axis.vertical,
+        scrollable: true,
+        snapshot: SelectionSnapshot(
+          items: [
+            for (final choice in choices)
+              SelectionItem(id: choice.id, label: choice.label),
+          ],
+          visualMatchIds: {current},
+          lensAnchorId: current,
+        ),
+        notifySameValue: true,
+        feedback: HapticFeedback.selectionClick,
+        onCommit: (id) {
+          HapticFeedback.lightImpact();
+          Navigator.of(context).pop(id);
+        },
+        itemBuilder: (context, view) => Container(
+          key: view.layoutKey,
+          width: double.infinity,
+          constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
+          padding: const EdgeInsets.only(bottom: 10),
+          child: choices
+              .firstWhere((choice) => choice.id == view.id)
+              .builder(view.isCommittedMatch),
+        ),
+      ),
+    );
   }
 }
 

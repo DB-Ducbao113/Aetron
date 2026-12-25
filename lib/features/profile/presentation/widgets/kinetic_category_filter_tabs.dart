@@ -1,6 +1,7 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/achievement_badge.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
 import 'package:flutter/material.dart';
@@ -23,75 +24,61 @@ class KineticCategoryFilterTabs extends StatelessWidget {
     final colors = context.kinetic;
     const categories = BadgeCategory.values;
 
-    return SizedBox(
-      height: KineticTokens.minTouchTarget,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: categories.length,
-        separatorBuilder: (_, _) =>
-            const SizedBox(width: KineticTokens.spaceXS),
-        itemBuilder: (context, index) {
-          final cat = categories[index];
-          final isSelected = cat == selectedCategory;
-
-          return Semantics(
-            button: true,
-            selected: isSelected,
-            label: cat.label(currentLang),
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.selectionClick();
-                onSelectCategory(cat);
-              },
-              splashFactory: NoSplash.splashFactory,
-              borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-              child: AnimatedContainer(
-                duration: KineticTokens.respectingReduceMotion(
-                  context,
-                  KineticTokens.motionTab,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: KineticTokens.spaceSM,
-                  vertical: KineticTokens.spaceXS,
-                ),
-                decoration: BoxDecoration(
-                  color: isSelected ? colors.primary : colors.surface1,
-                  borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-                  border: Border.all(
-                    color: isSelected ? colors.primary : colors.borderSubtle,
-                    width: 1.0,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      cat.icon,
-                      size: 14,
-                      color: isSelected
-                          ? colors.onPrimary
-                          : colors.textSecondary,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      cat.label(currentLang),
-                      style: KineticTypography.bodySmall.copyWith(
-                        fontWeight: isSelected
-                            ? FontWeight.w800
-                            : FontWeight.w600,
-                        color: isSelected
-                            ? colors.onPrimary
-                            : colors.textSecondary,
-                      ),
-                    ),
-                  ],
+    return KineticDragSelection<BadgeCategory>(
+      scrollable: true,
+      snapshot: SelectionSnapshot(
+        items: [
+          for (final category in categories)
+            SelectionItem(id: category, label: category.label(currentLang)),
+        ],
+        visualMatchIds: {selectedCategory},
+        lensAnchorId: selectedCategory,
+      ),
+      onCommit: onSelectCategory,
+      feedback: HapticFeedback.selectionClick,
+      commitFeedback: true,
+      notifySameValue: true,
+      itemBuilder: (context, view) {
+        final category = view.id;
+        final selected = view.isCommittedMatch;
+        return Container(
+          key: view.layoutKey,
+          constraints: const BoxConstraints(
+            minWidth: KineticTokens.minTouchTarget,
+            minHeight: KineticTokens.minTouchTarget,
+          ),
+          margin: const EdgeInsets.only(right: KineticTokens.spaceXS),
+          padding: const EdgeInsets.symmetric(
+            horizontal: KineticTokens.spaceSM,
+            vertical: KineticTokens.spaceXS,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? colors.primary : colors.surface1.withValues(alpha: 0.42),
+            borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+            border: Border.all(
+              color: selected ? colors.primary : colors.borderSubtle,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                category.icon,
+                size: 14,
+                color: selected ? colors.onPrimary : colors.textSecondary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                category.label(currentLang),
+                style: KineticTypography.bodySmall.copyWith(
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  color: selected ? colors.onPrimary : colors.textSecondary,
                 ),
               ),
-            ),
-          );
-        },
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

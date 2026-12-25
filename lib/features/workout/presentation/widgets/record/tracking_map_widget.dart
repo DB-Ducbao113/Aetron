@@ -7,6 +7,7 @@ import "package:fitness_exercise_application/features/workout/presentation/utils
 import "package:fitness_exercise_application/shared/aetron/aetron_logo_paths.dart";
 import "package:fitness_exercise_application/shared/kinetic/blade_icons.dart";
 import "package:fitness_exercise_application/shared/kinetic/kinetic.dart";
+import "package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart";
 import "package:flutter/material.dart";
 import "package:flutter/services.dart";
 import "package:flutter_map/flutter_map.dart";
@@ -1009,8 +1010,6 @@ class _MapStylePickerSheet extends StatelessWidget {
                   Expanded(
                     child: Text(
                       isVi ? "Chọn kiểu bản đồ" : "Select map style",
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: KineticTypography.pageEyebrow.copyWith(
                         color: colors.textPrimary,
                         letterSpacing: 1.1,
@@ -1029,32 +1028,78 @@ class _MapStylePickerSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              _buildMapOption(
-                context: context,
-                optionKey: const Key('map-style-option-satellite'),
-                type: AppMapType.satellite,
-                activeType: activeType,
-                title: isVi ? "Ảnh vệ tinh 3D" : "3D satellite imagery",
-                subtitle: isVi
-                    ? "Ảnh chụp thực tế độ phân giải cao"
-                    : "Photorealistic aerial satellite imagery",
-                iconBuilder: (color, size) =>
-                    Icon(Icons.satellite_alt_rounded, color: color, size: size),
-                badge: isVi ? "Chân thực" : "Realistic",
-              ),
-              const SizedBox(height: 12),
-              _buildMapOption(
-                context: context,
-                optionKey: const Key('map-style-option-streets'),
-                type: AppMapType.streets,
-                activeType: activeType,
-                title: isVi ? "Đường phố rõ nét" : "Clean street map",
-                subtitle: isVi
-                    ? "Bản đồ đường xá, công viên tinh tế"
-                    : "Clean minimal street & sports map",
-                iconBuilder: (color, size) =>
-                    BladeIcon(BladeIconName.map, color: color, size: size),
-                badge: isVi ? "Rõ nét" : "Clean",
+              SizedBox(
+                height: math.min(
+                  MediaQuery.sizeOf(context).height * .5,
+                  160 + MediaQuery.textScalerOf(context).scale(80),
+                ),
+                width: double.infinity,
+                child: KineticDragSelection<AppMapType>(
+                  axis: Axis.vertical,
+                  scrollable: true,
+                  snapshot: SelectionSnapshot(
+                    items: [
+                      SelectionItem(
+                        id: AppMapType.satellite,
+                        label: isVi ? "Ảnh vệ tinh 3D, Chân thực, Ảnh chụp thực tế độ phân giải cao" : "3D satellite imagery, Realistic, Photorealistic aerial satellite imagery",
+                      ),
+                      SelectionItem(
+                        id: AppMapType.streets,
+                        label: isVi ? "Đường phố rõ nét, Rõ nét, Bản đồ đường xá, công viên tinh tế" : "Clean street map, Clean, Clean minimal street & sports map",
+                      ),
+                    ],
+                    visualMatchIds: {activeType},
+                    lensAnchorId: activeType,
+                  ),
+                  notifySameValue: true,
+                  commitFeedback: true,
+                  feedback: HapticFeedback.selectionClick,
+                  onCommit: onSelectType,
+                  itemBuilder: (context, view) {
+                    final satellite = view.id == AppMapType.satellite;
+                    return Container(
+                      key: view.layoutKey,
+                      width: double.infinity,
+                      constraints: const BoxConstraints(
+                        minWidth: 44,
+                        minHeight: 44,
+                      ),
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _buildMapOption(
+                        context: context,
+                        optionKey: satellite
+                            ? const Key('map-style-option-satellite')
+                            : const Key('map-style-option-streets'),
+                        type: view.id,
+                        activeType: activeType,
+                        title: satellite
+                            ? (isVi ? "Ảnh vệ tinh 3D" : "3D satellite imagery")
+                            : (isVi ? "Đường phố rõ nét" : "Clean street map"),
+                        subtitle: satellite
+                            ? (isVi
+                                  ? "Ảnh chụp thực tế độ phân giải cao"
+                                  : "Photorealistic aerial satellite imagery")
+                            : (isVi
+                                  ? "Bản đồ đường xá, công viên tinh tế"
+                                  : "Clean minimal street & sports map"),
+                        iconBuilder: satellite
+                            ? (color, size) => Icon(
+                                Icons.satellite_alt_rounded,
+                                color: color,
+                                size: size,
+                              )
+                            : (color, size) => BladeIcon(
+                                BladeIconName.map,
+                                color: color,
+                                size: size,
+                              ),
+                        badge: satellite
+                            ? (isVi ? "Chân thực" : "Realistic")
+                            : (isVi ? "Rõ nét" : "Clean"),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -1090,10 +1135,7 @@ class _MapStylePickerSheet extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         key: optionKey,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onSelectType(type);
-        },
+        onTap: null,
         borderRadius: BorderRadius.circular(16),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
@@ -1146,8 +1188,6 @@ class _MapStylePickerSheet extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                           style: KineticTypography.bodySmall.copyWith(
                             fontWeight: isSelected
                                 ? FontWeight.w900

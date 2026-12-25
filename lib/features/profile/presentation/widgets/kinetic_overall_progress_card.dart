@@ -39,9 +39,15 @@ class KineticOverallProgressCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  currentLang == AppLanguage.vi ? 'Tiến trình danh hiệu' : 'Achievement progress',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  currentLang == AppLanguage.vi
+                      ? 'Tiến trình danh hiệu'
+                      : 'Achievement progress',
+                  maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? null
+                      : 1,
+                  overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: KineticTypography.pageEyebrow.copyWith(
                     color: colors.primary,
                   ),
@@ -74,39 +80,81 @@ class KineticOverallProgressCard extends StatelessWidget {
           const SizedBox(height: KineticTokens.spaceSM),
 
           // 3 Telemetry Metrics — flat row, hairline separated
-          Row(
-            children: [
-              Expanded(
-                child: _buildMiniStat(
+          if (MediaQuery.textScalerOf(context).scale(14) > 21)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _buildMiniStat(
                   context: context,
                   icon: Icons.directions_run_rounded,
-                  label: currentLang == AppLanguage.vi ? 'Buổi tập' : 'Sessions',
+                  label: currentLang == AppLanguage.vi
+                      ? 'Buổi tập'
+                      : 'Sessions',
                   value: '$totalWorkouts',
                   color: colors.primary,
                 ),
-              ),
-              Container(width: 1, height: 40, color: colors.borderSubtle),
-              Expanded(
-                child: _buildMiniStat(
+                _buildMiniStat(
                   context: context,
                   icon: Icons.local_fire_department_rounded,
-                  label: currentLang == AppLanguage.vi ? 'Chuỗi max' : 'Best Streak',
-                  value: '$longestStreak ${currentLang == AppLanguage.vi ? 'ngày' : 'd'}',
+                  label: currentLang == AppLanguage.vi
+                      ? 'Chuỗi max'
+                      : 'Best Streak',
+                  value:
+                      '$longestStreak ${currentLang == AppLanguage.vi ? 'ngày' : 'd'}',
                   color: colors.tertiary,
                 ),
-              ),
-              Container(width: 1, height: 40, color: colors.borderSubtle),
-              Expanded(
-                child: _buildMiniStat(
+                _buildMiniStat(
                   context: context,
                   icon: Icons.route_rounded,
-                  label: currentLang == AppLanguage.vi ? 'Quãng đường' : 'Distance',
+                  label: currentLang == AppLanguage.vi
+                      ? 'Quãng đường'
+                      : 'Distance',
                   value: '${totalDistanceKm.toStringAsFixed(1)} km',
                   color: colors.secondary,
                 ),
-              ),
-            ],
-          ),
+              ],
+            )
+          else
+            Row(
+              children: [
+                Expanded(
+                  child: _buildMiniStat(
+                    context: context,
+                    icon: Icons.directions_run_rounded,
+                    label: currentLang == AppLanguage.vi
+                        ? 'Buổi tập'
+                        : 'Sessions',
+                    value: '$totalWorkouts',
+                    color: colors.primary,
+                  ),
+                ),
+                Container(width: 1, height: 40, color: colors.borderSubtle),
+                Expanded(
+                  child: _buildMiniStat(
+                    context: context,
+                    icon: Icons.local_fire_department_rounded,
+                    label: currentLang == AppLanguage.vi
+                        ? 'Chuỗi max'
+                        : 'Best Streak',
+                    value:
+                        '$longestStreak ${currentLang == AppLanguage.vi ? 'ngày' : 'd'}',
+                    color: colors.tertiary,
+                  ),
+                ),
+                Container(width: 1, height: 40, color: colors.borderSubtle),
+                Expanded(
+                  child: _buildMiniStat(
+                    context: context,
+                    icon: Icons.route_rounded,
+                    label: currentLang == AppLanguage.vi
+                        ? 'Quãng đường'
+                        : 'Distance',
+                    value: '${totalDistanceKm.toStringAsFixed(1)} km',
+                    color: colors.secondary,
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );
@@ -130,8 +178,12 @@ class KineticOverallProgressCard extends StatelessWidget {
           const SizedBox(height: KineticTokens.spaceXXS),
           Text(
             value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+            maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                ? null
+                : 1,
+            overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
             style: KineticTypography.label.copyWith(
               fontWeight: FontWeight.w800,
               color: colors.textPrimary,
@@ -140,11 +192,13 @@ class KineticOverallProgressCard extends StatelessWidget {
           ),
           Text(
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: KineticTypography.caption.copyWith(
-              color: colors.textMuted,
-            ),
+            maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                ? null
+                : 1,
+            overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
+            style: KineticTypography.caption.copyWith(color: colors.textMuted),
           ),
         ],
       ),

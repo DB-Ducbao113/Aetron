@@ -258,7 +258,8 @@ Map<String, Object?> replay(
         receivedAt: at(batch.receiptUs),
       );
       final start = authority.acceptedStart;
-      if (native != null &&
+      if (result.decision == MotionDecision.accepted &&
+          native != null &&
           start != null &&
           ledger.credit(
             DistanceSource.motion,

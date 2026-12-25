@@ -1,3 +1,4 @@
+import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
 import 'package:fitness_exercise_application/features/activity/presentation/screens/activity_screen.dart';
@@ -147,7 +148,7 @@ void main() {
       expect(find.text('Đạp xe'), findsOneWidget);
       expect(find.text('Đi bộ'), findsOneWidget);
 
-      await tester.tap(find.text('Chạy bộ'));
+      await tapSelectionItem(tester, find.text('Chạy bộ'));
       await tester.pump();
       expect(selected, 'running');
     });
@@ -174,7 +175,7 @@ void main() {
       expect(find.text('Tháng'), findsOneWidget);
       expect(find.text('Năm'), findsOneWidget);
 
-      await tester.tap(find.text('Tuần'));
+      await tapSelectionItem(tester, find.text('Tuần'));
       await tester.pump();
       expect(selectedRange, HistoryRange.week);
     });

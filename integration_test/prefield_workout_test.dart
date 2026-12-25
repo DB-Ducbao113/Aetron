@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
+import 'package:fitness_exercise_application/features/workout/providers/workout_providers_infra.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/field_trial_export.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/record/field_trial_controls.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/workout_remote_datasource.dart';
@@ -220,8 +223,22 @@ void main() {
         final file = await exportFieldTrial(
           workoutId: sessionId,
           ownerId: owner,
-          isCurrentOwner: () =>
-              Supabase.instance.client.auth.currentUser?.id == owner,
+          stamp: container
+              .read(refreshOwnerDomainLaneProvider)
+              .beginRead(
+                container.read(refreshDataViewSamplerProvider).sample(owner)!,
+                RefreshDomain.workouts,
+              ),
+          readMetadata: container
+              .read(workoutRepositoryProvider)
+              .readEligibleFieldMetadata,
+          isEligible: (stamp, {required featureOwner, required workoutId}) {
+            final lane = container.read(refreshOwnerDomainLaneProvider);
+            return lane is SharedOwnerDomainLane &&
+                lane.accepts(stamp, featureOwner, entityOwner: featureOwner) &&
+                !lane.isQuarantined(featureOwner, RefreshDomain.workouts) &&
+                !LocalDB.isRecordingActive(workoutId);
+          },
           fetchRemote: () => WorkoutRemoteDataSource(
             Supabase.instance.client,
           ).getFieldEvidence(sessionId, owner),

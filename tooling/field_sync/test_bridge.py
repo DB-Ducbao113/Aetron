@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from tooling.field_sync.bridge import (
-    GPS_COLUMNS, Owner, SnapshotSide, SupabaseSide, _equivalent, _jwt_role,
+    GPS_COLUMNS, STEP_COLUMNS, Owner, SnapshotSide, SupabaseSide, _equivalent, _jwt_role,
     _raw_plan, plan_transfer,
 )
 
@@ -144,6 +144,48 @@ class FieldBridgeTests(unittest.TestCase):
             {'timestamp': '2026-12-12T15:00:00+07:00'},
             ('timestamp',),
         ))
+
+    def test_gps_identity_matches_equivalent_utc_instants(self):
+        source = gps_sample()
+        existing = {**source, 'timestamp': '2026-12-12T15:00:01+07:00'}
+        self.assertEqual(_raw_plan(
+            [source], [existing], GPS_COLUMNS,
+            ('workout_id', 'timestamp', 'latitude', 'longitude'),
+        ), [])
+        self.assertEqual(source['timestamp'], '2026-12-12T08:00:01Z')
+
+    def test_step_identity_matches_equivalent_utc_instants(self):
+        source = {
+            'workout_id': WORKOUT_ID,
+            'interval_start': '2026-12-12T08:00:00.123456Z',
+            'interval_end': '2026-12-12T08:00:02.123456Z',
+            'steps_count': 3, 'device_source': 'ios',
+        }
+        existing = {
+            **source, 'interval_start': '2026-12-12T08:00:00.123456+00:00',
+            'interval_end': '2026-12-12T15:00:02.123456+07:00',
+        }
+        self.assertEqual(_raw_plan(
+            [source], [existing], STEP_COLUMNS,
+            ('workout_id', 'interval_start', 'interval_end'),
+        ), [])
+
+    def test_equivalent_raw_time_still_rejects_payload_conflict(self):
+        source = gps_sample()
+        existing = {
+            **source, 'timestamp': '2026-12-12T08:00:01+00:00',
+            'accuracy': 700,
+        }
+        with self.assertRaisesRegex(ValueError, 'Existing raw sample conflicts'):
+            _raw_plan([source], [existing], GPS_COLUMNS,
+                      ('workout_id', 'timestamp', 'latitude', 'longitude'))
+
+    def test_equivalent_raw_time_rejects_duplicate_source(self):
+        source = gps_sample()
+        alias = {**source, 'timestamp': '2026-12-12T08:00:01.000+00:00'}
+        with self.assertRaisesRegex(ValueError, 'duplicate source raw identity'):
+            _raw_plan([source, alias], [], GPS_COLUMNS,
+                      ('workout_id', 'timestamp', 'latitude', 'longitude'))
 
     def test_local_snapshot_owner_and_claims_are_checked(self):
         raw = {

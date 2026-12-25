@@ -500,7 +500,7 @@ class StepMotionGate {
 
   Map<String, Object?> get validationSnapshot => {
     'motion_policy': experimentalPolicy == null
-        ? 'production_759781f9'
+        ? 'production_native_pedometer_sanity_v3'
         : 'experimental_slac_features_v1',
     if (experimentalPolicy != null) ...{
       'experimental_parameters': experimentalPolicy!.toJson(),
@@ -525,17 +525,9 @@ class StepMotionGate {
     'magnetic_magnitude_variation_ut2': _lastMagneticVariation,
   };
 
-  /// Corroborates an existing native count; never detects or creates steps.
-  ///
-  /// Research basis: SLAC §3.3 (https://doi.org/10.1109/TMC.2017.2757023),
-  /// Susi et al. §6 (https://doi.org/10.3390/s130201539), and Khedr & El-Sheimy
-  /// §3 (https://doi.org/10.3390/s17112573). Rhythm and multi-sensor consistency
-  /// are useful; a uniform field, arm swing, or device rotation is not a veto.
-  /// This is an Aetron adaptation, not any paper's classifier or step detector.
-  /// The correlation cut at 0.5 is a conservative engineering condition awaiting
-  /// real-device validation, not a published accuracy guarantee. The observed
-  /// rhythm cannot distinguish a deliberately matched shaking signal from gait.
-  /// These are consistency decisions, not physical activity authentication.
+  /// Validates captured counts without creating step detections.
+  /// Native hardware uses capture, rate, GPS and flat-energy sanity guards.
+  /// Moving-time coverage remains source-specific.
   MotionValidationResult validateInterval({
     required int steps,
     required DateTime? start,
@@ -573,71 +565,31 @@ class StepMotionGate {
         MotionDecision.uncertain,
         'missing_capture_support',
       );
-    } else if (gpsMovement) {
+    } else if (stationaryGps) {
       result = const MotionValidationResult(
-        MotionDecision.accepted,
-        'gps_displacement',
+        MotionDecision.rejected,
+        'stationary_gps_conflict',
       );
     } else {
-      // Every part of a delayed batch must have support. No extrapolation from
-      // only the final window into an earlier shaking or missing-sensor span.
-      var windowEnd = end;
-      var decision = MotionDecision.accepted;
-      do {
-        var windowStart = windowEnd.subtract(kActiveBoutTimeout);
-        // A non-multiple delayed batch uses an overlapping first window,
-        // without demanding observations captured before its actual start.
-        if (end.difference(start) >= kActiveBoutTimeout &&
-            windowStart.isBefore(start)) {
-          windowStart = start;
-          windowEnd = start.add(kActiveBoutTimeout);
-        }
-        final accel = _window(
-          MotionSensorKind.acceleration,
-          windowStart,
-          windowEnd,
+      final magnetic = _window(MotionSensorKind.magneticField, start, end);
+      if (magnetic != null) _lastMagneticVariation = _variation(magnetic);
+      final acceleration = _observations[MotionSensorKind.acceleration]
+          ?.where((s) => !s.at.isBefore(start) && !s.at.isAfter(end))
+          .map((s) => s.value)
+          .toList();
+      if (acceleration != null &&
+          acceleration.length >= 3 &&
+          !_hasDynamicEnergy(acceleration)) {
+        result = const MotionValidationResult(
+          MotionDecision.rejected,
+          'stationary_without_motion',
         );
-        final gyro = _window(MotionSensorKind.rotation, windowStart, windowEnd);
-        final magnetic = _window(
-          MotionSensorKind.magneticField,
-          windowStart,
-          windowEnd,
+      } else {
+        result = MotionValidationResult(
+          MotionDecision.accepted,
+          gpsMovement ? 'gps_displacement' : 'acceleration_rhythm',
         );
-        // Capture field variation for audit only; uniform fields and treadmill
-        // use make SLAC's indoor magnetic veto unsuitable here.
-        if (magnetic != null) _lastMagneticVariation = _variation(magnetic);
-        final a = accel == null ? null : _rhythm(accel);
-        final r = gyro == null ? null : _rhythm(gyro);
-        if (a != null && a >= 0.5) {
-          // Rhythmic native detections have corroboration, including treadmill
-          // and walking while rotating the handset. Gyro cannot override this.
-        } else if (a != null && a < 0.5 && r != null && r < 0.5) {
-          decision = MotionDecision.rejected;
-          break;
-        } else {
-          decision = MotionDecision.uncertain;
-        }
-        windowEnd = windowStart;
-      } while (windowEnd.isAfter(start));
-      final observedNonGait = decision == MotionDecision.rejected;
-      // A point stationary fix conflicts with rhythmic motion, but cannot
-      // distinguish gait from identically rhythmic shaking.
-      if (stationaryGps && decision == MotionDecision.accepted) {
-        decision = MotionDecision.uncertain;
-      } else if (stationaryGps && decision == MotionDecision.uncertain) {
-        decision = MotionDecision.rejected;
       }
-      result = MotionValidationResult(decision, switch (decision) {
-        MotionDecision.accepted => 'acceleration_rhythm',
-        MotionDecision.rejected =>
-          observedNonGait
-              ? 'non_gait_acceleration_and_rotation'
-              : 'stationary_without_aligned_motion',
-        MotionDecision.uncertain =>
-          stationaryGps
-              ? 'stationary_gait_conflict'
-              : 'insufficient_aligned_motion',
-      });
     }
     _countReason(result.decision, result.reason, steps);
     switch (result.decision) {
@@ -752,30 +704,17 @@ class StepMotionGate {
     return best;
   }
 
-  static double _rhythm(List<double> values) {
-    final mean = values.reduce((a, b) => a + b) / values.length;
-    var best = 0.0;
-    // Normalized autocorrelation, without creating a step event. Existing gait
-    // band: 0.65–4.5 Hz. Magnitude can contain the second gait harmonic.
-    final sampleRate =
-        (values.length - 1) / (kActiveBoutTimeout.inMilliseconds / 1000);
-    for (
-      var lag = (sampleRate / 4.5).ceil();
-      lag <= (sampleRate / 0.65).floor() && lag < values.length ~/ 2;
-      lag++
-    ) {
-      var cross = 0.0, left = 0.0, right = 0.0;
-      for (var i = lag; i < values.length; i++) {
-        final a = values[i] - mean, b = values[i - lag] - mean;
-        cross += a * b;
-        left += a * a;
-        right += b * b;
-      }
-      if (left > 0 && right > 0) {
-        best = math.max(best, cross / math.sqrt(left * right));
-      }
+  static bool _hasDynamicEnergy(List<double> values) {
+    var minimum = values.first, maximum = values.first;
+    for (final value in values) {
+      minimum = math.min(minimum, value);
+      maximum = math.max(maximum, value);
     }
-    return best;
+    final roundoff =
+        math.max(minimum.abs(), maximum.abs()) *
+        values.length *
+        2.220446049250313e-16;
+    return maximum - minimum > roundoff;
   }
 
   /// Minimum consecutive rhythmic steps required to confirm locomotion from rest.

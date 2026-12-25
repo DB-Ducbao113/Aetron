@@ -36,6 +36,42 @@ final appLanguageProvider =
 
 class AppTranslations {
   static const Map<String, Map<AppLanguage, String>> _keys = {
+    'calories_less_than_one': {
+      AppLanguage.vi: 'Dưới 1 kcal',
+      AppLanguage.en: 'Less than 1 kcal',
+    },
+    'calories_partial_sub_one': {
+      AppLanguage.vi: 'Ước tính một phần, dưới 1 kcal',
+      AppLanguage.en: 'Partial estimate, less than 1 kcal',
+    },
+    'calories_partial_estimate': {
+      AppLanguage.vi: 'Ước tính một phần',
+      AppLanguage.en: 'Partial estimate',
+    },
+    'history_calories_partial_total': {
+      AppLanguage.vi: 'Tổng một phần',
+      AppLanguage.en: 'Partial total',
+    },
+    'goal_calories_unavailable': {
+      AppLanguage.vi: 'Chưa có dữ liệu calo',
+      AppLanguage.en: 'Calories unavailable',
+    },
+    'goal_calories_includes_partial': {
+      AppLanguage.vi: 'Gồm ước tính một phần',
+      AppLanguage.en: 'Includes partial estimates',
+    },
+    'goal_calories_week_label': {
+      AppLanguage.vi: 'Calo tuần này',
+      AppLanguage.en: "This week's calories",
+    },
+    'goal_calories_partial_sub_one_single': {
+      AppLanguage.vi: 'Gồm ước tính một phần (<1 kcal)',
+      AppLanguage.en: 'Includes a partial estimate (<1 kcal)',
+    },
+    'goal_calories_measured_sub_one_single': {
+      AppLanguage.vi: 'Gồm 1 buổi dưới 1 kcal',
+      AppLanguage.en: 'Includes 1 workout less than 1 kcal',
+    },
     // Navigation Shell
     'nav_home': {AppLanguage.vi: 'Trang chủ', AppLanguage.en: 'Home'},
     'nav_activity': {AppLanguage.vi: 'Tập luyện', AppLanguage.en: 'Record'},

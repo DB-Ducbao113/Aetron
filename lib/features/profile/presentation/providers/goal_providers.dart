@@ -1,32 +1,130 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/providers/current_date_provider.dart';
+import 'package:fitness_exercise_application/core/services/app_refresh_coordinator.dart';
+import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'package:fitness_exercise_application/core/constants/db_tables.dart';
 import 'package:fitness_exercise_application/features/profile/domain/entities/user_goal.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/providers/settings_preferences_providers.dart';
-import 'package:fitness_exercise_application/features/workout/domain/services/scientific_result_metadata.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/core/utils/date_time_helper.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 
+// The lane is shared by providers; attach one ordered remote-write queue to it.
+// Local persistence admission swallows transport errors and quarantines stale
+// completions, so remote mutations retain their own error-preserving queue.
+final _goalMutationQueues = Expando<_GoalMutationQueue>();
+
+class _GoalMutationQueue {
+  final _tails = <String, Future<void>>{};
+  final _pending = <String, int>{};
+
+  bool hasPending(String owner) => (_pending[owner] ?? 0) != 0;
+
+  Future<void> run(String owner, Future<void> Function() operation) {
+    final previous = _tails[owner] ?? Future<void>.value();
+    final release = Completer<void>();
+    _tails[owner] = release.future;
+    _pending[owner] = (_pending[owner] ?? 0) + 1;
+    return () async {
+      try {
+        await previous;
+        await operation();
+      } finally {
+        final remaining = _pending[owner]! - 1;
+        if (remaining == 0) {
+          _pending.remove(owner);
+        } else {
+          _pending[owner] = remaining;
+        }
+        if (identical(_tails[owner], release.future)) _tails.remove(owner);
+        release.complete();
+      }
+    }();
+  }
+}
+
 // Goal state
-final userGoalProvider =
+final StateNotifierProvider<UserGoalNotifier, AsyncValue<UserGoal?>>
+userGoalProvider =
     StateNotifierProvider<UserGoalNotifier, AsyncValue<UserGoal?>>((ref) {
       try {
-        return UserGoalNotifier(ref.watch(supabaseClientProvider));
+        final client = ref.watch(supabaseClientProvider);
+        final notifier = UserGoalNotifier(
+          client,
+          sampler: ref.watch(refreshDataViewSamplerProvider),
+          lane: ref.watch(refreshOwnerDomainLaneProvider),
+          coordinator: () => ref.read(appRefreshCoordinatorProvider),
+        );
+        final subscription = client.auth.onAuthStateChange.listen(
+          (_) => notifier.observeAuth(),
+        );
+        ref.onDispose(() => unawaited(subscription.cancel()));
+        return notifier;
       } catch (_) {
         return UserGoalNotifier(null);
       }
     });
 
 class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
-  UserGoalNotifier(this._supabase) : super(const AsyncValue.loading()) {
+  UserGoalNotifier(
+    this._supabase, {
+    DataViewSampler? sampler,
+    OwnerDomainLane? lane,
+    AppRefreshCoordinator Function()? coordinator,
+  }) : _sampler =
+           sampler ??
+           LiveDataViewSampler(
+             () => _supabase?.auth.currentSession,
+             () => _supabase?.auth.currentUser?.id,
+           ),
+       _coordinator = coordinator,
+       super(const AsyncValue.loading()) {
+    _lane = lane ?? SharedOwnerDomainLane(_sampler);
     _load();
   }
 
   final SupabaseClient? _supabase;
+  final DataViewSampler _sampler;
+  late final OwnerDomainLane _lane;
+  final AppRefreshCoordinator Function()? _coordinator;
+  DataView? _publishedView;
+
+  _GoalMutationQueue get _goalWrites =>
+      _goalMutationQueues[_lane] ??= _GoalMutationQueue();
+
+  bool _acceptsMutation(OperationStamp op, {String? entityOwner}) =>
+      mounted &&
+      _sampler.accepts(op.view, op.view.ownerId, entityOwner: entityOwner) &&
+      _lane.mutationGeneration(op.view.ownerId, op.domain) == op.mutation;
+
+  bool _accepts(OperationStamp op, {String? entityOwner}) =>
+      mounted && _lane.accepts(op, op.view.ownerId, entityOwner: entityOwner);
+
+  void observeAuth() => _discardForeignState();
+
+  void _discardForeignState() {
+    final previous = _publishedView;
+    if (!mounted || previous == null) return;
+    final current = _sampler.sample(previous.ownerId);
+    if (current == null || current.ownerSegment != previous.ownerSegment) {
+      _publishedView = null;
+      state = const AsyncValue.data(null);
+    } else {
+      // A renewed session for the same owner retains its last valid value.
+      _publishedView = current;
+    }
+  }
 
   Future<UserGoal?> _fetchGoal(String userId) async {
     final client = _supabase;
@@ -65,44 +163,118 @@ class UserGoalNotifier extends StateNotifier<AsyncValue<UserGoal?>> {
       );
       return;
     }
-    final client = _supabase;
-    if (client == null) {
-      state = const AsyncValue.data(null);
+    final owner = _supabase?.auth.currentUser?.id;
+    final view = owner == null ? null : _sampler.sample(owner);
+    _discardForeignState();
+    if (view == null) {
+      if (mounted && _publishedView == null) {
+        state = const AsyncValue.data(null);
+      }
       return;
     }
-    final userId = client.auth.currentUser?.id;
-    if (userId == null) {
-      state = const AsyncValue.data(null);
-      return;
+    await refreshStamped(_lane.beginRead(view, RefreshDomain.goal));
+  }
+
+  Future<DomainResult> refreshStamped(OperationStamp stamp) async {
+    _discardForeignState();
+    if (!_accepts(stamp) || _goalWrites.hasPending(stamp.view.ownerId)) {
+      return _invalidated;
     }
     try {
-      final goal = await _fetchGoal(userId);
-      if (mounted) state = AsyncValue.data(goal);
-    } catch (e, st) {
-      if (mounted) state = AsyncValue.error(e, st);
+      final goal = await _fetchGoal(stamp.view.ownerId);
+      if (!_accepts(stamp, entityOwner: goal?.userId) ||
+          _goalWrites.hasPending(stamp.view.ownerId)) {
+        return _invalidated;
+      }
+      _publishedView = stamp.view;
+      state = AsyncValue.data(goal);
+      return DomainResult(
+        fetch: goal == null ? FetchOutcome.empty : FetchOutcome.success,
+        publication: PublishOutcome.remote,
+        persistence: PersistOutcome.notApplicable,
+      );
+    } catch (error, stack) {
+      if (!_accepts(stamp)) return _invalidated;
+      if (_publishedView == null) state = AsyncValue.error(error, stack);
+      return const DomainResult(
+        fetch: FetchOutcome.error,
+        publication: PublishOutcome.none,
+        persistence: PersistOutcome.notApplicable,
+        safeErrorCode: SafeErrorCode.remoteFailure,
+      );
     }
   }
 
+  static const _invalidated = DomainResult(
+    fetch: FetchOutcome.invalidated,
+    publication: PublishOutcome.none,
+    persistence: PersistOutcome.notApplicable,
+    invalidation: InvalidationReason.superseded,
+  );
+
   Future<void> refresh() => _load();
 
-  /// Save or update the goal.
   Future<void> saveGoal(UserGoal goal) async {
-    try {
-      await _upsertGoal(goal);
-      if (mounted) state = AsyncValue.data(goal);
-    } catch (e, st) {
-      if (mounted) state = AsyncValue.error(e, st);
-      rethrow;
+    final view = _sampler.sample(goal.userId);
+    _discardForeignState();
+    if (_supabase == null || view == null) {
+      throw StateError('Goal session unavailable');
     }
+    final coordinator = _coordinator?.call();
+    final stamp = _lane.beginMutation(view, RefreshDomain.goal);
+    return _goalWrites.run(view.ownerId, () async {
+      var outcome = PersistOutcome.failed;
+      try {
+        if (!mounted ||
+            !_sampler.accepts(view, goal.userId, entityOwner: goal.userId)) {
+          return;
+        }
+        await _upsertGoal(goal);
+        outcome = PersistOutcome.notApplicable;
+        if (_acceptsMutation(stamp, entityOwner: goal.userId)) {
+          _publishedView = view;
+          state = AsyncValue.data(goal);
+        }
+      } catch (error, stack) {
+        if (_acceptsMutation(stamp, entityOwner: goal.userId)) {
+          if (_publishedView == null) state = AsyncValue.error(error, stack);
+        }
+        rethrow;
+      } finally {
+        _lane.finishMutation(stamp, outcome);
+        coordinator?.afterMutation(stamp);
+      }
+    });
   }
 
   Future<void> deleteGoal() async {
     final client = _supabase;
-    if (client == null) return;
-    final userId = client.auth.currentUser?.id;
-    if (userId == null) return;
-    await client.from(DbTables.userGoals).delete().eq('user_id', userId);
-    if (mounted) state = const AsyncValue.data(null);
+    final owner = client?.auth.currentUser?.id;
+    final view = owner == null ? null : _sampler.sample(owner);
+    _discardForeignState();
+    if (client == null || owner == null || view == null) return;
+    final coordinator = _coordinator?.call();
+    final stamp = _lane.beginMutation(view, RefreshDomain.goal);
+    return _goalWrites.run(owner, () async {
+      var outcome = PersistOutcome.failed;
+      try {
+        if (!mounted || !_sampler.accepts(view, owner)) return;
+        await client.from(DbTables.userGoals).delete().eq('user_id', owner);
+        outcome = PersistOutcome.notApplicable;
+        if (_acceptsMutation(stamp)) {
+          _publishedView = view;
+          state = const AsyncValue.data(null);
+        }
+      } catch (error, stack) {
+        if (_acceptsMutation(stamp)) {
+          if (_publishedView == null) state = AsyncValue.error(error, stack);
+        }
+        rethrow;
+      } finally {
+        _lane.finishMutation(stamp, outcome);
+        coordinator?.afterMutation(stamp);
+      }
+    });
   }
 }
 
@@ -112,12 +284,18 @@ class GoalProgress {
   final double target;
   final String unit;
   final bool available;
+  final bool includesPartialEstimates;
+  final int subOneCalorieWorkouts;
+  final bool singleWorkoutLessThanOne;
 
   const GoalProgress({
     required this.current,
     required this.target,
     required this.unit,
     this.available = true,
+    this.includesPartialEstimates = false,
+    this.subOneCalorieWorkouts = 0,
+    this.singleWorkoutLessThanOne = false,
   });
 
   double get ratio => target > 0 ? (current / target).clamp(0.0, 1.0) : 0;
@@ -126,8 +304,57 @@ class GoalProgress {
 
   String get currentLabel {
     if (!available) return '—';
+    if (unit == 'kcal' && singleWorkoutLessThanOne) return '<1';
     if (unit == 'km' || unit == 'mi') return current.toStringAsFixed(1);
     return current.toInt().toString();
+  }
+
+  String? calorieQualifier({required bool isVi}) {
+    if (unit != 'kcal') return null;
+    if (!available) {
+      return isVi ? 'Chưa có dữ liệu calo' : 'Calories unavailable';
+    }
+    if (singleWorkoutLessThanOne) {
+      if (includesPartialEstimates) {
+        return isVi
+            ? 'Gồm ước tính một phần (<1 kcal)'
+            : 'Includes a partial estimate (<1 kcal)';
+      }
+      return isVi
+          ? 'Gồm 1 buổi dưới 1 kcal'
+          : 'Includes 1 workout less than 1 kcal';
+    }
+    if (subOneCalorieWorkouts > 0) {
+      final count = subOneCalorieWorkouts;
+      if (includesPartialEstimates) {
+        return isVi
+            ? 'Gồm ước tính một phần & $count buổi <1 kcal'
+            : 'Includes partial estimates & $count ${count == 1 ? 'workout' : 'workouts'} <1 kcal';
+      }
+      return isVi
+          ? 'Gồm $count buổi <1 kcal'
+          : 'Includes $count ${count == 1 ? 'workout' : 'workouts'} <1 kcal';
+    }
+    if (includesPartialEstimates) {
+      return isVi ? 'Gồm ước tính một phần' : 'Includes partial estimates';
+    }
+    return null;
+  }
+
+  String calorieSemantics({required bool isVi, required String heading}) {
+    if (!available) {
+      return isVi
+          ? '$heading: chưa có dữ liệu calo. Mục tiêu $targetLabel kilocalo.'
+          : '$heading: calories unavailable. Target $targetLabel kilocalories.';
+    }
+    final value = singleWorkoutLessThanOne
+        ? (isVi ? 'dưới 1' : 'less than 1')
+        : currentLabel;
+    final base = isVi
+        ? '$heading: $value / $targetLabel kilocalo, $percent% hoàn thành.'
+        : '$heading: $value / $targetLabel kilocalories, $percent% complete.';
+    final qualifier = calorieQualifier(isVi: isVi);
+    return qualifier == null ? base : '$base $qualifier.';
   }
 
   String get targetLabel {
@@ -148,7 +375,7 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
   if (goal == null || workouts == null) return null;
 
   // Period start
-  final now = DateTimeHelper.localDateOnly(DateTime.now());
+  final now = DateTimeHelper.localDateOnly(ref.watch(calendarNowProvider)());
   final periodStart = goal.period == GoalPeriod.weekly
       ? now.subtract(Duration(days: now.weekday - 1))
       : DateTime(now.year, now.month, 1);
@@ -166,6 +393,7 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
 
   double current;
   var available = true;
+  PersonalCalorieSummary? calories;
   switch (goal.goalType) {
     case GoalType.distance:
       current = relevant.fold(0.0, (s, w) => s + w.distanceKm);
@@ -174,17 +402,26 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
       current = relevant.length.toDouble();
       break;
     case GoalType.calories:
-      final total = relevant.fold<double?>(0.0, (sum, workout) {
-        final calories = workout.displayCaloriesKcal;
-        return sum != null && calories != null ? sum + calories : null;
-      });
-      available = total != null;
-      current = total ?? 0;
+      calories = PersonalCalories.summarize(
+        workouts,
+        ownerId: _calorieOwner(ref),
+        startLocalDate: periodStart,
+        endLocalDate: now,
+        resolveDisplay: (w) => SavedCalorieProjection.resolve(
+          w,
+          proof: LocalCalorieProofStore.resolveForWorkout(w),
+        ),
+      );
+      available = calories.available;
+      current = calories.totalKcal.toDouble();
       break;
   }
 
   return GoalProgress(
     available: available,
+    includesPartialEstimates: calories?.includesPartialEstimates ?? false,
+    subOneCalorieWorkouts: calories?.subOneCalorieWorkouts ?? 0,
+    singleWorkoutLessThanOne: calories?.singleWorkoutLessThanOne ?? false,
     current: goal.goalType == GoalType.distance && !useMetricUnits
         ? WorkoutFormatters.kmToMi(current)
         : current,
@@ -196,3 +433,11 @@ final goalProgressProvider = Provider<GoalProgress?>((ref) {
         : goal.unit,
   );
 });
+
+String _calorieOwner(Ref ref) {
+  try {
+    return ref.watch(currentUserIdProvider) ?? '';
+  } catch (_) {
+    return '';
+  }
+}

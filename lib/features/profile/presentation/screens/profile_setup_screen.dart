@@ -8,9 +8,11 @@ import 'package:fitness_exercise_application/features/shell/presentation/widgets
 import 'package:fitness_exercise_application/shared/aetron/aetron_feedback.dart';
 import 'package:fitness_exercise_application/shared/aetron/aetron_logout_dialog.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -589,37 +591,56 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                               ),
                             ),
                             const SizedBox(height: KineticTokens.spaceXS),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: _GenderOption(
-                                    label: AppTranslations.get(
-                                      'male',
-                                      currentLang,
+                              LayoutBuilder(
+                                builder: (context, constraints) {
+                                  const genders = ['male', 'female'];
+                                  return KineticDragSelection<String>(
+                                    snapshot: SelectionSnapshot(
+                                      items: [
+                                        for (final gender in genders)
+                                          SelectionItem(
+                                            id: gender,
+                                            label: AppTranslations.get(
+                                              gender,
+                                              currentLang,
+                                            ),
+                                          ),
+                                      ],
+                                      visualMatchIds:
+                                          genders.contains(_selectedGender)
+                                          ? {_selectedGender}
+                                          : {},
+                                      lensAnchorId:
+                                          genders.contains(_selectedGender)
+                                          ? _selectedGender
+                                          : null,
                                     ),
-                                    value: 'male',
-                                    groupValue: _selectedGender,
-                                    onTap: () => setState(
-                                      () => _selectedGender = 'male',
+                                    onCommit: (gender) => setState(
+                                      () => _selectedGender = gender,
                                     ),
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: _GenderOption(
-                                    label: AppTranslations.get(
-                                      'female',
-                                      currentLang,
+                                    feedback: HapticFeedback.selectionClick,
+                                    notifySameValue: true,
+                                    itemBuilder: (context, view) => SizedBox(
+                                      key: view.layoutKey,
+                                      width: constraints.maxWidth / 2,
+                                      child: Padding(
+                                        padding: EdgeInsetsDirectional.only(
+                                          end: view.id == 'male' ? 6 : 0,
+                                          start: view.id == 'female' ? 6 : 0,
+                                        ),
+                                        child: _GenderOption(
+                                          label: AppTranslations.get(
+                                            view.id,
+                                            currentLang,
+                                          ),
+                                          value: view.id,
+                                          groupValue: _selectedGender,
+                                        ),
+                                      ),
                                     ),
-                                    value: 'female',
-                                    groupValue: _selectedGender,
-                                    onTap: () => setState(
-                                      () => _selectedGender = 'female',
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
+                                  );
+                                },
+                              ),
                           ],
                         ),
                       ),
@@ -660,7 +681,6 @@ class _UnitSelector extends StatelessWidget {
     required this.onChanged,
     this.currentLang,
   });
-
   final bool useMetricUnits;
   final ValueChanged<bool> onChanged;
   final AppLanguage? currentLang;
@@ -669,9 +689,8 @@ class _UnitSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
     final isVi = currentLang == AppLanguage.vi;
-    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
-    final isDark = colors.isDark;
-
+    String label(bool metric) =>
+        metric ? (isVi ? 'Hệ mét' : 'Metric') : (isVi ? 'Hệ Anh' : 'Imperial');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -681,157 +700,76 @@ class _UnitSelector extends StatelessWidget {
             isVi ? 'Đơn vị đo ưa thích' : 'Preferred units',
             style: KineticTypography.unitLabel.copyWith(
               color: colors.primary,
-              letterSpacing: 1.0,
+              letterSpacing: 1,
             ),
           ),
         ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-          child: isIOS
-              ? BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                  child: Container(
-                    height: 48,
-                    padding: const EdgeInsets.all(KineticTokens.spaceXXS),
-                    decoration: BoxDecoration(
-                      gradient: isDark
-                          ? const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0x26CAE9FF),
-                                Color(0x1F314B6B),
-                              ],
-                            )
-                          : const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Color(0xB3FFFFFF),
-                                Color(0x80FFFFFF),
-                              ],
-                            ),
-                      borderRadius:
-                          BorderRadius.circular(KineticTokens.radiusMD),
-                      border: Border.all(
-                        color: isDark
-                            ? const Color(0x4DB6DCFF)
-                            : Colors.white.withValues(alpha: .85),
-                        width: 1.0,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: isDark
-                              ? Colors.black.withValues(alpha: 0.20)
-                              : const Color(0xFF1F406E).withValues(alpha: 0.08),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
+        Container(
+          padding: const EdgeInsets.all(KineticTokens.spaceXXS),
+          decoration: BoxDecoration(
+            color: colors.surface1,
+            borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
+            border: Border.all(color: colors.borderSubtle),
+          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) => KineticDragSelection<bool>(
+              snapshot: SelectionSnapshot(
+                items: [
+                  for (final metric in [true, false])
+                    SelectionItem(id: metric, label: label(metric)),
+                ],
+                visualMatchIds: {useMetricUnits},
+                lensAnchorId: useMetricUnits,
+              ),
+              onCommit: onChanged,
+              feedback: HapticFeedback.selectionClick,
+              notifySameValue: true,
+              itemBuilder: (context, view) => SizedBox(
+                key: view.layoutKey,
+                width: constraints.maxWidth / 2,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: KineticTokens.minTouchTarget,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 2,
+                      vertical: 4,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          label(view.id),
+                          textAlign: TextAlign.center,
+                          style: KineticTypography.unitLabel.copyWith(
+                            color: view.isCommittedMatch
+                                ? colors.primary
+                                : colors.textMuted,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1,
+                          ),
+                        ),
+                        Text(
+                          view.id ? 'kg / cm' : 'lb / ft',
+                          textAlign: TextAlign.center,
+                          style: KineticTypography.caption.copyWith(
+                            color: view.isCommittedMatch
+                                ? colors.textPrimary
+                                : colors.textMuted,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
-                    child: KineticSlidingSelection(
-                      index: useMetricUnits ? 0 : 1,
-                      count: 2,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _UnitOption(
-                              label: isVi ? 'Hệ mét' : 'Metric',
-                              detail: 'kg / cm',
-                              selected: useMetricUnits,
-                              onTap: () => onChanged(true),
-                            ),
-                          ),
-                          Expanded(
-                            child: _UnitOption(
-                              label: isVi ? 'Hệ Anh' : 'Imperial',
-                              detail: 'lb / ft',
-                              selected: !useMetricUnits,
-                              onTap: () => onChanged(false),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                )
-              : Container(
-                  height: 48,
-                  padding: const EdgeInsets.all(KineticTokens.spaceXXS),
-                  decoration: BoxDecoration(
-                    color: colors.surface1,
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-                    border: Border.all(color: colors.borderSubtle, width: 1.0),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _UnitOption(
-                          label: isVi ? 'Hệ mét' : 'Metric',
-                          detail: 'kg / cm',
-                          selected: useMetricUnits,
-                          onTap: () => onChanged(true),
-                        ),
-                      ),
-                      Expanded(
-                        child: _UnitOption(
-                          label: isVi ? 'Hệ Anh' : 'Imperial',
-                          detail: 'lb / ft',
-                          selected: !useMetricUnits,
-                          onTap: () => onChanged(false),
-                        ),
-                      ),
-                    ],
                   ),
                 ),
+              ),
+            ),
+          ),
         ),
       ],
-    );
-  }
-}
-
-class _UnitOption extends StatelessWidget {
-  const _UnitOption({
-    required this.label,
-    required this.detail,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final String detail;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              label,
-              style: KineticTypography.unitLabel.copyWith(
-                color: selected ? colors.primary : colors.textMuted,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 1.0,
-              ),
-            ),
-            Text(
-              detail,
-              style: KineticTypography.caption.copyWith(
-                color: selected ? colors.textPrimary : colors.textMuted,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -925,13 +863,11 @@ class _GenderOption extends StatelessWidget {
   final String label;
   final String value;
   final String groupValue;
-  final VoidCallback onTap;
 
   const _GenderOption({
     required this.label,
     required this.value,
     required this.groupValue,
-    required this.onTap,
   });
 
   @override
@@ -942,128 +878,129 @@ class _GenderOption extends StatelessWidget {
     final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
     final isDark = colors.isDark;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-        child: isIOS
-            ? BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                child: AnimatedContainer(
-                  duration: KineticTokens.motionTab,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: KineticTokens.spaceSM,
-                    vertical: KineticTokens.spaceSM,
-                  ),
-                  decoration: BoxDecoration(
-                    gradient: selected
-                        ? LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: isDark
-                                ? [
-                                    activeColor.withValues(alpha: 0.35),
-                                    activeColor.withValues(alpha: 0.18),
-                                  ]
-                                : [
-                                    activeColor.withValues(alpha: 0.22),
-                                    activeColor.withValues(alpha: 0.10),
-                                  ],
-                          )
-                        : (isDark
-                            ? const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Color(0x1FCAE9FF),
-                                  Color(0x14314B6B),
-                                ],
-                              )
-                            : const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [
-                                  Color(0x8CFFFFFF),
-                                  Color(0x4DFFFFFF),
-                                ],
-                              )),
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-                    border: Border.all(
-                      color: selected
-                          ? (isDark
-                              ? const Color(0x6BB6DCFF)
-                              : activeColor.withValues(alpha: 0.85))
-                          : (isDark
-                              ? const Color(0x33B6DCFF)
-                              : Colors.white.withValues(alpha: .75)),
-                      width: selected ? 1.4 : 1.0,
-                    ),
-                    boxShadow: selected
-                        ? [
-                            BoxShadow(
-                              color: activeColor.withValues(alpha: 0.18),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        value == 'male' ? Icons.male_rounded : Icons.female_rounded,
-                        color: selected ? activeColor : colors.textMuted,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        label,
-                        style: KineticTypography.bodyMedium.copyWith(
-                          color: selected ? colors.textPrimary : colors.textMuted,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : AnimatedContainer(
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
+      child: isIOS
+          ? BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              child: AnimatedContainer(
                 duration: KineticTokens.motionTab,
                 padding: const EdgeInsets.symmetric(
                   horizontal: KineticTokens.spaceSM,
                   vertical: KineticTokens.spaceSM,
                 ),
                 decoration: BoxDecoration(
-                  color: selected
-                      ? activeColor.withValues(alpha: 0.15)
-                      : colors.surface2,
+                  gradient: selected
+                      ? LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: isDark
+                              ? [
+                                  activeColor.withValues(alpha: 0.35),
+                                  activeColor.withValues(alpha: 0.18),
+                                ]
+                              : [
+                                  activeColor.withValues(alpha: 0.22),
+                                  activeColor.withValues(alpha: 0.10),
+                                ],
+                        )
+                      : (isDark
+                            ? const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0x1FCAE9FF), Color(0x14314B6B)],
+                              )
+                            : const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0x8CFFFFFF), Color(0x4DFFFFFF)],
+                              )),
                   borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
                   border: Border.all(
-                    color: selected ? activeColor : colors.borderSubtle,
+                    color: selected
+                        ? (isDark
+                              ? const Color(0x6BB6DCFF)
+                              : activeColor.withValues(alpha: 0.85))
+                        : (isDark
+                              ? const Color(0x33B6DCFF)
+                              : Colors.white.withValues(alpha: .75)),
                     width: selected ? 1.4 : 1.0,
                   ),
+                  boxShadow: selected
+                      ? [
+                          BoxShadow(
+                            color: activeColor.withValues(alpha: 0.18),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ]
+                      : null,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
-                      value == 'male' ? Icons.male_rounded : Icons.female_rounded,
+                      value == 'male'
+                          ? Icons.male_rounded
+                          : Icons.female_rounded,
                       color: selected ? activeColor : colors.textMuted,
                       size: 20,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      label,
-                      style: KineticTypography.bodyMedium.copyWith(
-                        color: selected ? colors.textPrimary : colors.textMuted,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: KineticTypography.bodyMedium.copyWith(
+                          color: selected
+                              ? colors.textPrimary
+                              : colors.textMuted,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-      ),
+            )
+          : AnimatedContainer(
+              duration: KineticTokens.motionTab,
+              padding: const EdgeInsets.symmetric(
+                horizontal: KineticTokens.spaceSM,
+                vertical: KineticTokens.spaceSM,
+              ),
+              decoration: BoxDecoration(
+                color: selected
+                    ? activeColor.withValues(alpha: 0.15)
+                    : colors.surface2.withValues(alpha: 0.42),
+                borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
+                border: Border.all(
+                  color: selected ? activeColor : colors.borderSubtle,
+                  width: selected ? 1.4 : 1.0,
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    value == 'male' ? Icons.male_rounded : Icons.female_rounded,
+                    color: selected ? activeColor : colors.textMuted,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: KineticTypography.bodyMedium.copyWith(
+                        color: selected ? colors.textPrimary : colors.textMuted,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
     );
   }
 }

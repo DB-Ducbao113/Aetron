@@ -67,8 +67,6 @@ class PersonalRecordsTrophyWall extends StatelessWidget {
                           currentLang == AppLanguage.vi
                               ? 'Kỷ lục cá nhân'
                               : 'Personal Bests',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                           style: KineticTypography.sectionTitleOf(colors),
                         ),
                       ),
@@ -103,25 +101,48 @@ class PersonalRecordsTrophyWall extends StatelessWidget {
           ),
           const SizedBox(height: KineticTokens.spaceSM),
 
-          // 2-Column Compact Bento Grid
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: all.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: KineticTokens.spaceXS,
-              mainAxisSpacing: KineticTokens.spaceXS,
-              childAspectRatio: 1.62,
-            ),
-            itemBuilder: (context, index) {
-              final record = all[index];
-              return _TrophyCardItem(
-                record: record,
-                useMetricUnits: useMetricUnits,
-                currentLang: currentLang,
-                activityType: activityType,
-                onTap: () => _showRecordDetailSheet(context, record),
+          // Two equal-width cards per row, with room for scaled text.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final tileWidth =
+                  (constraints.maxWidth - KineticTokens.spaceXS) / 2;
+              return Column(
+                children: [
+                  for (var index = 0; index < all.length; index += 2) ...[
+                    if (index > 0)
+                      const SizedBox(height: KineticTokens.spaceXS),
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var offset = 0; offset < 2; offset++) ...[
+                            if (offset > 0)
+                              const SizedBox(width: KineticTokens.spaceXS),
+                            Expanded(
+                              child: index + offset < all.length
+                                  ? ConstrainedBox(
+                                      constraints: BoxConstraints(
+                                        minHeight: tileWidth / 1.62,
+                                      ),
+                                      child: _TrophyCardItem(
+                                        record: all[index + offset],
+                                        useMetricUnits: useMetricUnits,
+                                        currentLang: currentLang,
+                                        activityType: activityType,
+                                        onTap: () => _showRecordDetailSheet(
+                                          context,
+                                          all[index + offset],
+                                        ),
+                                      ),
+                                    )
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
               );
             },
           ),
@@ -142,7 +163,9 @@ class PersonalRecordsTrophyWall extends StatelessWidget {
       builder: (_) => KineticGlassBottomSheet(
         floating: true,
         borderRadius: 28,
-        borderColor: isUnlocked ? colors.tertiary.withValues(alpha: 0.65) : null,
+        borderColor: isUnlocked
+            ? colors.tertiary.withValues(alpha: 0.65)
+            : null,
         padding: const EdgeInsets.all(KineticTokens.spaceXL),
         child: SingleChildScrollView(
           child: Column(
@@ -206,8 +229,10 @@ class PersonalRecordsTrophyWall extends StatelessWidget {
                 child: Column(
                   children: [
                     if (isUnlocked) ...[
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: KineticTokens.spaceXS,
+                        runSpacing: KineticTokens.spaceXXS,
                         children: [
                           Text(
                             isVi ? 'Thành tích đỉnh cao' : 'Peak record',
@@ -241,8 +266,10 @@ class PersonalRecordsTrophyWall extends StatelessWidget {
                       ],
                       if (record.achievedAt != null) ...[
                         const SizedBox(height: KineticTokens.spaceXS),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: KineticTokens.spaceXS,
+                          runSpacing: KineticTokens.spaceXXS,
                           children: [
                             Text(
                               isVi ? 'Ngày xác lập' : 'Date achieved',
@@ -414,13 +441,16 @@ class _TrophyCardItem extends StatelessWidget {
                     color: isUnlocked ? accentColor : colors.textMuted,
                   ),
                   if (isUnlocked && record.achievedAt != null)
-                    Text(
-                      '${record.achievedAt!.toLocal().day.toString().padLeft(2, '0')}/${record.achievedAt!.toLocal().month.toString().padLeft(2, '0')}',
-                      style: KineticTypography.caption.copyWith(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w600,
-                        color: colors.textSecondary.withValues(alpha: 0.8),
-                        fontFeatures: KineticTypography.tabularFigures,
+                    Flexible(
+                      child: Text(
+                        '${record.achievedAt!.toLocal().day.toString().padLeft(2, '0')}/${record.achievedAt!.toLocal().month.toString().padLeft(2, '0')}',
+                        textAlign: TextAlign.end,
+                        style: KineticTypography.caption.copyWith(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                          color: colors.textSecondary.withValues(alpha: 0.8),
+                          fontFeatures: KineticTypography.tabularFigures,
+                        ),
                       ),
                     ),
                 ],
@@ -433,8 +463,6 @@ class _TrophyCardItem extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: KineticTypography.caption.copyWith(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
@@ -444,30 +472,25 @@ class _TrophyCardItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      isUnlocked
-                          ? PersonalRecordsTrophyWall._formatRecordValue(
-                              record,
-                              useMetricUnits,
-                              activityType,
-                            )
-                          : (isVi ? 'Chưa mở khóa' : 'Locked'),
-                      maxLines: 1,
-                      style: isUnlocked
-                          ? KineticTypography.bodyMedium.copyWith(
-                              fontWeight: FontWeight.w800,
-                              color: accentColor,
-                              fontFeatures: KineticTypography.tabularFigures,
-                              height: 1.15,
-                            )
-                          : KineticTypography.caption.copyWith(
-                              fontSize: 11,
-                              color: colors.textMuted,
-                            ),
-                    ),
+                  Text(
+                    isUnlocked
+                        ? PersonalRecordsTrophyWall._formatRecordValue(
+                            record,
+                            useMetricUnits,
+                            activityType,
+                          )
+                        : (isVi ? 'Chưa mở khóa' : 'Locked'),
+                    style: isUnlocked
+                        ? KineticTypography.bodyMedium.copyWith(
+                            fontWeight: FontWeight.w800,
+                            color: accentColor,
+                            fontFeatures: KineticTypography.tabularFigures,
+                            height: 1.15,
+                          )
+                        : KineticTypography.caption.copyWith(
+                            fontSize: 11,
+                            color: colors.textMuted,
+                          ),
                   ),
                 ],
               ),

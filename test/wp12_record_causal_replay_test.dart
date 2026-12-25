@@ -1024,12 +1024,10 @@ void main() {
                   as _Row)['client_research_result_json']
               as _Row;
       final motion = (claim['audit'] as _Row)['motion_validation'] as _Row;
-      // This historical replay contains native counts but no aligned IMU or
-      // positive GPS displacement. Preserve the eight observations, not eight
-      // independently corroborated steps at finalization.
-      expect(motion['accepted_steps'], 0);
-      expect(motion['uncertain_steps'], 8);
-      expect(saved['steps'], 0);
+      // Native hardware counts do not require a separate IMU rhythm witness.
+      expect(motion['accepted_steps'], 8);
+      expect(motion['uncertain_steps'], 0);
+      expect(saved['steps'], 8);
       expect(saved['distance_km'], 0);
       final workerPath = Platform.environment['AETRON_P0_WORKER_INPUT'];
       if (workerPath != null) {
@@ -1104,19 +1102,15 @@ void main() {
       expect(at(6200)['current_cadence_spm'], 0);
       expect(
         at(6250)['steps'],
-        2,
-        reason: 'unbracketed onset remains eligible',
+        0,
+        reason: 'unbracketed onset awaits aligned support',
       );
       expect(
         at(9200)['steps'],
-        5,
-        reason: 'mixed slow walking stays indivisible',
+        3,
+        reason: 'later plausible capture remains eligible',
       );
-      expect(
-        at(11200)['steps'],
-        9,
-        reason: 'genuine recovery adds only new steps',
-      );
+      expect(at(11200)['steps'], 7, reason: 'recovery adds only new steps');
       expect(at(11200)['gps_distance_m'], greaterThan(0));
       expect(at(11200)['current_cadence_spm'], 66);
       final saved = (observations['persisted'] as List).last as _Row;
@@ -1126,11 +1120,17 @@ void main() {
               as _Row;
       final audit = claim['audit'] as _Row;
       final motion = audit['motion_validation'] as _Row;
-      // All nine non-stationary observations survive the archive, but their
-      // entire capture intervals are not covered by positive GPS/IMU evidence.
-      expect(saved['steps'], 0);
-      expect(motion['uncertain_steps'], 9);
-      expect(motion['accepted_steps'], 0);
+      // Stationary rejection and later accepted counts conserve observations.
+      expect(saved['steps'], 7);
+      expect(motion['uncertain_steps'], 0);
+      expect(motion['rejected_steps'], 2);
+      expect(motion['accepted_steps'], 7);
+      expect(
+        (motion['accepted_steps'] as int) +
+            (motion['uncertain_steps'] as int) +
+            (motion['rejected_steps'] as int),
+        9,
+      );
       final ledger = audit['adaptive_tracking'] as _Row;
       final edges = (ledger['eligibility_gps_edges'] as _Row)['edges'] as List;
       expect(
@@ -1400,9 +1400,8 @@ void main() {
               }
             }
             final saved = (result['persisted'] as List).last as _Row;
-            // The native custody control injects counter packets, not
-            // independent motion observations. Finalization must abstain.
-            expect(saved['steps'], 0);
+            // Native captures retain accepted counts across pause and save.
+            expect(saved['steps'], expected);
             expect(
               saved['distance_km'],
               (at(6100)['distance_m'] as num) / 1000,
@@ -1419,12 +1418,12 @@ void main() {
                     as _Row;
             final adaptive = snapshot['adaptive_tracking'] as _Row;
             final motion = snapshot['motion_validation'] as _Row;
-            expect(motion['accepted_steps'], 0);
-            expect(motion['uncertain_steps'], expected);
-            expect(adaptive['steps'], 0);
+            expect(motion['accepted_steps'], expected);
+            expect(motion['uncertain_steps'], 0);
+            expect(adaptive['steps'], expected);
             if (source == 'native' && expected > 0) {
               expect(adaptive['rejected_intervals'], mode == 'Walking' ? 4 : 0);
-              expect(adaptive['supported_ms'], 0);
+              expect(adaptive['supported_ms'], greaterThan(0));
             }
             final pausedUs = (adaptive['epochs'] as List)
                 .cast<_Row>()
@@ -2083,20 +2082,22 @@ Future<_Row> _replay(
           final audit =
               jsonDecode(repository.saved.last.routeMatchMetricsJson) as _Row;
           final motion = audit['motion_validation'] as _Row;
-          expect(stateBefore.stepCount, 30);
+          expect(stateBefore.stepCount, 27);
           expect(
             rawSteps.fold<int>(0, (sum, row) => sum + row.stepsCount),
             32,
             reason: 'The 4 pre-resume steps stay excluded',
           );
           expect(rawSteps.map((row) => row.stepsCount), [20, 7, 3, 2]);
-          expect(motion['uncertain_steps'], 32);
-          expect(motion['accepted_steps'], 0);
+          expect(motion['uncertain_steps'], 3);
+          expect(motion['rejected_steps'], 0);
+          expect(motion['accepted_steps'], 29);
           expect(
             state.stepCount,
-            0,
-            reason: 'This fixture supplies no independent movement evidence',
+            29,
+            reason: 'Stop flush adds two anchored counts',
           );
+          expect(repository.saved.last.steps, 29);
         }
         expect(state.status, RecordingState.finished);
         expect(repository.saved, isNotEmpty);

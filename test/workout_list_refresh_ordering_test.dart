@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'dart:async';
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
@@ -16,6 +17,13 @@ final _tokenRefreshEpochProvider = StateProvider<int>((ref) => 0);
 /// stale network replies can arrive after newer requests in a fixed order.
 /// No production, emulator, account, database or Supabase fixture is used.
 class _OrderedRepository implements WorkoutRepository {
+  @override
+  Future<FieldMetadataResult> readEligibleFieldMetadata({
+    required OperationStamp stamp,
+    required String featureOwner,
+    required String workoutId,
+  }) async => const FieldMetadataResult(FieldMetadataState.unavailable);
+
   final fetches = <Completer<List<WorkoutSession>>>[];
   final cacheWrites = <List<String>>[];
   final cacheWriteStarts = <List<String>>[];

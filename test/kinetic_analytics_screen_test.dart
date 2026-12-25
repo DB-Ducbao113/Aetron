@@ -1,3 +1,4 @@
+import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/models/time_period.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/kinetic_activity_mix_bento.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/kinetic_analytics_header.dart';
@@ -94,7 +95,7 @@ void main() {
       expect(find.text('30 ngày qua'), findsOneWidget);
       expect(find.text('Năm nay'), findsOneWidget);
 
-      await tester.tap(find.text('30 ngày qua'));
+      await tapSelectionItem(tester, find.text('30 ngày qua'));
       await tester.pump();
 
       expect(selected, equals(TimePeriod.month));

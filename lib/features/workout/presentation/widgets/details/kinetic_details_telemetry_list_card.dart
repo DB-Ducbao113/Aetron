@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
@@ -186,38 +188,10 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           )
         : '--';
 
-    // Honest Calories: NEVER fabricate (displayDistanceKm * 62).round().
-    final usesRecordedGpsDistance =
-        ScientificResultMetadata.usesRecordedGpsDistance(
-          workout.routeMatchMetricsJson,
-        );
-    final String caloriesFormatted;
-    if (isMalformed ||
-        workout.displayCaloriesKcal == null ||
-        !workout.caloriesKcal.isFinite ||
-        workout.caloriesKcal < 0) {
-      caloriesFormatted = '--';
-    } else if (coverage != null) {
-      final calAvail = coverage.metricAvailability.calories;
-      if (calAvail == MetricAvailabilityStatus.unavailable ||
-          calAvail == MetricAvailabilityStatus.notApplicable) {
-        caloriesFormatted = '--';
-      } else {
-        caloriesFormatted = calAvail == MetricAvailabilityStatus.partialEstimate
-            ? (workout.caloriesKcal.round() == 0
-                  ? '<1 kcal'
-                  : '~${workout.caloriesKcal.round()} kcal')
-            : '${workout.caloriesKcal.round()} kcal';
-      }
-    } else {
-      if (workout.caloriesKcal > 0) {
-        caloriesFormatted = '${workout.caloriesKcal.round()} kcal';
-      } else if (usesRecordedGpsDistance || displayDistanceKm <= 0) {
-        caloriesFormatted = '0 kcal';
-      } else {
-        caloriesFormatted = '--';
-      }
-    }
+    final calorieDisplay = SavedCalorieProjection.resolve(
+      workout,
+      proof: LocalCalorieProofStore.resolveForWorkout(workout),
+    );
 
     final maxSpeedKmh = isMalformed
         ? null
@@ -318,7 +292,9 @@ class KineticDetailsTelemetryListCard extends StatelessWidget {
           _TelemetryRow(
             icon: Icons.local_fire_department_outlined,
             label: isVi ? 'Calo' : 'Calories',
-            value: caloriesFormatted,
+            value: calorieDisplay.format(),
+            subtitle: calorieDisplay.subtitle(isVi: isVi),
+            semanticsLabel: calorieDisplay.semantics(isVi: isVi),
             colors: colors,
             isHighlighted: true,
           ),
@@ -430,6 +406,8 @@ class _TelemetryRow extends StatelessWidget {
   final String value;
   final KineticColors colors;
   final bool isHighlighted;
+  final String? subtitle;
+  final String? semanticsLabel;
 
   const _TelemetryRow({
     required this.icon,
@@ -437,40 +415,70 @@ class _TelemetryRow extends StatelessWidget {
     required this.value,
     required this.colors,
     this.isHighlighted = false,
+    this.subtitle,
+    this.semanticsLabel,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final valueWidget = Text(
+      value,
+      textAlign: TextAlign.end,
+      style: KineticTypography.label.copyWith(
+        color: isHighlighted ? colors.primary : colors.textPrimary,
+        fontWeight: FontWeight.w800,
+        fontFeatures: KineticTypography.tabularFigures,
+      ),
+    );
+    final labelWidget = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          icon,
-          size: 16,
-          color: isHighlighted ? colors.primary : colors.textMuted,
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            label,
-            style: KineticTypography.label.copyWith(
-              color: isHighlighted ? colors.textPrimary : colors.textMuted,
-              fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w500,
-            ),
+        Text(
+          label,
+          style: KineticTypography.label.copyWith(
+            color: isHighlighted ? colors.textPrimary : colors.textMuted,
+            fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
-        const SizedBox(width: 10),
-        Flexible(
-          child: Text(
-            value,
-            textAlign: TextAlign.end,
-            style: KineticTypography.label.copyWith(
-              color: isHighlighted ? colors.primary : colors.textPrimary,
-              fontWeight: FontWeight.w800,
-              fontFeatures: KineticTypography.tabularFigures,
+        if (subtitle != null)
+          Text(
+            subtitle!,
+            style: KineticTypography.bodySmall.copyWith(
+              color: colors.textSecondary,
             ),
           ),
-        ),
       ],
+    );
+    final largeText = MediaQuery.textScalerOf(context).scale(14) >= 21;
+    return Semantics(
+      container: semanticsLabel != null,
+      excludeSemantics: semanticsLabel != null,
+      label: semanticsLabel,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            icon,
+            size: 16,
+            color: isHighlighted ? colors.primary : colors.textMuted,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: largeText
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [labelWidget, valueWidget],
+                  )
+                : Row(
+                    children: [
+                      Expanded(child: labelWidget),
+                      const SizedBox(width: 10),
+                      Flexible(child: valueWidget),
+                    ],
+                  ),
+          ),
+        ],
+      ),
     );
   }
 }

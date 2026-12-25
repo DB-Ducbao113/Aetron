@@ -1,3 +1,4 @@
+import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/activity/presentation/screens/activity_screen.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/screens/details/workout_route_full_map_screen.dart';
@@ -248,7 +249,10 @@ void main() {
         expect(find.text('Ảnh vệ tinh 3D'), findsOneWidget);
         expect(find.text('Đường phố rõ nét'), findsOneWidget);
 
-        await tester.tap(find.byKey(const Key('map-style-option-streets')));
+        await tapSelectionItem(
+          tester,
+          find.byKey(const Key('map-style-option-streets')),
+        );
         await tester.pumpAndSettle();
 
         expect(container.read(appMapTypeProvider), AppMapType.streets);
@@ -256,7 +260,10 @@ void main() {
         // Open again and switch back to Satellite
         await tester.tap(find.byKey(const Key('activity-map-layer-btn')));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('map-style-option-satellite')));
+        await tapSelectionItem(
+          tester,
+          find.byKey(const Key('map-style-option-satellite')),
+        );
         await tester.pumpAndSettle();
 
         expect(container.read(appMapTypeProvider), AppMapType.satellite);
@@ -293,7 +300,10 @@ void main() {
           find.byKey(const Key('map-style-option-streets')),
           findsOneWidget,
         );
-        await tester.tap(find.byKey(const Key('map-style-option-streets')));
+        await tapSelectionItem(
+          tester,
+          find.byKey(const Key('map-style-option-streets')),
+        );
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
       },

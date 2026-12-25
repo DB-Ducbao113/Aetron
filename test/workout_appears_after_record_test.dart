@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
@@ -22,6 +23,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// as proof of persistence dropped the session instead, so the workout was in
 /// the DB but invisible in History/Analytics.
 class _FakeWorkoutRepository implements WorkoutRepository {
+  @override
+  Future<FieldMetadataResult> readEligibleFieldMetadata({
+    required OperationStamp stamp,
+    required String featureOwner,
+    required String workoutId,
+  }) async => const FieldMetadataResult(FieldMetadataState.unavailable);
+
   _FakeWorkoutRepository(this.remoteSessions);
 
   /// What the (filtered) server query would return right now.

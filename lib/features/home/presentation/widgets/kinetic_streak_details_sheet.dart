@@ -6,10 +6,9 @@ import 'package:fitness_exercise_application/features/shell/presentation/provide
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
-import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Next streak target calculator
@@ -51,467 +50,204 @@ int calculateNextStreakTarget(int days) {
   );
 }
 
-/// Streamlined, light/dark theme adaptive Streak Details Modal Sheet
-class KineticStreakDetailsSheet extends ConsumerWidget {
-  final StreakData streak;
-
+/// Presentation of the existing credited workout dates and streak totals.
+class KineticStreakDetailsSheet extends ConsumerStatefulWidget {
   const KineticStreakDetailsSheet({super.key, required this.streak});
 
+  final StreakData streak;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<KineticStreakDetailsSheet> createState() =>
+      _KineticStreakDetailsSheetState();
+}
+
+class _KineticStreakDetailsSheetState
+    extends ConsumerState<KineticStreakDetailsSheet> {
+  late DateTime _month;
+
+  @override
+  void initState() {
+    super.initState();
+    final now = DateTime.now();
+    _month = DateTime(now.year, now.month);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final currentLang = ref.watch(appLanguageProvider);
-    final isVi = currentLang == AppLanguage.vi;
+    final language = ref.watch(appLanguageProvider);
+    final isVi = language == AppLanguage.vi;
     final workouts = WorkoutEligibility.credited(
       ref.watch(workoutListProvider).valueOrNull ?? const <WorkoutSession>[],
     );
-
-    final days = streak.currentStreak;
-    final longestDays = math.max(streak.longestStreak, days);
-    final targetDays = calculateNextStreakTarget(days);
-
-    final today = DateTimeHelper.localDateOnly(DateTime.now());
-    final activeDates = workouts
+    final dates = workouts
         .map((workout) => DateTimeHelper.localDateOnly(workout.startedAt))
         .toSet();
-    final isTodayCompleted = activeDates.contains(today);
-
-    final (tierColor, tierTitle) = getStreakTierInfo(days, isVi, colors);
+    final today = DateTimeHelper.localDateOnly(DateTime.now());
+    final completedToday = dates.contains(today);
+    final days = widget.streak.currentStreak;
+    final longest = math.max(widget.streak.longestStreak, days);
 
     return KineticGlassBottomSheet(
       floating: true,
-      borderRadius: 28,
-      borderColor: tierColor.withValues(alpha: 0.35),
       showHandle: false,
       padding: EdgeInsets.zero,
-      maxHeightFactor: 0.88,
+      maxHeightFactor: 0.92,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Top Drag Handle & Navigation Header
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: KineticGradients.heroMesh(colors),
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(28),
-              ),
-            ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    KineticTokens.page,
-                    KineticTokens.spaceSM,
-                    KineticTokens.spaceMD,
-                    KineticTokens.spaceSM,
-                  ),
-                  child: Column(
-                    children: [
-                      // Handle Pill
-                      Center(
-                        child: Container(
-                          width: 40,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: colors.borderSubtle,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: KineticTokens.spaceSM),
-                      // Header Bar
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(
-                              KineticTokens.spaceXS,
-                            ),
-                            decoration: BoxDecoration(
-                              color: tierColor.withValues(alpha: 0.15),
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: tierColor.withValues(alpha: 0.35),
-                              ),
-                            ),
-                            child: BladeIcon(
-                              BladeIconName.flame,
-                              color: tierColor,
-                              size: 18,
-                            ),
-                          ),
-                          const SizedBox(width: KineticTokens.spaceXS),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  AppTranslations.get(
-                                    'aetron_streak',
-                                    currentLang,
-                                  ),
-                                  style: KineticTypography.headlineSmall
-                                      .copyWith(
-                                        color: colors.textPrimary,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.8,
-                                      ),
-                                ),
-                                Text(
-                                  tierTitle,
-                                  style: KineticTypography.unitLabel.copyWith(
-                                    color: tierColor,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          KineticGlassIconButton(
-                            size: 37,
-                            visualSize: 37,
-                            label: currentLang == AppLanguage.vi
-                                ? 'Đóng'
-                                : 'Close',
-                            icon: BladeIcon(
-                              BladeIconName.x,
-                              color: colors.textSecondary,
-                              size: 18,
-                              strokeWidth: 1.7,
-                            ),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Scrollable Clean Body
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    KineticTokens.spaceMD,
-                    KineticTokens.spaceXXS,
-                    KineticTokens.spaceMD,
-                    KineticTokens.spaceXL,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // 1. Tinh gọn Hero: Biểu tượng ngọn lửa & Số ngày rực rỡ
-                      _StreakHeroCard(
-                        days: days,
-                        tierColor: tierColor,
-                        isTodayCompleted: isTodayCompleted,
-                        isVi: isVi,
-                      ),
-                      const SizedBox(height: KineticTokens.spaceSM),
-
-                      // 2. Thanh 7 ngày trong tuần trực quan (This Week Strip)
-                      _StreakWeekStrip(
-                        today: today,
-                        activeDates: activeDates,
-                        tierColor: tierColor,
-                        isVi: isVi,
-                      ),
-                      const SizedBox(height: KineticTokens.spaceSM),
-
-                      // 3. Hai chỉ số cốt lõi: Kỷ lục tốt nhất & Mốc tiếp theo
-                      _StreakCoreMetricsRow(
-                        days: days,
-                        longestDays: longestDays,
-                        targetDays: targetDays,
-                        tierColor: tierColor,
-                        isVi: isVi,
-                      ),
-                      const SizedBox(height: KineticTokens.spaceLG),
-
-                      // 4. Lời nhắc giữ chuỗi tinh tế
-                      Row(
-                        children: [
-                          BladeIcon(
-                            BladeIconName.bolt,
-                            size: 15,
-                            color: tierColor,
-                          ),
-                          const SizedBox(width: KineticTokens.spaceXXS),
-                          Expanded(
-                            child: Text(
-                              isVi
-                                  ? 'Tập luyện ít nhất 1 buổi/ngày để duy trì chuỗi và bảo vệ ngọn lửa của bạn.'
-                                  : 'Record at least 1 workout daily to sustain your streak and keep your flame alive.',
-                              style: KineticTypography.bodySmall.copyWith(
-                                color: colors.textSecondary,
-                                fontSize: 12,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: KineticTokens.spaceLG),
-
-                      // 5. Nút hành động CTA duy nhất
-                      KineticButton(
-                        label: isTodayCompleted
-                            ? (isVi
-                                  ? 'Tiếp tục tập luyện 🔥'
-                                  : 'Continue workout 🔥')
-                            : (isVi
-                                  ? 'Bắt đầu tập để giữ chuỗi 🔥'
-                                  : 'Start workout for streak 🔥'),
-                        icon: Icons.play_arrow_rounded,
-                        onPressed: () {
-                          ref.read(mainTabControllerProvider.notifier).state =
-                              activityTabIndex;
-                          Navigator.of(context).pop();
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-    );
-  }
-}
-
-/// Compact Hero Card with Dynamic Flame & Days Metric
-class _StreakHeroCard extends StatelessWidget {
-  final int days;
-  final Color tierColor;
-  final bool isTodayCompleted;
-  final bool isVi;
-
-  const _StreakHeroCard({
-    required this.days,
-    required this.tierColor,
-    required this.isTodayCompleted,
-    required this.isVi,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    final greenColor = isDark
-        ? const Color(0xFF10B981)
-        : const Color(0xFF059669);
-    final warningColor = colors.tertiary;
-    final activeStatusColor = isTodayCompleted ? greenColor : warningColor;
-
-    return KineticCard(
-      backgroundColor: isDark
-          ? Colors.white.withValues(alpha: 0.06)
-          : Colors.white.withValues(alpha: 0.72),
-      borderColor: isDark
-          ? Colors.white.withValues(alpha: 0.12)
-          : Colors.white.withValues(alpha: 0.88),
-      borderRadius: 20,
-      padding: const EdgeInsets.symmetric(
-        vertical: KineticTokens.spaceLG,
-        horizontal: KineticTokens.spaceMD,
-      ),
-      topAccentColor: tierColor,
-      child: Column(
-        children: [
-          // Flame Icon Badge & Big Days Display
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: tierColor.withValues(alpha: 0.16),
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: tierColor.withValues(alpha: 0.45),
-                    width: 1.8,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: tierColor.withValues(alpha: isDark ? 0.35 : 0.2),
-                      blurRadius: 18,
-                    ),
-                  ],
-                ),
-                child: BladeIcon(
-                  BladeIconName.flame,
-                  size: 36,
-                  color: tierColor,
-                ),
-              ),
-              const SizedBox(width: KineticTokens.spaceLG),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$days',
-                    style: KineticTypography.metricMega.copyWith(
-                      color: colors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: KineticTokens.spaceXXS),
-                  Text(
-                    isVi ? 'ngày liên tiếp' : 'days streak',
-                    style: KineticTypography.unitLabel.copyWith(
-                      color: tierColor,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: KineticTokens.spaceMD),
-
-          // Today Status Pill
-          Container(
-            padding: const EdgeInsets.symmetric(
-              horizontal: KineticTokens.spaceSM,
-              vertical: KineticTokens.spaceXXS,
-            ),
-            decoration: BoxDecoration(
-              color: activeStatusColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-              border: Border.all(
-                color: activeStatusColor.withValues(alpha: 0.4),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                BladeIcon(
-                  isTodayCompleted ? BladeIconName.check : BladeIconName.bolt,
-                  size: 14,
-                  color: activeStatusColor,
-                ),
-                const SizedBox(width: KineticTokens.spaceXXS),
-                Flexible(
-                  child: Text(
-                    isTodayCompleted
-                        ? (isVi ? 'Hôm nay: Đã hoàn thành' : 'Today secured')
-                        : (isVi
-                              ? 'Hôm nay: Cần 1 buổi tập'
-                              : '1 workout needed today'),
-                    overflow: TextOverflow.ellipsis,
-                    style: KineticTypography.unitLabel.copyWith(
-                      color: activeStatusColor,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 7-Day Matrix Strip Widget
-class _StreakWeekStrip extends StatelessWidget {
-  final DateTime today;
-  final Set<DateTime> activeDates;
-  final Color tierColor;
-  final bool isVi;
-
-  const _StreakWeekStrip({
-    required this.today,
-    required this.activeDates,
-    required this.tierColor,
-    required this.isVi,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final startOfWeek = today.subtract(Duration(days: today.weekday - 1));
-    final labelsVi = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
-    final labelsEn = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    final labels = isVi ? labelsVi : labelsEn;
-
-    var activeThisWeek = 0;
-    for (var i = 0; i < 7; i++) {
-      if (activeDates.contains(startOfWeek.add(Duration(days: i)))) {
-        activeThisWeek++;
-      }
-    }
-
-    return KineticCard(
-      backgroundColor: colors.isDark
-          ? Colors.white.withValues(alpha: 0.06)
-          : Colors.white.withValues(alpha: 0.72),
-      borderColor: colors.isDark
-          ? Colors.white.withValues(alpha: 0.12)
-          : Colors.white.withValues(alpha: 0.88),
-      borderRadius: 20,
-      padding: const EdgeInsets.all(KineticTokens.spaceMD),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
           Row(
             children: [
-              BladeIcon(BladeIconName.cal, color: colors.primary, size: 15),
-              const SizedBox(width: KineticTokens.spaceXXS),
-              Text(
-                isVi ? 'Tuần này' : 'This week',
-                style: KineticTypography.unitLabel.copyWith(
-                  color: colors.primary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.1,
-                ),
+              IconButton(
+                tooltip: isVi ? 'Quay lại' : 'Back',
+                icon: const Icon(Icons.chevron_left),
+                onPressed: () => Navigator.of(context).pop(),
               ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: KineticTokens.spaceXS,
-                  vertical: KineticTokens.spaceXXS,
-                ),
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(KineticTokens.radiusSM),
-                ),
+              Expanded(
                 child: Text(
-                  '$activeThisWeek/7 ${isVi ? 'ngày' : 'days'}',
-                  style: KineticTypography.unitLabel.copyWith(
-                    color: colors.primary,
-                    fontSize: 11,
+                  'Aetron Streak',
+                  textAlign: TextAlign.center,
+                  style: KineticTypography.headlineSmall.copyWith(
+                    color: colors.textPrimary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
               ),
+              const SizedBox(width: 48),
             ],
           ),
-          const SizedBox(height: KineticTokens.spaceSM),
-
-          // 7 Capsule Day Blocks
-          Row(
-            children: [
-              for (var index = 0; index < 7; index++) ...[
-                Expanded(
-                  child: _StreakDayCapsule(
-                    label: labels[index],
-                    date: startOfWeek.add(Duration(days: index)),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              child: Column(
+                children: [
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      '$days',
+                      style: KineticTypography.metricMega.copyWith(
+                        color: colors.textPrimary,
+                        fontSize: 72,
+                        height: 1,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    isVi ? 'ngày liên tiếp' : 'days streak',
+                    style: KineticTypography.bodySmall.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          isVi
+                              ? 'Tháng ${_month.month}, ${_month.year}'
+                              : '${_month.month}/${_month.year}',
+                          style: KineticTypography.headlineSmall.copyWith(
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: isVi ? 'Tháng trước' : 'Previous month',
+                        onPressed: () => setState(
+                          () =>
+                              _month = DateTime(_month.year, _month.month - 1),
+                        ),
+                        icon: const Icon(Icons.chevron_left),
+                      ),
+                      IconButton(
+                        tooltip: isVi ? 'Tháng sau' : 'Next month',
+                        onPressed: () => setState(
+                          () =>
+                              _month = DateTime(_month.year, _month.month + 1),
+                        ),
+                        icon: const Icon(Icons.chevron_right),
+                      ),
+                    ],
+                  ),
+                  _StreakCalendar(
+                    month: _month,
                     today: today,
-                    isActive: activeDates.contains(
-                      startOfWeek.add(Duration(days: index)),
-                    ),
-                    tierColor: tierColor,
+                    dates: dates,
+                    isVi: isVi,
                   ),
-                ),
-                if (index < 6) const SizedBox(width: KineticTokens.spaceXXS),
-              ],
-            ],
+                  const SizedBox(height: 20),
+                  Divider(color: colors.borderStrong),
+                  const SizedBox(height: 12),
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final stats = [
+                        _StreakStat(
+                          label: isVi ? 'Kỷ lục tốt nhất' : 'Best streak',
+                          value: '$longest ${isVi ? 'ngày' : 'days'}',
+                        ),
+                        _StreakStat(
+                          label: isVi ? 'Mốc tiếp theo' : 'Next target',
+                          value:
+                              '${calculateNextStreakTarget(days)} ${isVi ? 'ngày' : 'days'}',
+                        ),
+                      ];
+                      return MediaQuery.textScalerOf(context).scale(1) > 1.4
+                          ? Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                stats[0],
+                                const SizedBox(height: 12),
+                                stats[1],
+                              ],
+                            )
+                          : Row(
+                              children: [
+                                Expanded(child: stats[0]),
+                                Expanded(child: stats[1]),
+                              ],
+                            );
+                    },
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    isVi
+                        ? 'Tập luyện ít nhất 1 buổi/ngày để duy trì chuỗi và bảo vệ ngọn lửa của bạn.'
+                        : 'Record at least 1 workout daily to sustain your streak and keep your flame alive.',
+                    style: KineticTypography.bodySmall.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton.icon(
+                    key: const ValueKey('streak-workout-action'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
+                      minimumSize: const Size.fromHeight(52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 12,
+                      ),
+                      shape: const StadiumBorder(),
+                    ),
+                    label: Text(
+                      completedToday
+                          ? (isVi ? 'Tiếp tục tập luyện' : 'Continue workout')
+                          : (isVi
+                                ? 'Bắt đầu tập để giữ chuỗi'
+                                : 'Start workout for streak'),
+                    ),
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    onPressed: () {
+                      HapticFeedback.lightImpact();
+                      ref.read(mainTabControllerProvider.notifier).state =
+                          activityTabIndex;
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),
@@ -519,256 +255,196 @@ class _StreakWeekStrip extends StatelessWidget {
   }
 }
 
-class _StreakDayCapsule extends StatelessWidget {
+class _StreakStat extends StatelessWidget {
+  const _StreakStat({required this.label, required this.value});
   final String label;
-  final DateTime date;
-  final DateTime today;
-  final bool isActive;
-  final Color tierColor;
-
-  const _StreakDayCapsule({
-    required this.label,
-    required this.date,
-    required this.today,
-    required this.isActive,
-    required this.tierColor,
-  });
+  final String value;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final isToday = date == today;
-    final isFuture = date.isAfter(today);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: KineticTokens.spaceXS),
-      decoration: BoxDecoration(
-        color: isActive
-            ? tierColor.withValues(alpha: 0.16)
-            : isToday
-            ? colors.surface2
-            : colors.surface1,
-        borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-        border: Border.all(
-          color: isToday
-              ? colors.primary
-              : isActive
-              ? tierColor.withValues(alpha: 0.5)
-              : colors.borderSubtle,
-          width: isToday ? 1.6 : 1.0,
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            label,
-            style: KineticTypography.unitLabel.copyWith(
-              fontSize: 10,
-              fontWeight: FontWeight.w800,
-              color: isToday
-                  ? colors.primary
-                  : isActive
-                  ? colors.textPrimary
-                  : colors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: KineticTokens.spaceXXS),
-          Text(
-            '${date.day}',
-            style: KineticTypography.bodySmall.copyWith(
-              fontSize: 11,
-              fontWeight: FontWeight.w900,
-              color: isToday ? colors.primary : colors.textPrimary,
-            ),
-          ),
-          const SizedBox(height: KineticTokens.spaceXXS),
-          Container(
-            width: 18,
-            height: 18,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isActive
-                  ? tierColor
-                  : isToday
-                  ? colors.primary.withValues(alpha: 0.2)
-                  : Colors.transparent,
-            ),
-            child: isActive
-                ? BladeIcon(BladeIconName.flame, color: Colors.white, size: 12)
-                : isToday
-                ? Container(
-                    width: 5,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: colors.primary,
-                    ),
-                  )
-                : Icon(
-                    isFuture ? Icons.circle_outlined : Icons.remove_rounded,
-                    color: colors.textMuted,
-                    size: 9,
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// 2-Card Core Metrics Bento Row
-class _StreakCoreMetricsRow extends StatelessWidget {
-  final int days;
-  final int longestDays;
-  final int targetDays;
-  final Color tierColor;
-  final bool isVi;
-
-  const _StreakCoreMetricsRow({
-    required this.days,
-    required this.longestDays,
-    required this.targetDays,
-    required this.tierColor,
-    required this.isVi,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.kinetic;
-    final remainingDays = math.max(0, targetDays - days);
-
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Card 1: Kỷ lục chuỗi dài nhất
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(KineticTokens.spaceSM),
-            decoration: BoxDecoration(
-              color: colors.surface1,
-              borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
-              border: Border.all(
-                color: colors.tertiary.withValues(alpha: 0.25),
-                width: 1.2,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(KineticTokens.spaceXXS),
-                      decoration: BoxDecoration(
-                        color: colors.tertiary.withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: BladeIcon(
-                        BladeIconName.trophy,
-                        color: colors.tertiary,
-                        size: 14,
-                      ),
-                    ),
-                    const SizedBox(width: KineticTokens.spaceXS),
-                    Expanded(
-                      child: Text(
-                        isVi ? 'Kỷ lục tốt nhất' : 'Best streak',
-                        overflow: TextOverflow.ellipsis,
-                        style: KineticTypography.unitLabel.copyWith(
-                          color: colors.textSecondary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: KineticTokens.spaceXS),
-                Text(
-                  '$longestDays ${isVi ? 'ngày' : 'days'}',
-                  style: KineticTypography.headlineMedium.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: KineticTokens.spaceXXS),
-                Text(
-                  isVi ? 'Kỷ lục cá nhân' : 'Personal record',
-                  style: KineticTypography.bodySmall.copyWith(
-                    color: colors.tertiary.withValues(alpha: 0.85),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+        Text(
+          label,
+          style: KineticTypography.bodySmall.copyWith(
+            color: colors.textPrimary,
           ),
         ),
-        const SizedBox(width: KineticTokens.spaceSM),
-
-        // Card 2: Cột mốc tiếp theo
-        Expanded(
-          child: Container(
-            padding: const EdgeInsets.all(KineticTokens.spaceSM),
-            decoration: BoxDecoration(
-              color: colors.surface1,
-              borderRadius: BorderRadius.circular(KineticTokens.radiusLG),
-              border: Border.all(
-                color: colors.primary.withValues(alpha: 0.25),
-                width: 1.2,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(KineticTokens.spaceXXS),
-                      decoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: BladeIcon(
-                        BladeIconName.flag,
-                        color: colors.primary,
-                        size: 14,
-                      ),
-                    ),
-                    const SizedBox(width: KineticTokens.spaceXS),
-                    Expanded(
-                      child: Text(
-                        isVi ? 'Mốc tiếp theo' : 'Next target',
-                        overflow: TextOverflow.ellipsis,
-                        style: KineticTypography.unitLabel.copyWith(
-                          color: colors.textSecondary,
-                          fontSize: 10,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: KineticTokens.spaceXS),
-                Text(
-                  '$targetDays ${isVi ? 'ngày' : 'days'}',
-                  style: KineticTypography.headlineMedium.copyWith(
-                    color: colors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: KineticTokens.spaceXXS),
-                Text(
-                  isVi ? 'Còn $remainingDays ngày' : '$remainingDays days left',
-                  style: KineticTypography.bodySmall.copyWith(
-                    color: colors.primary.withValues(alpha: 0.85),
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
+        const SizedBox(height: 6),
+        Text(
+          value,
+          style: KineticTypography.headlineSmall.copyWith(
+            color: colors.textPrimary,
           ),
         ),
       ],
+    );
+  }
+}
+
+class _StreakCalendar extends StatelessWidget {
+  const _StreakCalendar({
+    required this.month,
+    required this.today,
+    required this.dates,
+    required this.isVi,
+  });
+  final DateTime month;
+  final DateTime today;
+  final Set<DateTime> dates;
+  final bool isVi;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.kinetic;
+    final first = DateTime(month.year, month.month);
+    final offset = first.weekday - 1;
+    final count = DateTime(month.year, month.month + 1, 0).day;
+    final rows = ((offset + count) / 7).ceil();
+    final labels = isVi
+        ? ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']
+        : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 4.0);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cell = math.max(constraints.maxWidth / 7, 44.0 * scale);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (cell * 7 > constraints.maxWidth + 1)
+              Text(
+                isVi
+                    ? 'Cuộn ngang để xem các ngày'
+                    : 'Scroll horizontally to see dates',
+                style: KineticTypography.bodySmall.copyWith(
+                  color: colors.textPrimary,
+                ),
+              ),
+            SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: cell * 7,
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        for (final label in labels)
+                          SizedBox(
+                            width: cell,
+                            child: Center(
+                              child: Text(
+                                label,
+                                style: KineticTypography.bodySmall.copyWith(
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    for (var row = 0; row < rows; row++)
+                      Row(
+                        children: [
+                          for (var column = 0; column < 7; column++)
+                            SizedBox(
+                              width: cell,
+                              height: cell,
+                              child: Builder(
+                                builder: (context) {
+                                  final day = row * 7 + column - offset + 1;
+                                  if (day < 1 || day > count) {
+                                    return const SizedBox.shrink();
+                                  }
+                                  final date = DateTime(
+                                    month.year,
+                                    month.month,
+                                    day,
+                                  );
+                                  final isToday = date == today;
+                                  final completed = dates.contains(date);
+                                  final label = isVi
+                                      ? '$day tháng ${month.month}, ${month.year}${isToday ? ', hôm nay' : ''}${completed ? ', đã tập' : ''}'
+                                      : '$day/${month.month}/${month.year}${isToday ? ', today' : ''}${completed ? ', completed' : ''}';
+                                  return Semantics(
+                                    label: label,
+                                    child: ExcludeSemantics(
+                                      child: Center(
+                                        child: Container(
+                                          width: cell - 4,
+                                          height: cell - 4,
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            border: isToday
+                                                ? Border.all(
+                                                    color: colors.primary,
+                                                    width: 2,
+                                                  )
+                                                : null,
+                                          ),
+                                          child: Container(
+                                            width: cell * .72,
+                                            height: cell * .72,
+                                            alignment: Alignment.center,
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              color: completed
+                                                  ? colors.primary
+                                                  : Colors.transparent,
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                  '$day',
+                                                  style: TextStyle(
+                                                    height: 1,
+                                                    color: completed
+                                                        ? colors.onPrimary
+                                                        : colors.textPrimary,
+                                                    fontWeight:
+                                                        completed || isToday
+                                                        ? FontWeight.w700
+                                                        : FontWeight.w400,
+                                                  ),
+                                                ),
+                                                if (completed)
+                                                  ColorFiltered(
+                                                    colorFilter:
+                                                        ColorFilter.mode(
+                                                          colors.onPrimary,
+                                                          BlendMode.srcIn,
+                                                        ),
+                                                    child: Image.asset(
+                                                      'assets/brand/AETRON_Mark_Light.png',
+                                                      width: 9 * scale,
+                                                      height: 7 * scale,
+                                                      fit: BoxFit.contain,
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

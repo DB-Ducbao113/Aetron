@@ -1,3 +1,7 @@
+import 'package:isar/isar.dart';
+import 'package:fitness_exercise_application/core/services/app_refresh_coordinator.dart';
+import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -8,6 +12,8 @@ import 'package:fitness_exercise_application/features/workout/data/datasources/r
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/pending_workout_sync_store.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_workout.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/route_match_result.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/workout/domain/services/route_match_quality_service.dart';
@@ -22,6 +28,8 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   final WorkoutProcessingRemoteDataSource _processingRemoteDataSource;
   final SupabaseClient _supabase;
   final PendingWorkoutSyncStore _pendingSyncStore;
+  final DataViewSampler? _dataViewSampler;
+  final OwnerDomainLane? _ownerDomainLane;
   final RouteMatchQualityService _routeMatchQualityService =
       const RouteMatchQualityService();
   // Repository providers can be disposed and recreated while an earlier
@@ -35,12 +43,20 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     this._processingRemoteDataSource,
     this._supabase, {
     PendingWorkoutSyncStore? pendingSyncStore,
-  }) : _pendingSyncStore =
+    DataViewSampler? dataViewSampler,
+    OwnerDomainLane? ownerDomainLane,
+  }) : _dataViewSampler = dataViewSampler,
+       _ownerDomainLane = ownerDomainLane,
+       _pendingSyncStore =
            pendingSyncStore ?? PendingWorkoutSyncStore(DatabaseHelper.instance);
 
   String? get _activeUserId => _supabase.auth.currentUser?.id;
 
-  bool _isActive(String userId) => _activeUserId == userId;
+  bool _isActive(String userId) {
+    if (_activeUserId != userId) return false;
+    final stamp = Zone.current[_custodyZoneKey] as OperationStamp?;
+    return stamp == null || (_ownerDomainLane?.accepts(stamp, userId) ?? false);
+  }
 
   void _requireActive(String userId) {
     if (!_isActive(userId)) {
@@ -48,8 +64,287 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     }
   }
 
+  static final Object _custodyZoneKey = Object();
+  static final Object _syncDiagnosticKey = Object();
+
+  void _noteSyncFailure() {
+    final diagnostic = Zone.current[_syncDiagnosticKey] as _SyncDiagnostic?;
+    if (diagnostic != null) diagnostic.failed = true;
+  }
+
+  Future<void> _ensureLocalStore() async {
+    if (kIsWeb) return;
+    await LocalDB.init();
+    final isar = Isar.getInstance();
+    if (isar == null || !isar.isOpen) {
+      throw StateError('Workout local store unavailable');
+    }
+    try {
+      isar.localWorkouts;
+      isar.localGPSPoints;
+      isar.localStepIntervals;
+    } catch (_) {
+      throw StateError('Workout local store unavailable');
+    }
+  }
+
+  Future<bool> _reconcileIfNeeded(OperationStamp stamp) async {
+    final lane = _ownerDomainLane;
+    if (lane is! SharedOwnerDomainLane ||
+        !lane.isQuarantined(stamp.view.ownerId, RefreshDomain.workouts)) {
+      return true;
+    }
+    return lane.reconcile(stamp, () async {
+      if (kIsWeb) return false;
+      await _ensureLocalStore();
+      final owner = stamp.view.ownerId;
+      final pending = await _pendingSyncStore.listForUser(owner);
+      final local = await LocalDB.getSessionsByUser(owner);
+      return pending.every((item) => item.userId == owner) &&
+          local.every((item) => item.userId == owner);
+    });
+  }
+
+  Future<T> _guardRead<T>(String owner, Future<T> Function() work) async {
+    final sampler = _dataViewSampler;
+    final lane = _ownerDomainLane;
+    if (sampler == null || lane == null) return work();
+    final nested = Zone.current[_custodyZoneKey] as OperationStamp?;
+    if (nested != null && nested.view.ownerId == owner) {
+      if (!lane.accepts(nested, owner)) {
+        throw StateError('Workout view changed');
+      }
+      return work();
+    }
+    final view = sampler.sample(owner);
+    if (view == null) throw StateError('Workout view unavailable');
+    final stamp = lane.beginRead(view, RefreshDomain.workouts);
+    if (!await _reconcileIfNeeded(stamp)) {
+      throw StateError('Workout custody unavailable');
+    }
+    final result = await lane.readEligible<_WorkoutValue<T>>(
+      stamp,
+      () async => _WorkoutValue(
+        await runZoned(work, zoneValues: {_custodyZoneKey: stamp}),
+      ),
+    );
+    if (result == null) throw StateError('Workout read invalidated');
+    return result.value;
+  }
+
+  Future<T> _guardWrite<T>(
+    String owner,
+    Future<T> Function() work, {
+    bool mutation = true,
+  }) async {
+    final sampler = _dataViewSampler;
+    final lane = _ownerDomainLane;
+    if (sampler == null || lane == null) return work();
+    final nested = Zone.current[_custodyZoneKey] as OperationStamp?;
+    if (nested != null && nested.view.ownerId == owner) {
+      if (!lane.accepts(nested, owner)) {
+        throw StateError('Workout view changed');
+      }
+      return work();
+    }
+    final view = sampler.sample(owner);
+    if (view == null) throw StateError('Workout view unavailable');
+    final stamp = mutation
+        ? lane.beginMutation(view, RefreshDomain.workouts)
+        : lane.beginRead(view, RefreshDomain.workouts);
+    if (!await _reconcileIfNeeded(stamp)) {
+      throw StateError('Workout custody unavailable');
+    }
+    _WorkoutValue<T>? value;
+    Object? failure;
+    StackTrace? trace;
+    final result = await lane.admitWrite(stamp, () async {
+      try {
+        value = _WorkoutValue(
+          await runZoned(work, zoneValues: {_custodyZoneKey: stamp}),
+        );
+        return PersistOutcome.committed;
+      } catch (error, stack) {
+        failure = error;
+        trace = stack;
+        return PersistOutcome.unknown;
+      }
+    });
+    if (mutation) lane.finishMutation(stamp, result);
+    if (failure != null) Error.throwWithStackTrace(failure!, trace!);
+    if (result != PersistOutcome.committed || value == null) {
+      throw StateError('Workout write invalidated');
+    }
+    return value!.value;
+  }
+
+  Future<WorkoutRefreshSnapshot> refreshStamped(OperationStamp stamp) async {
+    final lane = _ownerDomainLane;
+    final owner = stamp.view.ownerId;
+    const failed = WorkoutRefreshSnapshot(
+      DomainResult(
+        fetch: FetchOutcome.invalidated,
+        publication: PublishOutcome.none,
+        persistence: PersistOutcome.quarantined,
+        invalidation: InvalidationReason.superseded,
+      ),
+      null,
+    );
+    if (lane == null ||
+        stamp.domain != RefreshDomain.workouts ||
+        !lane.accepts(stamp, owner)) {
+      return failed;
+    }
+    if (!await _reconcileIfNeeded(stamp)) return failed;
+    List<WorkoutSession>? sessions;
+    var fetch = FetchOutcome.error;
+    var persistence = PersistOutcome.failed;
+    final diagnostics = _SyncDiagnostic();
+    final outcome = await lane.admitWrite(stamp, () async {
+      try {
+        await runZoned(
+          () async {
+            await _syncPendingData();
+            if (!lane.accepts(stamp, owner)) {
+              throw StateError('Workout view changed');
+            }
+            final remote = await _fetchSessionsRemote(owner);
+            if (!lane.accepts(stamp, owner)) {
+              throw StateError('Workout view changed');
+            }
+            await _replaceLocalCache(owner, remote);
+            final merged = <String, WorkoutSession>{
+              for (final item in remote) item.id: item,
+            };
+            var hasPending = false;
+            if (!kIsWeb) {
+              hasPending = (await _pendingSyncStore.listForUser(
+                owner,
+              )).isNotEmpty;
+              final pending = await LocalDB.getUnsyncedWorkoutsForUser(owner);
+              final pendingIds = pending
+                  .where((item) => !LocalDB.isRecordingCheckpoint(item))
+                  .map((item) => item.sessionId)
+                  .toSet();
+              hasPending = hasPending || pendingIds.isNotEmpty;
+              final rawPending =
+                  await LocalDB.getSessionIdsWithUnsyncedRawTracking();
+              final local = await _getSessionsLocal(owner);
+              hasPending =
+                  hasPending ||
+                  local.any((item) => rawPending.contains(item.id));
+              for (final item in local) {
+                if (pendingIds.contains(item.id)) merged[item.id] = item;
+              }
+            }
+            sessions = await _withoutPendingDeletions(
+              owner,
+              merged.values.toList(),
+            );
+            fetch = sessions!.isEmpty
+                ? FetchOutcome.empty
+                : FetchOutcome.success;
+            persistence = diagnostics.failed || hasPending
+                ? PersistOutcome.pending
+                : PersistOutcome.committed;
+          },
+          zoneValues: {_custodyZoneKey: stamp, _syncDiagnosticKey: diagnostics},
+        );
+        return persistence;
+      } catch (_) {
+        fetch = FetchOutcome.error;
+        persistence = PersistOutcome.failed;
+        return PersistOutcome.failed;
+      }
+    });
+    if (!lane.accepts(stamp, owner) ||
+        outcome == PersistOutcome.quarantined ||
+        outcome == PersistOutcome.unknown) {
+      return failed;
+    }
+    return WorkoutRefreshSnapshot(
+      DomainResult(
+        fetch: fetch,
+        publication: sessions == null
+            ? PublishOutcome.none
+            : PublishOutcome.remote,
+        persistence: outcome,
+        safeErrorCode: fetch == FetchOutcome.error
+            ? SafeErrorCode.remoteFailure
+            : null,
+      ),
+      sessions,
+    );
+  }
+
   @override
-  Future<void> saveSessionRemote(WorkoutSession session) async {
+  Future<FieldMetadataResult> readEligibleFieldMetadata({
+    required OperationStamp stamp,
+    required String featureOwner,
+    required String workoutId,
+  }) async {
+    final lane = _ownerDomainLane;
+    final sampler = _dataViewSampler;
+    const unavailable = FieldMetadataResult(FieldMetadataState.unavailable);
+    const invalidated = FieldMetadataResult(FieldMetadataState.invalidated);
+    if (lane == null ||
+        sampler == null ||
+        stamp.domain != RefreshDomain.workouts ||
+        stamp.view.ownerId != featureOwner ||
+        !lane.accepts(stamp, featureOwner) ||
+        !sampler.accepts(stamp.view, featureOwner)) {
+      return invalidated;
+    }
+    if (kIsWeb || workoutId.isEmpty) return unavailable;
+    try {
+      final result = await lane.readEligible<FieldMetadataResult>(
+        stamp,
+        () async {
+          final pending = await _pendingSyncStore.listForUser(featureOwner);
+          if (!lane.accepts(stamp, featureOwner)) return invalidated;
+          if (_isHiddenByPendingDeletion(pending, workoutId)) {
+            return unavailable;
+          }
+          final local = await LocalDB.getSessionById(workoutId);
+          if (!lane.accepts(stamp, featureOwner)) return invalidated;
+          if (local == null ||
+              local.sessionId != workoutId ||
+              local.userId != featureOwner ||
+              LocalDB.isRecordingCheckpoint(local) ||
+              LocalDB.isRecordingActive(workoutId)) {
+            return unavailable;
+          }
+          final pendingAfter = await _pendingSyncStore.listForUser(
+            featureOwner,
+          );
+          if (!lane.accepts(stamp, featureOwner, entityOwner: local.userId)) {
+            return invalidated;
+          }
+          if (_isHiddenByPendingDeletion(pendingAfter, workoutId) ||
+              LocalDB.isRecordingActive(workoutId)) {
+            return unavailable;
+          }
+          return FieldMetadataResult(
+            FieldMetadataState.eligible,
+            value: EligibleFieldMetadata(
+              session: local.toEntity(),
+              isSynced: local.isSynced,
+            ),
+          );
+        },
+      );
+      return result ??
+          (lane.accepts(stamp, featureOwner) ? unavailable : invalidated);
+    } catch (_) {
+      return lane.accepts(stamp, featureOwner) ? unavailable : invalidated;
+    }
+  }
+
+  @override
+  Future<void> saveSessionRemote(WorkoutSession session) =>
+      _guardWrite(session.userId, () => _saveSessionRemote(session));
+
+  Future<void> _saveSessionRemote(WorkoutSession session) async {
     if (ScientificResultMetadata.decode(
           session.routeMatchMetricsJson,
         )['recording_checkpoint'] ==
@@ -77,6 +372,25 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
 
   @override
   Future<void> cacheSessionLocal(
+    WorkoutSession session, {
+    bool isSynced = false,
+  }) {
+    final checkpoint =
+        ScientificResultMetadata.decode(
+          session.routeMatchMetricsJson,
+        )['recording_checkpoint'] ==
+        true;
+    if (checkpoint ||
+        (session.userId == 'local_user' && _activeUserId == null)) {
+      return _cacheSessionLocal(session, isSynced: isSynced);
+    }
+    return _guardWrite(
+      session.userId,
+      () => _cacheSessionLocal(session, isSynced: isSynced),
+    );
+  }
+
+  Future<void> _cacheSessionLocal(
     WorkoutSession session, {
     bool isSynced = false,
   }) async {
@@ -113,7 +427,10 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<List<WorkoutSession>> fetchSessionsRemote(String userId) async {
+  Future<List<WorkoutSession>> fetchSessionsRemote(String userId) =>
+      _guardRead(userId, () => _fetchSessionsRemote(userId));
+
+  Future<List<WorkoutSession>> _fetchSessionsRemote(String userId) async {
     _requireActive(userId);
     final remoteWorkouts = await _remoteDataSource.getSessionsByUser(userId);
     _requireActive(userId);
@@ -126,24 +443,39 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<List<WorkoutSession>> getSessionsLocal(String userId) async {
+  Future<List<WorkoutSession>> getSessionsLocal(String userId) =>
+      _guardRead(userId, () => _getSessionsLocal(userId));
+
+  Future<List<WorkoutSession>> _getSessionsLocal(String userId) async {
     if (!_isActive(userId)) return const [];
     if (kIsWeb) {
       return await fetchSessionsRemote(userId);
     }
     try {
+      if (_dataViewSampler != null) await _ensureLocalStore();
+      _requireActive(userId);
       final localWorkouts = await LocalDB.getSessionsByUser(userId);
       final sessions = localWorkouts.map((w) => w.toEntity()).toList();
       final visible = await _withoutPendingDeletions(userId, sessions);
       return _isActive(userId) ? visible : const [];
     } catch (e) {
       debugPrint('[WorkoutRepository] LocalDB getSessionsByUser error: $e');
+      if (_dataViewSampler != null) rethrow;
     }
     return const [];
   }
 
   @override
   Future<void> replaceLocalCache(
+    String userId,
+    List<WorkoutSession> sessions,
+  ) => _guardWrite(
+    userId,
+    () => _replaceLocalCache(userId, sessions),
+    mutation: false,
+  );
+
+  Future<void> _replaceLocalCache(
     String userId,
     List<WorkoutSession> sessions,
   ) async {
@@ -156,11 +488,20 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
     }
     final filtered = await _withoutPendingDeletions(userId, sessions);
     _requireActive(userId);
+    if (_dataViewSampler != null) await _ensureLocalStore();
+    _requireActive(userId);
     await LocalDB.syncRemoteSessions(filtered, forUserId: userId);
   }
 
   @override
-  Future<List<WorkoutSession>> getSessionsByType(String activityType) async {
+  Future<List<WorkoutSession>> getSessionsByType(String activityType) {
+    final owner = _activeUserId;
+    return owner == null
+        ? Future.value(const [])
+        : _guardRead(owner, () => _getSessionsByType(activityType));
+  }
+
+  Future<List<WorkoutSession>> _getSessionsByType(String activityType) async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) return [];
 
@@ -189,7 +530,14 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<WorkoutSession?> getSessionById(String sessionId) async {
+  Future<WorkoutSession?> getSessionById(String sessionId) {
+    final owner = _activeUserId;
+    return owner == null
+        ? Future.value(null)
+        : _guardWrite(owner, () => _getSessionById(sessionId), mutation: false);
+  }
+
+  Future<WorkoutSession?> _getSessionById(String sessionId) async {
     final userId = _activeUserId;
     if (userId == null) return null;
     if (!kIsWeb) {
@@ -242,7 +590,14 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<void> deleteSession(String sessionId) async {
+  Future<void> deleteSession(String sessionId) {
+    final owner = _activeUserId;
+    return owner == null
+        ? Future.value()
+        : _guardWrite(owner, () => _deleteSession(sessionId));
+  }
+
+  Future<void> _deleteSession(String sessionId) async {
     final userId = _activeUserId;
     if (userId == null) return;
     if (kIsWeb) {
@@ -265,7 +620,10 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<void> deleteAllSessions(String userId) async {
+  Future<void> deleteAllSessions(String userId) =>
+      _guardWrite(userId, () => _deleteAllSessions(userId));
+
+  Future<void> _deleteAllSessions(String userId) async {
     _requireActive(userId);
     if (kIsWeb) {
       await _remoteDataSource.deleteAllSessions(userId);
@@ -280,6 +638,13 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
 
   @override
   Future<void> syncPendingData() {
+    final owner = _activeUserId;
+    return owner == null
+        ? Future.value()
+        : _guardWrite(owner, _syncPendingData, mutation: false);
+  }
+
+  Future<void> _syncPendingData() {
     final currentUserId = _activeUserId;
     if (currentUserId == null) return Future<void>.value();
     final previous = _syncBarriers[_supabase] ?? Future<void>.value();
@@ -332,6 +697,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       _requireActive(currentUserId);
       await _uploadPendingWorkouts(currentUserId, unsyncedWorkouts);
     } catch (e) {
+      _noteSyncFailure();
       debugPrint('[Sync] syncPendingData error: $e');
     }
   }
@@ -383,6 +749,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
           await LocalDB.saveSession(latest);
         }
       } catch (e) {
+        _noteSyncFailure();
         debugPrint(
           '[WorkoutRepository] Failed to sync pending session ${workout.sessionId}: $e',
         );
@@ -419,6 +786,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
         _requireActive(userId);
         await _pendingSyncStore.complete(operation.key);
       } catch (error) {
+        _noteSyncFailure();
         if (!_isActive(userId)) return;
         await _pendingSyncStore.recordFailure(operation, error);
       }
@@ -576,6 +944,7 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
       try {
         await _syncRawTrackingForSession(userId, sessionId);
       } catch (e) {
+        _noteSyncFailure();
         debugPrint(
           '[WorkoutRepository] Failed to sync raw tracking for $sessionId: $e',
         );
@@ -660,7 +1029,18 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<bool> syncRouteMatchResult(String sessionId) async {
+  Future<bool> syncRouteMatchResult(String sessionId) {
+    final owner = _activeUserId;
+    return owner == null
+        ? Future.value(false)
+        : _guardWrite(
+            owner,
+            () => _syncRouteMatchResult(sessionId),
+            mutation: false,
+          );
+  }
+
+  Future<bool> _syncRouteMatchResult(String sessionId) async {
     final userId = _activeUserId;
     if (userId == null || kIsWeb) return false;
     try {
@@ -702,19 +1082,47 @@ class WorkoutRepositoryImpl implements WorkoutRepository {
   }
 
   @override
-  Future<void> syncFromCloud() async {
+  Future<void> syncFromCloud() {
+    final owner = _activeUserId;
+    return owner == null
+        ? Future.value()
+        : _guardWrite(owner, _syncFromCloud, mutation: false);
+  }
+
+  Future<void> _syncFromCloud() async {
     final userId = _supabase.auth.currentUser?.id;
     if (userId == null) return;
-
+    final diagnostics = _SyncDiagnostic();
     try {
-      await syncPendingData();
-      _requireActive(userId);
-      final remoteWorkouts = await fetchSessionsRemote(userId);
-      await replaceLocalCache(userId, remoteWorkouts);
+      await runZoned(() async {
+        await syncPendingData();
+        _requireActive(userId);
+        final remoteWorkouts = await fetchSessionsRemote(userId);
+        await replaceLocalCache(userId, remoteWorkouts);
+        if (diagnostics.failed) {
+          throw StateError('Workout sync left pending failures');
+        }
+      }, zoneValues: {_syncDiagnosticKey: diagnostics});
     } catch (e) {
       debugPrint('[Sync] syncFromCloud error: $e');
+      rethrow;
     }
   }
+}
+
+class WorkoutRefreshSnapshot {
+  const WorkoutRefreshSnapshot(this.result, this.sessions);
+  final DomainResult result;
+  final List<WorkoutSession>? sessions;
+}
+
+class _SyncDiagnostic {
+  bool failed = false;
+}
+
+class _WorkoutValue<T> {
+  const _WorkoutValue(this.value);
+  final T value;
 }
 
 class _RouteSegmentSummary {

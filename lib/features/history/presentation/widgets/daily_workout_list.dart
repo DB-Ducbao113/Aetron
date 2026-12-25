@@ -62,38 +62,50 @@ class DailyWorkoutList extends ConsumerWidget {
               // Day Header Row (Date + Day Total Distance)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: colors.primary,
-                          ),
+                child: LayoutBuilder(
+                  builder: (context, constraints) => Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: KineticTokens.spaceXS,
+                    runSpacing: KineticTokens.spaceXS,
+                    children: [
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth,
                         ),
-                        const SizedBox(width: KineticTokens.spaceXS),
-                        Text(
-                          dateHeader,
-                          style: KineticTypography.cardEyebrowOf(
-                            colors,
-                            color: colors.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (dayTotalDist > 0)
-                      Text(
-                        dayDistStr,
-                        style: KineticTypography.label.copyWith(
-                          color: colors.textMuted,
-                          fontSize: 11,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 6,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: colors.primary,
+                              ),
+                            ),
+                            const SizedBox(width: KineticTokens.spaceXS),
+                            Flexible(
+                              child: Text(
+                                dateHeader,
+                                style: KineticTypography.cardEyebrowOf(
+                                  colors,
+                                  color: colors.textPrimary,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                  ],
+                      if (dayTotalDist > 0)
+                        Text(
+                          dayDistStr,
+                          style: KineticTypography.label.copyWith(
+                            color: colors.textMuted,
+                            fontSize: 11,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -104,7 +116,9 @@ class DailyWorkoutList extends ConsumerWidget {
                   final idx = item.key;
                   final workout = item.value;
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: KineticTokens.spaceXS),
+                    padding: const EdgeInsets.only(
+                      bottom: KineticTokens.spaceXS,
+                    ),
                     child: KineticEntrance(
                       index: idx,
                       child: KineticWorkoutHistoryCard(

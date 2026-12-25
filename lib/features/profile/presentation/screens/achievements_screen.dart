@@ -16,7 +16,7 @@ import 'package:fitness_exercise_application/features/workout/domain/entities/wo
 import 'package:fitness_exercise_application/features/workout/domain/services/workout_eligibility.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
-import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -228,14 +228,20 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: filteredBadges.length,
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
+                        crossAxisCount:
+                            MediaQuery.textScalerOf(context).scale(14) > 21
+                            ? 1
+                            : 2,
                         crossAxisSpacing: KineticTokens.spaceSM,
                         mainAxisSpacing: KineticTokens.spaceSM,
                         mainAxisExtent:
-                            164 +
-                            (MediaQuery.textScalerOf(context).scale(14) - 14)
-                                    .clamp(0, 36) *
-                                3,
+                            MediaQuery.textScalerOf(context).scale(14) > 21
+                            ? 300
+                            : 164 +
+                                  (MediaQuery.textScalerOf(context).scale(14) -
+                                              14)
+                                          .clamp(0, 36) *
+                                      3,
                       ),
                       itemBuilder: (context, index) {
                         final badge = filteredBadges[index];
@@ -276,23 +282,6 @@ class _AchievementPillSegmented extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    if (NativeLiquidGlass.enabledOf(context)) {
-      return SizedBox(
-        height: KineticTokens.segmentedControlHeight,
-        child: NativeGlassSegmentedControl(
-          labels: labels,
-          symbols: const [],
-          selectedIndex: selectedIndex,
-          onChanged: (index) {
-            if (index < 0 || index >= labels.length) return;
-            HapticFeedback.selectionClick();
-            onChanged(index);
-          },
-        ),
-      );
-    }
-
-    final ios = Theme.of(context).platform == TargetPlatform.iOS;
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -306,56 +295,52 @@ class _AchievementPillSegmented extends StatelessWidget {
               : Colors.white.withValues(alpha: 0.85),
         ),
       ),
-      child: KineticSlidingSelection(
-        index: selectedIndex,
-        count: labels.length,
-        gap: KineticTokens.spaceXXS,
-        child: Row(
-          children: [
-            for (int i = 0; i < labels.length; i++) ...[
-              if (i > 0) const SizedBox(width: KineticTokens.spaceXXS),
-              Expanded(
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      onChanged(i);
-                    },
-                    borderRadius: BorderRadius.circular(
-                      KineticTokens.radiusPill,
-                    ),
-                    child: Container(
-                      height: 34,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: i == selectedIndex && !ios
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return KineticDragSelection<int>(
+            snapshot: SelectionSnapshot(
+              items: [
+                for (var i = 0; i < labels.length; i++)
+                  SelectionItem(id: i, label: labels[i]),
+              ],
+              visualMatchIds: {selectedIndex},
+              lensAnchorId: selectedIndex,
+            ),
+            onCommit: onChanged,
+            feedback: HapticFeedback.selectionClick,
+            commitFeedback: true,
+            notifySameValue: true,
+            itemBuilder: (context, view) => SizedBox(
+              key: view.layoutKey,
+              width: constraints.maxWidth / labels.length,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: KineticTokens.minTouchTarget,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 3,
+                    vertical: 5,
+                  ),
+                  child: Center(
+                    child: Text(
+                      labels[view.id],
+                      textAlign: TextAlign.center,
+                      style: KineticTypography.segmentedLabel.copyWith(
+                        color: view.isCommittedMatch
                             ? colors.primary
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(
-                          KineticTokens.radiusPill,
-                        ),
-                      ),
-                      child: Text(
-                        labels[i],
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: KineticTypography.segmentedLabel.copyWith(
-                          color: i == selectedIndex
-                              ? (ios ? colors.primary : Colors.white)
-                              : colors.textSecondary,
-                          fontWeight: i == selectedIndex
-                              ? FontWeight.w700
-                              : FontWeight.w500,
-                        ),
+                            : colors.textSecondary,
+                        fontWeight: view.isCommittedMatch
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   ),
                 ),
               ),
-            ],
-          ],
-        ),
+            ),
+          );
+        },
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/features/settings/presentation/widgets/kinetic_time_input_sheet.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_theme.dart';
 import 'package:flutter/material.dart';
@@ -118,7 +119,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap preset chip 18:00
-        await tester.tap(find.text('18:00'));
+        await tapSelectionItem(tester, find.text('18:00'));
         await tester.pumpAndSettle();
 
         // Tap Confirm

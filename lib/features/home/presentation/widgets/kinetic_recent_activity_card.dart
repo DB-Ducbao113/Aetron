@@ -51,8 +51,12 @@ class KineticRecentActivityCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   isVi ? 'Hoạt động gần đây' : 'Recent activity',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? null
+                      : 1,
+                  overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                      ? TextOverflow.visible
+                      : TextOverflow.ellipsis,
                   style: KineticTypography.sectionTitleOf(colors),
                 ),
               ),
@@ -343,8 +347,12 @@ class _RecentWorkoutItem extends ConsumerWidget {
                         fontWeight: FontWeight.w700,
                         fontSize: 13.5,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                          ? null
+                          : 1,
+                      overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -355,8 +363,12 @@ class _RecentWorkoutItem extends ConsumerWidget {
                             : colors.textMuted,
                         fontSize: 11,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      maxLines: MediaQuery.textScalerOf(context).scale(14) > 21
+                          ? null
+                          : 1,
+                      overflow: MediaQuery.textScalerOf(context).scale(14) > 21
+                          ? TextOverflow.visible
+                          : TextOverflow.ellipsis,
                     ),
                   ],
                 ),

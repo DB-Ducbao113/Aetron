@@ -2403,7 +2403,10 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
         deviceSource: '${update.source.name}_observational',
       );
     }
-    final motionStart = _lastMotionCapture;
+    final motionStart = _lastMotionCapture ??
+        (update.source == StepSensorSource.forestOak && _resumedAt != null
+            ? null
+            : _resumedAt ?? state.startedAt);
     if (capturedAt != null &&
         !capturedAt.isAfter(receipt) &&
         (motionStart == null || capturedAt.isAfter(motionStart))) {
@@ -2426,21 +2429,22 @@ class WorkoutSessionNotifier extends StateNotifier<WorkoutSessionState> {
     final motionResult = _stepMotionGate.validateInterval(
       steps: math.max(0, rawDelta),
       implausibleInterval: excessiveDistance,
-      start: motionStart,
+      start: capturedAt == null ? null : motionStart,
       end: capturedAt ?? update.timestamp,
       receivedAt: receipt,
       // The scene is distinct from source ownership. Indoor/treadmill motion
       // cannot be vetoed by a stationary location fix.
-      stationaryGps: state.sensorEnvironmentHint == 'outdoor' && stationaryLock,
-      gpsMovement:
-          motionStart != null &&
+      stationaryGps: stationaryLock &&
+          (state.sensorEnvironmentHint == 'outdoor' ||
+              (update.source == StepSensorSource.forestOak &&
+                  state.sensorEnvironmentHint != 'indoor')),
+      gpsMovement: motionStart != null &&
           capturedAt != null &&
           _hasGpsMotionSupport(motionStart, capturedAt),
     );
     var movingTime = state.movingTimeSeconds;
-    if ((_stepMotionGate.experimentalPolicy != null ||
-            motionResult.decision == MotionDecision.accepted) &&
-        update.source == StepSensorSource.forestOak &&
+    if (update.source == StepSensorSource.forestOak &&
+        motionResult.decision != MotionDecision.rejected &&
         !stationaryLock &&
         update.motionIntervals.isNotEmpty) {
       final elapsedUs = _stopwatch.elapsedMicroseconds;

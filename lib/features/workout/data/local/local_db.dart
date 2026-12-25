@@ -1,10 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
+import 'local_calorie_proof_store.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/data/datasources/remote/raw_tracking_remote_datasource.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/field_client_result_archive.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/raw_session_custody_store.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_gps_point.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_step_interval.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/schema/local_workout.dart';
@@ -54,8 +56,100 @@ class LocalDB {
   /// permanently empty.
   static bool _openedByUs = false;
 
+  static bool get isInitialized =>
+      _openedByUs && _isar != null && _isar!.isOpen && _dirPath != null;
+
+  static Future<String> _resolveCustodyDirPath() async {
+    final initialized = _dirPath;
+    if (initialized != null && initialized.isNotEmpty) return initialized;
+    final documents = await getApplicationDocumentsDirectory();
+    if (kFieldBenchmarkMode) {
+      return p.join(documents.path, FieldBenchmarkConfig.directoryName);
+    }
+    return documents.path;
+  }
+
+  /// Establishes both in-memory and durable raw delete protection before any
+  /// remote account-deletion effect runs. Fails closed if the storage root
+  /// cannot be resolved or fenced.
+  static Future<DeleteFenceToken?> beginDurableDeleteFence(
+    String userId,
+  ) async {
+    if (kIsWeb) return null;
+    final dirPath = await _resolveCustodyDirPath();
+    return RawSessionCustodyStore.beginDurableDeleteFence(dirPath, userId);
+  }
+
+  static Future<void> abortPreSideEffectDeleteFence(DeleteFenceToken? token) =>
+      RawSessionCustodyStore.abortPreSideEffectDeleteFence(token);
+
+  static Future<void> quarantineDeleteFence(
+    String userId, {
+    required String reason,
+    DeleteFenceToken? token,
+  }) async {
+    if (kIsWeb) return;
+    final dirPath = token?.dirPath ?? await _resolveCustodyDirPath();
+    await RawSessionCustodyStore.quarantineDeleteFence(
+      dirPath,
+      userId,
+      reason: reason,
+      token: token,
+    );
+  }
+
+  static Future<void> completeDeleteFence(
+    String userId, {
+    DeleteFenceToken? token,
+  }) async {
+    if (kIsWeb) return;
+    final dirPath = token?.dirPath ?? await _resolveCustodyDirPath();
+    await RawSessionCustodyStore.completeDeleteFence(
+      dirPath,
+      userId,
+      token: token,
+    );
+  }
+
+  static int currentDeleteGeneration(String ownerId) {
+    final dirPath = _dirPath;
+    if (kIsWeb || !isInitialized || dirPath == null || ownerId.isEmpty) {
+      return 0;
+    }
+    return RawSessionCustodyStore.currentDeleteGeneration(dirPath, ownerId);
+  }
+
+  /// Checks raw-write custody when [LocalDB] is initialized. Bootstraps the
+  /// durable owner marker when [ownerId] is provided and no marker exists yet.
+  static Future<void> assertRawWriteAllowed(
+    String sessionId, {
+    String? ownerId,
+    int? deleteGeneration,
+  }) async {
+    if (kIsWeb || !isInitialized) return;
+    final isar = _isar!;
+    final dirPath = _dirPath!;
+    final existing = await isar.localWorkouts
+        .filter()
+        .sessionIdEqualTo(sessionId)
+        .findFirst();
+    await RawSessionCustodyStore.assertAndBootstrapRawWrite(
+      dirPath: dirPath,
+      sessionId: sessionId,
+      ownerId: ownerId,
+      existingRowOwner: existing?.userId,
+      deleteGeneration: deleteGeneration,
+    );
+  }
+
   static Future<void> init() async {
     if (_openedByUs && _isar != null && _isar!.isOpen) return;
+    if (_isar != null && !_isar!.isOpen) {
+      // Clear closed instance state so failed re-open never reuses a stale path.
+      _isar = null;
+      _openedByUs = false;
+      _dirPath = null;
+    }
     if (_terminalOpenFailure) return;
     if (_initFuture != null) return _initFuture!;
 
@@ -85,6 +179,8 @@ class LocalDB {
       debugPrint('[LocalDB] no document directory yet: $e');
       return;
     }
+
+    await LocalCalorieProofStore.bootstrap(dir);
 
     final registered = Isar.getInstance();
     if (registered != null &&
@@ -517,6 +613,12 @@ class LocalDB {
         }
         await isar.localWorkouts.delete(id);
       });
+      if (workout != null && sessionId != null && sessionId.isNotEmpty) {
+        await LocalCalorieProofStore.removeSession(
+          ownerId: workout.userId,
+          sessionId: sessionId,
+        );
+      }
       return true;
     } catch (e) {
       debugPrint('[LocalDB] deleteWorkout error: $e');
@@ -549,46 +651,158 @@ class LocalDB {
 
   /// Assign workouts recorded before sign-in to the user who explicitly signs
   /// in on this device. Raw GPS and step rows are linked by session id and do
-  /// not need to be rewritten.
+  /// not need to be rewritten; durable owner markers are updated atomically
+  /// with rollback on I/O or database failure.
   static Future<int> claimGuestWorkouts(String userId) async {
     if (kIsWeb || userId.isEmpty || userId == 'local_user') return 0;
     await init();
     final isar = _isar;
-    if (isar == null) return 0;
-    return isar.writeTxn(() async {
-      final guestWorkouts = await isar.localWorkouts
-          .filter()
-          .userIdEqualTo('local_user')
-          .findAll();
-      final claimable = guestWorkouts
-          .where((w) => !isRecordingActive(w.sessionId))
-          .toList();
-      for (final workout in claimable) {
-        workout.userId = userId;
-        workout.isSynced = false;
+    final dirPath = _dirPath;
+    if (isar == null || !isar.isOpen || dirPath == null) return 0;
+    if (RawSessionCustodyStore.isOwnerFenced(dirPath, userId)) {
+      throw StateError('Account deletion pending for owner');
+    }
+
+    final guestWorkouts = await isar.localWorkouts
+        .filter()
+        .userIdEqualTo('local_user')
+        .findAll();
+    final candidates = guestWorkouts
+        .where((w) => !isRecordingActive(w.sessionId))
+        .toList();
+    if (candidates.isEmpty) return 0;
+
+    final previousMarkers = <String, List<int>?>{};
+    final claimable = <LocalWorkout>[];
+    for (final workout in candidates) {
+      final sessionId = workout.sessionId;
+      if (sessionId.isEmpty ||
+          RawSessionCustodyStore.isSessionDeleted(dirPath, sessionId)) {
+        continue;
       }
-      await isar.localWorkouts.putAll(claimable);
-      return claimable.length;
-    });
+      final markerOwner = RawSessionCustodyStore.readMarkerOwner(
+        dirPath,
+        sessionId,
+      );
+      if (markerOwner != null && markerOwner != 'local_user') {
+        continue;
+      }
+      previousMarkers[sessionId] =
+          await RawSessionCustodyStore.readMarkerBytesIfPresent(
+            dirPath,
+            sessionId,
+          );
+      claimable.add(workout);
+    }
+    if (claimable.isEmpty) return 0;
+
+    final updatedMarkers = <String>[];
+    Future<void> rollbackMarkers(Iterable<String> sessionIds) async {
+      for (final sessionId in sessionIds) {
+        try {
+          await RawSessionCustodyStore.restoreMarkerBytes(
+            dirPath,
+            sessionId,
+            previousMarkers[sessionId],
+          );
+        } catch (restoreError) {
+          debugPrint('[LocalDB] claim marker rollback error: $restoreError');
+        }
+      }
+    }
+
+    try {
+      for (final workout in claimable) {
+        await RawSessionCustodyStore.writeMarker(
+          dirPath,
+          workout.sessionId,
+          userId,
+        );
+        updatedMarkers.add(workout.sessionId);
+      }
+    } catch (_) {
+      await rollbackMarkers(updatedMarkers.reversed);
+      rethrow;
+    }
+
+    final skippedMarkers = <String>[];
+    try {
+      final count = await isar.writeTxn(() async {
+        var claimed = 0;
+        for (final candidate in claimable) {
+          if (isRecordingActive(candidate.sessionId)) {
+            skippedMarkers.add(candidate.sessionId);
+            continue;
+          }
+          final current = await isar.localWorkouts.get(candidate.id);
+          if (current == null || current.userId != 'local_user') {
+            skippedMarkers.add(candidate.sessionId);
+            continue;
+          }
+          current.userId = userId;
+          current.isSynced = false;
+          await isar.localWorkouts.put(current);
+          claimed++;
+        }
+        return claimed;
+      });
+      if (skippedMarkers.isNotEmpty) {
+        await rollbackMarkers(skippedMarkers);
+      }
+      return count;
+    } catch (_) {
+      await rollbackMarkers(updatedMarkers.reversed);
+      rethrow;
+    }
   }
 
   /// Explicit destructive operation for account/workout deletion, not logout.
   static Future<bool> clearAllForUser(String userId) async {
     if (kIsWeb) return true;
+    if (userId.isEmpty) return false;
+    DeleteFenceToken? fenceToken;
     try {
       await init();
       final isar = _isar;
-      if (isar == null) return false;
+      final activeDirPath = _dirPath;
+      if (isar == null || !isar.isOpen || activeDirPath == null) return false;
+      fenceToken = RawSessionCustodyStore.beginInMemoryDeleteFence(
+        activeDirPath,
+        userId,
+      );
+
+      final markers = await RawSessionCustodyStore.scanMarkers(activeDirPath);
+      final markerSessionsForUser = markers.entries
+          .where((entry) => entry.value == userId)
+          .map((entry) => entry.key)
+          .toSet();
+
+      final deletedSessionIds = <String>{};
       await isar.writeTxn(() async {
         final workouts = await isar.localWorkouts
             .filter()
             .userIdEqualTo(userId)
             .findAll();
-        final sessionIds = workouts
+        final rowSessions = workouts
             .map((w) => w.sessionId)
             .where((s) => s.isNotEmpty)
-            .toList();
-        for (final sessionId in sessionIds) {
+            .toSet();
+
+        for (final sessionId in markerSessionsForUser) {
+          final existing = await isar.localWorkouts
+              .filter()
+              .sessionIdEqualTo(sessionId)
+              .findFirst();
+          if (existing != null && existing.userId != userId) {
+            throw StateError('Marker conflicts with workout row owner');
+          }
+        }
+
+        deletedSessionIds
+          ..addAll(rowSessions)
+          ..addAll(markerSessionsForUser);
+
+        for (final sessionId in deletedSessionIds) {
           await isar.localGPSPoints
               .filter()
               .sessionIdEqualTo(sessionId)
@@ -600,10 +814,31 @@ class LocalDB {
         }
         await isar.localWorkouts.filter().userIdEqualTo(userId).deleteAll();
       });
+
+      final nextDeleteGeneration = RawSessionCustodyStore.bumpDeleteGeneration(
+        activeDirPath,
+        userId,
+      );
+      RawSessionCustodyStore.recordDeletedSessions(
+        activeDirPath,
+        deletedSessionIds,
+        ownerId: userId,
+        deletedAtGeneration: nextDeleteGeneration,
+      );
+
+      await LocalCalorieProofStore.removeOwner(userId);
+      for (final sessionId in deletedSessionIds) {
+        final markerOwner = markers[sessionId];
+        if (markerOwner == null || markerOwner == userId) {
+          await RawSessionCustodyStore.removeMarker(activeDirPath, sessionId);
+        }
+      }
       return true;
     } catch (e) {
       debugPrint('[LocalDB] clearAllForUser error: $e');
       return false;
+    } finally {
+      RawSessionCustodyStore.releaseInMemoryDeleteFence(fenceToken);
     }
   }
 
@@ -803,22 +1038,65 @@ class LocalDB {
     });
   }
 
-  static Future<void> saveRawGpsPoint(LocalGPSPoint point) async {
+  static Future<void> _saveRawRecord({
+    required String sessionId,
+    required String kind,
+    required String? ownerId,
+    required int? deleteGeneration,
+    required Future<void> Function(Isar isar) putRecord,
+  }) async {
     if (kIsWeb) return;
     await init();
     final isar = _isar;
-    if (isar == null) {
+    final dirPath = _dirPath;
+    if (isar == null || !isar.isOpen || dirPath == null) {
       debugPrint(
-        '[LocalDB] CRITICAL: Isar is unavailable; cannot persist raw GPS point for session ${point.sessionId}',
+        '[LocalDB] CRITICAL: Isar is unavailable; cannot persist $kind for session $sessionId',
       );
       throw StateError(
-        'LocalDB Isar instance is unavailable for raw GPS persistence',
+        'LocalDB Isar instance is unavailable for $kind persistence',
       );
     }
+    final existing = await isar.localWorkouts
+        .filter()
+        .sessionIdEqualTo(sessionId)
+        .findFirst();
+    await RawSessionCustodyStore.assertAndBootstrapRawWrite(
+      dirPath: dirPath,
+      sessionId: sessionId,
+      ownerId: ownerId,
+      existingRowOwner: existing?.userId,
+      deleteGeneration: deleteGeneration,
+    );
     await isar.writeTxn(() async {
-      point.id = await isar.localGPSPoints.put(point);
+      final current = await isar.localWorkouts
+          .filter()
+          .sessionIdEqualTo(sessionId)
+          .findFirst();
+      RawSessionCustodyStore.assertRawWriteAllowedSync(
+        dirPath: dirPath,
+        sessionId: sessionId,
+        ownerId: ownerId,
+        existingRowOwner: current?.userId,
+        deleteGeneration: deleteGeneration,
+      );
+      await putRecord(isar);
     });
   }
+
+  static Future<void> saveRawGpsPoint(
+    LocalGPSPoint point, {
+    String? ownerId,
+    int? deleteGeneration,
+  }) => _saveRawRecord(
+    sessionId: point.sessionId,
+    kind: 'raw GPS point',
+    ownerId: ownerId,
+    deleteGeneration: deleteGeneration,
+    putRecord: (isar) async {
+      point.id = await isar.localGPSPoints.put(point);
+    },
+  );
 
   /// Get all GPS points for a workout by its local Isar integer ID.
   /// Prefer [getPointsForSession] (uses sessionId index).
@@ -876,11 +1154,20 @@ class LocalDB {
     await init();
     final isar = _isar;
     if (isar == null) return const [];
-    return await isar.localGPSPoints
+    final points = await isar.localGPSPoints
         .filter()
         .sessionIdEqualTo(sessionId)
         .sortByTimestamp()
         .findAll();
+    // Isar deserializes stored timestamps in local TZ; normalize raw GPS
+    // capture/receipt instants back to UTC.
+    for (final point in points) {
+      point.timestamp = point.timestamp.toUtc();
+      if (point.receivedAt != null) {
+        point.receivedAt = point.receivedAt!.toUtc();
+      }
+    }
+    return points;
   }
 
   static Future<void> markPointsAsSynced(List<int> pointIds) async {
@@ -979,22 +1266,19 @@ class LocalDB {
     );
   }
 
-  static Future<void> saveRawStepInterval(LocalStepInterval interval) async {
-    if (kIsWeb) return;
-    await init();
-    final isar = _isar;
-    if (isar == null) {
-      debugPrint(
-        '[LocalDB] CRITICAL: Isar is unavailable; cannot persist step interval for session ${interval.sessionId}',
-      );
-      throw StateError(
-        'LocalDB Isar instance is unavailable for raw step interval persistence',
-      );
-    }
-    await isar.writeTxn(() async {
+  static Future<void> saveRawStepInterval(
+    LocalStepInterval interval, {
+    String? ownerId,
+    int? deleteGeneration,
+  }) => _saveRawRecord(
+    sessionId: interval.sessionId,
+    kind: 'raw step interval',
+    ownerId: ownerId,
+    deleteGeneration: deleteGeneration,
+    putRecord: (isar) async {
       interval.id = await isar.localStepIntervals.put(interval);
-    });
-  }
+    },
+  );
 
   static Future<List<LocalStepInterval>> getUnsyncedStepIntervalsForSession(
     String sessionId,

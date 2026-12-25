@@ -34,6 +34,7 @@ Map<String, String> iodProbe() {
   };
 }
 
+// Owner 2026-12-15: production trusts native detections regardless of IMU rhythm.
 void main() {
   final traces = syntheticTraces();
   test(
@@ -122,17 +123,18 @@ void main() {
   );
 
   test(
-    'B uncertain motion still credits estimates; C/D reject non-periodic cases',
+    'B/C/D trust the same plausible native counts without a rhythm veto',
     () {
       final trace = traces.first;
       final b = replay(trace, Ablation.accelerometer);
       final d = replay(trace, Ablation.allSensors);
-      expect(b['false_confirmed_steps'], 0);
+      expect(b['false_confirmed_steps'], 12);
+      expect(b['uncertain_steps'], 0);
       expect(b['false_retained_steps'], 12);
-      expect(b['false_credited_m'], closeTo(8.4, 1e-10));
-      expect(d['false_confirmed_steps'], 0);
-      expect(d['false_retained_steps'], 0);
-      expect(d['false_credited_m'], 0);
+      expect(b['false_credited_m'], closeTo(8.4, 1e-12));
+      expect(d['false_confirmed_steps'], 12);
+      expect(d['false_retained_steps'], 12);
+      expect(d['false_credited_m'], closeTo(8.4, 1e-12));
     },
   );
 
@@ -156,7 +158,7 @@ void main() {
       );
       final result = replay(trace, Ablation.allSensors);
       expect(result['false_confirmed_steps'], 12);
-      expect(result['false_credited_m'], 8.4);
+      expect(result['false_credited_m'], closeTo(8.4, 1e-12));
       expect(result['magnetic_variance_ut2'], 0);
     },
   );
@@ -175,15 +177,29 @@ void main() {
   );
 
   test(
-    'one-second native delivery reveals confirmation warmup, without losing estimates',
+    'one-second native delivery immediately credits every plausible packet',
     () {
+      const expected = {
+        'streaming_slow_walking': (input: 4, accepted: 4, meters: 2.8),
+        'streaming_normal_walking': (input: 12, accepted: 12, meters: 8.4),
+        'streaming_running': (input: 21, accepted: 21, meters: 14.7),
+      };
       for (final trace in traces.where(
         (t) => t.name.startsWith('streaming_'),
       )) {
         final result = replay(trace, Ablation.allSensors);
-        expect(result['first_accept_receipt_s'], 4);
-        expect(result['confirmed_retention'] as double, lessThan(1));
-        expect(result['retained_retention'], 1);
+        final counts = expected[trace.name]!;
+        expect(
+          result['first_accept_receipt_s'],
+          trace.batches.firstWhere((b) => b.steps > 0).receiptUs / 1000000,
+        );
+        expect(result['genuine_input_steps'], counts.input);
+        expect(result['genuine_confirmed_steps'], counts.accepted);
+        expect(result['genuine_retained_steps'], counts.accepted);
+        expect(result['uncertain_steps'], counts.input - counts.accepted);
+        expect(result['retained_retention'], counts.accepted / counts.input);
+        // Every valid native packet credits its own original capture span.
+        expect(result['genuine_credited_m'], closeTo(counts.meters, 1e-12));
       }
     },
   );
@@ -209,22 +225,26 @@ void main() {
     expect(input['traces'], traces.map((t) => t.toJson()).toList());
   });
 
-  test('gyro-only or missing sensors cannot create positive corroboration', () {
-    for (final retained in [
-      <MotionSensorKind>{},
-      {MotionSensorKind.rotation},
-      {MotionSensorKind.magneticField},
-    ]) {
-      final raw = traces[8];
-      final trace = Trace(
-        'missing_sensors',
-        raw.samples.where((s) => retained.contains(s.kind)).toList(),
-        raw.batches,
-      );
-      final result = replay(trace, Ablation.allSensors);
-      expect(result['uncertain_steps'], 12);
-      expect(result['accepted_steps'], 0);
-      expect(result['genuine_retained_steps'], 12);
-    }
-  });
+  test(
+    'gyro-only or missing IMU does not veto valid native hardware counts',
+    () {
+      for (final retained in [
+        <MotionSensorKind>{},
+        {MotionSensorKind.rotation},
+        {MotionSensorKind.magneticField},
+      ]) {
+        final raw = traces[8];
+        final trace = Trace(
+          'missing_sensors',
+          raw.samples.where((s) => retained.contains(s.kind)).toList(),
+          raw.batches,
+        );
+        final result = replay(trace, Ablation.allSensors);
+        expect(result['uncertain_steps'], 0);
+        expect(result['accepted_steps'], 12);
+        expect(result['genuine_retained_steps'], 12);
+        expect(result['genuine_credited_m'], closeTo(8.4, 1e-12));
+      }
+    },
+  );
 }

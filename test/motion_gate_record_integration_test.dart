@@ -150,68 +150,134 @@ class _Watch extends Fake implements Stopwatch {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  test(
-    'default Record holds uncorroborated steps and native distance',
-    () async {
-      var nowUs = 0;
-      final acquisition = _Acquisition(), steps = _Steps(), gps = _Gps();
-      final repo = _Repo();
-      final raw = _Coordinator();
-      final container = ProviderContainer(
-        overrides: [
-          currentUserIdProvider.overrideWith((_) => null),
-          workoutRecordingClockProvider.overrideWithValue((
-            now: () => at(nowUs),
-            stopwatch: () => _Watch(() => nowUs),
-          )),
-          iodAcquisitionServiceProvider.overrideWithValue(acquisition),
-          stepTrackingServiceProvider.overrideWithValue(steps),
-          locationTrackingServiceProvider.overrideWithValue(gps),
-          workoutRepositoryProvider.overrideWithValue(repo),
-          workoutRecordingCoordinatorProvider.overrideWithValue(raw),
-        ],
-      );
-      final listener = container.listen(workoutSessionProvider, (_, _) {});
-      addTearDown(() async {
-        listener.close();
-        container.dispose();
-        acquisition.dispose();
-        await steps.events.close();
-        await gps.events.close();
-      });
-      final notifier = container.read(workoutSessionProvider.notifier);
-      notifier.setUserProfile(heightCm: 170, weightKg: 70, gender: 'male');
-      notifier.startWorkout('Walking');
-      await pumpEventQueue();
-      WorkoutStepUpdate update(int count, int second) => WorkoutStepUpdate(
-        totalSessionSteps: count,
-        activeSessionSteps: count,
-        deltaSteps: count,
-        currentCadenceSpm: 120,
-        avgCadenceSpm: 120,
-        timestamp: at(second * 1000000),
-        capturedAt: at(second * 1000000),
-        isPaused: false,
-        source: StepSensorSource.iosCoreMotion,
-        nativeDistanceDeltaMeters: count == 0 ? null : 1.4,
-        nativeDistanceStartedAt: count == 0 ? null : at(0),
-      );
-      steps.events.add(update(0, 0));
-      await pumpEventQueue();
-      nowUs = 1000000;
-      steps.events.add(update(2, 1));
-      await pumpEventQueue();
-      final state = container.read(workoutSessionProvider);
-      expect(raw.rawSteps, 2);
-      expect(state.stepCount, 0);
-      expect(state.distanceMeters, 0);
-      expect(state.currentCadenceSpm, 0);
-      await notifier.stopWorkout();
-      expect(repo.saved!.steps, 0);
-      final audit = jsonDecode(repo.saved!.routeMatchMetricsJson) as Map;
-      expect(audit['motion_validation']['uncertain_steps'], 2);
-    },
-  );
+  test('default Record trusts native steps while preserving distance ownership', () async {
+    var nowUs = 0;
+    final acquisition = _Acquisition(), steps = _Steps(), gps = _Gps();
+    final repo = _Repo();
+    final raw = _Coordinator();
+    final container = ProviderContainer(
+      overrides: [
+        currentUserIdProvider.overrideWith((_) => null),
+        workoutRecordingClockProvider.overrideWithValue((
+          now: () => at(nowUs),
+          stopwatch: () => _Watch(() => nowUs),
+        )),
+        iodAcquisitionServiceProvider.overrideWithValue(acquisition),
+        stepTrackingServiceProvider.overrideWithValue(steps),
+        locationTrackingServiceProvider.overrideWithValue(gps),
+        workoutRepositoryProvider.overrideWithValue(repo),
+        workoutRecordingCoordinatorProvider.overrideWithValue(raw),
+      ],
+    );
+    final listener = container.listen(workoutSessionProvider, (_, _) {});
+    addTearDown(() async {
+      listener.close();
+      container.dispose();
+      acquisition.dispose();
+      await steps.events.close();
+      await gps.events.close();
+    });
+    final notifier = container.read(workoutSessionProvider.notifier);
+    notifier.setUserProfile(heightCm: 170, weightKg: 70, gender: 'male');
+    notifier.startWorkout('Walking');
+    await pumpEventQueue();
+    WorkoutStepUpdate update(int count, int second) => WorkoutStepUpdate(
+      totalSessionSteps: count,
+      activeSessionSteps: count,
+      deltaSteps: count,
+      currentCadenceSpm: 120,
+      avgCadenceSpm: 120,
+      timestamp: at(second * 1000000),
+      capturedAt: at(second * 1000000),
+      isPaused: false,
+      source: StepSensorSource.iosCoreMotion,
+      nativeDistanceDeltaMeters: count == 0 ? null : 1.4,
+      nativeDistanceStartedAt: count == 0 ? null : at(0),
+    );
+    steps.events.add(update(0, 0));
+    await pumpEventQueue();
+    nowUs = 1000000;
+    steps.events.add(update(2, 1));
+    await pumpEventQueue();
+    final state = container.read(workoutSessionProvider);
+    expect(raw.rawSteps, 2);
+    expect(state.stepCount, 2);
+    expect(state.distanceMeters, 0);
+    expect(state.currentCadenceSpm, 120);
+    await notifier.stopWorkout();
+    expect(repo.saved!.steps, 2);
+    final audit = jsonDecode(repo.saved!.routeMatchMetricsJson) as Map;
+    expect(
+      audit['motion_validation']['uncertain_steps'],
+      0,
+    ); // Owner 2026-12-15 native trust.
+  });
+  for (final source in [
+    StepSensorSource.iosCoreMotion,
+    StepSensorSource.androidStepCounter,
+  ]) {
+    test(
+      'first positive batch survives Start and Resume without zero callback: $source',
+      () async {
+        var nowUs = 0;
+        final acquisition = _Acquisition(), steps = _Steps(), gps = _Gps();
+        final repo = _Repo();
+        final raw = _Coordinator();
+        final container = ProviderContainer(
+          overrides: [
+            currentUserIdProvider.overrideWith((_) => null),
+            workoutRecordingClockProvider.overrideWithValue((
+              now: () => at(nowUs),
+              stopwatch: () => _Watch(() => nowUs),
+            )),
+            iodAcquisitionServiceProvider.overrideWithValue(acquisition),
+            stepTrackingServiceProvider.overrideWithValue(steps),
+            locationTrackingServiceProvider.overrideWithValue(gps),
+            workoutRepositoryProvider.overrideWithValue(repo),
+            workoutRecordingCoordinatorProvider.overrideWithValue(raw),
+          ],
+        );
+        final listener = container.listen(workoutSessionProvider, (_, _) {});
+        addTearDown(() async {
+          listener.close();
+          container.dispose();
+          acquisition.dispose();
+          await steps.events.close();
+          await gps.events.close();
+        });
+        final notifier = container.read(workoutSessionProvider.notifier);
+        notifier.startWorkout('Walking');
+        await pumpEventQueue();
+        void send(int count) => steps.events.add(
+          WorkoutStepUpdate(
+            totalSessionSteps: count,
+            activeSessionSteps: count,
+            deltaSteps: 2,
+            currentCadenceSpm: 60,
+            avgCadenceSpm: 60,
+            timestamp: at(nowUs),
+            capturedAt: at(nowUs),
+            isPaused: false,
+            source: source,
+          ),
+        );
+        nowUs = 2000000;
+        send(2);
+        await pumpEventQueue();
+        expect(container.read(workoutSessionProvider).stepCount, 2);
+        nowUs = 3000000;
+        await notifier.pauseWorkout();
+        nowUs = 4000000;
+        await notifier.resumeWorkout();
+        nowUs = 6000000;
+        send(4);
+        await pumpEventQueue();
+        expect(container.read(workoutSessionProvider).stepCount, 4);
+        await notifier.stopWorkout();
+        expect(repo.saved!.steps, 4);
+      },
+    );
+  }
   test(
     'real Record opt-in holds startup distance, resolves once, and freezes consistent final metrics',
     () async {

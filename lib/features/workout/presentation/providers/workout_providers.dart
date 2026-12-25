@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
@@ -6,7 +8,11 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:fitness_exercise_application/core/constants/debug_config.dart';
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
+import 'package:fitness_exercise_application/core/providers/current_date_provider.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
+import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/personal_calories.dart';
+import 'package:fitness_exercise_application/features/workout/domain/services/saved_calorie_projection.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:fitness_exercise_application/features/workout/domain/repositories/workout_repository.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
@@ -29,6 +35,26 @@ class WorkoutMutationCancelled extends StateError {
 /// Workout List Provider
 @riverpod
 class WorkoutList extends _$WorkoutList {
+  OperationStamp? _beginWorkoutMutation(String? owner) {
+    if (owner == null) return null;
+    try {
+      final sampler = ref.read(refreshDataViewSamplerProvider);
+      final view = sampler.sample(owner);
+      if (view == null) return null;
+      return ref
+          .read(refreshOwnerDomainLaneProvider)
+          .beginMutation(view, RefreshDomain.workouts);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  void _notifyWorkoutMutation(OperationStamp? stamp) {
+    if (stamp != null) {
+      ref.read(appRefreshCoordinatorProvider).afterMutation(stamp);
+    }
+  }
+
   /// Sessions finished on this device whose background remote save is still
   /// in flight, partitioned by owner so an account switch can never expose a
   /// previous user's optimistic data.
@@ -45,6 +71,9 @@ class WorkoutList extends _$WorkoutList {
   // unchanged, so queued local edits can still complete.
   void _observeOwner(String? userId) {
     if (_observedOwnerId == userId) return;
+    if (_observedOwnerId != null) {
+      _pendingLocalSessionsByUser.remove(_observedOwnerId);
+    }
     _observedOwnerId = userId;
     ++_ownerEpoch;
   }
@@ -110,7 +139,9 @@ class WorkoutList extends _$WorkoutList {
     final repository = ref.read(workoutRepositoryProvider);
 
     // 1. Immediately load local cache so UI renders in 0ms without waiting for network
-    final localSessions = await repository.getSessionsLocal(user);
+    final localSessions = (await repository.getSessionsLocal(
+      user,
+    )).where((session) => session.userId == user).toList();
     final initialSessions = _mergePendingLocalSessions(
       await _includePersistedPending(repository, user, localSessions),
       userId: user,
@@ -133,6 +164,9 @@ class WorkoutList extends _$WorkoutList {
       if (!_isLatestRemoteRequest(user, generation)) return;
       final remoteSessions = await repository.fetchSessionsRemote(user);
       if (!_isLatestRemoteRequest(user, generation)) return;
+      if (remoteSessions.any((session) => session.userId != user)) {
+        throw StateError('Remote workout owner mismatch');
+      }
       if (!kIsWeb) {
         await _replaceCacheIfCurrent(
           repository,
@@ -348,6 +382,7 @@ class WorkoutList extends _$WorkoutList {
       () => [],
     );
     if (pending.any((s) => s.id == session.id)) return;
+    final mutationStamp = _beginWorkoutMutation(activeUserId);
     pending.insert(0, session);
     state = AsyncData<List<WorkoutSession>>(
       _mergePendingLocalSessions(
@@ -355,6 +390,7 @@ class WorkoutList extends _$WorkoutList {
         userId: activeUserId,
       ),
     );
+    _notifyWorkoutMutation(mutationStamp);
   }
 
   List<WorkoutSession> _mergePendingLocalSessions(
@@ -420,6 +456,9 @@ class WorkoutList extends _$WorkoutList {
       if (!_isLatestRemoteRequest(user, generation)) return;
       final remoteSessions = await repository.fetchSessionsRemote(user);
       if (!_isLatestRemoteRequest(user, generation)) return;
+      if (remoteSessions.any((session) => session.userId != user)) {
+        throw StateError('Remote workout owner mismatch');
+      }
       if (!kIsWeb) {
         await _replaceCacheIfCurrent(
           repository,
@@ -441,9 +480,14 @@ class WorkoutList extends _$WorkoutList {
       debugPrint(
         '[WorkoutList.refresh] Remote fetch error, maintaining local: $e',
       );
-      final local = await repository.getSessionsLocal(user);
-      if (_isLatestRemoteRequest(user, generation)) {
-        state = AsyncData(_mergePendingLocalSessions(local, userId: user));
+      if (state.valueOrNull?.isNotEmpty ?? false) return;
+      try {
+        final local = await repository.getSessionsLocal(user);
+        if (_isLatestRemoteRequest(user, generation)) {
+          state = AsyncData(_mergePendingLocalSessions(local, userId: user));
+        }
+      } catch (error) {
+        debugPrint('[WorkoutList.refresh] Local cache unavailable: $error');
       }
     }
   }
@@ -453,6 +497,7 @@ class WorkoutList extends _$WorkoutList {
     final ownerAtStart = ref.read(currentUserIdProvider);
     if (ownerAtStart == null) throw WorkoutMutationCancelled();
     final ownerEpoch = _ownerEpoch;
+    final mutationStamp = _beginWorkoutMutation(ownerAtStart);
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
     var deletionCommitted = false;
@@ -469,6 +514,7 @@ class WorkoutList extends _$WorkoutList {
       }
     });
     if (!deletionCommitted) throw WorkoutMutationCancelled();
+    _notifyWorkoutMutation(mutationStamp);
     _pendingLocalSessionsByUser[ownerAtStart]?.removeWhere(
       (session) => session.id == workoutId,
     );
@@ -483,6 +529,7 @@ class WorkoutList extends _$WorkoutList {
     if (user == null) throw WorkoutMutationCancelled();
 
     final ownerEpoch = _ownerEpoch;
+    final mutationStamp = _beginWorkoutMutation(user);
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
     var deletionCommitted = false;
@@ -495,6 +542,7 @@ class WorkoutList extends _$WorkoutList {
       }
     });
     if (!deletionCommitted) throw WorkoutMutationCancelled();
+    _notifyWorkoutMutation(mutationStamp);
     _pendingLocalSessionsByUser.remove(user);
     if (_isOriginalOwnerSession(user, ownerEpoch)) {
       ref.invalidateSelf();
@@ -509,6 +557,7 @@ class WorkoutList extends _$WorkoutList {
     if (ownerAtStart != null && session.userId != ownerAtStart) {
       throw StateError('Workout save requires the active account');
     }
+    final mutationStamp = _beginWorkoutMutation(ownerAtStart);
     ++_remoteRequestGeneration;
     final repository = ref.read(workoutRepositoryProvider);
     await _serializeCacheOperation(() async {
@@ -529,6 +578,7 @@ class WorkoutList extends _$WorkoutList {
     } catch (e) {
       debugPrint('[WorkoutList] saveSession remote failed: $e');
     }
+    _notifyWorkoutMutation(mutationStamp);
     if (_isOriginalOwnerSession(ownerAtStart, ownerEpoch)) {
       ref.invalidateSelf();
     }
@@ -836,6 +886,10 @@ class TodayStats {
   final int caloriesKcal;
   final int steps;
   final int workoutCount;
+  final bool available;
+  final bool includesPartialEstimates;
+  final int subOneCalorieWorkouts;
+  final bool singleWorkoutLessThanOne;
 
   const TodayStats({
     required this.distanceKm,
@@ -843,6 +897,10 @@ class TodayStats {
     required this.caloriesKcal,
     required this.steps,
     required this.workoutCount,
+    this.available = true,
+    this.includesPartialEstimates = false,
+    this.subOneCalorieWorkouts = 0,
+    this.singleWorkoutLessThanOne = false,
   });
 
   static const empty = TodayStats(
@@ -856,7 +914,7 @@ class TodayStats {
 
 final todayStatsProvider = Provider<TodayStats>((ref) {
   final workouts = ref.watch(workoutListProvider).valueOrNull ?? [];
-  final today = DateTimeHelper.localDateOnly(DateTime.now());
+  final today = DateTimeHelper.localDateOnly(ref.watch(calendarNowProvider)());
 
   List<WorkoutSession> todayCredited(FitnessCreditMetric metric) =>
       WorkoutEligibility.credited(workouts, metric: metric)
@@ -864,24 +922,32 @@ final todayStatsProvider = Provider<TodayStats>((ref) {
           .toList();
 
   final creditedWorkouts = todayCredited(FitnessCreditMetric.workout);
+  final calories = PersonalCalories.summarize(
+    workouts,
+    ownerId: _calorieOwner(ref),
+    startLocalDate: today,
+    endLocalDate: today,
+    resolveDisplay: (w) => SavedCalorieProjection.resolve(
+      w,
+      proof: LocalCalorieProofStore.resolveForWorkout(w),
+    ),
+  );
 
   return TodayStats(
-    distanceKm: todayCredited(FitnessCreditMetric.distance).fold(
-      0.0,
-      (sum, workout) => sum + workout.distanceKm,
-    ),
-    durationSec: todayCredited(FitnessCreditMetric.duration).fold(
-      0,
-      (sum, workout) => sum + workout.durationSec,
-    ),
-    caloriesKcal: todayCredited(FitnessCreditMetric.calories).fold(
-      0,
-      (sum, workout) => sum + workout.caloriesKcal.round(),
-    ),
-    steps: todayCredited(FitnessCreditMetric.steps).fold(
-      0,
-      (sum, workout) => sum + workout.steps,
-    ),
+    distanceKm: todayCredited(
+      FitnessCreditMetric.distance,
+    ).fold(0.0, (sum, workout) => sum + workout.distanceKm),
+    durationSec: todayCredited(
+      FitnessCreditMetric.duration,
+    ).fold(0, (sum, workout) => sum + workout.durationSec),
+    caloriesKcal: calories.totalKcal,
+    available: calories.available,
+    includesPartialEstimates: calories.includesPartialEstimates,
+    subOneCalorieWorkouts: calories.subOneCalorieWorkouts,
+    singleWorkoutLessThanOne: calories.singleWorkoutLessThanOne,
+    steps: todayCredited(
+      FitnessCreditMetric.steps,
+    ).fold(0, (sum, workout) => sum + workout.steps),
     workoutCount: creditedWorkouts.length,
   );
 });
@@ -914,3 +980,11 @@ final recoverableInterruptedSessionProvider =
       }
       return null;
     });
+
+String _calorieOwner(Ref ref) {
+  try {
+    return ref.watch(currentUserIdProvider) ?? '';
+  } catch (_) {
+    return '';
+  }
+}

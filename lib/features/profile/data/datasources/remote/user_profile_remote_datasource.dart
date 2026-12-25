@@ -4,6 +4,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:fitness_exercise_application/features/profile/data/models/user_profile_model.dart';
 import 'package:fitness_exercise_application/core/constants/db_tables.dart';
 
+/// Definite zero-side-effect mismatch detected before avatar storage or RPC
+/// deletion begins. Subclasses [StateError] to preserve existing contracts.
+final class PreDeleteOwnerMismatchError extends StateError {
+  PreDeleteOwnerMismatchError(super.message);
+}
+
 class UserProfileRemoteDataSource {
   final SupabaseClient _supabase;
 
@@ -152,14 +158,20 @@ class UserProfileRemoteDataSource {
     await deleteAvatarObject(userId);
   }
 
-  /// Delete the requested owner's data atomically through the canonical RPC.
-  Future<void> deleteAllUserData(String userId) async {
+  /// Verifies the active transport session matches [userId] without issuing I/O.
+  Session assertPreDeleteSession(String userId) {
     final session = _supabase.auth.currentSession;
     if (session == null ||
         session.user.id != userId ||
         _supabase.auth.currentUser?.id != userId) {
-      throw StateError('Account changed before deletion');
+      throw PreDeleteOwnerMismatchError('Account changed before deletion');
     }
+    return session;
+  }
+
+  /// Delete the requested owner's data atomically through the canonical RPC.
+  Future<void> deleteAllUserData(String userId) async {
+    final session = assertPreDeleteSession(userId);
 
     await deleteAvatarObject(userId);
     if (_supabase.auth.currentUser?.id != userId) {

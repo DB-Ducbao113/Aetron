@@ -1,3 +1,8 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:fitness_exercise_application/core/providers/app_providers.dart';
+import 'package:fitness_exercise_application/core/providers/app_refresh_providers.dart';
+import 'package:fitness_exercise_application/core/services/refresh_data_view.dart';
+import 'package:fitness_exercise_application/core/services/refresh_owner_domain_lane.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/widgets/field_trial_export_button.dart';
@@ -37,6 +42,39 @@ class WorkoutDetailsScreen extends ConsumerStatefulWidget {
 
 class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
   bool _deleteFlowActive = false;
+  bool _openingCaptured = false;
+  bool _openingRejected = false;
+  DataView? _openingView;
+  int? _openingGeneration;
+
+  bool _isOpeningViewCurrent() {
+    String? owner;
+    try {
+      // Avoid instantiating auth providers before Supabase is ready.
+      final auth = Supabase.instance.client.auth;
+      owner = ref.watch(currentUserIdProvider) ?? auth.currentUser?.id;
+    } catch (_) {
+      // Details can also be opened in an unauthenticated local test harness.
+    }
+    if (!_openingCaptured) {
+      _openingCaptured = true;
+      if (owner != null) {
+        _openingView = ref.read(refreshDataViewSamplerProvider).sample(owner);
+        _openingRejected = _openingView == null;
+        _openingGeneration = ref
+            .read(refreshOwnerDomainLaneProvider)
+            .mutationGeneration(owner, RefreshDomain.workouts);
+      }
+    }
+    final view = _openingView;
+    if (view == null) return !_openingRejected && owner == null;
+    return owner == view.ownerId &&
+        ref.read(refreshDataViewSamplerProvider).accepts(view, owner!) &&
+        ref
+                .read(refreshOwnerDomainLaneProvider)
+                .mutationGeneration(owner, RefreshDomain.workouts) ==
+            _openingGeneration;
+  }
 
   Future<void> _showDeleteDialog() async {
     // Keep one confirmation/mutation in flight for this screen, even after
@@ -189,6 +227,31 @@ class _WorkoutDetailsScreenState extends ConsumerState<WorkoutDetailsScreen> {
   Widget build(BuildContext context) {
     final colors = context.kinetic;
     final currentLang = ref.watch(appLanguageProvider);
+    if (!_isOpeningViewCurrent()) {
+      return Scaffold(
+        backgroundColor: colors.background,
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              BackButton(color: colors.textPrimary),
+              Expanded(
+                child: Center(
+                  child: Text(
+                    currentLang == AppLanguage.vi
+                        ? 'Không thể tải buổi tập'
+                        : 'Workout unavailable',
+                    style: KineticTypography.bodyMedium.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final workoutAsync = ref.watch(workoutProvider(widget.workoutId));
     final routeAsync = ref.watch(
       workoutRoutePresentationProvider(widget.workoutId),

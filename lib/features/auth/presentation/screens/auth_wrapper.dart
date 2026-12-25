@@ -11,6 +11,7 @@ import 'package:fitness_exercise_application/features/auth/presentation/screens/
 import 'package:fitness_exercise_application/features/auth/presentation/screens/startup_globe_gate.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/screens/athlete_setup_flow.dart';
 import 'package:fitness_exercise_application/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:fitness_exercise_application/features/onboarding/data/welcome_preference_store.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/providers/user_profile_providers.dart';
 import 'package:fitness_exercise_application/features/workout/presentation/providers/workout_providers.dart';
 import 'package:fitness_exercise_application/core/services/notification_service.dart';
@@ -225,7 +226,7 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
               builder: (context, prefsSnap) {
                 if (prefsSnap.hasData) {
                   final welcomeSeen =
-                      prefsSnap.data!.getBool(kWelcomeSeenPrefKey) ?? false;
+                      readWelcomeSeen(prefsSnap.data!) ?? false;
                   if (welcomeSeen) {
                     return const AthleteSetupFlow();
                   }
@@ -234,8 +235,17 @@ class _AuthWrapperState extends ConsumerState<AuthWrapper> {
                   onNext: () async {
                     try {
                       final prefs = await SharedPreferences.getInstance();
-                      await prefs.setBool(kWelcomeSeenPrefKey, true);
-                    } catch (_) {}
+                      final saved = await writeWelcomeSeen(prefs);
+                      if (!saved) {
+                        debugPrint(
+                          '[AuthWrapper] welcome preference write failed',
+                        );
+                      }
+                    } catch (error) {
+                      debugPrint(
+                        '[AuthWrapper] welcome preference write failed: ${error.runtimeType}',
+                      );
+                    }
                     if (mounted) {
                       setState(() {
                         _showingWelcomeGlobe = true;

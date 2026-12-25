@@ -1,3 +1,4 @@
+import 'selection_test_actions.dart';
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/analytics/presentation/widgets/personal_records_trophy_wall.dart';
 import 'package:fitness_exercise_application/features/home/presentation/providers/streak_providers.dart';
@@ -75,7 +76,17 @@ Widget _app(Widget child, {bool reduceMotion = false}) => ProviderScope(
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
   await tester.pumpAndSettle();
-  await tester.tap(finder);
+  final selection = find.ancestor(
+    of: finder,
+    matching: find.byType(FocusableActionDetector),
+  );
+  if (selection.evaluate().isNotEmpty) {
+    final action = selection.first.hitTestable();
+    expect(action, findsOneWidget);
+    await tester.tap(action);
+  } else {
+    await tester.tap(finder);
+  }
   await tester.pumpAndSettle();
 }
 
@@ -233,10 +244,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final indicator = find.byKey(const ValueKey('glass-tab-indicator'));
+      final dock = find.byType(AetronBottomBar);
+      expect(dock, findsOneWidget);
+      final indicator = find.descendant(
+        of: dock,
+        matching: find.byKey(const ValueKey('kinetic-selection-lens')),
+      );
+      expect(indicator, findsOneWidget);
       final start = tester.getCenter(indicator).dx;
       final target = tester.getCenter(find.text('Phân tích')).dx;
-      await tester.tap(find.text('Phân tích'));
+      await tapSelectionItem(tester, find.text('Phân tích'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
       final intermediate = tester.getCenter(indicator).dx;

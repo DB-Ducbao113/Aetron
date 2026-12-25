@@ -1,3 +1,4 @@
+import 'package:fitness_exercise_application/features/profile/presentation/providers/goal_providers.dart';
 import 'package:fitness_exercise_application/features/shell/presentation/widgets/aetron_bottom_bar.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
@@ -24,6 +25,9 @@ class KineticYourWeekBento extends StatelessWidget {
   final bool goalUnavailable;
   final double? goalTarget;
   final String? goalUnit;
+  final bool includesPartialEstimates;
+  final int subOneCalorieWorkouts;
+  final bool singleWorkoutLessThanOne;
 
   const KineticYourWeekBento({
     super.key,
@@ -40,6 +44,9 @@ class KineticYourWeekBento extends StatelessWidget {
     this.goalUnavailable = false,
     this.goalTarget,
     this.goalUnit,
+    this.includesPartialEstimates = false,
+    this.subOneCalorieWorkouts = 0,
+    this.singleWorkoutLessThanOne = false,
   });
 
   @override
@@ -58,6 +65,16 @@ class KineticYourWeekBento extends StatelessWidget {
             ? targetDistanceKm
             : WorkoutFormatters.kmToMi(targetDistanceKm));
     final unit = goalUnit ?? (useMetricUnits ? 'km' : 'mi');
+    final calorieGoal = GoalProgress(
+      current: displayCurrent,
+      target: displayTarget,
+      unit: unit,
+      available: !goalUnavailable,
+      includesPartialEstimates: includesPartialEstimates,
+      subOneCalorieWorkouts: subOneCalorieWorkouts,
+      singleWorkoutLessThanOne: singleWorkoutLessThanOne,
+    );
+    final calorieQualifier = calorieGoal.calorieQualifier(isVi: isVi);
 
     final progress = displayTarget > 0
         ? (displayCurrent / displayTarget).clamp(0.0, 1.0)
@@ -86,29 +103,25 @@ class KineticYourWeekBento extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Section Header Row OUTSIDE & ABOVE the card (Glassline V3 layout)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              Expanded(
-                child: Text(
-                  isVi ? 'Mục tiêu tuần' : 'Weekly goal',
-                  style: KineticTypography.sectionTitleOf(colors),
-                ),
+              Text(
+                isVi ? 'Mục tiêu tuần' : 'Weekly goal',
+                style: KineticTypography.sectionTitleOf(colors),
               ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: GestureDetector(
-                  onTap: onSetGoalTap,
-                  behavior: HitTestBehavior.opaque,
-                  child: Text(
-                    goalUnavailable
-                        ? '—'
-                        : (isVi
-                              ? '$percent% hoàn thành'
-                              : '$percent% complete'),
-                    style: KineticTypography.linkActionOf(colors),
-                    textAlign: TextAlign.end,
-                  ),
+              GestureDetector(
+                onTap: onSetGoalTap,
+                behavior: HitTestBehavior.opaque,
+                child: Text(
+                  goalUnavailable
+                      ? '—'
+                      : (isVi ? '$percent% hoàn thành' : '$percent% complete'),
+                  style: KineticTypography.linkActionOf(colors),
+                  textAlign: TextAlign.end,
                 ),
               ),
             ],
@@ -123,22 +136,26 @@ class KineticYourWeekBento extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 1. Inside-Card Top Row
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
+                  runSpacing: 4,
                   children: [
-                    Expanded(
-                      child: Text(
-                        isVi ? 'Quãng đường tuần này' : "This week's distance",
-                        style: KineticTypography.caption.copyWith(
-                          color: colors.isDark
-                              ? const Color(0xFFA6B6C9)
-                              : colors.textMuted,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    Text(
+                      unit == 'kcal'
+                          ? (isVi ? 'Calo tuần này' : "This week's calories")
+                          : (isVi
+                                ? 'Quãng đường tuần này'
+                                : "This week's distance"),
+                      style: KineticTypography.caption.copyWith(
+                        color: colors.isDark
+                            ? const Color(0xFFA6B6C9)
+                            : colors.textMuted,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Material(
                       color: Colors.transparent,
                       child: InkWell(
@@ -151,8 +168,8 @@ class KineticYourWeekBento extends StatelessWidget {
                             horizontal: 4,
                             vertical: 2,
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
+                          child: Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
                               Text(
                                 isVi ? 'Điều chỉnh' : 'Adjust',
@@ -178,39 +195,62 @@ class KineticYourWeekBento extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 // 2. Hero Distance / Target Figure
-                Wrap(
-                  crossAxisAlignment: WrapCrossAlignment.end,
-                  spacing: 4,
-                  runSpacing: 4,
-                  children: [
-                    KineticCountUp(
-                      value: displayCurrent,
-                      formatter: goalUnavailable ? (_) => '—' : null,
-                      decimals: (unit == 'km' || unit == 'mi') ? 1 : 0,
-                      style: KineticTypography.displayLarge.copyWith(
-                        color: colors.isDark
-                            ? const Color(0xFFF3F8FF)
-                            : colors.textPrimary,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 33,
-                        letterSpacing: -1.4,
-                        height: 1.05,
-                        fontFeatures: KineticTypography.tabularFigures,
+                Semantics(
+                  container: unit == 'kcal',
+                  excludeSemantics: unit == 'kcal',
+                  label: unit == 'kcal'
+                      ? calorieGoal.calorieSemantics(
+                          isVi: isVi,
+                          heading: isVi
+                              ? 'Calo tuần này'
+                              : "This week's calories",
+                        )
+                      : null,
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.end,
+                    spacing: 4,
+                    runSpacing: 4,
+                    children: [
+                      KineticCountUp(
+                        value: displayCurrent,
+                        formatter: goalUnavailable
+                            ? (_) => '—'
+                            : unit == 'kcal' && singleWorkoutLessThanOne
+                            ? (_) => '<1'
+                            : null,
+                        decimals: (unit == 'km' || unit == 'mi') ? 1 : 0,
+                        style: KineticTypography.displayLarge.copyWith(
+                          color: colors.isDark
+                              ? const Color(0xFFF3F8FF)
+                              : colors.textPrimary,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 33,
+                          letterSpacing: -1.4,
+                          height: 1.05,
+                          fontFeatures: KineticTypography.tabularFigures,
+                        ),
                       ),
-                    ),
-                    Text(
-                      ' / $targetStr $unit',
-                      style: KineticTypography.headlineMedium.copyWith(
-                        color: colors.isDark
-                            ? const Color(0xFFA6B6C9)
-                            : colors.textMuted,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: KineticTypography.tabularFigures,
+                      Text(
+                        ' / $targetStr $unit',
+                        style: KineticTypography.headlineMedium.copyWith(
+                          color: colors.isDark
+                              ? const Color(0xFFA6B6C9)
+                              : colors.textMuted,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: KineticTypography.tabularFigures,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+                if (calorieQualifier != null)
+                  Text(
+                    calorieQualifier,
+                    style: KineticTypography.bodySmall.copyWith(
+                      color: colors.textPrimary,
+                    ),
+                  ),
                 const SizedBox(height: 13),
 
                 // 3. Linear Progress Bar (Glassline V3 translucent inset groove + glowing fill)
@@ -262,8 +302,10 @@ class KineticYourWeekBento extends StatelessWidget {
                 const SizedBox(height: 15),
 
                 // 4. 7-Day Activity Strip (T2 - CN)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     for (int i = 0; i < 7; i++)
                       _DayCheckItem(

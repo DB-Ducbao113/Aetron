@@ -8,6 +8,7 @@ import 'package:fitness_exercise_application/features/shell/presentation/widgets
 import 'package:fitness_exercise_application/shared/aetron/aetron_feedback.dart';
 import 'package:fitness_exercise_application/shared/formatters/workout_formatters.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -774,131 +775,61 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
         borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
         border: colors.isDark ? Border.all(color: colors.borderSubtle) : null,
       ),
-      child: Row(
-        children: [
-          for (int i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(width: KineticTokens.spaceXXS),
-            Expanded(
-              child: _buildDisciplineSegment(
-                colors: colors,
-                type: items[i].$1,
-                icon: items[i].$2,
-                title: items[i].$3,
-                badge: items[i].$4,
-                accent: items[i].$5,
-                isSelected: _selectedType == items[i].$1,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildDisciplineSegment({
-    required KineticColors colors,
-    required GoalType type,
-    required IconData icon,
-    required String title,
-    required String badge,
-    required Color accent,
-    required bool isSelected,
-  }) {
-    final badgeColor = isSelected
-        ? _readableAccentForText(accent, colors)
-        : colors.textMuted;
-    final iconColor = isSelected
-        ? _readableAccentForIcon(accent, colors)
-        : colors.textMuted;
-
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: '$title, $badge',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            if (_selectedType == type) return;
-            HapticFeedback.selectionClick();
-            setState(() {
-              _hasUserEditedTarget = true;
-              _selectedType = type;
-              _targetValue = _defaultTargetFor(type, _selectedPeriod);
-            });
-          },
-          borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-          child: AnimatedContainer(
-            duration: KineticTokens.motionTab,
-            constraints: const BoxConstraints(minHeight: 44),
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? (colors.isDark ? colors.surface3 : colors.surface1)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-              border: isSelected && colors.isDark
-                  ? Border.all(
-                      color: accent.withValues(alpha: 0.45),
-                      width: 1.0,
-                    )
-                  : null,
-              boxShadow: isSelected && !colors.isDark
-                  ? KineticTokens.shadowCardLight()
-                  : null,
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(icon, size: 14, color: iconColor),
-                      const SizedBox(width: 5),
-                      Text(
-                        title,
-                        style: KineticTypography.label.copyWith(
-                          fontSize: 13,
-                          fontWeight: isSelected
-                              ? FontWeight.w800
-                              : FontWeight.w600,
-                          color: isSelected
-                              ? colors.textPrimary
-                              : colors.textSecondary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                  Text(
-                    badge,
-                    style: KineticTypography.caption.copyWith(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      color: badgeColor,
-                      letterSpacing: 0.6,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => KineticDragSelection<GoalType>(
+          snapshot: SelectionSnapshot(
+            items: [
+              for (final item in items)
+                SelectionItem(id: item.$1, label: '${item.$3}, ${item.$4}'),
+            ],
+            visualMatchIds: {_selectedType},
+            lensAnchorId: _selectedType,
           ),
+          notifySameValue: false,
+          isSameValue: (type) => _selectedType == type,
+          feedback: HapticFeedback.selectionClick,
+          commitFeedback: true,
+          onCommit: (type) => setState(() {
+            _hasUserEditedTarget = true;
+            _selectedType = type;
+            _targetValue = _defaultTargetFor(type, _selectedPeriod);
+          }),
+          itemBuilder: (context, view) {
+            final item = items.firstWhere((item) => item.$1 == view.id);
+            return SizedBox(
+              key: view.layoutKey,
+              width: constraints.maxWidth / items.length,
+              child: _goalSegment(
+                colors,
+                item.$3,
+                item.$4,
+                item.$2,
+                item.$5,
+                view.isCommittedMatch,
+              ),
+            );
+          },
         ),
       ),
     );
   }
 
-  // ── 2.2 Cadence Selector ───────────────────────────────────────────────────
-
   Widget _buildCadenceSelector(KineticColors colors, AppLanguage currentLang) {
     final isVi = currentLang == AppLanguage.vi;
-
+    final items = [
+      (
+        GoalPeriod.weekly,
+        isVi ? 'Tuần' : 'Weekly',
+        isVi ? '7 ngày' : '7 days',
+        Icons.flash_on_rounded,
+      ),
+      (
+        GoalPeriod.monthly,
+        isVi ? 'Tháng' : 'Monthly',
+        isVi ? '30 ngày' : '30 days',
+        Icons.flag_rounded,
+      ),
+    ];
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
@@ -906,134 +837,115 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
         borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
         border: colors.isDark ? Border.all(color: colors.borderSubtle) : null,
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: _buildCadenceTab(
-              colors: colors,
-              title: isVi ? 'Tuần' : 'Weekly',
-              subtitle: isVi ? '7 ngày' : '7 days',
-              icon: Icons.flash_on_rounded,
-              isSelected: _selectedPeriod == GoalPeriod.weekly,
-              onTap: () {
-                if (_selectedPeriod == GoalPeriod.weekly) return;
-                HapticFeedback.selectionClick();
-                setState(() {
-                  _hasUserEditedTarget = true;
-                  _selectedPeriod = GoalPeriod.weekly;
-                  _targetValue = _defaultTargetFor(
-                    _selectedType,
-                    GoalPeriod.weekly,
-                  );
-                });
-              },
-            ),
+      child: LayoutBuilder(
+        builder: (context, constraints) => KineticDragSelection<GoalPeriod>(
+          snapshot: SelectionSnapshot(
+            items: [
+              for (final item in items)
+                SelectionItem(id: item.$1, label: '${item.$2} ${item.$3}'),
+            ],
+            visualMatchIds: {_selectedPeriod},
+            lensAnchorId: _selectedPeriod,
           ),
-          const SizedBox(width: 3),
-          Expanded(
-            child: _buildCadenceTab(
-              colors: colors,
-              title: isVi ? 'Tháng' : 'Monthly',
-              subtitle: isVi ? '30 ngày' : '30 days',
-              icon: Icons.flag_rounded,
-              isSelected: _selectedPeriod == GoalPeriod.monthly,
-              onTap: () {
-                if (_selectedPeriod == GoalPeriod.monthly) return;
-                HapticFeedback.selectionClick();
-                setState(() {
-                  _hasUserEditedTarget = true;
-                  _selectedPeriod = GoalPeriod.monthly;
-                  _targetValue = _defaultTargetFor(
-                    _selectedType,
-                    GoalPeriod.monthly,
-                  );
-                });
-              },
-            ),
-          ),
-        ],
+          notifySameValue: false,
+          isSameValue: (period) => _selectedPeriod == period,
+          feedback: HapticFeedback.selectionClick,
+          commitFeedback: true,
+          onCommit: (period) => setState(() {
+            _hasUserEditedTarget = true;
+            _selectedPeriod = period;
+            _targetValue = _defaultTargetFor(_selectedType, period);
+          }),
+          itemBuilder: (context, view) {
+            final item = items.firstWhere((item) => item.$1 == view.id);
+            return SizedBox(
+              key: view.layoutKey,
+              width: constraints.maxWidth / items.length,
+              child: _goalSegment(
+                colors,
+                item.$2,
+                item.$3,
+                item.$4,
+                colors.primary,
+                view.isCommittedMatch,
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
-  Widget _buildCadenceTab({
-    required KineticColors colors,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: '$title $subtitle',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-          child: AnimatedContainer(
-            duration: KineticTokens.motionTab,
-            constraints: const BoxConstraints(
-              minHeight: KineticTokens.minTouchTarget,
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: isSelected
-                  ? (colors.isDark ? colors.surface3 : colors.surface1)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-              border: isSelected && colors.isDark
-                  ? Border.all(color: colors.borderAccent, width: 1.0)
-                  : null,
-              boxShadow: isSelected && !colors.isDark
-                  ? KineticTokens.shadowCardLight()
-                  : null,
-            ),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    icon,
-                    size: 13,
-                    color: isSelected ? colors.primary : colors.textMuted,
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KineticTypography.label.copyWith(
-                      fontWeight: isSelected
-                          ? FontWeight.w800
-                          : FontWeight.w600,
-                      color: isSelected
-                          ? colors.textPrimary
-                          : colors.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KineticTypography.caption.copyWith(
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: isSelected ? colors.primary : colors.textMuted,
-                    ),
-                  ),
-                ],
+  Widget _fitGoalText(Widget child) {
+    if (MediaQuery.textScalerOf(context).scale(14) <= 21) return child;
+    return FittedBox(fit: BoxFit.scaleDown, child: child);
+  }
+
+  Widget _goalSegment(
+    KineticColors colors,
+    String title,
+    String subtitle,
+    IconData icon,
+    Color accent,
+    bool selected,
+  ) {
+    return AnimatedContainer(
+      duration: KineticTokens.respectingReduceMotion(
+        context,
+        KineticTokens.motionTab,
+      ),
+      constraints: const BoxConstraints(
+        minHeight: KineticTokens.minTouchTarget,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+      decoration: BoxDecoration(
+        color: selected
+            ? (colors.isDark ? colors.surface3 : colors.surface1)
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
+        border: selected && colors.isDark
+            ? Border.all(color: accent.withValues(alpha: .45))
+            : null,
+        boxShadow: selected && !colors.isDark
+            ? KineticTokens.shadowCardLight()
+            : null,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            icon,
+            size: 14,
+            color: selected
+                ? _readableAccentForIcon(accent, colors)
+                : colors.textMuted,
+          ),
+          _fitGoalText(
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: KineticTypography.label.copyWith(
+                fontSize: 13,
+                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected ? colors.textPrimary : colors.textSecondary,
               ),
             ),
           ),
-        ),
+          _fitGoalText(
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: KineticTypography.caption.copyWith(
+                fontSize: 10,
+                fontWeight: FontWeight.w700,
+                color: selected
+                    ? _readableAccentForText(accent, colors)
+                    : colors.textMuted,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1277,9 +1189,7 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
             decoration: BoxDecoration(
               color: intensity.color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-              border: Border.all(
-                color: intensity.color.withValues(alpha: 0.3),
-              ),
+              border: Border.all(color: intensity.color.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1624,11 +1534,7 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
       children: [
         Row(
           children: [
-            Icon(
-              Icons.bolt_rounded,
-              size: 14,
-              color: colors.primary,
-            ),
+            Icon(Icons.bolt_rounded, size: 14, color: colors.primary),
             const SizedBox(width: 6),
             Expanded(
               child: FittedBox(
@@ -1648,28 +1554,56 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
           ],
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            for (int i = 0; i < presets.length; i++) ...[
-              if (i > 0) const SizedBox(width: KineticTokens.spaceXS),
-              Expanded(
-                child: _buildPresetCard(
-                  colors: colors,
-                  title: isVi ? presets[i].$1 : presets[i].$2,
-                  tag: presets[i].$6,
-                  targetVal: presets[i].$3,
-                  icon: presets[i].$4,
-                  presetColor: presets[i].$5,
-                  unitLabel: unitLabel,
-                  isSelected: (_targetValue - presets[i].$3).abs() < 0.5,
-                  onTap: () {
-                    HapticFeedback.selectionClick();
-                    _updateTarget(presets[i].$3);
-                  },
-                ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const ids = ['starter', 'pro', 'elite', 'beast'];
+            final matches = <String>{
+              for (var i = 0; i < presets.length; i++)
+                if ((_targetValue - presets[i].$3).abs() < 0.5) ids[i],
+            };
+            return KineticDragSelection<String>(
+              snapshot: SelectionSnapshot(
+                items: [
+                  for (var i = 0; i < presets.length; i++)
+                    SelectionItem(
+                      id: ids[i],
+                      label: isVi ? presets[i].$1 : presets[i].$2,
+                    ),
+                ],
+                visualMatchIds: matches,
+                lensAnchorId: matches.isEmpty ? null : matches.first,
               ),
-            ],
-          ],
+              notifySameValue: true,
+              feedback: HapticFeedback.selectionClick,
+              commitFeedback: true,
+              onCommit: (id) => _updateTarget(presets[ids.indexOf(id)].$3),
+              itemBuilder: (context, view) {
+                final index = ids.indexOf(view.id);
+                final preset = presets[index];
+                return SizedBox(
+                  key: view.layoutKey,
+                  width: constraints.maxWidth / presets.length,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      end: index < presets.length - 1
+                          ? KineticTokens.spaceXS
+                          : 0,
+                    ),
+                    child: _buildPresetCard(
+                      colors: colors,
+                      title: isVi ? preset.$1 : preset.$2,
+                      tag: preset.$6,
+                      targetVal: preset.$3,
+                      icon: preset.$4,
+                      presetColor: preset.$5,
+                      unitLabel: unitLabel,
+                      isSelected: view.isCommittedMatch,
+                    ),
+                  ),
+                );
+              },
+            );
+          },
         ),
       ],
     );
@@ -1684,25 +1618,24 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
     required Color presetColor,
     required String unitLabel,
     required bool isSelected,
-    required VoidCallback onTap,
   }) {
     final displayVal = _formatTargetValue(targetVal, _selectedType);
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onTap,
         borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
         child: AnimatedContainer(
-          duration: KineticTokens.motionTab,
-          padding: const EdgeInsets.symmetric(
-            vertical: 8,
-            horizontal: 4,
+          duration: KineticTokens.respectingReduceMotion(
+            context,
+            KineticTokens.motionTab,
           ),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
           decoration: BoxDecoration(
             color: isSelected
                 ? presetColor.withValues(alpha: 0.16)
-                : (colors.isDark ? colors.surface2 : colors.surface1),
+                : (colors.isDark ? colors.surface2 : colors.surface1)
+                      .withValues(alpha: 0.42),
             borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
             border: Border.all(
               color: isSelected ? presetColor : colors.borderSubtle,
@@ -1721,38 +1654,36 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
             children: [
               Icon(icon, size: 15, color: presetColor),
               const SizedBox(height: 3),
-              Text(
-                title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: KineticTypography.caption.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                  color: presetColor,
+              _fitGoalText(
+                Text(
+                  title,
+                  style: KineticTypography.caption.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: presetColor,
+                  ),
                 ),
               ),
               const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
+              _fitGoalText(
+                Text(
                   '$displayVal $unitLabel',
-                  maxLines: 1,
+                  textAlign: TextAlign.center,
                   style: KineticTypography.caption.copyWith(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color:
-                        isSelected ? colors.textPrimary : colors.textSecondary,
+                    color: isSelected
+                        ? colors.textPrimary
+                        : colors.textSecondary,
                     fontFeatures: KineticTypography.tabularFigures,
                   ),
                 ),
               ),
               const SizedBox(height: 1),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
+              _fitGoalText(
+                Text(
                   tag,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
                   style: KineticTypography.caption.copyWith(
                     fontSize: 10,
                     fontWeight: FontWeight.w600,
@@ -1831,16 +1762,11 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 8,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: colors.surface2.withValues(alpha: 0.6),
         borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.25),
-        ),
+        border: Border.all(color: accent.withValues(alpha: 0.25)),
       ),
       child: Row(
         children: [
@@ -1946,71 +1872,140 @@ class _GoalScreenState extends ConsumerState<GoalScreen>
           ),
           child: SafeArea(
             top: false,
-            child: Row(
-          children: [
-            // Quick Recap
-            ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 72, maxWidth: 126),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    '$typeLabel • $periodLabel',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: KineticTypography.caption.copyWith(
-                      color: colors.textMuted,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 1),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          displayValue,
-                          style: KineticTypography.metricCard.copyWith(
-                            fontSize: 20,
-                            color: colors.textPrimary,
+            child: MediaQuery.textScalerOf(context).scale(14) > 21
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          Text(
+                            '$typeLabel • $periodLabel',
+                            style: KineticTypography.bodySmall.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                          Text(
+                            displayValue,
+                            style: KineticTypography.bodySmall.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            unit,
+                            style: KineticTypography.bodySmall.copyWith(
+                              color: accentText,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      FilledButton.icon(
+                        onPressed: _isSaving
+                            ? null
+                            : () {
+                                HapticFeedback.lightImpact();
+                                _save();
+                              },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: colors.primary,
+                          foregroundColor: Colors.white,
+                          minimumSize: const Size.fromHeight(
+                            KineticTokens.buttonHeight,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
                           ),
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          unit,
-                          style: KineticTypography.bodySmall.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: accentText,
-                            fontFeatures: KineticTypography.tabularFigures,
-                          ),
+                        icon: _isSaving
+                            ? const SizedBox.square(
+                                dimension: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.bolt_rounded),
+                        label: Text(
+                          hasGoal
+                              ? (isVi ? 'Lưu mục tiêu' : 'Update goal')
+                              : (isVi ? 'Kích hoạt mục tiêu' : 'Activate goal'),
+                          textAlign: TextAlign.center,
                         ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: KineticTokens.spaceSM),
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      // Quick Recap
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          minWidth: 72,
+                          maxWidth: 126,
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$typeLabel • $periodLabel',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: KineticTypography.caption.copyWith(
+                                color: colors.textMuted,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerLeft,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    displayValue,
+                                    style: KineticTypography.metricCard
+                                        .copyWith(
+                                          fontSize: 20,
+                                          color: colors.textPrimary,
+                                        ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    unit,
+                                    style: KineticTypography.bodySmall.copyWith(
+                                      fontWeight: FontWeight.w800,
+                                      color: accentText,
+                                      fontFeatures:
+                                          KineticTypography.tabularFigures,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: KineticTokens.spaceSM),
 
-            // Main Primary CTA Button
-            Expanded(
-              child: KineticButton(
-                label: hasGoal
-                    ? (isVi ? 'Lưu mục tiêu' : 'Update goal')
-                    : (isVi ? 'Kích hoạt mục tiêu' : 'Activate goal'),
-                icon: Icons.bolt_rounded,
-                variant: KineticButtonVariant.primary,
-                height: KineticTokens.buttonHeight,
-                isLoading: _isSaving,
-                onPressed: _isSaving ? null : _save,
-              ),
-            ),
-          ],
-        ),
-      ),
+                      // Main Primary CTA Button
+                      Expanded(
+                        child: KineticButton(
+                          label: hasGoal
+                              ? (isVi ? 'Lưu mục tiêu' : 'Update goal')
+                              : (isVi ? 'Kích hoạt mục tiêu' : 'Activate goal'),
+                          icon: Icons.bolt_rounded,
+                          variant: KineticButtonVariant.primary,
+                          height: KineticTokens.buttonHeight,
+                          isLoading: _isSaving,
+                          onPressed: _isSaving ? null : _save,
+                        ),
+                      ),
+                    ],
+                  ),
+          ),
         ),
       ),
     );
@@ -2087,90 +2082,87 @@ class _DirectValueEditorSheetState extends State<_DirectValueEditorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: widget.accent.withValues(alpha: 0.15),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.edit_note_rounded,
-                      size: 16,
-                      color: widget.accentText,
-                    ),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: widget.accent.withValues(alpha: 0.15),
+                    shape: BoxShape.circle,
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      widget.isVi
-                          ? 'Nhập chính xác mục tiêu'
-                          : 'Enter exact target',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: KineticTypography.unitLabel.copyWith(
-                        color: widget.accentText,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: KineticTokens.spaceSM),
-              TextField(
-                controller: _controller,
-                autofocus: true,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                style: KineticTypography.displayLarge.copyWith(
-                  color: colors.textPrimary,
-                ),
-                decoration: InputDecoration(
-                  filled: true,
-                  fillColor: colors.surface2,
-                  suffixText: widget.unitSuffix,
-                  suffixStyle: KineticTypography.label.copyWith(
+                  child: Icon(
+                    Icons.edit_note_rounded,
+                    size: 16,
                     color: widget.accentText,
-                    fontWeight: FontWeight.w800,
                   ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-                    borderSide: BorderSide(color: colors.borderSubtle),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-                    borderSide: BorderSide(color: colors.borderSubtle),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
-                    borderSide: BorderSide(
-                      color: widget.accentIcon,
-                      width: 1.6,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    widget.isVi
+                        ? 'Nhập chính xác mục tiêu'
+                        : 'Enter exact target',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: KineticTypography.unitLabel.copyWith(
+                      color: widget.accentText,
+                      letterSpacing: 1.2,
                     ),
                   ),
                 ),
+              ],
+            ),
+            const SizedBox(height: KineticTokens.spaceSM),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
-              const SizedBox(height: KineticTokens.spaceLG),
-              KineticButton(
-                label: widget.isVi ? 'Áp dụng mục tiêu' : 'Apply target',
-                icon: Icons.check_circle_rounded,
-                variant: KineticButtonVariant.primary,
-                height: KineticTokens.buttonHeightPrimary,
-                onPressed: () {
-                  final parsed = double.tryParse(
-                    _controller.text.trim().replaceAll(',', ''),
-                  );
-                  if (parsed != null && parsed > 0) {
-                    widget.onApply(parsed);
-                    Navigator.of(context).pop();
-                  }
-                },
+              style: KineticTypography.displayLarge.copyWith(
+                color: colors.textPrimary,
               ),
-            ],
-          ),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: colors.surface2,
+                suffixText: widget.unitSuffix,
+                suffixStyle: KineticTypography.label.copyWith(
+                  color: widget.accentText,
+                  fontWeight: FontWeight.w800,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
+                  borderSide: BorderSide(color: colors.borderSubtle),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
+                  borderSide: BorderSide(color: colors.borderSubtle),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(KineticTokens.radiusMD),
+                  borderSide: BorderSide(color: widget.accentIcon, width: 1.6),
+                ),
+              ),
+            ),
+            const SizedBox(height: KineticTokens.spaceLG),
+            KineticButton(
+              label: widget.isVi ? 'Áp dụng mục tiêu' : 'Apply target',
+              icon: Icons.check_circle_rounded,
+              variant: KineticButtonVariant.primary,
+              height: KineticTokens.buttonHeightPrimary,
+              onPressed: () {
+                final parsed = double.tryParse(
+                  _controller.text.trim().replaceAll(',', ''),
+                );
+                if (parsed != null && parsed > 0) {
+                  widget.onApply(parsed);
+                  Navigator.of(context).pop();
+                }
+              },
+            ),
+          ],
         ),
+      ),
     );
   }
 }
