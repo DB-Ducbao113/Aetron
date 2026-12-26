@@ -28,6 +28,7 @@ def main():
     with (output / 'source_inventory.json').open('w') as stream:
         subprocess.run([str(flutter.with_name('dart')), f'--packages={package_config}', 'tooling/architecture/source_inventory.dart', version], cwd=root, stdout=stream, check=True)
     subprocess.run(['python3', 'tooling/architecture/check_boundaries.py', str(output / 'source_inventory.json'), '--output', str(output)], cwd=root, check=True)
+    subprocess.run(['python3', 'tooling/architecture/check_record_state_ownership.py'], cwd=root, check=True)
     subprocess.run(['python3', '-m', 'unittest', 'discover', '-s', 'tooling/architecture', '-p', 'test_*.py', '-v'], cwd=root, check=True)
 
 

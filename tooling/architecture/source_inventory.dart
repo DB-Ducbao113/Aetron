@@ -1,3 +1,5 @@
+// ignore_for_file: depend_on_referenced_packages
+// Tool-only parser; uses the Flutter SDK's bundled analyzer.
 // Source inventory using analyzer 10.1.0 already bundled with this Flutter SDK.
 // Run with --packages=<flutter>/packages/flutter_tools/.dart_tool/package_config.json.
 // No product dependency or lockfile change is required.
@@ -23,6 +25,9 @@ void main(List<String> args) {
   paths.sort();
   final files = <Map<String, Object?>>[];
   for (final path in paths) {
+    // A clean refactor may delete tracked files before the commit is staged.
+    // Imports pointing to deleted files are still checked by flutter analyze.
+    if (!File(path).existsSync()) continue;
     final content = File(path).readAsStringSync();
     final parsed = parseString(
       content: content,
@@ -68,10 +73,12 @@ void main(List<String> args) {
     void walk(AstNode node) {
       if (node is UriBasedDirective) {
         final uris = <String?>[node.uri.stringValue];
-        if (node is ImportDirective)
+        if (node is ImportDirective) {
           uris.addAll(node.configurations.map((c) => c.uri.stringValue));
-        if (node is ExportDirective)
+        }
+        if (node is ExportDirective) {
           uris.addAll(node.configurations.map((c) => c.uri.stringValue));
+        }
         for (final uri in uris.whereType<String>()) {
           String? target;
           const prefix = 'package:fitness_exercise_application/';
@@ -123,6 +130,8 @@ void main(List<String> args) {
         }
       }
       if (node is VariableDeclaration &&
+          node.parent is VariableDeclarationList &&
+          node.parent?.parent is TopLevelVariableDeclaration &&
           node.name.lexeme.endsWith('Provider')) {
         providers.add({
           'name': node.name.lexeme,
@@ -145,7 +154,7 @@ void main(List<String> args) {
             .map((m) => m[0]!)
             .toSet()
             .toList();
-        if (targets.isNotEmpty)
+        if (targets.isNotEmpty) {
           refs.add({
             'owner': owner(node),
             'method': node.methodName.name,
@@ -153,6 +162,7 @@ void main(List<String> args) {
             'providers': targets,
             'line': line(node),
           });
+        }
       }
       FunctionBody? body;
       FormalParameterList? params;
@@ -178,8 +188,9 @@ void main(List<String> args) {
         var nestingWeightedBranches = 0;
         void measure(AstNode n, int depth) {
           if (n != body &&
-              (n is FunctionExpression || n is FunctionDeclaration))
+              (n is FunctionExpression || n is FunctionDeclaration)) {
             return;
+          }
           final control =
               n is IfStatement ||
               n is ForStatement ||
@@ -245,7 +256,9 @@ void main(List<String> args) {
   stdout.writeln(
     const JsonEncoder.withIndent('  ').convert({
       'schema': 1,
-      'analyzer': args.isNotEmpty ? args.first : 'unrecorded; use run_checks.py',
+      'analyzer': args.isNotEmpty
+          ? args.first
+          : 'unrecorded; use run_checks.py',
       'files': files,
     }),
   );

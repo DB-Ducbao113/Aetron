@@ -1,5 +1,5 @@
 import unittest
-from check_boundaries import graph_for, strongly_connected, violations, NAVIGATION_EDGES, NAVIGATION_NODES
+from check_boundaries import graph_for, strongly_connected, violations
 
 
 def file(path, *targets):
@@ -7,6 +7,11 @@ def file(path, *targets):
 
 
 class ArchitectureCheckTests(unittest.TestCase):
+    def test_deep_dependency_chain_still_detects_cycle(self):
+        graph = {str(i): {str(i + 1)} for i in range(1500)}
+        graph['1500'] = {'1499'}
+        self.assertEqual(strongly_connected(graph), [['1499', '1500']])
+
     def test_cycle_negative_control(self):
         files = [file('lib/a.dart', 'lib/b.dart'), file('lib/b.dart', 'lib/a.dart')]
         self.assertEqual(strongly_connected(graph_for(files)), [['lib/a.dart', 'lib/b.dart']])
@@ -39,20 +44,12 @@ class ArchitectureCheckTests(unittest.TestCase):
         files[1]['imports'][0]['kind'] = 'PartOfDirective'
         self.assertEqual(strongly_connected(graph_for(files)), [])
 
-    def test_navigation_exception_rejects_new_edges_within_cycle(self):
-        files = [file(node, *(target for source, target in NAVIGATION_EDGES if source == node)) for node in sorted(NAVIGATION_NODES)]
-        self.assertEqual(violations(files), [])
-        first = files[0]
-        target = next(node for node in sorted(NAVIGATION_NODES) if node != first['path'] and (first['path'], node) not in NAVIGATION_EDGES)
-        first['imports'].append({'kind': 'ImportDirective', 'target': target})
-        self.assertTrue(violations(files))
-
-    def test_navigation_exception_rejects_new_cycle_node(self):
-        files = [file(node, *(target for source, target in NAVIGATION_EDGES if source == node)) for node in sorted(NAVIGATION_NODES)]
-        node = files[0]['path']
-        files[0]['imports'].append({'kind': 'ImportDirective', 'target': 'lib/new_screen.dart'})
-        files.append(file('lib/new_screen.dart', node))
-        self.assertTrue(violations(files))
+    def test_presentation_navigation_cycle_is_rejected(self):
+        files = [
+            file('lib/features/shell/presentation/main_shell.dart', 'lib/features/activity/presentation/activity_screen.dart'),
+            file('lib/features/activity/presentation/activity_screen.dart', 'lib/features/shell/presentation/main_shell.dart'),
+        ]
+        self.assertIn('Import cycle:', violations(files)[0])
 
     def test_shared_adapter_exception_is_specific(self):
         source = 'lib/shared/formatters/workout_formatters.dart'
