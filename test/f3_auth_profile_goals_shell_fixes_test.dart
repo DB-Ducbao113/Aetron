@@ -893,22 +893,32 @@ void main() {
             r'<key>(NS\w+UsageDescription)</key>',
           ).allMatches(source(path)).map((m) => m[1]!),
       };
+      final entryPattern = RegExp(r'^"[^"]+"\s*=\s*"(?:[^"\\]|\\.)*";$');
       for (final lang in ['en', 'vi']) {
         final path = 'ios/Runner/$lang.lproj/InfoPlist.strings';
         expect(File(path).existsSync(), isTrue);
         for (final key in keys) {
           expect(source(path), contains('"$key"'));
         }
-        final lint = await Process.run('plutil', ['-lint', path]);
-        expect(lint.exitCode, 0, reason: '${lint.stdout}${lint.stderr}');
+        for (final rawLine in File(path).readAsLinesSync()) {
+          final line = rawLine.trim();
+          if (line.isEmpty || line.startsWith('//')) continue;
+          expect(entryPattern.hasMatch(line), isTrue, reason: '$path: $line');
+        }
+        if (Platform.isMacOS) {
+          final lint = await Process.run('plutil', ['-lint', path]);
+          expect(lint.exitCode, 0, reason: '${lint.stdout}${lint.stderr}');
+        }
       }
-      expect(
-        (await Process.run('plutil', [
-          '-lint',
-          'ios/Runner.xcodeproj/project.pbxproj',
-        ])).exitCode,
-        0,
-      );
+      if (Platform.isMacOS) {
+        expect(
+          (await Process.run('plutil', [
+            '-lint',
+            'ios/Runner.xcodeproj/project.pbxproj',
+          ])).exitCode,
+          0,
+        );
+      }
     },
   );
   test('S3-16 shell has explicit Profile scroll-to-top boundary', () {

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/features/workout/data/local/local_db.dart';
@@ -23,6 +22,8 @@ import 'package:fitness_exercise_application/features/workout/domain/entities/wo
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
+
+import 'helpers/native_isar_library.dart';
 
 class _ProfileLocal extends Fake implements UserProfileLocalDataSource {
   @override
@@ -80,14 +81,7 @@ const _channel = MethodChannel('plugins.flutter.io/path_provider');
 Future<void> _open(Directory directory) async {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(_channel, (_) async => directory.path);
-  final cache =
-      Platform.environment['PUB_CACHE'] ??
-      '${Platform.environment['HOME']}/.pub-cache';
-  final library =
-      '$cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib';
-  await Isar.initializeIsarCore(
-    libraries: {Abi.macosArm64: library, Abi.macosX64: library},
-  );
+  await initializeBundledIsar();
   await LocalDB.init();
 }
 

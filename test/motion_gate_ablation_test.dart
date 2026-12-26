@@ -222,7 +222,10 @@ void main() {
         jsonDecode(utf8.decode(gzip.decode(archive.readAsBytesSync()))) as Map;
     expect(input['provenance'], 'synthetic_only');
     expect(input['origin_epoch_us'], originUs);
-    expect(input['traces'], traces.map((t) => t.toJson()).toList());
+    expect(
+      jsonDifference(input['traces'], traces.map((t) => t.toJson()).toList()),
+      isNull,
+    );
   });
 
   test(

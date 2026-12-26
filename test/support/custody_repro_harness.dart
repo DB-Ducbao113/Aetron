@@ -3,7 +3,6 @@
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/core/storage/database_helper.dart';
@@ -28,6 +27,8 @@ import 'package:isar/isar.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../helpers/native_isar_library.dart';
+
 const String kOwnerA = 'synthetic-owner-A';
 const String kOwnerB = 'synthetic-owner-B';
 const String kGuestOwner = 'local_user';
@@ -47,14 +48,7 @@ Future<Directory> createCustodyTempDir(String prefix) =>
 Future<void> openIsolatedLocalDb(Directory root) async {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(kPathProviderChannel, (_) async => root.path);
-  final cache =
-      Platform.environment['PUB_CACHE'] ??
-      '${Platform.environment['HOME']}/.pub-cache';
-  final library =
-      '$cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib';
-  await Isar.initializeIsarCore(
-    libraries: {Abi.macosArm64: library, Abi.macosX64: library},
-  );
+  await initializeBundledIsar();
   await LocalDB.init();
 }
 

@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/core/constants/field_benchmark_config.dart';
@@ -23,6 +22,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
 import 'package:path/path.dart' as p;
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'helpers/native_isar_library.dart';
 
 const id = '11111111-1111-1111-1111-111111111111';
 const owner = 'owner-a';
@@ -132,14 +133,7 @@ void main() {
         temp = await Directory.systemTemp.createTemp('field-export-custody-');
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, (_) async => temp.path);
-        final cache =
-            Platform.environment['PUB_CACHE'] ??
-            '${Platform.environment['HOME']}/.pub-cache';
-        final library =
-            '$cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib';
-        await Isar.initializeIsarCore(
-          libraries: {Abi.macosArm64: library, Abi.macosX64: library},
-        );
+        await initializeBundledIsar();
         await LocalDB.init();
         final dir = await fieldTrialDirectory();
         await File(p.join(dir.path, '$id.jsonl')).writeAsString(

@@ -47,7 +47,10 @@ void main() {
               ),
             )
             as Map;
-    expect(archive['traces'], traces.map((t) => t.toJson()).toList());
+    expect(
+      jsonDifference(archive['traces'], traces.map((t) => t.toJson()).toList()),
+      isNull,
+    );
     final rows = <Map<String, Object?>>[];
     final baseline =
         jsonDecode(

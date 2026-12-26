@@ -3,7 +3,6 @@ import 'package:fitness_exercise_application/features/workout/domain/services/sc
 import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
-import 'dart:ffi';
 import 'package:isar/isar.dart';
 import 'package:fitness_exercise_application/features/workout/domain/entities/workout_session.dart';
 import 'package:flutter/services.dart';
@@ -16,11 +15,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:fitness_exercise_application/features/workout/data/local/local_calorie_proof_store.dart';
 import 'package:fitness_exercise_application/features/workout/data/models/workout_session_model.dart';
 
+import 'helpers/native_isar_library.dart';
+
 void main() {
   test('synthetic fixtures resolve and changed steps fail closed', () async {
     for (final name in ['stable-partial', 'stable-subone3']) {
       final root = Directory(
-        '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/$name',
+        'test/fixtures/calorie_proof/$name',
       );
       final workout = WorkoutSessionModel.fromJson(
         jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -92,7 +93,7 @@ void main() {
   ]) {
     test('direct proof rejects $mutation', () async {
       final root = Directory(
-        '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+        'test/fixtures/calorie_proof/stable-partial',
       );
       final workout = WorkoutSessionModel.fromJson(
         jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -164,7 +165,7 @@ void main() {
     'cached proof fails closed on external deletion and replacement',
     () async {
       final root = Directory(
-        '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+        'test/fixtures/calorie_proof/stable-partial',
       );
       final workout = WorkoutSessionModel.fromJson(
         jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -213,7 +214,7 @@ void main() {
     'external whitespace fails closed; authorized save and bootstrap work',
     () async {
       final root = Directory(
-        '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+        'test/fixtures/calorie_proof/stable-partial',
       );
       final workout = WorkoutSessionModel.fromJson(
         jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -255,7 +256,7 @@ void main() {
   );
   test('save after delete must not recreate proof', () async {
     final root = Directory(
-      '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+      'test/fixtures/calorie_proof/stable-partial',
     );
     final workout = WorkoutSessionModel.fromJson(
       jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -289,7 +290,7 @@ void main() {
   });
   test('deletion fences racing saves and preserves another owner', () async {
     final root = Directory(
-      '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+      'test/fixtures/calorie_proof/stable-partial',
     );
     final workout = WorkoutSessionModel.fromJson(
       jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -369,7 +370,7 @@ void main() {
   });
   test('file count quota rejects 1025 validly named files', () async {
     final root = Directory(
-      '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+      'test/fixtures/calorie_proof/stable-partial',
     );
     final workout = WorkoutSessionModel.fromJson(
       jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -398,7 +399,7 @@ void main() {
     'history summary preserves rounded totals and fractional signals',
     () async {
       final root = Directory(
-        '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+        'test/fixtures/calorie_proof/stable-partial',
       );
       final w = WorkoutSessionModel.fromJson(
         jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -474,7 +475,7 @@ void main() {
     () async {
       TestWidgetsFlutterBinding.ensureInitialized();
       final root = Directory(
-        '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+        'test/fixtures/calorie_proof/stable-partial',
       );
       final w = WorkoutSessionModel.fromJson(
         jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -497,14 +498,7 @@ void main() {
         '${temp.path}/local_calorie_proofs_v1',
       ).create();
       await source.copy('${dir.path}/${source.uri.pathSegments.last}');
-      final cache =
-          Platform.environment['PUB_CACHE'] ??
-          '${Platform.environment['HOME']}/.pub-cache';
-      final lib =
-          '$cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib';
-      await Isar.initializeIsarCore(
-        libraries: {Abi.macosArm64: lib, Abi.macosX64: lib},
-      );
+      await initializeBundledIsar();
       await LocalDB.init();
       final metadata =
           jsonDecode(w.routeMatchMetricsJson) as Map<String, dynamic>;
@@ -594,7 +588,7 @@ void main() {
   );
   test('unknown support source remains malformed', () async {
     final root = Directory(
-      '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+      'test/fixtures/calorie_proof/stable-partial',
     );
     final w = WorkoutSessionModel.fromJson(
       jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -613,7 +607,7 @@ void main() {
     'personal summary enforces identity, validity, date and duplicates',
     () async {
       final root = Directory(
-        '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+        'test/fixtures/calorie_proof/stable-partial',
       );
       final original = WorkoutSessionModel.fromJson(
         jsonDecode(await File('${root.path}/row.json').readAsString()),
@@ -755,7 +749,7 @@ void main() {
   );
   test('canonical calorie takes priority over supplied sidecar', () async {
     final root = Directory(
-      '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial',
+      'test/fixtures/calorie_proof/stable-partial',
     );
     final w = WorkoutSessionModel.fromJson(
       jsonDecode(await File('${root.path}/row.json').readAsString()),

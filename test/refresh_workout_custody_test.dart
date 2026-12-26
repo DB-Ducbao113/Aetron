@@ -1,7 +1,6 @@
 // The transport below is an in-memory Supabase test transport.
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
@@ -29,6 +28,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:isar/isar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'helpers/native_isar_library.dart';
 
 Session _session(String owner) => Session(
   accessToken: 'test-token-$owner',
@@ -140,14 +141,7 @@ void main() {
     temp = await Directory.systemTemp.createTemp('refresh-workout-custody-');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (_) async => temp.path);
-    final cache =
-        Platform.environment['PUB_CACHE'] ??
-        '${Platform.environment['HOME']}/.pub-cache';
-    final library =
-        '$cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib';
-    await Isar.initializeIsarCore(
-      libraries: {Abi.macosArm64: library, Abi.macosX64: library},
-    );
+    await initializeBundledIsar();
     await LocalDB.init();
   });
   tearDownAll(() async {

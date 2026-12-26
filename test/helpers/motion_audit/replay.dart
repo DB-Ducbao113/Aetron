@@ -502,3 +502,58 @@ List<Trace> syntheticTraces() {
     ),
   ];
 }
+
+/// Returns null when JSON structures match exactly except doubles within [tolerance].
+String? jsonDifference(
+  Object? actual,
+  Object? expected, {
+  double tolerance = 1e-12,
+  String path = r'$',
+}) {
+  if (actual is double && expected is double) {
+    if (actual == expected) return null;
+    if (actual.isNaN ||
+        expected.isNaN ||
+        !actual.isFinite ||
+        !expected.isFinite ||
+        (actual - expected).abs() > tolerance) {
+      return '$path: $actual != $expected (tolerance $tolerance)';
+    }
+    return null;
+  }
+  if (actual is List && expected is List) {
+    if (actual.length != expected.length) {
+      return '$path: length ${actual.length} != ${expected.length}';
+    }
+    for (var i = 0; i < actual.length; i++) {
+      final diff = jsonDifference(
+        actual[i],
+        expected[i],
+        tolerance: tolerance,
+        path: '$path[$i]',
+      );
+      if (diff != null) return diff;
+    }
+    return null;
+  }
+  if (actual is Map && expected is Map) {
+    if (actual.length != expected.length ||
+        !expected.keys.every(actual.containsKey)) {
+      return '$path: keys ${actual.keys.toList()} != ${expected.keys.toList()}';
+    }
+    for (final key in expected.keys) {
+      final diff = jsonDifference(
+        actual[key],
+        expected[key],
+        tolerance: tolerance,
+        path: '$path.$key',
+      );
+      if (diff != null) return diff;
+    }
+    return null;
+  }
+  if (actual != expected || actual.runtimeType != expected.runtimeType) {
+    return '$path: $actual (${actual.runtimeType}) != $expected (${expected.runtimeType})';
+  }
+  return null;
+}

@@ -75,7 +75,7 @@ void main() {
               kAppLanguagePrefKey: lang.name,
             });
             final path =
-                '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial/row.json';
+                'test/fixtures/calorie_proof/stable-partial/row.json';
             final original = WorkoutSessionModel.fromJson(
               jsonDecode(File(path).readAsStringSync()),
             ).toEntity();
@@ -318,7 +318,7 @@ void main() {
     ) async {
       SharedPreferences.setMockInitialValues({kAppLanguagePrefKey: lang.name});
       final path =
-          '/Users/baobungbu/Aetron/tasks/2026-12-24-device-build-code-clean-main/preservation-maker/fixtures/stable-partial/row.json';
+          'test/fixtures/calorie_proof/stable-partial/row.json';
       final row =
           jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
       final original = WorkoutSessionModel.fromJson(row).toEntity();
