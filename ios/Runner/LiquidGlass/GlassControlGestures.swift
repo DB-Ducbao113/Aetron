@@ -45,7 +45,13 @@ extension GlassControlView {
         switch gesture.state {
         case .began:
             lastDragX = x
-            resolvedSelectionHaptic().prepare()
+            let generator = resolvedSelectionHaptic()
+            generator.prepare()
+            previewIndex = next
+            if next != selected {
+                generator.selectionChanged()
+                generator.prepare()
+            }
             setLensLifted(true)
             handleDragChanged(gesture, x: x, next: next)
         case .changed:
@@ -70,11 +76,15 @@ extension GlassControlView {
             generator.prepare()
         }
         setLensLifted(true, stretchX: stretch)
-        guard allowsMotion, let frame = targetFrame(next, includeRecord: true) else {
+        guard let frame = targetFrame(next, includeRecord: true) else {
             moveSelection(animated: false, targetIndex: next)
             return
         }
         interruptSelectionAnimation()
+        guard allowsMotion else {
+            applySelectionFrame(frame, alpha: 1)
+            return
+        }
         let localX = gesture.location(in: glassContainer.contentView).x
         let left = stack.frame.minX + frame.width / 2
         let right = max(left, stack.frame.maxX - frame.width / 2)
