@@ -206,8 +206,8 @@ extension GlassControlView {
         kind == "dock" ? Self.dockSlotIndices : Array(buttons.indices)
     }
 
-    func targetFrame(_ index: Int) -> CGRect? {
-        if kind == "dock" && (index == 1 || minimized) {
+    func targetFrame(_ index: Int, includeRecord: Bool = false) -> CGRect? {
+        if kind == "dock" && ((index == 1 && !includeRecord) || minimized) {
             return nil
         }
         guard let position = selectionIndices.firstIndex(of: index),

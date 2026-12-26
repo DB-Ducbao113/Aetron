@@ -14,12 +14,14 @@ class DockSlidingIndicator extends StatefulWidget {
     required this.pillRadius,
     required this.opaque,
     required this.useGlass,
+    this.dragSlot,
   });
 
   final int currentIndex;
   final double pillRadius;
   final bool opaque;
   final bool useGlass;
+  final double? dragSlot;
 
   @override
   State<DockSlidingIndicator> createState() => _DockSlidingIndicatorState();
@@ -75,7 +77,8 @@ class _DockSlidingIndicatorState extends State<DockSlidingIndicator>
   Widget build(BuildContext context) {
     final colors = context.kinetic;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-    final isRecord = widget.currentIndex == activityTabIndex;
+    final isRecord =
+        widget.currentIndex == activityTabIndex && widget.dragSlot == null;
     final reduceMotion = NativeLiquidGlass.reduceMotionOf(context);
     final pill = AnimatedOpacity(
       opacity: isRecord ? 0.0 : 1.0,
@@ -111,8 +114,8 @@ class _DockSlidingIndicatorState extends State<DockSlidingIndicator>
             child: pill,
             builder: (context, child) {
               final visualIndex = isRtl
-                  ? (slotCount - 1) - _controller.value
-                  : _controller.value;
+                  ? (slotCount - 1) - (widget.dragSlot ?? _controller.value)
+                  : (widget.dragSlot ?? _controller.value);
               final dx = visualIndex * slotWidth;
               return Stack(
                 children: [

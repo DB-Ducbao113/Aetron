@@ -12,8 +12,9 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic_glass_surfac
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-class AetronBottomBarFallback extends StatelessWidget {
+class AetronBottomBarFallback extends StatefulWidget {
   const AetronBottomBarFallback({
     super.key,
     required this.currentIndex,
@@ -33,6 +34,30 @@ class AetronBottomBarFallback extends StatelessWidget {
   final ValueChanged<int> onChanged;
   final VoidCallback? onExpand;
 
+  @override
+  State<AetronBottomBarFallback> createState() =>
+      _AetronBottomBarFallbackState();
+}
+
+class _AetronBottomBarFallbackState extends State<AetronBottomBarFallback> {
+  int? _preview;
+  double? _dragSlot;
+
+  void _updateDrag(double x, double width) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final position = (x / (width / kDockTabSpecs.length) - 0.5).clamp(
+      0.0,
+      kDockTabSpecs.length - 1.0,
+    );
+    final logical = rtl ? kDockTabSpecs.length - 1 - position : position;
+    final next = kDockTabSpecs[logical.round()].tabIndex;
+    if (_preview != null && _preview != next) HapticFeedback.selectionClick();
+    setState(() {
+      _preview = next;
+      _dragSlot = logical;
+    });
+  }
+
   static const double _minimizedWidth = 132.0;
   static const double _minimizedHeight = 50.0;
   static const Duration _minimizeDuration = Duration(milliseconds: 360);
@@ -41,7 +66,7 @@ class AetronBottomBarFallback extends StatelessWidget {
     if (isCompact) {
       return 20.0;
     }
-    return viewportWidth > 415.0 ? 22.0 : 21.0;
+    return widget.viewportWidth > 415.0 ? 22.0 : 21.0;
   }
 
   Widget _buildSlot(
@@ -54,10 +79,10 @@ class AetronBottomBarFallback extends StatelessWidget {
   }) {
     const labelFontSize = 10.5;
     final labelBottomInset = isCompact ? 4.0 : 5.0;
-    final selected = currentIndex == spec.tabIndex;
-    final label = spec.label(lang);
-    final hint = spec.positionHint(lang);
-    final handleTap = onTapOverride ?? () => onChanged(spec.tabIndex);
+    final selected = widget.currentIndex == spec.tabIndex;
+    final label = spec.label(widget.lang);
+    final hint = spec.positionHint(widget.lang);
+    final handleTap = onTapOverride ?? () => widget.onChanged(spec.tabIndex);
     if (spec.isRecordAction) {
       return DockCenterRecordButton(
         selected: selected,
@@ -96,7 +121,7 @@ class AetronBottomBarFallback extends StatelessWidget {
   }) {
     if (isMinimized) {
       final activeSpec = kDockTabSpecs.firstWhere(
-        (spec) => spec.tabIndex == currentIndex,
+        (spec) => spec.tabIndex == widget.currentIndex,
         orElse: () => kDockTabSpecs.first,
       );
       return Padding(
@@ -108,7 +133,8 @@ class AetronBottomBarFallback extends StatelessWidget {
             useGlass: useGlass,
             iconSize: iconSize,
             isCompact: true,
-            onTapOverride: onExpand ?? () => onChanged(activeSpec.tabIndex),
+            onTapOverride:
+                widget.onExpand ?? () => widget.onChanged(activeSpec.tabIndex),
           ),
         ),
       );
@@ -116,33 +142,58 @@ class AetronBottomBarFallback extends StatelessWidget {
     return OverflowBox(
       minWidth: fullWidth,
       maxWidth: fullWidth,
-      minHeight: metrics.height,
-      maxHeight: metrics.height,
+      minHeight: widget.metrics.height,
+      maxHeight: widget.metrics.height,
       alignment: AlignmentDirectional.centerStart,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          DockSlidingIndicator(
-            currentIndex: currentIndex,
-            pillRadius: math.max(KineticTokens.radiusMin, capsuleRadius - 4.0),
-            opaque: opaque,
-            useGlass: useGlass,
-          ),
-          Row(
-            children: [
-              for (final spec in kDockTabSpecs)
-                Expanded(
-                  child: _buildSlot(
-                    spec,
-                    opaque: opaque,
-                    useGlass: useGlass,
-                    iconSize: iconSize,
-                    isCompact: isCompact,
+      child: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onHorizontalDragStart: (details) =>
+            _updateDrag(details.localPosition.dx, fullWidth),
+        onHorizontalDragUpdate: (details) =>
+            _updateDrag(details.localPosition.dx, fullWidth),
+        onHorizontalDragEnd: (_) {
+          final next = _preview;
+          setState(() {
+            _preview = null;
+            _dragSlot = null;
+          });
+          if (next != null && next != widget.currentIndex) {
+            widget.onChanged(next);
+          }
+        },
+        onHorizontalDragCancel: () => setState(() {
+          _preview = null;
+          _dragSlot = null;
+        }),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            DockSlidingIndicator(
+              currentIndex: widget.currentIndex,
+              dragSlot: _dragSlot,
+              pillRadius: math.max(
+                KineticTokens.radiusMin,
+                capsuleRadius - 4.0,
+              ),
+              opaque: opaque,
+              useGlass: useGlass,
+            ),
+            Row(
+              children: [
+                for (final spec in kDockTabSpecs)
+                  Expanded(
+                    child: _buildSlot(
+                      spec,
+                      opaque: opaque,
+                      useGlass: useGlass,
+                      iconSize: iconSize,
+                      isCompact: isCompact,
+                    ),
                   ),
-                ),
-            ],
-          ),
-        ],
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -155,13 +206,13 @@ class AetronBottomBarFallback extends StatelessWidget {
         NativeLiquidGlass.reduceTransparencyOf(context);
     final useGlass = KineticGlassSurface.canRenderGlass(context);
     final reduceMotion = NativeLiquidGlass.reduceMotionOf(context);
-    final isMinimized = minimized && currentIndex != 1;
+    final isMinimized = widget.minimized && widget.currentIndex != 1;
     final targetHeight = isMinimized
-        ? math.min(_minimizedHeight, metrics.height)
-        : metrics.height;
+        ? math.min(_minimizedHeight, widget.metrics.height)
+        : widget.metrics.height;
     final capsuleRadius = targetHeight / 2;
     final radius = BorderRadius.circular(capsuleRadius);
-    final isCompact = metrics.height < KineticTokens.bottomDockHeight;
+    final isCompact = widget.metrics.height < KineticTokens.bottomDockHeight;
     final iconSize = _iconSizeFor(isCompact);
     final duration = reduceMotion ? Duration.zero : _minimizeDuration;
 

@@ -54,7 +54,6 @@ extension GlassControlView {
         glassContainer.contentView.addSubview(stack)
 
         if kind == "dock" {
-            glassContainer.addInteraction(UILargeContentViewerInteraction())
             setupDockSlots()
         } else {
             let labels = GlassPropertyParser.stringList(
@@ -76,8 +75,6 @@ extension GlassControlView {
         for index in Self.dockSlotIndices {
             let button = index == 1 ? recordButton : UIButton(type: .system)
             button.tag = index
-            button.showsLargeContentViewer = true
-            button.scalesLargeContentImage = true
             button.addTarget(self, action: #selector(tapped(_:)), for: .touchUpInside)
 
             if index == 1 {

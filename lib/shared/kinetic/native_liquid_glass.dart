@@ -4,6 +4,7 @@ import 'package:fitness_exercise_application/shared/kinetic/kinetic_color_values
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_accessibility_scope.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -218,6 +219,13 @@ class _NativeGlassControlState extends State<NativeGlassControl> {
     _sentProperties ??= _cloneProperties(widget.properties);
     return UiKitView(
       viewType: 'aetron/liquid_glass/control',
+      gestureRecognizers:
+          widget.properties['kind'] == 'dock' ||
+              widget.properties['kind'] == 'segmented'
+          ? <Factory<OneSequenceGestureRecognizer>>{
+              Factory<EagerGestureRecognizer>(EagerGestureRecognizer.new),
+            }
+          : const <Factory<OneSequenceGestureRecognizer>>{},
       creationParams: widget.properties,
       creationParamsCodec: const StandardMessageCodec(),
       layoutDirection: Directionality.of(context),

@@ -111,19 +111,17 @@ extension GlassControlView {
             return
         }
         if isLiftingLens {
-            selectionGlass.effect = nil
-            selectionGlass.backgroundColor = dark
-                ? UIColor.white.withAlphaComponent(0.18)
-                : UIColor.white.withAlphaComponent(0.62)
-            selectionGlass.layer.borderWidth = 0.75
-            selectionGlass.layer.borderColor = UIColor.white
-                .withAlphaComponent(dark ? 0.30 : 0.78)
-                .cgColor
-            selectionGlass.layer.cornerCurve = .continuous
-            selectionGlass.layer.cornerRadius = selectionGlass.bounds.height / 2
-            selectionGlass.clipsToBounds = true
-            selectionRim.isHidden = true
-            selectionGlass.layer.shadowOpacity = 0
+            let lens = UIGlassEffect(style: .clear)
+            lens.isInteractive = false
+            lens.tintColor = dark
+                ? UIColor(red: 0.57, green: 0.77, blue: 0.97, alpha: 0.22)
+                : UIColor.white.withAlphaComponent(0.55)
+            selectionGlass.effect = lens
+            selectionGlass.backgroundColor = .clear
+            selectionGlass.layer.borderWidth = 0
+            selectionGlass.cornerConfiguration = .capsule()
+            selectionGlass.clipsToBounds = false
+            selectionRim.isHidden = false
             return
         }
         let restingBorder = dark

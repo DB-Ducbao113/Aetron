@@ -46,9 +46,7 @@ extension GlassControlView {
         case .began:
             lastDragX = x
             resolvedSelectionHaptic().prepare()
-            if next != 1 || kind != "dock" {
-                setLensLifted(true)
-            }
+            setLensLifted(true)
             handleDragChanged(gesture, x: x, next: next)
         case .changed:
             handleDragChanged(gesture, x: x, next: next)
@@ -71,13 +69,8 @@ extension GlassControlView {
             generator.selectionChanged()
             generator.prepare()
         }
-        if kind == "dock" && next == 1 {
-            setLensLifted(false)
-            hideSelection(animated: true)
-            return
-        }
         setLensLifted(true, stretchX: stretch)
-        guard allowsMotion, let frame = targetFrame(next) else {
+        guard allowsMotion, let frame = targetFrame(next, includeRecord: true) else {
             moveSelection(animated: false, targetIndex: next)
             return
         }
@@ -256,7 +249,8 @@ extension GlassControlView: UIGestureRecognizerDelegate {
                 return false
             }
             let velocity = pan.velocity(in: self)
-            return abs(velocity.x) > abs(velocity.y)
+            let direction = velocity == .zero ? pan.translation(in: self) : velocity
+            return abs(direction.x) >= abs(direction.y)
         }
         return super.gestureRecognizerShouldBegin(gestureRecognizer)
     }
