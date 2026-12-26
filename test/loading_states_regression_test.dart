@@ -1,5 +1,10 @@
 import 'dart:async';
 
+import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:fitness_exercise_application/features/onboarding/presentation/screens/welcome_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'package:fitness_exercise_application/core/providers/connectivity_providers.dart';
 
 import 'package:fitness_exercise_application/core/providers/app_providers.dart';
@@ -37,6 +42,91 @@ class PendingGoal extends UserGoalNotifier {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await Supabase.initialize(
+      url: 'http://127.0.0.1:9',
+      publishableKey: 'qa-placeholder',
+      authOptions: const FlutterAuthClientOptions(
+        localStorage: EmptyLocalStorage(),
+      ),
+    );
+  });
+  tearDownAll(() async => Supabase.instance.dispose());
+  for (final language in AppLanguage.values) {
+    final vi = language == AppLanguage.vi;
+    for (final screen in [
+      'gate',
+      'resource',
+      'goal',
+      'summary',
+      'achievements',
+    ]) {
+      testWidgets('$screen loading semantics ${language.name}', (tester) async {
+        SharedPreferences.setMockInitialValues({
+          kAppLanguagePrefKey: language.name,
+        });
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final container = ProviderContainer(
+          overrides: [
+            currentUserIdProvider.overrideWithValue('owner'),
+            userGoalProvider.overrideWith((_) => PendingGoal()),
+            workoutListProvider.overrideWith(PendingWorkouts.new),
+            workoutProvider(
+              'pending',
+            ).overrideWith((_) => Completer<WorkoutSession?>().future),
+          ],
+        );
+        addTearDown(container.dispose);
+        await container
+            .read(appLanguageProvider.notifier)
+            .setLanguage(language);
+        final Widget view;
+        final String expected;
+        switch (screen) {
+          case 'gate':
+            view = const WelcomeGate();
+            expected = vi ? 'Đang tải nội dung' : 'Loading content';
+          case 'resource':
+            view = ResourceLoadingScreen(onComplete: () {});
+            expected = vi ? 'Đang tải nội dung' : 'Loading content';
+          case 'goal':
+            view = const GoalScreen();
+            expected = vi ? 'Đang tải mục tiêu' : 'Loading goal';
+          case 'summary':
+            view = const WorkoutSummaryScreen(
+              sessionId: 'pending',
+              activityType: 'walking',
+              trackingMode: 'indoor',
+              durationSeconds: 0,
+              movingTimeSeconds: 0,
+              distanceMeters: 0,
+              avgSpeedKmh: 0,
+              calories: 0,
+            );
+            expected = vi ? 'Đang tải buổi tập' : 'Loading workout';
+          default:
+            view = const AchievementsScreen();
+            expected = vi ? 'Đang tải thành tích' : 'Loading achievements';
+        }
+        final handle = tester.ensureSemantics();
+        await tester.pumpWidget(
+          UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(home: view),
+          ),
+        );
+        expect(find.bySemanticsLabel(expected), findsOneWidget);
+        _expectNoSpinners();
+        handle.dispose();
+      });
+    }
+  }
+
   testWidgets('pending summary shows loading without exposing scalars', (
     tester,
   ) async {

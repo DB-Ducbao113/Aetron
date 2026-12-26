@@ -40,6 +40,7 @@ class KineticSkeletonScreenShell extends StatelessWidget {
     this.shrinkWrap = false,
     this.physics,
     this.isVi,
+    this.semanticsLabel,
     this.padding,
   });
 
@@ -47,6 +48,7 @@ class KineticSkeletonScreenShell extends StatelessWidget {
   final bool shrinkWrap;
   final ScrollPhysics? physics;
   final bool? isVi;
+  final String? semanticsLabel;
   final EdgeInsetsGeometry? padding;
 
   Widget _buildShell(BuildContext context, bool vietnamese) {
@@ -59,7 +61,9 @@ class KineticSkeletonScreenShell extends StatelessWidget {
           pagePad,
           KineticTokens.scrollBottomPaddingOf(context),
         );
-    final label = vietnamese ? 'Đang tải nội dung' : 'Loading content';
+    final label =
+        semanticsLabel ??
+        (vietnamese ? 'Đang tải nội dung' : 'Loading content');
     return Semantics(
       label: label,
       liveRegion: true,
@@ -113,6 +117,12 @@ class KineticHomeSkeletonView extends StatelessWidget {
     shrinkWrap: shrinkWrap,
     physics: physics,
     isVi: isVi,
+    padding: EdgeInsets.fromLTRB(
+      KineticTokens.horizontalPagePaddingOf(context),
+      MediaQuery.paddingOf(context).top + KineticTokens.spaceMD,
+      KineticTokens.horizontalPagePaddingOf(context),
+      KineticTokens.scrollBottomPaddingOf(context),
+    ),
     children: [
       const Row(
         children: [

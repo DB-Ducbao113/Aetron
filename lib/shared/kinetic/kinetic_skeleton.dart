@@ -133,11 +133,13 @@ class KineticSkeleton {
     bool shrinkWrap = false,
     ScrollPhysics? physics,
     bool? isVi,
+    String? semanticsLabel,
     double? topPadding,
   }) => KineticAchievementsSkeletonView(
     shrinkWrap: shrinkWrap,
     physics: physics,
     isVi: isVi,
+    semanticsLabel: semanticsLabel,
     topPadding: topPadding,
   );
 
@@ -145,12 +147,14 @@ class KineticSkeleton {
     bool shrinkWrap = false,
     ScrollPhysics? physics,
     bool? isVi,
+    String? semanticsLabel,
     double? topPadding,
     double? bottomPadding,
   }) => KineticGoalSkeletonView(
     shrinkWrap: shrinkWrap,
     physics: physics,
     isVi: isVi,
+    semanticsLabel: semanticsLabel,
     topPadding: topPadding,
     bottomPadding: bottomPadding,
   );
@@ -159,16 +163,19 @@ class KineticSkeleton {
     bool shrinkWrap = false,
     ScrollPhysics? physics,
     bool? isVi,
+    String? semanticsLabel,
     double? topPadding,
   }) => KineticWorkoutSummarySkeletonView(
     shrinkWrap: shrinkWrap,
     physics: physics,
     isVi: isVi,
+    semanticsLabel: semanticsLabel,
     topPadding: topPadding,
   );
 
-  static Widget welcome({bool? isVi}) => KineticWelcomeSkeletonView(isVi: isVi);
+  static Widget welcome({bool? isVi, String? semanticsLabel}) =>
+      KineticWelcomeSkeletonView(isVi: isVi, semanticsLabel: semanticsLabel);
 
-  static Widget setupFlow({bool? isVi}) =>
-      KineticSetupFlowSkeletonView(isVi: isVi);
+  static Widget setupFlow({bool? isVi, String? semanticsLabel}) =>
+      KineticSetupFlowSkeletonView(isVi: isVi, semanticsLabel: semanticsLabel);
 }

@@ -1,3 +1,5 @@
+import 'package:fitness_exercise_application/core/localization/app_translations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_shimmer_host.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_skeleton_primitives.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_skeleton_views.dart';
@@ -10,12 +12,14 @@ class KineticAchievementsSkeletonView extends StatelessWidget {
     this.shrinkWrap = false,
     this.physics,
     this.isVi,
+    this.semanticsLabel,
     this.topPadding,
   });
 
   final bool shrinkWrap;
   final ScrollPhysics? physics;
   final bool? isVi;
+  final String? semanticsLabel;
   final double? topPadding;
 
   @override
@@ -28,6 +32,7 @@ class KineticAchievementsSkeletonView extends StatelessWidget {
       shrinkWrap: shrinkWrap,
       physics: physics,
       isVi: isVi,
+      semanticsLabel: semanticsLabel,
       padding: EdgeInsets.fromLTRB(
         pagePad,
         resolvedTop,
@@ -113,6 +118,7 @@ class KineticGoalSkeletonView extends StatelessWidget {
     this.shrinkWrap = false,
     this.physics,
     this.isVi,
+    this.semanticsLabel,
     this.topPadding,
     this.bottomPadding,
   });
@@ -120,6 +126,7 @@ class KineticGoalSkeletonView extends StatelessWidget {
   final bool shrinkWrap;
   final ScrollPhysics? physics;
   final bool? isVi;
+  final String? semanticsLabel;
   final double? topPadding;
   final double? bottomPadding;
 
@@ -135,6 +142,7 @@ class KineticGoalSkeletonView extends StatelessWidget {
       shrinkWrap: shrinkWrap,
       physics: physics,
       isVi: isVi,
+      semanticsLabel: semanticsLabel,
       padding: EdgeInsets.fromLTRB(
         pagePad,
         resolvedTop,
@@ -203,12 +211,14 @@ class KineticWorkoutSummarySkeletonView extends StatelessWidget {
     this.shrinkWrap = false,
     this.physics,
     this.isVi,
+    this.semanticsLabel,
     this.topPadding,
   });
 
   final bool shrinkWrap;
   final ScrollPhysics? physics;
   final bool? isVi;
+  final String? semanticsLabel;
   final double? topPadding;
 
   @override
@@ -221,6 +231,7 @@ class KineticWorkoutSummarySkeletonView extends StatelessWidget {
       shrinkWrap: shrinkWrap,
       physics: physics,
       isVi: isVi,
+      semanticsLabel: semanticsLabel,
       padding: EdgeInsets.fromLTRB(
         pagePad,
         resolvedTop,
@@ -271,14 +282,32 @@ class KineticWorkoutSummarySkeletonView extends StatelessWidget {
 }
 
 class KineticWelcomeSkeletonView extends StatelessWidget {
-  const KineticWelcomeSkeletonView({super.key, this.isVi});
+  const KineticWelcomeSkeletonView({super.key, this.isVi, this.semanticsLabel});
 
   final bool? isVi;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
+    if (isVi == null &&
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+            null) {
+      return Consumer(
+        builder: (context, ref, _) =>
+            _build(context, ref.watch(appLanguageProvider) == AppLanguage.vi),
+      );
+    }
+    return _build(
+      context,
+      isVi ?? (Localizations.maybeLocaleOf(context)?.languageCode == 'vi'),
+    );
+  }
+
+  Widget _build(BuildContext context, bool vietnamese) {
     final pagePad = KineticTokens.horizontalPagePaddingOf(context);
-    final label = isVi == true ? 'Đang tải nội dung' : 'Loading content';
+    final label =
+        semanticsLabel ??
+        (vietnamese ? 'Đang tải nội dung' : 'Loading content');
     return Semantics(
       label: label,
       liveRegion: true,
@@ -340,14 +369,36 @@ class KineticWelcomeSkeletonView extends StatelessWidget {
 }
 
 class KineticSetupFlowSkeletonView extends StatelessWidget {
-  const KineticSetupFlowSkeletonView({super.key, this.isVi});
+  const KineticSetupFlowSkeletonView({
+    super.key,
+    this.isVi,
+    this.semanticsLabel,
+  });
 
   final bool? isVi;
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
+    if (isVi == null &&
+        context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() !=
+            null) {
+      return Consumer(
+        builder: (context, ref, _) =>
+            _build(context, ref.watch(appLanguageProvider) == AppLanguage.vi),
+      );
+    }
+    return _build(
+      context,
+      isVi ?? (Localizations.maybeLocaleOf(context)?.languageCode == 'vi'),
+    );
+  }
+
+  Widget _build(BuildContext context, bool vietnamese) {
     final pagePad = KineticTokens.horizontalPagePaddingOf(context);
-    final label = isVi == true ? 'Đang chuẩn bị hồ sơ' : 'Preparing profile';
+    final label =
+        semanticsLabel ??
+        (vietnamese ? 'Đang chuẩn bị hồ sơ' : 'Preparing profile');
     return Semantics(
       label: label,
       liveRegion: true,

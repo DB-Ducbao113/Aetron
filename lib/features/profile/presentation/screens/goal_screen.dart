@@ -299,6 +299,7 @@ class _GoalScreenState extends ConsumerState<GoalScreen> {
             else if (goalState.isLoading && !goalState.hasValue)
               KineticSkeleton.goal(
                 isVi: isVi,
+                semanticsLabel: isVi ? 'Đang tải mục tiêu' : 'Loading goal',
                 topPadding: headerInset + KineticTokens.spaceSM,
                 bottomPadding: compactBottom,
               )

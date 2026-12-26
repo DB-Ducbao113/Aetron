@@ -216,6 +216,13 @@ class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
     );
   }
 
+  Widget _safeOverlay(BuildContext context, WidgetBuilder builder) {
+    final child = builder(context);
+    return widget.edgeOffset == 0
+        ? SafeArea(bottom: false, child: child)
+        : child;
+  }
+
   Widget _buildRefreshingOverlay(KineticColors colors, bool reduceMotion) {
     final builder = widget.refreshingOverlayBuilder;
     if (builder == null) {
@@ -228,9 +235,9 @@ class _KineticPullToRefreshState extends State<KineticPullToRefresh> {
           ? Semantics(
               liveRegion: true,
               label: widget.semanticsLabel,
-              child: builder(context),
+              child: _safeOverlay(context, builder),
             )
-          : builder(context),
+          : _safeOverlay(context, builder),
     );
     return Positioned.fill(
       top: widget.edgeOffset,

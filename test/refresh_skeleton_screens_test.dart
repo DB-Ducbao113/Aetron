@@ -166,6 +166,50 @@ void main() {
       },
     );
   }
+  for (final nestedSafeArea in [false, true]) {
+    testWidgets('refresh overlay respects top inset: nested=$nestedSafeArea', (
+      tester,
+    ) async {
+      final pending = Completer<void>();
+      final refresh = KineticPullToRefresh(
+        onRefresh: () => pending.future,
+        refreshingOverlayBuilder: (_) => KineticSkeleton.home(),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: const [Text('Content')],
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              padding: EdgeInsets.only(top: 50),
+            ),
+            child: Scaffold(
+              body: nestedSafeArea
+                  ? SafeArea(bottom: false, child: refresh)
+                  : refresh,
+            ),
+          ),
+        ),
+      );
+      await tester.drag(
+        find.byType(KineticPullToRefresh),
+        const Offset(0, 250),
+      );
+      await tester.pump(const Duration(milliseconds: 200));
+      final circle = find
+          .descendant(
+            of: find.byType(KineticHomeSkeletonView),
+            matching: find.byType(KineticSkeletonCircle),
+          )
+          .first;
+      expect(tester.getTopLeft(circle).dy, 66);
+      pending.complete();
+      await tester.pumpAndSettle();
+    });
+  }
   testWidgets('fast refresh retains overlay for the minimum duration', (
     tester,
   ) async {

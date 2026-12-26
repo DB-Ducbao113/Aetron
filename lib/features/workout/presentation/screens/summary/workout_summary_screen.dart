@@ -288,7 +288,10 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
         backgroundColor: colors.background,
         appBar: loading ? null : AppBar(),
         body: loading
-            ? KineticSkeleton.summary(isVi: isVi)
+            ? KineticSkeleton.summary(
+                isVi: isVi,
+                semanticsLabel: isVi ? 'Đang tải buổi tập' : 'Loading workout',
+              )
             : Center(
                 child: Text(
                   isVi ? 'Không thể tải buổi tập' : 'Could not load workout',

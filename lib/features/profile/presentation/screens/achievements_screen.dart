@@ -171,6 +171,9 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
         backgroundColor: colors.background,
         body: KineticSkeleton.achievements(
           isVi: currentLang == AppLanguage.vi,
+          semanticsLabel: currentLang == AppLanguage.vi
+              ? 'Đang tải thành tích'
+              : 'Loading achievements',
         ),
       );
     }
