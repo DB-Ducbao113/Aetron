@@ -254,34 +254,69 @@ Future<ThemeMode?> showSettingsThemeSheet(
                 ),
               ),
               const SizedBox(height: 16.0),
-              _ThemeOptionTile(
-                mode: ThemeMode.dark,
-                title: isVi ? 'Tối' : 'Dark',
-                subtitle: isVi
-                    ? 'Nền tối tương phản cao, dịu mắt ban đêm'
-                    : 'High-contrast dark canvas for low light',
-                isSelected: currentMode == ThemeMode.dark,
-                onTap: () => safePopSettingsRoute(ctx, ThemeMode.dark),
-              ),
-              const SizedBox(height: 10.0),
-              _ThemeOptionTile(
-                mode: ThemeMode.light,
-                title: isVi ? 'Sáng' : 'Light',
-                subtitle: isVi
-                    ? 'Nền sáng rõ nét ngoài trời'
-                    : 'Crisp light canvas for daylight clarity',
-                isSelected: currentMode == ThemeMode.light,
-                onTap: () => safePopSettingsRoute(ctx, ThemeMode.light),
-              ),
-              const SizedBox(height: 10.0),
-              _ThemeOptionTile(
-                mode: ThemeMode.system,
-                title: isVi ? 'Theo hệ thống' : 'System',
-                subtitle: isVi
-                    ? 'Tự động đổi theo chế độ sáng tối của thiết bị'
-                    : 'Match your device light and dark setting',
-                isSelected: currentMode == ThemeMode.system,
-                onTap: () => safePopSettingsRoute(ctx, ThemeMode.system),
+              KineticDragSelection<ThemeMode>(
+                axis: Axis.vertical,
+                itemSpacing: 10.0,
+                lensRadius: KineticTokens.concentricRadius(
+                  KineticTokens.radiusPartialSheet,
+                  KineticTokens.spaceMD,
+                ),
+                snapshot: SelectionSnapshot<ThemeMode>(
+                  items: [
+                    SelectionItem(
+                      id: ThemeMode.dark,
+                      label: isVi ? 'Tối' : 'Dark',
+                    ),
+                    SelectionItem(
+                      id: ThemeMode.light,
+                      label: isVi ? 'Sáng' : 'Light',
+                    ),
+                    SelectionItem(
+                      id: ThemeMode.system,
+                      label: isVi ? 'Theo hệ thống' : 'System',
+                    ),
+                  ],
+                  visualMatchIds: {currentMode},
+                  lensAnchorId: currentMode,
+                ),
+                feedback: HapticFeedback.selectionClick,
+                commitFeedback: true,
+                notifySameValue: true,
+                onCommit: (mode) => safePopSettingsRoute(ctx, mode),
+                itemBuilder: (context, view) {
+                  final highlighted =
+                      view.isCommittedMatch || view.isPreviewCandidate;
+                  final (title, subtitle) = switch (view.id) {
+                    ThemeMode.dark => (
+                      isVi ? 'Tối' : 'Dark',
+                      isVi
+                          ? 'Nền tối tương phản cao, dịu mắt ban đêm'
+                          : 'High-contrast dark canvas for low light',
+                    ),
+                    ThemeMode.light => (
+                      isVi ? 'Sáng' : 'Light',
+                      isVi
+                          ? 'Nền sáng rõ nét ngoài trời'
+                          : 'Crisp light canvas for daylight clarity',
+                    ),
+                    ThemeMode.system => (
+                      isVi ? 'Theo hệ thống' : 'System',
+                      isVi
+                          ? 'Tự động đổi theo chế độ sáng tối của thiết bị'
+                          : 'Match your device light and dark setting',
+                    ),
+                  };
+                  return KeyedSubtree(
+                    key: view.layoutKey,
+                    child: _ThemeOptionTile(
+                      mode: view.id,
+                      title: title,
+                      subtitle: subtitle,
+                      isSelected: highlighted,
+                      onTap: () => safePopSettingsRoute(ctx, view.id),
+                    ),
+                  );
+                },
               ),
             ],
           ),

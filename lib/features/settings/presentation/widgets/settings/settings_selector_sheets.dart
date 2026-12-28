@@ -6,6 +6,7 @@ import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
 import 'package:flutter/material.dart' show Theme, ThemeMode;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,7 +73,6 @@ Future<AppLanguage?> showSettingsLanguageSheet(
     isScrollControlled: true,
     builder: (ctx) {
       final colors = ctx.kinetic;
-      final isVi = currentLang == AppLanguage.vi;
       return KineticGlassBottomSheet(
         floating: true,
         showCloseButton: true,
@@ -92,20 +92,44 @@ Future<AppLanguage?> showSettingsLanguageSheet(
                 ),
               ),
               const SizedBox(height: 16.0),
-              KineticGlassOptionTile(
-                leading: _buildMonogramBadge(ctx, 'VI', isVi),
-                title: 'Tiếng Việt',
-                isSelected: isVi,
-                showChevron: false,
-                onTap: () => safePopSettingsRoute(ctx, AppLanguage.vi),
-              ),
-              const SizedBox(height: 10.0),
-              KineticGlassOptionTile(
-                leading: _buildMonogramBadge(ctx, 'EN', !isVi),
-                title: 'English',
-                isSelected: !isVi,
-                showChevron: false,
-                onTap: () => safePopSettingsRoute(ctx, AppLanguage.en),
+              KineticDragSelection<AppLanguage>(
+                axis: Axis.vertical,
+                itemSpacing: 10.0,
+                lensRadius: KineticTokens.concentricRadius(
+                  KineticTokens.radiusPartialSheet,
+                  KineticTokens.spaceMD,
+                ),
+                snapshot: SelectionSnapshot<AppLanguage>(
+                  items: const [
+                    SelectionItem(id: AppLanguage.vi, label: 'Tiếng Việt'),
+                    SelectionItem(id: AppLanguage.en, label: 'English'),
+                  ],
+                  visualMatchIds: {currentLang},
+                  lensAnchorId: currentLang,
+                ),
+                feedback: HapticFeedback.selectionClick,
+                commitFeedback: true,
+                notifySameValue: true,
+                onCommit: (next) => safePopSettingsRoute(ctx, next),
+                itemBuilder: (context, view) {
+                  final highlighted =
+                      view.isCommittedMatch || view.isPreviewCandidate;
+                  final isVietnamese = view.id == AppLanguage.vi;
+                  return KeyedSubtree(
+                    key: view.layoutKey,
+                    child: KineticGlassOptionTile(
+                      leading: _buildMonogramBadge(
+                        ctx,
+                        isVietnamese ? 'VI' : 'EN',
+                        highlighted,
+                      ),
+                      title: isVietnamese ? 'Tiếng Việt' : 'English',
+                      isSelected: highlighted,
+                      showChevron: false,
+                      onTap: () => safePopSettingsRoute(ctx, view.id),
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -152,22 +176,49 @@ Future<bool?> showSettingsUnitSheet(
                 ),
               ),
               const SizedBox(height: 16.0),
-              KineticGlassOptionTile(
-                leading: _buildUnitIconBadge(colors, BladeIconName.units),
-                title: isVi ? 'Hệ mét' : 'Metric',
-                subtitle: metricSubtitle,
-                isSelected: useMetricUnits,
-                showChevron: false,
-                onTap: () => safePopSettingsRoute(ctx, true),
-              ),
-              const SizedBox(height: 10.0),
-              KineticGlassOptionTile(
-                leading: _buildUnitIconBadge(colors, BladeIconName.pulse),
-                title: isVi ? 'Hệ Anh' : 'Imperial',
-                subtitle: imperialSubtitle,
-                isSelected: !useMetricUnits,
-                showChevron: false,
-                onTap: () => safePopSettingsRoute(ctx, false),
+              KineticDragSelection<bool>(
+                axis: Axis.vertical,
+                itemSpacing: 10.0,
+                lensRadius: KineticTokens.concentricRadius(
+                  KineticTokens.radiusPartialSheet,
+                  KineticTokens.spaceMD,
+                ),
+                snapshot: SelectionSnapshot<bool>(
+                  items: [
+                    SelectionItem(id: true, label: isVi ? 'Hệ mét' : 'Metric'),
+                    SelectionItem(
+                      id: false,
+                      label: isVi ? 'Hệ Anh' : 'Imperial',
+                    ),
+                  ],
+                  visualMatchIds: {useMetricUnits},
+                  lensAnchorId: useMetricUnits,
+                ),
+                feedback: HapticFeedback.selectionClick,
+                commitFeedback: true,
+                notifySameValue: true,
+                onCommit: (next) => safePopSettingsRoute(ctx, next),
+                itemBuilder: (context, view) {
+                  final highlighted =
+                      view.isCommittedMatch || view.isPreviewCandidate;
+                  final isMetric = view.id;
+                  return KeyedSubtree(
+                    key: view.layoutKey,
+                    child: KineticGlassOptionTile(
+                      leading: _buildUnitIconBadge(
+                        colors,
+                        isMetric ? BladeIconName.units : BladeIconName.pulse,
+                      ),
+                      title: isMetric
+                          ? (isVi ? 'Hệ mét' : 'Metric')
+                          : (isVi ? 'Hệ Anh' : 'Imperial'),
+                      subtitle: isMetric ? metricSubtitle : imperialSubtitle,
+                      isSelected: highlighted,
+                      showChevron: false,
+                      onTap: () => safePopSettingsRoute(ctx, isMetric),
+                    ),
+                  );
+                },
               ),
             ],
           ),

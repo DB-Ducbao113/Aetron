@@ -141,37 +141,60 @@ class _MapStylePickerSheetState extends State<_MapStylePickerSheet> {
   }
 
   Widget _buildOptions(AppMapType activeType, bool isVi, double innerRadius) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MapStyleOptionCard(
-            optionKey: const Key('map-style-option-satellite'),
-            iconName: BladeIconName.globe,
-            title: isVi ? 'Ảnh vệ tinh 3D' : '3D satellite imagery',
-            subtitle: isVi
-                ? 'Ảnh chụp thực tế độ phân giải cao'
-                : 'Photorealistic aerial satellite imagery',
-            badge: isVi ? 'Chân thực' : 'Realistic',
-            isSelected: activeType == AppMapType.satellite,
-            enabled: !_isBusy,
-            radius: innerRadius,
-            onTap: () => _handleSelect(AppMapType.satellite),
-          ),
-          const SizedBox(height: KineticTokens.spaceXS),
-          MapStyleOptionCard(
-            optionKey: const Key('map-style-option-streets'),
-            iconName: BladeIconName.map,
-            title: isVi ? 'Đường phố rõ nét' : 'Clean street map',
-            subtitle: isVi
-                ? 'Bản đồ đường xá, công viên tinh tế'
-                : 'Clean minimal street and sports map',
-            badge: isVi ? 'Rõ nét' : 'Clean',
-            isSelected: activeType == AppMapType.streets,
-            enabled: !_isBusy,
-            radius: innerRadius,
-            onTap: () => _handleSelect(AppMapType.streets),
-          ),
-        ],
+      KineticDragSelection<AppMapType>(
+        axis: Axis.vertical,
+        itemSpacing: KineticTokens.spaceXS,
+        lensRadius: innerRadius,
+        snapshot: SelectionSnapshot<AppMapType>(
+          items: [
+            SelectionItem<AppMapType>(
+              id: AppMapType.satellite,
+              label: isVi ? 'Ảnh vệ tinh 3D' : '3D satellite imagery',
+              enabled: !_isBusy,
+            ),
+            SelectionItem<AppMapType>(
+              id: AppMapType.streets,
+              label: isVi ? 'Đường phố rõ nét' : 'Clean street map',
+              enabled: !_isBusy,
+            ),
+          ],
+          visualMatchIds: {activeType},
+          lensAnchorId: activeType,
+        ),
+        feedback: HapticFeedback.selectionClick,
+        commitFeedback: true,
+        notifySameValue: true,
+        onCommit: (type) => _handleSelect(type),
+        itemBuilder: (context, view) {
+          final isSat = view.id == AppMapType.satellite;
+          final highlighted = view.isCommittedMatch || view.isPreviewCandidate;
+          return KeyedSubtree(
+            key: view.layoutKey,
+            child: MapStyleOptionCard(
+              optionKey: Key(
+                isSat ? 'map-style-option-satellite' : 'map-style-option-streets',
+              ),
+              iconName: isSat ? BladeIconName.globe : BladeIconName.map,
+              title: isSat
+                  ? (isVi ? 'Ảnh vệ tinh 3D' : '3D satellite imagery')
+                  : (isVi ? 'Đường phố rõ nét' : 'Clean street map'),
+              subtitle: isSat
+                  ? (isVi
+                        ? 'Ảnh chụp thực tế độ phân giải cao'
+                        : 'Photorealistic aerial satellite imagery')
+                  : (isVi
+                        ? 'Bản đồ đường xá, công viên tinh tế'
+                        : 'Clean minimal street and sports map'),
+              badge: isSat
+                  ? (isVi ? 'Chân thực' : 'Realistic')
+                  : (isVi ? 'Rõ nét' : 'Clean'),
+              isSelected: highlighted,
+              enabled: !_isBusy,
+              radius: innerRadius,
+              onTap: () => _handleSelect(view.id),
+            ),
+          );
+        },
       );
 
   Widget _buildContent(

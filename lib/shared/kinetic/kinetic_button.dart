@@ -25,6 +25,8 @@ class KineticButton extends StatefulWidget {
   final double height;
   final String? semanticLabel;
   final bool preferNativeGlass;
+  final Color? primaryBackgroundColor;
+  final bool allowLabelWrap;
 
   const KineticButton({
     super.key,
@@ -37,6 +39,8 @@ class KineticButton extends StatefulWidget {
     this.height = KineticTokens.buttonHeight,
     this.semanticLabel,
     this.preferNativeGlass = true,
+    this.primaryBackgroundColor,
+    this.allowLabelWrap = false,
   });
 
   @override
@@ -154,6 +158,7 @@ class _KineticButtonState extends State<KineticButton>
     semanticLabel: widget.semanticLabel,
     nativeSymbol: nativeSymbol,
     isDisabled: isDisabled,
+    primaryBackgroundColor: widget.primaryBackgroundColor,
     onPressed: widget.onPressed,
   );
 
@@ -214,6 +219,7 @@ class _KineticButtonState extends State<KineticButton>
       canBlur: canBlur,
       insideGlass: insideGlass && !reduceTransparency && !highContrast,
       highContrast: highContrast,
+      primaryBackgroundColor: widget.primaryBackgroundColor,
     );
     final minHeight = math.max(widget.height, KineticTokens.minTouchTarget);
     final surface = buildKineticButtonSurface(
@@ -230,6 +236,7 @@ class _KineticButtonState extends State<KineticButton>
         isIOS: isIOS,
         icon: widget.icon,
         fgColor: spec.fgColor,
+        allowWrap: widget.allowLabelWrap,
       ),
     );
     final shadowed = _wrapShadowAndBlur(

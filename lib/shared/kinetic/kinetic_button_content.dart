@@ -21,10 +21,15 @@ Widget buildKineticNativeActionButton({
   required String? nativeSymbol,
   required bool isDisabled,
   required VoidCallback? onPressed,
+  Color? primaryBackgroundColor,
 }) {
   final destructive = variant == KineticButtonVariant.danger;
   final prominent = variant == KineticButtonVariant.primary || destructive;
   final minHeight = math.max(height, KineticTokens.minTouchTarget);
+  final accentColor =
+      variant == KineticButtonVariant.primary && !isDisabled
+      ? (primaryBackgroundColor ?? colors.accentFill)
+      : colors.accentFill;
   return SizedBox(
     width: double.infinity,
     height: minHeight,
@@ -37,7 +42,7 @@ Widget buildKineticNativeActionButton({
         'prominent': prominent,
         'destructive': destructive,
         'enabled': !isDisabled,
-        'accent': colors.accentFill.toARGB32(),
+        'accent': accentColor.toARGB32(),
         'destructiveFill': colors.destructiveFill.toARGB32(),
         'foreground': colors.textPrimary.toARGB32(),
         'dark': colors.isDark,
@@ -92,6 +97,7 @@ Widget buildKineticButtonLabelRow({
   required bool isIOS,
   required IconData? icon,
   required Color fgColor,
+  bool allowWrap = false,
 }) {
   final textStyle = KineticTypography.label.copyWith(
     color: fgColor,
@@ -117,8 +123,9 @@ Widget buildKineticButtonLabelRow({
       Flexible(
         child: Text(
           label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+          maxLines: allowWrap ? null : 1,
+          overflow: allowWrap ? TextOverflow.visible : TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
           style: textStyle,
         ),
       ),

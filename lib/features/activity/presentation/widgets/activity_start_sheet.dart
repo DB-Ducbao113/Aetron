@@ -97,51 +97,61 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
   final bool isVi;
   final ValueChanged<String> onSelectSport;
 
+  BoxDecoration _buildLensDecoration(
+    BuildContext context,
+    KineticColors colors,
+    bool highContrast,
+  ) {
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final reduceTransparency = NativeLiquidGlass.reduceTransparencyOf(context);
+    final pillRadius = BorderRadius.circular(KineticTokens.radiusPill);
+    if (highContrast || reduceTransparency) {
+      return BoxDecoration(
+        color: colors.surface1,
+        border: Border.all(color: colors.primary, width: 1.5),
+        borderRadius: pillRadius,
+      );
+    }
+    return BoxDecoration(
+      color: isIOS || colors.isDark ? colors.recessedPill : colors.surface1,
+      border: Border.all(
+        color: colors.isDark
+            ? const Color(0x1AFFFFFF)
+            : const Color.fromRGBO(60, 60, 67, 0.12),
+        width: 0.75,
+      ),
+      borderRadius: pillRadius,
+    );
+  }
+
   Widget _buildSegment({
     required KineticColors colors,
     required ActivitySportOption option,
-    required bool isSelected,
-    bool expanded = true,
+    required SelectionItemView<String> view,
   }) {
     final label = option.label(isVi: isVi);
-    void handleTap() {
-      if (isSelected) {
-        return;
-      }
-      HapticFeedback.selectionClick();
-      onSelectSport(option.type);
-    }
-
-    final segment = Semantics(
-      button: true,
-      selected: isSelected,
-      label: label,
-      excludeSemantics: true,
-      onTap: handleTap,
-      child: KineticPressable(
+    final highlighted = view.isCommittedMatch || view.isPreviewCandidate;
+    return Container(
+      key: view.layoutKey,
+      constraints: const BoxConstraints(
+        minHeight: KineticTokens.minTouchTarget - 6,
+      ),
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: KeyedSubtree(
         key: Key('sport-pill-${option.type}'),
-        onTap: handleTap,
-        pressedOpacity: 0.72,
-        minHeight: KineticTokens.minTouchTarget,
-        borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: KineticTypography.segmentedLabel.copyWith(
-                fontSize: 13,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: isSelected ? colors.textPrimary : colors.textSecondary,
-              ),
-            ),
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: KineticTypography.segmentedLabel.copyWith(
+            fontSize: 13,
+            fontWeight: highlighted ? FontWeight.w700 : FontWeight.w600,
+            color: highlighted ? colors.textPrimary : colors.textSecondary,
           ),
         ),
       ),
     );
-    return expanded ? Expanded(child: segment) : segment;
   }
 
   @override
@@ -149,13 +159,17 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
     final colors = context.kinetic;
     final highContrast =
         colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
-    final selectedIndex = kActivitySportOptions
-        .indexWhere((option) => option.type == selectedType)
-        .clamp(0, kActivitySportOptions.length - 1);
+    final hasMatch = kActivitySportOptions.any(
+      (option) => option.type == selectedType,
+    );
+    final activeType = hasMatch ? selectedType : kActivitySportOptions.first.type;
     final trackColor = colors.glassInnerSurface(context, subtle: true);
     final borderColor = highContrast
         ? colors.borderControl
         : colors.glassInnerBorder(context);
+    final optionByType = {
+      for (final option in kActivitySportOptions) option.type: option,
+    };
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -185,6 +199,7 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
             constraints: const BoxConstraints(
               minHeight: KineticTokens.minTouchTarget,
             ),
+            padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               color: trackColor,
               borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
@@ -193,53 +208,37 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
                 width: highContrast ? 1.5 : 0.5,
               ),
             ),
-            child: !fitsRow
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final option in kActivitySportOptions)
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: option.type == selectedType
-                                ? colors.surface2
-                                : null,
-                            borderRadius: BorderRadius.circular(
-                              KineticTokens.radiusPill,
-                            ),
-                          ),
-                          child: _buildSegment(
-                            colors: colors,
-                            option: option,
-                            isSelected: option.type == selectedType,
-                            expanded: false,
-                          ),
-                        ),
-                    ],
-                  )
-                : Stack(
-                    children: [
-                      Positioned.fill(
-                        child: Padding(
-                          padding: const EdgeInsets.all(3),
-                          child: KineticSlidingSelection(
-                            index: selectedIndex,
-                            count: kActivitySportOptions.length,
-                            child: const SizedBox.expand(),
-                          ),
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          for (final option in kActivitySportOptions)
-                            _buildSegment(
-                              colors: colors,
-                              option: option,
-                              isSelected: option.type == selectedType,
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
+            child: KineticDragSelection<String>(
+              axis: fitsRow ? Axis.horizontal : Axis.vertical,
+              expandItems: fitsRow,
+              lensRadius: KineticTokens.radiusPill,
+              lensDecoration: _buildLensDecoration(
+                context,
+                colors,
+                highContrast,
+              ),
+              snapshot: SelectionSnapshot<String>(
+                items: [
+                  for (final option in kActivitySportOptions)
+                    SelectionItem<String>(
+                      id: option.type,
+                      label: option.label(isVi: isVi),
+                    ),
+                ],
+                visualMatchIds: {activeType},
+                lensAnchorId: activeType,
+              ),
+              feedback: HapticFeedback.selectionClick,
+              commitFeedback: true,
+              notifySameValue: false,
+              isSameValue: (id) => id == activeType,
+              onCommit: onSelectSport,
+              itemBuilder: (context, view) => _buildSegment(
+                colors: colors,
+                option: optionByType[view.id]!,
+                view: view,
+              ),
+            ),
           ),
         );
       },

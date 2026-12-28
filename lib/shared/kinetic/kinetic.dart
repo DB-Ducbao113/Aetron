@@ -19,6 +19,7 @@ export 'kinetic_scroll_behavior.dart';
 export 'kinetic_glass_surface.dart';
 export 'kinetic_surface_finish.dart';
 export 'kinetic_sliding_selection.dart';
+export 'kinetic_drag_selection.dart';
 export 'kinetic_segmented_control.dart';
 export 'kinetic_toast.dart';
 export 'kinetic_state_panel.dart';

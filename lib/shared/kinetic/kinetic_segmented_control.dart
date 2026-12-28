@@ -2,8 +2,7 @@ import 'dart:math' as math;
 
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_sliding_selection.dart';
-import 'package:fitness_exercise_application/shared/kinetic/kinetic_pressable.dart';
+import 'package:fitness_exercise_application/shared/kinetic/kinetic_drag_selection.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_typography.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
@@ -30,65 +29,80 @@ class KineticSegmentedControl extends StatelessWidget {
   final bool preferNativeGlass;
   final String? semanticLabel;
 
-  Widget _buildSegment({
-    required BuildContext context,
-    required KineticColors colors,
-    required int index,
-    required int safeIndex,
-    required double resolvedHeight,
-  }) {
-    final label = labels[index];
-    final isSelected = index == safeIndex;
-    final hasIcon = index < icons.length;
-    final fg = isSelected ? colors.textPrimary : colors.textSecondary;
-
-    void handleTap() {
-      if (isSelected) {
-        return;
-      }
-      HapticFeedback.selectionClick();
-      onChanged(index);
+  BoxDecoration _buildLensDecoration(
+    BuildContext context,
+    KineticColors colors,
+  ) {
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final highContrast =
+        colors.highContrast || NativeLiquidGlass.increaseContrastOf(context);
+    final reduceTransparency = NativeLiquidGlass.reduceTransparencyOf(context);
+    final solidFallback = highContrast || reduceTransparency;
+    final pillRadius = BorderRadius.circular(KineticTokens.radiusPill);
+    if (solidFallback) {
+      return BoxDecoration(
+        color: colors.surface1,
+        border: Border.all(color: colors.primary, width: 1.5),
+        borderRadius: pillRadius,
+      );
     }
+    final isDark = colors.isDark;
+    final fillColor = isIOS || isDark ? colors.recessedPill : colors.surface1;
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : const Color.fromRGBO(60, 60, 67, 0.12);
+    final shadows = isDark
+        ? null
+        : [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 6,
+              offset: const Offset(0, 2),
+            ),
+          ];
+    return BoxDecoration(
+      color: fillColor,
+      border: Border.all(color: borderColor, width: 0.75),
+      boxShadow: shadows,
+      borderRadius: pillRadius,
+    );
+  }
 
-    return Expanded(
-      child: Semantics(
-        button: true,
-        selected: isSelected,
-        label: label,
-        excludeSemantics: true,
-        onTap: handleTap,
-        child: KineticPressable(
-          onTap: handleTap,
-          pressedOpacity: 0.72,
-          borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
-          child: SizedBox(
-            height: resolvedHeight,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (hasIcon) ...[
-                    BladeIcon(icons[index], size: 15, color: fg),
-                    const SizedBox(width: 5),
-                  ],
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: KineticTypography.segmentedLabel.copyWith(
-                        color: fg,
-                        fontWeight: isSelected
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
+  Widget _buildSegment({
+    required KineticColors colors,
+    required SelectionItemView<int> view,
+    required double innerHeight,
+  }) {
+    final index = view.id;
+    final label = labels[index];
+    final isHighlighted = view.isCommittedMatch || view.isPreviewCandidate;
+    final hasIcon = index < icons.length;
+    final fg = isHighlighted ? colors.textPrimary : colors.textSecondary;
+
+    return SizedBox(
+      key: view.layoutKey,
+      height: innerHeight,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (hasIcon) ...[
+              BladeIcon(icons[index], size: 15, color: fg),
+              const SizedBox(width: 5),
+            ],
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: KineticTypography.segmentedLabel.copyWith(
+                  color: fg,
+                  fontWeight: isHighlighted ? FontWeight.w700 : FontWeight.w600,
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -149,12 +163,14 @@ class KineticSegmentedControl extends StatelessWidget {
     final borderColor = useGlassInner
         ? colors.glassInnerBorder(context)
         : fallbackBorder;
+    final innerHeight = math.max(resolvedHeight - 8, 36.0);
 
     return Semantics(
       container: true,
       label: semanticLabel,
       child: Container(
         height: resolvedHeight,
+        padding: const EdgeInsets.all(3),
         decoration: BoxDecoration(
           color: trackColor,
           borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
@@ -163,34 +179,28 @@ class KineticSegmentedControl extends StatelessWidget {
             width: highContrast ? 1.5 : 1.0,
           ),
         ),
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: Padding(
-                padding: const EdgeInsets.all(3),
-                child: KineticSlidingSelection(
-                  index: safeIndex,
-                  count: labels.length,
-                  child: const SizedBox.expand(),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 3),
-              child: Row(
-                children: [
-                  for (var i = 0; i < labels.length; i++)
-                    _buildSegment(
-                      context: context,
-                      colors: colors,
-                      index: i,
-                      safeIndex: safeIndex,
-                      resolvedHeight: resolvedHeight,
-                    ),
-                ],
-              ),
-            ),
-          ],
+        child: KineticDragSelection<int>(
+          snapshot: SelectionSnapshot<int>(
+            items: [
+              for (var i = 0; i < labels.length; i++)
+                SelectionItem<int>(id: i, label: labels[i]),
+            ],
+            visualMatchIds: {safeIndex},
+            lensAnchorId: safeIndex,
+          ),
+          expandItems: true,
+          lensRadius: KineticTokens.radiusPill,
+          lensDecoration: _buildLensDecoration(context, colors),
+          feedback: HapticFeedback.selectionClick,
+          commitFeedback: true,
+          notifySameValue: false,
+          isSameValue: (id) => id == safeIndex,
+          onCommit: onChanged,
+          itemBuilder: (context, view) => _buildSegment(
+            colors: colors,
+            view: view,
+            innerHeight: innerHeight,
+          ),
         ),
       ),
     );

@@ -33,6 +33,7 @@ class KineticButtonStyleSpec {
     required bool canBlur,
     bool insideGlass = false,
     required bool highContrast,
+    Color? primaryBackgroundColor,
   }) => switch (variant) {
     KineticButtonVariant.primary => _primary(
       colors,
@@ -41,6 +42,7 @@ class KineticButtonStyleSpec {
       canBlur: canBlur,
       insideGlass: insideGlass,
       highContrast: highContrast,
+      primaryBackgroundColor: primaryBackgroundColor,
     ),
     KineticButtonVariant.secondary => _secondary(
       colors,
@@ -74,6 +76,7 @@ class KineticButtonStyleSpec {
     required bool canBlur,
     required bool insideGlass,
     required bool highContrast,
+    Color? primaryBackgroundColor,
   }) {
     if (isDisabled) {
       return KineticButtonStyleSpec(
@@ -82,6 +85,7 @@ class KineticButtonStyleSpec {
       );
     }
     final isDark = colors.isDark;
+    final resolvedFill = primaryBackgroundColor ?? colors.accentFill;
     final side = highContrast
         ? BorderSide(color: colors.borderControl, width: 1.5)
         : null;
@@ -91,15 +95,17 @@ class KineticButtonStyleSpec {
             BoxShadow(
               color: isDark
                   ? const Color(0x3D041F4F)
-                  : colors.accentFill.withValues(alpha: 0.20),
+                  : resolvedFill.withValues(alpha: 0.20),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
           ];
     return KineticButtonStyleSpec(
-      bgColor: colors.accentFill,
+      bgColor: resolvedFill,
       fgColor: Colors.white,
-      gradient: KineticGradients.primaryButton(colors, translucent: canBlur),
+      gradient: primaryBackgroundColor == null
+          ? KineticGradients.primaryButton(colors, translucent: canBlur)
+          : null,
       border: side,
       shadows: shadows,
     );

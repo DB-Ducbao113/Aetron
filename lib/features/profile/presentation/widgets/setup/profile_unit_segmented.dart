@@ -1,6 +1,9 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/features/profile/presentation/widgets/setup/profile_setup_helpers.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:flutter/material.dart' show Colors, Theme;
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 class ProfileUnitSegmented extends StatelessWidget {
@@ -17,6 +20,33 @@ class ProfileUnitSegmented extends StatelessWidget {
   final AppLanguage currentLang;
   final bool enabled;
 
+  BoxDecoration _buildLensDecoration(
+    BuildContext context,
+    KineticColors colors,
+    bool highContrast,
+  ) {
+    final isIOS = Theme.of(context).platform == TargetPlatform.iOS;
+    final reduceTransparency = NativeLiquidGlass.reduceTransparencyOf(context);
+    final pillRadius = BorderRadius.circular(KineticTokens.radiusPill);
+    if (highContrast || reduceTransparency) {
+      return BoxDecoration(
+        color: colors.surface1,
+        border: Border.all(color: colors.primary, width: 1.5),
+        borderRadius: pillRadius,
+      );
+    }
+    return BoxDecoration(
+      color: isIOS || colors.isDark ? colors.recessedPill : colors.surface1,
+      border: Border.all(
+        color: colors.isDark
+            ? Colors.white.withValues(alpha: 0.10)
+            : const Color.fromRGBO(60, 60, 67, 0.12),
+        width: 0.75,
+      ),
+      borderRadius: pillRadius,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
@@ -27,6 +57,8 @@ class ProfileUnitSegmented extends StatelessWidget {
         ? colors.borderControl
         : colors.borderSubtle;
     final pillRadius = BorderRadius.circular(KineticTokens.radiusPill);
+    final metricLabel = isVi ? 'Hệ mét' : 'Metric';
+    final imperialLabel = isVi ? 'Hệ Anh' : 'Imperial';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -71,34 +103,46 @@ class ProfileUnitSegmented extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(KineticTokens.spaceXXS),
-                child: KineticSlidingSelection(
-                  index: useMetricUnits ? 0 : 1,
-                  count: 2,
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(
-                          child: _UnitSegmentOption(
-                            label: isVi ? 'Hệ mét' : 'Metric',
-                            detail: 'kg / cm',
-                            selected: useMetricUnits,
-                            enabled: enabled,
-                            onTap: () => onChanged(true),
-                          ),
-                        ),
-                        Expanded(
-                          child: _UnitSegmentOption(
-                            label: isVi ? 'Hệ Anh' : 'Imperial',
-                            detail: 'lb / ft',
-                            selected: !useMetricUnits,
-                            enabled: enabled,
-                            onTap: () => onChanged(false),
-                          ),
-                        ),
-                      ],
-                    ),
+                child: KineticDragSelection<bool>(
+                  expandItems: true,
+                  lensRadius: KineticTokens.radiusPill,
+                  lensDecoration: _buildLensDecoration(
+                    context,
+                    colors,
+                    highContrast,
                   ),
+                  snapshot: SelectionSnapshot<bool>(
+                    items: [
+                      SelectionItem<bool>(
+                        id: true,
+                        label: '$metricLabel, kg / cm',
+                        enabled: enabled,
+                      ),
+                      SelectionItem<bool>(
+                        id: false,
+                        label: '$imperialLabel, lb / ft',
+                        enabled: enabled,
+                      ),
+                    ],
+                    visualMatchIds: {useMetricUnits},
+                    lensAnchorId: useMetricUnits,
+                  ),
+                  feedback: HapticFeedback.selectionClick,
+                  commitFeedback: true,
+                  notifySameValue: false,
+                  isSameValue: (id) => id == useMetricUnits,
+                  onCommit: onChanged,
+                  itemBuilder: (context, view) {
+                    final isMetric = view.id;
+                    final highlighted =
+                        view.isCommittedMatch || view.isPreviewCandidate;
+                    return _UnitSegmentOption(
+                      key: view.layoutKey,
+                      label: isMetric ? metricLabel : imperialLabel,
+                      detail: isMetric ? 'kg / cm' : 'lb / ft',
+                      selected: highlighted,
+                    );
+                  },
                 ),
               ),
             ),
@@ -111,39 +155,25 @@ class ProfileUnitSegmented extends StatelessWidget {
 
 class _UnitSegmentOption extends StatelessWidget {
   const _UnitSegmentOption({
+    super.key,
     required this.label,
     required this.detail,
     required this.selected,
-    required this.enabled,
-    required this.onTap,
   });
 
   final String label;
   final String detail;
   final bool selected;
-  final bool enabled;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.kinetic;
-    final radius = BorderRadius.circular(KineticTokens.radiusPill);
     final labelColor = selected ? colors.textPrimary : colors.textSecondary;
     final detailColor = selected ? colors.textSecondary : colors.textMuted;
 
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: enabled,
-      label: '$label, $detail',
-      excludeSemantics: true,
-      onTap: enabled ? onTap : null,
-      child: KineticPressable(
-        onTap: enabled ? onTap : null,
-        haptic: true,
-        minHeight: KineticTokens.minTouchTarget,
-        pressedOpacity: 0.76,
-        borderRadius: radius,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: KineticTokens.minTouchTarget),
+      child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

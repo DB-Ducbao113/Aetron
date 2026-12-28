@@ -165,7 +165,7 @@ extension GlassControlView {
         if sender === leadingButton {
             return [leadingGlass, leadingButton]
         }
-        if kind == "button" {
+        if kind == "button" || kind == "action" {
             return [glass, sender]
         }
         return [sender]
@@ -178,7 +178,7 @@ extension GlassControlView {
         }
         if pressed {
             UIView.animate(
-                withDuration: 0.09,
+                withDuration: 0.08,
                 delay: 0,
                 options: [.curveEaseOut, .beginFromCurrentState, .allowUserInteraction]
             ) {
@@ -186,10 +186,10 @@ extension GlassControlView {
             }
         } else {
             UIView.animate(
-                withDuration: 0.27,
+                withDuration: 0.26,
                 delay: 0,
-                usingSpringWithDamping: 0.72,
-                initialSpringVelocity: 0.4,
+                usingSpringWithDamping: 0.68,
+                initialSpringVelocity: 0.45,
                 options: [.beginFromCurrentState, .allowUserInteraction]
             ) {
                 view.transform = .identity
@@ -203,15 +203,17 @@ extension GlassControlView {
         } else {
             resolvedSelectionHaptic().prepare()
         }
-        guard !usesNativeInteractiveGlass(for: sender) else {
-            return
-        }
         let scale: CGFloat
         if kind == "action" {
             scale = 0.95
+        } else if kind == "button" {
+            scale = 0.93
         } else if sender === recordButton {
             scale = 1.08
         } else {
+            guard !usesNativeInteractiveGlass(for: sender) else {
+                return
+            }
             scale = 1.06
         }
         for view in targetViewsForGel(sender) {

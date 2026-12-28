@@ -1,5 +1,6 @@
 import 'package:fitness_exercise_application/core/localization/app_translations.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 class _SportFilterOption {
@@ -35,23 +36,35 @@ class KineticHistorySportFilter extends StatelessWidget {
     final normalized = selected.toLowerCase();
     final hasMatch = options.any((item) => item.id == normalized);
     final activeId = hasMatch ? normalized : 'all';
+    final labelById = {for (final item in options) item.id: item.label};
 
     return Semantics(
       container: true,
       label: isVi ? 'Lọc theo môn' : 'Filter by sport',
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            for (var i = 0; i < options.length; i++) ...[
-              if (i > 0) const SizedBox(width: KineticTokens.spaceXS),
-              KineticChip(
-                label: options[i].label,
-                isSelected: options[i].id == activeId,
-                onTap: () => onSelected(options[i].id),
-              ),
-            ],
+      child: KineticDragSelection<String>(
+        scrollable: true,
+        itemSpacing: KineticTokens.spaceXS,
+        lensRadius: KineticTokens.radiusPill,
+        snapshot: SelectionSnapshot<String>(
+          items: [
+            for (final item in options)
+              SelectionItem<String>(id: item.id, label: item.label),
           ],
+          visualMatchIds: {activeId},
+          lensAnchorId: activeId,
+        ),
+        feedback: HapticFeedback.selectionClick,
+        commitFeedback: true,
+        notifySameValue: false,
+        isSameValue: (id) => id == activeId,
+        onCommit: onSelected,
+        itemBuilder: (context, view) => KeyedSubtree(
+          key: view.layoutKey,
+          child: KineticChip(
+            label: labelById[view.id]!,
+            isSelected: view.isCommittedMatch || view.isPreviewCandidate,
+            onTap: null,
+          ),
         ),
       ),
     );

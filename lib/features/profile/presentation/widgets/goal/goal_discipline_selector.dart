@@ -70,7 +70,6 @@ class GoalDisciplineSelector extends StatelessWidget {
     if (type == selectedType) {
       return;
     }
-    HapticFeedback.selectionClick();
     onChanged(type);
   }
 
@@ -79,6 +78,19 @@ class GoalDisciplineSelector extends StatelessWidget {
       return Border.all(color: colors.borderControl, width: 1.5);
     }
     return Border.all(color: colors.borderSubtle, width: 0.5);
+  }
+
+  BoxDecoration _resolveLensDecoration(
+    KineticColors colors, {
+    required bool highContrast,
+  }) {
+    final pillRadius = BorderRadius.circular(KineticTokens.radiusPill);
+    return BoxDecoration(
+      color: colors.isDark ? colors.surface3 : colors.surface1,
+      borderRadius: pillRadius,
+      border: _resolveBorder(colors, highContrast: highContrast),
+      boxShadow: !colors.isDark ? KineticTokens.shadowCardLight() : null,
+    );
   }
 
   Color _resolveSegmentFill(KineticColors colors, {required bool isSelected}) {
@@ -91,10 +103,11 @@ class GoalDisciplineSelector extends StatelessWidget {
   Widget _buildSegment({
     required KineticColors colors,
     required _DisciplineOption option,
+    required SelectionItemView<GoalType> view,
     required bool highContrast,
     required Duration duration,
   }) {
-    final isSelected = selectedType == option.type;
+    final isSelected = view.isCommittedMatch || view.isPreviewCandidate;
     final readable = readableGoalAccent(
       option.accent,
       colors,
@@ -106,73 +119,59 @@ class GoalDisciplineSelector extends StatelessWidget {
         ? _resolveBorder(colors, highContrast: highContrast)
         : null;
 
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: '${option.title}, ${option.badge}',
-      excludeSemantics: true,
-      onTap: () => _select(option.type),
-      child: KineticPressable(
-        onTap: () => _select(option.type),
-        pressedOpacity: 0.78,
+    return AnimatedContainer(
+      key: view.layoutKey,
+      duration: duration,
+      curve: KineticTokens.animCurve,
+      constraints: const BoxConstraints(
         minHeight: KineticTokens.minTouchTarget,
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _resolveSegmentFill(colors, isSelected: isSelected),
         borderRadius: pillRadius,
-        child: AnimatedContainer(
-          duration: duration,
-          curve: KineticTokens.animCurve,
-          constraints: const BoxConstraints(
-            minHeight: KineticTokens.minTouchTarget,
-          ),
-          padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 6),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: _resolveSegmentFill(colors, isSelected: isSelected),
-            borderRadius: pillRadius,
-            border: activeBorder,
-            boxShadow: isSelected && !colors.isDark
-                ? KineticTokens.shadowCardLight()
-                : null,
-          ),
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
+        border: activeBorder,
+        boxShadow: isSelected && !colors.isDark
+            ? KineticTokens.shadowCardLight()
+            : null,
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    BladeIcon(option.icon, size: 14, color: accentTone),
-                    const SizedBox(width: 5),
-                    Text(
-                      option.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: KineticTypography.label.copyWith(
-                        fontSize: 13,
-                        fontWeight: isSelected
-                            ? FontWeight.w700
-                            : FontWeight.w600,
-                        color: isSelected
-                            ? colors.textPrimary
-                            : colors.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
+                BladeIcon(option.icon, size: 14, color: accentTone),
+                const SizedBox(width: 5),
                 Text(
-                  option.badge,
+                  option.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: KineticTypography.caption.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: accentTone,
-                    letterSpacing: 0.4,
+                  style: KineticTypography.label.copyWith(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    color: isSelected
+                        ? colors.textPrimary
+                        : colors.textSecondary,
                   ),
                 ),
               ],
             ),
-          ),
+            Text(
+              option.badge,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: KineticTypography.caption.copyWith(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: accentTone,
+                letterSpacing: 0.4,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -201,6 +200,7 @@ class GoalDisciplineSelector extends StatelessWidget {
 
   void _selectByIndex(List<_DisciplineOption> options, int index) {
     if (index >= 0 && index < options.length) {
+      HapticFeedback.selectionClick();
       _select(options[index].type);
     }
   }
@@ -215,6 +215,7 @@ class GoalDisciplineSelector extends StatelessWidget {
     final duration = NativeLiquidGlass.reduceMotionOf(context)
         ? Duration.zero
         : KineticTokens.motionTab;
+    final byType = {for (final item in options) item.type: item};
     return Semantics(
       container: true,
       label: label,
@@ -225,20 +226,37 @@ class GoalDisciplineSelector extends StatelessWidget {
           borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
           border: _resolveBorder(colors, highContrast: highContrast),
         ),
-        child: Row(
-          children: [
-            for (var i = 0; i < options.length; i++) ...[
-              if (i > 0) const SizedBox(width: KineticTokens.spaceXXS),
-              Expanded(
-                child: _buildSegment(
-                  colors: colors,
-                  option: options[i],
-                  highContrast: highContrast,
-                  duration: duration,
+        child: KineticDragSelection<GoalType>(
+          expandItems: true,
+          itemSpacing: KineticTokens.spaceXXS,
+          lensRadius: KineticTokens.radiusPill,
+          lensDecoration: _resolveLensDecoration(
+            colors,
+            highContrast: highContrast,
+          ),
+          snapshot: SelectionSnapshot<GoalType>(
+            items: [
+              for (final item in options)
+                SelectionItem<GoalType>(
+                  id: item.type,
+                  label: '${item.title}, ${item.badge}',
                 ),
-              ),
             ],
-          ],
+            visualMatchIds: {selectedType},
+            lensAnchorId: selectedType,
+          ),
+          feedback: HapticFeedback.selectionClick,
+          commitFeedback: true,
+          notifySameValue: false,
+          isSameValue: (id) => id == selectedType,
+          onCommit: _select,
+          itemBuilder: (context, view) => _buildSegment(
+            colors: colors,
+            option: byType[view.id]!,
+            view: view,
+            highContrast: highContrast,
+            duration: duration,
+          ),
         ),
       ),
     );

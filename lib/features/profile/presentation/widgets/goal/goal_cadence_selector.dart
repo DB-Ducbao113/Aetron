@@ -165,34 +165,47 @@ class GoalCadenceSelector extends StatelessWidget {
           borderRadius: BorderRadius.circular(KineticTokens.radiusPill),
           border: _resolveBorder(colors, highContrast: highContrast),
         ),
-        child: Row(
-          children: [
-            Expanded(
+        child: KineticDragSelection<GoalPeriod>(
+          expandItems: true,
+          itemSpacing: 3,
+          lensRadius: KineticTokens.radiusPill,
+          snapshot: SelectionSnapshot<GoalPeriod>(
+            items: [
+              SelectionItem<GoalPeriod>(
+                id: GoalPeriod.weekly,
+                label: '$weeklyTitle, ${isVi ? '7 ngày' : '7 days'}',
+              ),
+              SelectionItem<GoalPeriod>(
+                id: GoalPeriod.monthly,
+                label: '$monthlyTitle, ${isVi ? '30 ngày' : '30 days'}',
+              ),
+            ],
+            visualMatchIds: {selectedPeriod},
+            lensAnchorId: selectedPeriod,
+          ),
+          feedback: HapticFeedback.selectionClick,
+          commitFeedback: true,
+          notifySameValue: false,
+          isSameValue: (id) => id == selectedPeriod,
+          onCommit: _select,
+          itemBuilder: (context, view) {
+            final isWeekly = view.id == GoalPeriod.weekly;
+            return KeyedSubtree(
+              key: view.layoutKey,
               child: _buildTab(
                 context: context,
                 colors: colors,
-                period: GoalPeriod.weekly,
-                title: weeklyTitle,
-                subtitle: isVi ? '7 ngày' : '7 days',
-                icon: BladeIconName.bolt,
+                period: view.id,
+                title: isWeekly ? weeklyTitle : monthlyTitle,
+                subtitle: isWeekly
+                    ? (isVi ? '7 ngày' : '7 days')
+                    : (isVi ? '30 ngày' : '30 days'),
+                icon: isWeekly ? BladeIconName.bolt : BladeIconName.flag,
                 highContrast: highContrast,
                 duration: duration,
               ),
-            ),
-            const SizedBox(width: 3),
-            Expanded(
-              child: _buildTab(
-                context: context,
-                colors: colors,
-                period: GoalPeriod.monthly,
-                title: monthlyTitle,
-                subtitle: isVi ? '30 ngày' : '30 days',
-                icon: BladeIconName.flag,
-                highContrast: highContrast,
-                duration: duration,
-              ),
-            ),
-          ],
+            );
+          },
         ),
       ),
     );

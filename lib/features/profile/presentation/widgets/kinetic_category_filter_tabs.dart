@@ -4,6 +4,7 @@ import 'package:fitness_exercise_application/features/profile/presentation/widge
 import 'package:fitness_exercise_application/shared/kinetic/blade_icons.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 class KineticCategoryFilterTabs extends StatelessWidget {
@@ -49,13 +50,13 @@ class KineticCategoryFilterTabs extends StatelessWidget {
   }
 
   Widget _buildTab(
-    BuildContext context,
     KineticColors colors,
-    BadgeCategory category, {
+    SelectionItemView<BadgeCategory> view, {
     required bool highContrast,
     required bool reduceMotion,
   }) {
-    final isSelected = category == selectedCategory;
+    final category = view.id;
+    final isSelected = view.isCommittedMatch || view.isPreviewCandidate;
     final showIcon = category != BadgeCategory.all;
     final label = category.label(currentLang);
     final foreground = isSelected ? colors.primary : colors.textSecondary;
@@ -66,19 +67,11 @@ class KineticCategoryFilterTabs extends StatelessWidget {
     );
     final radius = BorderRadius.circular(KineticTokens.radiusPill);
 
-    return Semantics(
-      button: true,
-      selected: isSelected,
-      label: label,
-      excludeSemantics: true,
-      onTap: () => onSelectCategory(category),
-      child: KineticPressable(
-        onTap: () => onSelectCategory(category),
-        haptic: true,
-        minHeight: KineticTokens.minTouchTarget,
+    return ConstrainedBox(
+      key: view.layoutKey,
+      constraints: const BoxConstraints(minHeight: KineticTokens.minTouchTarget),
+      child: Padding(
         padding: const EdgeInsets.all(2.5),
-        pressedOpacity: 0.78,
-        borderRadius: radius,
         child: AnimatedContainer(
           duration: reduceMotion ? Duration.zero : KineticTokens.motionTab,
           curve: Curves.easeOutCubic,
@@ -133,23 +126,31 @@ class KineticCategoryFilterTabs extends StatelessWidget {
       constraints: const BoxConstraints(
         minHeight: KineticTokens.minTouchTarget,
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        primary: false,
-        clipBehavior: Clip.none,
-        child: Row(
-          children: [
-            for (var i = 0; i < categories.length; i++) ...[
-              if (i > 0) const SizedBox(width: KineticTokens.spaceXS),
-              _buildTab(
-                context,
-                colors,
-                categories[i],
-                highContrast: highContrast,
-                reduceMotion: reduceMotion,
+      child: KineticDragSelection<BadgeCategory>(
+        scrollable: true,
+        itemSpacing: KineticTokens.spaceXS,
+        lensRadius: KineticTokens.radiusPill,
+        snapshot: SelectionSnapshot<BadgeCategory>(
+          items: [
+            for (final category in categories)
+              SelectionItem<BadgeCategory>(
+                id: category,
+                label: category.label(currentLang),
               ),
-            ],
           ],
+          visualMatchIds: {selectedCategory},
+          lensAnchorId: selectedCategory,
+        ),
+        feedback: HapticFeedback.selectionClick,
+        commitFeedback: true,
+        notifySameValue: false,
+        isSameValue: (id) => id == selectedCategory,
+        onCommit: onSelectCategory,
+        itemBuilder: (context, view) => _buildTab(
+          colors,
+          view,
+          highContrast: highContrast,
+          reduceMotion: reduceMotion,
         ),
       ),
     );
