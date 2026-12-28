@@ -16,23 +16,24 @@ concurrency:
 
 jobs:
   source-protection:
-    name: Private repository and source protection
+    name: Repository policy and source protection
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - name: Require a private repository
-        env:
-          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
-        run: |
-          if [ "$REPOSITORY_PRIVATE" != "true" ]; then
-            echo "Source protection requires a verified private repository."
-            exit 1
-          fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Enforce configured repository visibility policy
+        env:
+          REPOSITORY_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          POLICY_VISIBILITY=$(python3 -c 'import json; print(json.load(open("security/source-protection-policy.json"))["repository_visibility"])')
+          if [ "$POLICY_VISIBILITY" = "private-only" ] && [ "$REPOSITORY_PRIVATE" != "true" ]; then
+            echo "Source protection policy requires a verified private repository."
+            exit 1
+          fi
       - name: Scan tracked source and artifacts
         run: python3 security/source_protection.py tracked
       - name: Verify source protection controls

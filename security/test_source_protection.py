@@ -75,16 +75,36 @@ class SourceProtectionTests(unittest.TestCase):
                          "owner/project")
 
     @patch("source_protection.remote_is_private", return_value=(False, "PUBLIC_REPO"))
-    def test_public_remote_is_blocked(self, resolver):
-        result = guard.check_push(self.repo, self.policy,
+    def test_public_remote_is_blocked_under_private_only_policy(self, resolver):
+        private_policy = dict(self.policy, repository_visibility="private-only")
+        result = guard.check_push(self.repo, private_policy,
                                   "https://github.com/example/project.git")
         self.assertEqual(result, ["PUBLIC_REPO"])
         resolver.assert_called_once()
 
     @patch("source_protection.remote_is_private", return_value=(True, "private"))
-    def test_private_remote_is_allowed(self, resolver):
-        self.assertEqual(guard.check_push(self.repo, self.policy,
+    def test_private_remote_is_allowed_under_private_only_policy(self, resolver):
+        private_policy = dict(self.policy, repository_visibility="private-only")
+        self.assertEqual(guard.check_push(self.repo, private_policy,
                                           "git@github.com:owner/private.git"), [])
+        resolver.assert_called_once()
+
+    def test_public_allowed_policy_permits_clean_github_remote_and_blocks_secrets(self):
+        public_policy = dict(self.policy, repository_visibility="public-allowed")
+        self.stage("lib/features/home.dart", "const ok = true;\n")
+        self.assertEqual(
+            guard.check_push(self.repo, public_policy,
+                             "https://github.com/owner/public.git"),
+            [],
+        )
+        self.assertTrue(
+            guard.check_push(self.repo, public_policy,
+                             "https://example.com/acme/repo.git")
+        )
+        self.stage("lib/features/leak.dart", "const key = 'ghp_" + "a" * 35 + "';")
+        issues = guard.check_push(self.repo, public_policy,
+                                  "https://github.com/owner/public.git")
+        self.assertTrue(any("SUSPECTED_SECRET" in issue for issue in issues))
 
     def test_tested_managed_hooks_cannot_overwrite_custom_hooks(self):
         hooks = install_hooks.common_hooks(self.repo)
@@ -103,12 +123,12 @@ class SourceProtectionTests(unittest.TestCase):
             self.assertIn(install_hooks.MARKER, path.read_text())
             self.assertIn("source_protection.py", path.read_text())
 
-    def test_github_ci_is_private_only_and_has_a_real_scan(self):
+    def test_github_ci_enforces_visibility_policy_and_has_a_real_scan(self):
         ci = (Path(__file__).resolve().parents[1] /
               ".github/workflows/ci.yml").read_text()
         self.assertIn("source-protection:", ci)
         self.assertIn("github.event.repository.private", ci)
-        self.assertIn('REPOSITORY_PRIVATE" != "true"', ci)
+        self.assertIn("repository_visibility", ci)
         self.assertIn("security/source_protection.py tracked", ci)
         self.assertIn("unittest discover -s security", ci)
 

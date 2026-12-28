@@ -60,10 +60,12 @@ policy and executable guard are in
 the common repository Git directory to cover all linked worktrees.
 Run `python3 security/source_protection.py staged` before commits
 and `python3 security/source_protection.py tracked` for CI
-artifact/source scanning. **All pushes to public or unverifiable
-remotes are blocked** by the private-only pre-push gate. This
-repository currently has public Git history; changing privacy does not
-undo prior exposure. Local hooks can be bypassed, so GitHub rulesets
+artifact/source scanning. **Repository visibility is controlled by
+`repository_visibility` in `security/source-protection-policy.json`**
+(`"public-allowed"` per owner direction 2026-12-28 for recruiter review,
+while keeping full secret and protected-path scanning active; switch
+back to `"private-only"` whenever the owner requests private-only
+enforcement). Local hooks can be bypassed, so GitHub rulesets
 and push protection must be configured and verified separately.
 Do not change repository visibility, rewrite history, revoke access or
 push solely to make these checks PASS.

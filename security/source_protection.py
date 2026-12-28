@@ -2,8 +2,9 @@
 """AETRON source protection: local staged, remote push and tracked-tree gates.
 
 This guard checks actual staged Git blobs, not untrusted working-tree copies.
-It blocks ANY push to public/unknown remotes under a private-only policy.
-It is a defensive mistake-prevention control, not an anti-cloning DRM tool.
+It enforces the repository visibility configured in source-protection-policy.json
+("private-only" or "public-allowed") and scans staged/tracked files for secrets
+and protected paths. It is a defensive mistake-prevention control, not DRM.
 """
 from __future__ import annotations
 
@@ -38,10 +39,16 @@ def run_git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedP
     )
 
 
+VALID_VISIBILITIES = ("private-only", "public-allowed")
+
+
 def load_policy(path: Path = POLICY) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
-    if data.get("schema_version") != 1 or data.get("repository_visibility") != "private-only":
-        raise ValueError("Expected schema v1 with private-only protection")
+    if (
+        data.get("schema_version") != 1
+        or data.get("repository_visibility") not in VALID_VISIBILITIES
+    ):
+        raise ValueError("Expected schema v1 with valid repository_visibility policy")
     if not isinstance(data.get("protected_paths"), list) or not data["protected_paths"]:
         raise ValueError("Empty protected path policy is forbidden")
     return data
@@ -130,17 +137,23 @@ def remote_is_private(url: str, *, timeout: int = 20) -> tuple[bool, str]:
 
 
 def check_push(repo: Path, policy: dict, remote_url: str | None) -> list[str]:
-    if policy["repository_visibility"] != "private-only":
+    visibility = policy.get("repository_visibility")
+    if visibility not in VALID_VISIBILITIES:
         return ["PUSH_POLICY_INVALID"]
     if not remote_url:
         result = run_git(repo, "remote", "get-url", "origin", check=False)
         if result.returncode:
             return ["REMOTE_URL_NOT_FOUND"]
         remote_url = result.stdout.decode(errors="replace").strip()
-    # A private GitHub remote is necessary, not sufficient. Hooks are local,
-    # user-bypassable, and do not revoke access to prior public history.
-    allowed, reason = remote_is_private(remote_url)
-    return [] if allowed else [reason]
+    slug = github_slug(remote_url)
+    if slug is None:
+        return ["UNKNOWN_OR_UNSUPPORTED_REMOTE — only verified GitHub remotes are permitted"]
+    issues = scan_index(repo, policy, "tracked")
+    if visibility == "private-only":
+        allowed, reason = remote_is_private(remote_url)
+        if not allowed:
+            issues.append(reason)
+    return issues
 
 
 def main(argv: list[str] | None = None) -> int:
