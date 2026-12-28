@@ -2,7 +2,6 @@
 // ignore_for_file: depend_on_referenced_packages
 import 'dart:async';
 import 'dart:convert';
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:fitness_exercise_application/core/storage/database_helper.dart';
@@ -23,6 +22,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:isar/isar.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+import 'helpers/native_isar_library.dart';
 
 const _a = 'owner-a';
 const _b = 'owner-b';
@@ -296,10 +297,6 @@ void main() {
     },
   );
 
-  final nativeLib = File(
-    '${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev/'
-    'isar_flutter_libs-3.1.0+1/macos/libisar.dylib',
-  );
   group(
     'actual isolated Isar repository',
     () {
@@ -310,12 +307,7 @@ void main() {
         temp = await Directory.systemTemp.createTemp('aetron-repo-ownership-');
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(pathChannel, (_) async => temp.path);
-        await Isar.initializeIsarCore(
-          libraries: {
-            Abi.macosArm64: nativeLib.path,
-            Abi.macosX64: nativeLib.path,
-          },
-        );
+        await initializeBundledIsar();
         await LocalDB.init();
         expect(Isar.getInstance()!.directory, temp.path);
       });
@@ -749,8 +741,8 @@ void main() {
         },
       );
     },
-    skip: !Platform.isMacOS || !nativeLib.existsSync()
-        ? 'Requires the locally installed macOS Isar core (no download in tests).'
+    skip: !supportsBundledIsar
+        ? 'Requires a locally installed bundled Isar core (no download in tests).'
         : false,
   );
 }

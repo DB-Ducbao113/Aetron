@@ -63,9 +63,9 @@ jobs:
 
   isar-native:
     needs: source-protection
-    name: Isar persistence and ownership on macOS
-    runs-on: macos-latest
-    timeout-minutes: 20
+    name: Isar persistence and ownership (native)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
@@ -75,7 +75,7 @@ jobs:
       - run: echo "PUB_CACHE=$HOME/.pub-cache" >> "$GITHUB_ENV"
       - run: flutter pub get
       - name: Require Isar native library so ownership tests cannot silently skip
-        run: test -f "$HOME/.pub-cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/macos/libisar.dylib"
+        run: test -f "$HOME/.pub-cache/hosted/pub.dev/isar_flutter_libs-3.1.0+1/linux/libisar.so"
       - run: flutter test test/workout_repository_sync_ownership_test.dart test/recording_durability_test.dart test/raw_tracking_upload_lifecycle_test.dart
 
   edge-functions:
