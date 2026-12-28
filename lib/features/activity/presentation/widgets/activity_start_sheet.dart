@@ -174,6 +174,7 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final textScaler = MediaQuery.textScalerOf(context);
+        final innerWidth = constraints.maxWidth - 10;
         final fitsRow = kActivitySportOptions.every((option) {
           final painter = TextPainter(
             text: TextSpan(
@@ -187,8 +188,7 @@ class _ActivitySportSegmentedBar extends StatelessWidget {
             textScaler: textScaler,
           )..layout();
           final fits =
-              painter.width + 16 <=
-              constraints.maxWidth / kActivitySportOptions.length;
+              painter.width + 18 <= innerWidth / kActivitySportOptions.length;
           painter.dispose();
           return fits;
         });

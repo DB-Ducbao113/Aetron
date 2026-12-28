@@ -389,9 +389,16 @@ void main() {
     await directory.delete(recursive: true);
     await Supabase.instance.dispose();
   });
-  Future<void> settle() async {
-    for (var i = 0; i < 20; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 1));
+  Future<void> settle({bool Function()? until}) async {
+    if (until == null) {
+      for (var i = 0; i < 20; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 1));
+      }
+      return;
+    }
+    final deadline = DateTime.now().add(const Duration(seconds: 2));
+    while (!until() && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
     }
   }
 
@@ -714,7 +721,9 @@ void main() {
       );
       final repo = UserProfileRepositoryImpl(local, remote);
       expect(await repo.hasProfile('A'), isTrue);
-      await settle();
+      await settle(
+        until: () => c.fakeAuth.currentUser == null && local.value == null,
+      );
       expect(remote.reads, 1);
       expect(c.fakeAuth.currentUser, isNull);
       expect(local.value, isNull);

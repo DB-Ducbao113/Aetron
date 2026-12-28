@@ -390,7 +390,9 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          final lens = find.byKey(const ValueKey('kinetic-sliding-lens')).first;
+          final lens = find
+              .byKey(const ValueKey('kinetic-selection-lens'))
+              .first;
           final start = tester.getCenter(lens).dx;
           final tab = find.text(label).first;
           final target = tester.getCenter(tab).dx;
