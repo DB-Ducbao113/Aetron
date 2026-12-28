@@ -230,6 +230,7 @@ class GoalDisciplineSelector extends StatelessWidget {
           expandItems: true,
           itemSpacing: KineticTokens.spaceXXS,
           lensRadius: KineticTokens.radiusPill,
+          showLensOnlyWhileDragging: true,
           lensDecoration: _resolveLensDecoration(
             colors,
             highContrast: highContrast,

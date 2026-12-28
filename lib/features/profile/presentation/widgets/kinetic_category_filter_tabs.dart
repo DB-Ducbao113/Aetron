@@ -130,6 +130,7 @@ class KineticCategoryFilterTabs extends StatelessWidget {
         scrollable: true,
         itemSpacing: KineticTokens.spaceXS,
         lensRadius: KineticTokens.radiusPill,
+        showLensOnlyWhileDragging: true,
         snapshot: SelectionSnapshot<BadgeCategory>(
           items: [
             for (final category in categories)

@@ -257,6 +257,7 @@ Future<ThemeMode?> showSettingsThemeSheet(
               KineticDragSelection<ThemeMode>(
                 axis: Axis.vertical,
                 itemSpacing: 10.0,
+                showLensOnlyWhileDragging: true,
                 lensRadius: KineticTokens.concentricRadius(
                   KineticTokens.radiusPartialSheet,
                   KineticTokens.spaceMD,

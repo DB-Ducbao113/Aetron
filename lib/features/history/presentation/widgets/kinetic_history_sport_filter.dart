@@ -45,6 +45,7 @@ class KineticHistorySportFilter extends StatelessWidget {
         scrollable: true,
         itemSpacing: KineticTokens.spaceXS,
         lensRadius: KineticTokens.radiusPill,
+        showLensOnlyWhileDragging: true,
         snapshot: SelectionSnapshot<String>(
           items: [
             for (final item in options)

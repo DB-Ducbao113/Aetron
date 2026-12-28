@@ -28,6 +28,7 @@ class ShareThemeSelector extends StatelessWidget {
       scrollable: true,
       itemSpacing: 8,
       lensRadius: KineticTokens.radiusPill,
+      showLensOnlyWhileDragging: true,
       snapshot: SelectionSnapshot<ShareCardTheme>(
         items: [
           for (final theme in ShareCardTheme.values)

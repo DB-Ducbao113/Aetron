@@ -144,6 +144,7 @@ class _MapStylePickerSheetState extends State<_MapStylePickerSheet> {
       KineticDragSelection<AppMapType>(
         axis: Axis.vertical,
         itemSpacing: KineticTokens.spaceXS,
+        showLensOnlyWhileDragging: true,
         lensRadius: innerRadius,
         snapshot: SelectionSnapshot<AppMapType>(
           items: [

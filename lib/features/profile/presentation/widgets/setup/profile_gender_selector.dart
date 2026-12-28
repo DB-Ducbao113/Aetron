@@ -43,6 +43,7 @@ class ProfileGenderSelector extends StatelessWidget {
           expandItems: !stacked,
           itemSpacing: stacked ? KineticTokens.spaceXS : KineticTokens.spaceSM,
           lensRadius: KineticTokens.radiusMD,
+          showLensOnlyWhileDragging: true,
           snapshot: SelectionSnapshot<String>(
             items: [
               SelectionItem<String>(

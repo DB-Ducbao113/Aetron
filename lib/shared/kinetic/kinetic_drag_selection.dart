@@ -103,6 +103,7 @@ class KineticDragSelection<T> extends StatefulWidget {
     this.itemSpacing = 0,
     this.lensRadius = 14,
     this.lensDecoration,
+    this.showLensOnlyWhileDragging = false,
   });
   final SelectionSnapshot<T> snapshot;
   final ValueChanged<T> onCommit;
@@ -116,6 +117,7 @@ class KineticDragSelection<T> extends StatefulWidget {
   final double itemSpacing;
   final double lensRadius;
   final BoxDecoration? lensDecoration;
+  final bool showLensOnlyWhileDragging;
   final Widget Function(BuildContext, SelectionItemView<T>) itemBuilder;
   @override
   State<KineticDragSelection<T>> createState() =>
@@ -793,7 +795,8 @@ class _KineticDragSelectionState<T> extends State<KineticDragSelection<T>>
             key: _viewport,
             clipBehavior: Clip.hardEdge,
             children: [
-              if (_lens != null)
+              if (_lens != null &&
+                  (!widget.showLensOnlyWhileDragging || _held || _dragging))
                 Positioned.fromRect(
                   rect: _lens!,
                   child: IgnorePointer(

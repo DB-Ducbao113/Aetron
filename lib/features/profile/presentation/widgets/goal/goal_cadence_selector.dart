@@ -169,6 +169,7 @@ class GoalCadenceSelector extends StatelessWidget {
           expandItems: true,
           itemSpacing: 3,
           lensRadius: KineticTokens.radiusPill,
+          showLensOnlyWhileDragging: true,
           snapshot: SelectionSnapshot<GoalPeriod>(
             items: [
               SelectionItem<GoalPeriod>(

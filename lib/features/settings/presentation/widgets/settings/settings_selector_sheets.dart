@@ -95,6 +95,7 @@ Future<AppLanguage?> showSettingsLanguageSheet(
               KineticDragSelection<AppLanguage>(
                 axis: Axis.vertical,
                 itemSpacing: 10.0,
+                showLensOnlyWhileDragging: true,
                 lensRadius: KineticTokens.concentricRadius(
                   KineticTokens.radiusPartialSheet,
                   KineticTokens.spaceMD,
@@ -179,6 +180,7 @@ Future<bool?> showSettingsUnitSheet(
               KineticDragSelection<bool>(
                 axis: Axis.vertical,
                 itemSpacing: 10.0,
+                showLensOnlyWhileDragging: true,
                 lensRadius: KineticTokens.concentricRadius(
                   KineticTokens.radiusPartialSheet,
                   KineticTokens.spaceMD,
