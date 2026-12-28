@@ -15,14 +15,28 @@ extension GlassControlView {
         if let existing = impactHaptic {
             return existing
         }
-        let style: UIImpactFeedbackGenerator.FeedbackStyle = isDestructiveAction ? .medium : .light
+        let style: UIImpactFeedbackGenerator.FeedbackStyle = isDestructiveAction ? .heavy : .medium
         let generator = UIImpactFeedbackGenerator(style: style, view: self)
         impactHaptic = generator
         return generator
     }
 
-    private func usesNativeInteractiveGlass(for sender: UIButton) -> Bool {
-        !prefersOpaqueSurface && sender !== recordButton
+    private func resolvedRigidHaptic() -> UIImpactFeedbackGenerator {
+        if let existing = rigidHaptic {
+            return existing
+        }
+        let generator = UIImpactFeedbackGenerator(style: .rigid, view: self)
+        rigidHaptic = generator
+        return generator
+    }
+
+    private func resolvedLightTapHaptic() -> UIImpactFeedbackGenerator {
+        if let existing = lightTapHaptic {
+            return existing
+        }
+        let generator = UIImpactFeedbackGenerator(style: .light, view: self)
+        lightTapHaptic = generator
+        return generator
     }
 
     @objc func dragSelection(_ gesture: UIPanGestureRecognizer) {
@@ -121,16 +135,15 @@ extension GlassControlView {
 
     @objc private func dockTabDown(_ sender: UIButton) {
         resolvedSelectionHaptic().prepare()
+        resolvedRigidHaptic().impactOccurred(intensity: 0.38)
         if kind == "dock" && minimized {
-            if prefersOpaqueSurface {
-                animateGelScale(for: glass, pressed: true, scale: 1.05)
-            }
+            animateGelScale(for: glass, pressed: true, scale: 0.94)
             return
         }
         if sender.tag == selected {
             setLensLifted(true)
-        } else if !usesNativeInteractiveGlass(for: sender) {
-            animateGelScale(for: sender, pressed: true, scale: 1.06)
+        } else {
+            animateGelScale(for: sender, pressed: true, scale: 0.94)
         }
     }
 
@@ -171,14 +184,14 @@ extension GlassControlView {
         return [sender]
     }
 
-    func animateGelScale(for view: UIView, pressed: Bool, scale: CGFloat = 1.06) {
+    func animateGelScale(for view: UIView, pressed: Bool, scale: CGFloat = 0.94) {
         guard allowsMotion else {
             view.transform = .identity
             return
         }
         if pressed {
             UIView.animate(
-                withDuration: 0.08,
+                withDuration: 0.065,
                 delay: 0,
                 options: [.curveEaseOut, .beginFromCurrentState, .allowUserInteraction]
             ) {
@@ -186,10 +199,10 @@ extension GlassControlView {
             }
         } else {
             UIView.animate(
-                withDuration: 0.26,
+                withDuration: 0.28,
                 delay: 0,
-                usingSpringWithDamping: 0.68,
-                initialSpringVelocity: 0.45,
+                usingSpringWithDamping: 0.55,
+                initialSpringVelocity: 0.85,
                 options: [.beginFromCurrentState, .allowUserInteraction]
             ) {
                 view.transform = .identity
@@ -198,23 +211,27 @@ extension GlassControlView {
     }
 
     @objc private func pressDown(_ sender: UIButton) {
-        if kind == "action" {
+        pressReleaseWorkItem?.cancel()
+        pressReleaseWorkItem = nil
+        pressDownTimestamp = CACurrentMediaTime()
+
+        if kind == "action" || sender === recordButton {
+            resolvedRigidHaptic().impactOccurred(intensity: 0.55)
             resolvedImpactHaptic().prepare()
         } else {
-            resolvedSelectionHaptic().prepare()
+            resolvedRigidHaptic().impactOccurred(intensity: 0.42)
+            resolvedLightTapHaptic().prepare()
         }
+
         let scale: CGFloat
         if kind == "action" {
-            scale = 0.95
-        } else if kind == "button" {
-            scale = 0.93
+            scale = 0.935
         } else if sender === recordButton {
             scale = 1.08
+        } else if kind == "button" || kind == "toolbar_group" {
+            scale = 0.91
         } else {
-            guard !usesNativeInteractiveGlass(for: sender) else {
-                return
-            }
-            scale = 1.06
+            scale = 0.94
         }
         for view in targetViewsForGel(sender) {
             animateGelScale(for: view, pressed: true, scale: scale)
@@ -222,14 +239,28 @@ extension GlassControlView {
     }
 
     @objc private func pressUp(_ sender: UIButton) {
-        for view in targetViewsForGel(sender) where view.transform != .identity {
-            animateGelScale(for: view, pressed: false)
+        let targets = targetViewsForGel(sender)
+        let elapsed = CACurrentMediaTime() - pressDownTimestamp
+        let minDip: CFTimeInterval = 0.065
+        let releaseBlock = { [weak self] in
+            guard let self else { return }
+            for view in targets where view.transform != .identity {
+                self.animateGelScale(for: view, pressed: false)
+            }
         }
+        if allowsMotion && elapsed < minDip {
+            pressReleaseWorkItem?.cancel()
+            let work = DispatchWorkItem(block: releaseBlock)
+            pressReleaseWorkItem = work
+            DispatchQueue.main.asyncAfter(deadline: .now() + (minDip - elapsed), execute: work)
+            return
+        }
+        releaseBlock()
     }
 
     @objc func tapped(_ sender: UIButton) {
         if kind == "dock" && minimized {
-            resolvedSelectionHaptic().selectionChanged()
+            resolvedLightTapHaptic().impactOccurred(intensity: 0.75)
             onTap?(-1)
             return
         }
@@ -237,17 +268,18 @@ extension GlassControlView {
             return
         }
         if kind == "action" {
-            resolvedImpactHaptic().impactOccurred()
+            resolvedImpactHaptic().impactOccurred(intensity: 0.95)
             onTap?(sender.tag)
             return
         }
-        if kind == "button" {
-            resolvedSelectionHaptic().selectionChanged()
+        if kind == "button" || kind == "toolbar_group" {
+            resolvedLightTapHaptic().impactOccurred(intensity: 0.85)
             onTap?(sender.tag)
             return
         }
         if kind != "dock" || sender.tag != selected {
             resolvedSelectionHaptic().selectionChanged()
+            resolvedLightTapHaptic().impactOccurred(intensity: 0.55)
         }
         onTap?(sender.tag)
     }

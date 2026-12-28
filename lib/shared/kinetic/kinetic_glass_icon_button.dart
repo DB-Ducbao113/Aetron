@@ -46,7 +46,7 @@ class _KineticGlassIconButtonState extends State<KineticGlassIconButton> {
     if (callback == null) {
       return;
     }
-    HapticFeedback.selectionClick();
+    HapticFeedback.lightImpact();
     callback();
   }
 
@@ -286,6 +286,7 @@ class _KineticGlassIconButtonState extends State<KineticGlassIconButton> {
         child: KineticPressable(
           onTap: isEnabled ? _handleTap : null,
           onHighlightChanged: (value) => setState(() => _pressed = value),
+          haptic: false,
           pressedScale: 1.0,
           pressedOpacity: 0.88,
           borderRadius: BorderRadius.circular(KineticTokens.radiusPill),

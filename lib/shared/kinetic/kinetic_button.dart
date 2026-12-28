@@ -51,7 +51,7 @@ class _KineticButtonState extends State<KineticButton>
     with SingleTickerProviderStateMixin {
   static final Animatable<double> _iosScaleTween = Tween<double>(
     begin: 1.0,
-    end: 0.95,
+    end: 0.945,
   );
 
   late final AnimationController _pressController;
@@ -104,19 +104,19 @@ class _KineticButtonState extends State<KineticButton>
     if (highlighted) {
       _pressController.animateTo(
         1.0,
-        duration: const Duration(milliseconds: 90),
+        duration: const Duration(milliseconds: 70),
         curve: Curves.easeOutCubic,
       );
       return;
     }
     final simulation = SpringSimulation(
       SpringDescription.withDurationAndBounce(
-        duration: const Duration(milliseconds: 260),
-        bounce: 0.26,
+        duration: const Duration(milliseconds: 240),
+        bounce: 0.32,
       ),
       _pressController.value,
       0.0,
-      0.0,
+      -0.6,
       snapToEnd: true,
     );
     _pressController.animateWith(simulation);

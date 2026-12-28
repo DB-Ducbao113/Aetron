@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_colors.dart';
 import 'package:fitness_exercise_application/shared/kinetic/kinetic_tokens.dart';
 import 'package:fitness_exercise_application/shared/kinetic/native_liquid_glass.dart';
+import 'package:flutter/gestures.dart' show kTouchSlop;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -12,8 +15,8 @@ class KineticPressable extends StatefulWidget {
     this.onLongPress,
     this.onHighlightChanged,
     this.pressedOpacity = 0.62,
-    this.pressedScale = 0.96,
-    this.haptic = false,
+    this.pressedScale = 0.95,
+    this.haptic = true,
     this.minWidth = 0.0,
     this.minHeight = 0.0,
     this.padding,
@@ -45,19 +48,54 @@ class _KineticPressableState extends State<KineticPressable> {
     SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
     SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
   };
+  static const Duration _minQuickTapDip = Duration(milliseconds: 55);
 
   bool _pressed = false;
   bool _hovered = false;
   bool _focused = false;
+  Offset? _pointerDownPos;
+  DateTime? _pressedAt;
+  Timer? _releaseTimer;
 
   bool get _enabled => widget.onTap != null || widget.onLongPress != null;
 
   void _setPressed(bool value) {
+    _releaseTimer?.cancel();
+    _releaseTimer = null;
     if (_pressed == value) {
       return;
     }
+    if (value) {
+      _pressedAt = DateTime.now();
+    } else {
+      _pressedAt = null;
+    }
     setState(() => _pressed = value);
     widget.onHighlightChanged?.call(value);
+  }
+
+  void _releaseAfterTap() {
+    if (!_pressed) {
+      return;
+    }
+    final reduceMotion = mounted && NativeLiquidGlass.reduceMotionOf(context);
+    final pressedAt = _pressedAt;
+    if (reduceMotion || pressedAt == null) {
+      _setPressed(false);
+      return;
+    }
+    final elapsed = DateTime.now().difference(pressedAt);
+    final remaining = _minQuickTapDip - elapsed;
+    if (remaining <= Duration.zero) {
+      _setPressed(false);
+      return;
+    }
+    _releaseTimer?.cancel();
+    _releaseTimer = Timer(remaining, () {
+      if (mounted) {
+        _setPressed(false);
+      }
+    });
   }
 
   void _handleHoverChanged(bool value) {
@@ -78,16 +116,25 @@ class _KineticPressableState extends State<KineticPressable> {
       return;
     }
     if (widget.haptic) {
-      HapticFeedback.selectionClick();
+      HapticFeedback.lightImpact();
     }
     handler();
+  }
+
+  @override
+  void dispose() {
+    _releaseTimer?.cancel();
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(covariant KineticPressable oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_enabled && _pressed) {
+      _releaseTimer?.cancel();
+      _releaseTimer = null;
       _pressed = false;
+      _pressedAt = null;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           widget.onHighlightChanged?.call(false);
@@ -103,7 +150,7 @@ class _KineticPressableState extends State<KineticPressable> {
     if (reduceMotion) {
       return Duration.zero;
     }
-    return Duration(milliseconds: _pressed ? 85 : 260);
+    return Duration(milliseconds: _pressed ? 70 : 250);
   }
 
   Widget _wrapLayout(Widget child) {
@@ -206,14 +253,45 @@ class _KineticPressableState extends State<KineticPressable> {
       onShowFocusHighlight: _handleFocusChanged,
       shortcuts: _activateShortcuts,
       actions: actions,
-      child: GestureDetector(
+      child: Listener(
         behavior: widget.behavior,
-        onTapDown: _enabled ? (_) => _setPressed(true) : null,
-        onTapUp: _enabled ? (_) => _setPressed(false) : null,
-        onTapCancel: _enabled ? () => _setPressed(false) : null,
-        onTap: widget.onTap == null ? null : _invokeTap,
-        onLongPress: widget.onLongPress,
-        child: content,
+        onPointerDown: _enabled
+            ? (event) {
+                _pointerDownPos = event.position;
+                _setPressed(true);
+              }
+            : null,
+        onPointerMove: _enabled
+            ? (event) {
+                final down = _pointerDownPos;
+                if (down != null &&
+                    (event.position - down).distance > kTouchSlop) {
+                  _pointerDownPos = null;
+                  _setPressed(false);
+                }
+              }
+            : null,
+        onPointerUp: _enabled
+            ? (_) {
+                _pointerDownPos = null;
+                _releaseAfterTap();
+              }
+            : null,
+        onPointerCancel: _enabled
+            ? (_) {
+                _pointerDownPos = null;
+                _setPressed(false);
+              }
+            : null,
+        child: GestureDetector(
+          behavior: widget.behavior,
+          onTapDown: _enabled ? (_) => _setPressed(true) : null,
+          onTapUp: _enabled ? (_) => _releaseAfterTap() : null,
+          onTapCancel: _enabled ? () => _setPressed(false) : null,
+          onTap: widget.onTap == null ? null : _invokeTap,
+          onLongPress: widget.onLongPress,
+          child: content,
+        ),
       ),
     );
   }

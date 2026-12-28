@@ -136,6 +136,9 @@ class _KineticDragSelectionState<T> extends State<KineticDragSelection<T>>
   bool _blocked = false;
   Rect? _lens;
   bool _held = false;
+  T? _pressedId;
+  DateTime? _pressedAt;
+  Timer? _pressReleaseTimer;
   late final AnimationController _spring;
   T? _springTarget;
   Map<T, Rect>? _previousRects;
@@ -290,6 +293,7 @@ class _KineticDragSelectionState<T> extends State<KineticDragSelection<T>>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _edgeTimer?.cancel();
+    _pressReleaseTimer?.cancel();
     _scroll.dispose();
     _spring.dispose();
     super.dispose();
@@ -634,8 +638,44 @@ class _KineticDragSelectionState<T> extends State<KineticDragSelection<T>>
       ),
   };
 
+  void _clearPressed({bool immediate = false}) {
+    _pressReleaseTimer?.cancel();
+    _pressReleaseTimer = null;
+    if (_pressedId == null) return;
+    final reduceMotion = mounted && MediaQuery.disableAnimationsOf(context);
+    final pressedAt = _pressedAt;
+    if (immediate || reduceMotion || pressedAt == null) {
+      _pressedAt = null;
+      if (mounted) {
+        setState(() => _pressedId = null);
+      } else {
+        _pressedId = null;
+      }
+      return;
+    }
+    final remaining =
+        const Duration(milliseconds: 55) - DateTime.now().difference(pressedAt);
+    if (remaining <= Duration.zero) {
+      _pressedAt = null;
+      if (mounted) {
+        setState(() => _pressedId = null);
+      } else {
+        _pressedId = null;
+      }
+      return;
+    }
+    _pressReleaseTimer = Timer(remaining, () {
+      _pressedAt = null;
+      if (mounted) {
+        setState(() => _pressedId = null);
+      }
+    });
+  }
+
   Widget _buildItemNode(BuildContext context, SelectionItem<T> item) {
     final index = widget.snapshot.items.indexOf(item);
+    final isPressed = _pressedId == item.id && !_dragging && !_held;
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final node = Semantics(
       container: true,
       button: true,
@@ -691,16 +731,23 @@ class _KineticDragSelectionState<T> extends State<KineticDragSelection<T>>
                 : null,
             child: ExcludeSemantics(
               child: IgnorePointer(
-                child: widget.itemBuilder(
-                  context,
-                  SelectionItemView(
-                    id: item.id,
-                    layoutKey: _keys.putIfAbsent(item.id, () => GlobalKey()),
-                    isCommittedMatch: widget.snapshot.visualMatchIds.contains(
-                      item.id,
+                child: AnimatedScale(
+                  scale: isPressed && !reduceMotion ? 0.945 : 1.0,
+                  duration: reduceMotion
+                      ? Duration.zero
+                      : Duration(milliseconds: isPressed ? 65 : 220),
+                  curve: isPressed ? Curves.easeOutCubic : Curves.easeOutBack,
+                  child: widget.itemBuilder(
+                    context,
+                    SelectionItemView(
+                      id: item.id,
+                      layoutKey: _keys.putIfAbsent(item.id, () => GlobalKey()),
+                      isCommittedMatch: widget.snapshot.visualMatchIds.contains(
+                        item.id,
+                      ),
+                      isPreviewCandidate: _candidate == item.id && _dragging,
+                      isLensAnchor: item.id == widget.snapshot.lensAnchorId,
                     ),
-                    isPreviewCandidate: _candidate == item.id && _dragging,
-                    isLensAnchor: item.id == widget.snapshot.lensAnchorId,
                   ),
                 ),
               ),
@@ -762,19 +809,30 @@ class _KineticDragSelectionState<T> extends State<KineticDragSelection<T>>
         final viewport = _viewport.currentContext?.findRenderObject();
         if (viewport is! RenderBox || !viewport.attached) return;
         final local = viewport.globalToLocal(event.position);
-        final hit = widget.snapshot.items.any(
-          (item) => item.enabled && (_rect(item.id)?.contains(local) ?? false),
-        );
-        if (!hit) {
+        T? hitId;
+        for (final item in widget.snapshot.items) {
+          if (item.enabled && (_rect(item.id)?.contains(local) ?? false)) {
+            hitId = item.id;
+            break;
+          }
+        }
+        if (hitId == null) {
           _down = null;
           return;
         }
         _down = event.position;
         _lastTick = null;
+        _pressReleaseTimer?.cancel();
+        _pressReleaseTimer = null;
+        _pressedAt = DateTime.now();
+        if (_pressedId != hitId) {
+          setState(() => _pressedId = hitId);
+        }
         _observe(event.position, crossing: false);
       },
       onPointerUp: (event) {
         _pointers.remove(event.pointer);
+        _clearPressed();
         if (_pointers.isEmpty && _blocked) {
           _blocked = false;
           _down = null;
@@ -782,6 +840,7 @@ class _KineticDragSelectionState<T> extends State<KineticDragSelection<T>>
       },
       onPointerCancel: (event) {
         _pointers.remove(event.pointer);
+        _clearPressed(immediate: true);
         _cancel();
         if (_pointers.isEmpty) _blocked = false;
       },

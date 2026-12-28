@@ -79,6 +79,10 @@ final class GlassControlView: UIView {
     var lastDragX: CGFloat = 0
     var selectionHaptic: UISelectionFeedbackGenerator?
     var impactHaptic: UIImpactFeedbackGenerator?
+    var rigidHaptic: UIImpactFeedbackGenerator?
+    var lightTapHaptic: UIImpactFeedbackGenerator?
+    var pressDownTimestamp: CFTimeInterval = 0
+    var pressReleaseWorkItem: DispatchWorkItem?
 
     init(frame: CGRect, properties: [String: Any]) {
         kind = properties["kind"] as? String ?? "button"
@@ -114,6 +118,8 @@ final class GlassControlView: UIView {
     }
 
     deinit {
+        pressReleaseWorkItem?.cancel()
+        pressReleaseWorkItem = nil
         for token in observerTokens {
             NotificationCenter.default.removeObserver(token)
         }

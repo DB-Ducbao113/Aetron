@@ -154,6 +154,7 @@ Widget buildKineticButtonSurface({
       child: KineticPressable(
         onTap: isDisabled ? null : onTap,
         onHighlightChanged: isDisabled ? null : onHighlightChanged,
+        haptic: false,
         pressedOpacity: isIOS ? 0.86 : 0.82,
         pressedScale: 1.0,
         borderRadius: pillRadius,
