@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exclusive Interval Ownership · Timeline</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f6f8;
+      --color-ink:     #14263d;
+      --color-muted:   #3d526b;
+      --color-soft:    #4d6078;
+      --color-accent:  #17688a;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1280px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 2.6vw + 0.75rem, 2.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    svg { width: 100%; min-width: 1280px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Timeline · Exclusive Interval Accounting · Slide 16:9</p>
+    <h1>Exclusive Source Ownership Across a Mixed Pedestrian Session</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="aetron-timeline-title aetron-timeline-desc" data-unit="s" data-grid-tolerance="4">
+        <title id="aetron-timeline-title">Exclusive source ownership across a mixed pedestrian session</title>
+        <desc id="aetron-timeline-desc">A proportional 120-second timeline shows GPS owning outdoor spans, a 5-second freshness dwell, native pedometer fallback during GPS loss, a pause barrier, and a zero-distance two-fix recovery anchor while environment hints remain decoupled.</desc>
+
+        <rect width="1280" height="720" fill="#f5f6f8"/>
+
+        <!-- Track labels (left column x <= 148) -->
+        <text x="144" y="216" fill="#14263d" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">DISTANCE</text>
+        <text x="144" y="232" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">OWNER LANE</text>
+
+        <text x="144" y="328" fill="#14263d" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">ENVIRONMENT</text>
+        <text x="144" y="344" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">CONTEXT HINT</text>
+
+        <text x="144" y="428" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end">ELAPSED TIME</text>
+
+        <!-- Proportional time scale: 0..120 s mapped to x=160..1120 (8 px/s, all multiples of 4) -->
+        <!-- Vertical boundary guidelines -->
+        <line x1="160" y1="196" x2="160" y2="412" stroke="rgba(20,38,61,0.14)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="480" y1="196" x2="480" y2="412" stroke="rgba(20,38,61,0.14)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="520" y1="196" x2="520" y2="412" stroke="rgba(20,38,61,0.14)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="760" y1="196" x2="760" y2="412" stroke="rgba(20,38,61,0.14)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="840" y1="196" x2="840" y2="412" stroke="rgba(20,38,61,0.14)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="880" y1="196" x2="880" y2="412" stroke="rgba(20,38,61,0.14)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="1120" y1="196" x2="1120" y2="412" stroke="rgba(20,38,61,0.14)" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- TRACK 1: EXCLUSIVE DISTANCE SOURCE BANDS (y=200, h=40) -->
+        <!-- 0-40 s: GPS Primary (x=160, w=320) -->
+        <rect x="160" y="200" width="320" height="40" rx="4" fill="rgba(23,104,138,0.16)" stroke="#17688a" stroke-width="1.4"/>
+        <text x="320" y="226" fill="#14263d" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">GPS Primary</text>
+        <text x="320" y="264" fill="#17688a" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">+d1 (GPS)</text>
+
+        <!-- 40-45 s: 5 s Freshness Dwell / Unavailable (x=480, w=40) -->
+        <rect x="480" y="200" width="40" height="40" rx="2" fill="#f5f6f8" stroke="#4d6078" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="500" y="264" fill="#4d6078" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0 m</text>
+
+        <!-- 45-75 s: Native Pedometer Fallback (x=520, w=240) -->
+        <rect x="520" y="200" width="240" height="40" rx="4" fill="rgba(20,38,61,0.09)" stroke="#14263d" stroke-width="1.2"/>
+        <text x="640" y="226" fill="#14263d" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Pedometer Fallback</text>
+        <text x="640" y="264" fill="#14263d" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">+d2 (Ped)</text>
+
+        <!-- 75-85 s: Pause Barrier (x=760, w=80) -->
+        <rect x="760" y="200" width="80" height="40" rx="2" fill="#eaedf2" stroke="#3d526b" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="800" y="225" fill="#3d526b" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PAUSE</text>
+        <text x="800" y="264" fill="#4d6078" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0 m</text>
+
+        <!-- 85-90 s: GPS Recovery Anchor (x=840, w=40) -->
+        <rect x="840" y="200" width="40" height="40" rx="2" fill="#f5f6f8" stroke="#17688a" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="860" y="264" fill="#4d6078" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0 m</text>
+
+        <!-- 90-120 s: GPS Recovered (x=880, w=240) -->
+        <rect x="880" y="200" width="240" height="40" rx="4" fill="rgba(23,104,138,0.16)" stroke="#17688a" stroke-width="1.4"/>
+        <text x="1000" y="226" fill="#14263d" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">GPS Primary</text>
+        <text x="1000" y="264" fill="#17688a" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">+d3 (GPS)</text>
+
+        <!-- UPPER MILESTONE CALLOUTS (staggered cleanly so zero collision) -->
+        <!-- Milestone 1: x=320 (Outdoor confirmed) -->
+        <line x1="320" y1="140" x2="320" y2="200" stroke="#17688a" stroke-width="1"/>
+        <circle cx="320" cy="200" r="5" fill="#17688a"/>
+        <text x="320" y="112" fill="#14263d" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Confirmed Outdoor GNSS</text>
+        <text x="320" y="132" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">EKF admitted edges</text>
+
+        <!-- Milestone 2: x=500 (5 s dwell) -->
+        <line x1="500" y1="88" x2="500" y2="200" stroke="#3d526b" stroke-width="1"/>
+        <circle cx="500" cy="200" r="4" fill="#3d526b"/>
+        <text x="500" y="64" fill="#14263d" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">5 s Freshness Dwell</text>
+        <text x="500" y="82" fill="#4d6078" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">prevents scene flicker</text>
+
+        <!-- Milestone 3: x=640 (Pedestrian fallback) -->
+        <line x1="640" y1="140" x2="640" y2="200" stroke="#14263d" stroke-width="1"/>
+        <circle cx="640" cy="200" r="4" fill="#14263d"/>
+        <text x="640" y="112" fill="#14263d" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Weak GNSS / Indoor</text>
+        <text x="640" y="132" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">native steps + stride</text>
+
+        <!-- Milestone 4: x=800 (Pause barrier) -->
+        <line x1="800" y1="88" x2="800" y2="200" stroke="#3d526b" stroke-width="1"/>
+        <circle cx="800" cy="200" r="4" fill="#3d526b"/>
+        <text x="800" y="64" fill="#14263d" font-size="13" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Pause Barrier</text>
+        <text x="800" y="82" fill="#4d6078" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">flush &amp; reset smoothing</text>
+
+        <!-- Milestone 5: x=1000 (GPS recovery) -->
+        <line x1="1000" y1="140" x2="1000" y2="200" stroke="#17688a" stroke-width="1"/>
+        <circle cx="1000" cy="200" r="5" fill="#17688a"/>
+        <text x="1000" y="112" fill="#14263d" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Recovered Outdoor GNSS</text>
+        <text x="1000" y="132" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">after 2-fix anchor (0 m bridge)</text>
+
+        <!-- TRACK 2: DECOUPLED ENVIRONMENT HINT STRIP (y=316, h=28) -->
+        <!-- Outdoor 0..42 s (x=160..496, w=336) -->
+        <rect x="160" y="316" width="336" height="28" rx="3" fill="#ffffff" stroke="rgba(20,38,61,0.28)" stroke-width="1"/>
+        <text x="328" y="334" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OUTDOOR</text>
+
+        <!-- Uncertain 42..52 s (x=496..576, w=80) -->
+        <rect x="496" y="316" width="80" height="28" rx="3" fill="#eaedf2" stroke="rgba(20,38,61,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="536" y="334" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">UNCERT.</text>
+
+        <!-- Indoor 52..75 s (x=576..760, w=184) -->
+        <rect x="576" y="316" width="184" height="28" rx="3" fill="#ffffff" stroke="rgba(20,38,61,0.28)" stroke-width="1"/>
+        <text x="668" y="334" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">INDOOR</text>
+
+        <!-- Inactive 75..85 s (x=760..840, w=80) -->
+        <rect x="760" y="316" width="80" height="28" rx="3" fill="#eaedf2" stroke="rgba(20,38,61,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="800" y="334" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">PAUSED</text>
+
+        <!-- Uncertain 85..95 s (x=840..920, w=80) -->
+        <rect x="840" y="316" width="80" height="28" rx="3" fill="#eaedf2" stroke="rgba(20,38,61,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="880" y="334" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">10 s WIN</text>
+
+        <!-- Outdoor 95..120 s (x=920..1120, w=200) -->
+        <rect x="920" y="316" width="200" height="28" rx="3" fill="#ffffff" stroke="rgba(20,38,61,0.28)" stroke-width="1"/>
+        <text x="1020" y="334" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OUTDOOR</text>
+
+        <text x="1136" y="334" fill="#4d6078" font-size="12" font-style="italic" font-family="'Instrument Serif', serif">Decoupled hint</text>
+
+        <!-- TRACK 3: PROPORTIONAL TIME AXIS (y=412) -->
+        <line x1="160" y1="412" x2="1120" y2="412" stroke="#3d526b" stroke-width="1.2"/>
+
+        <line x1="160" y1="404" x2="160" y2="420" stroke="#3d526b" stroke-width="1"/>
+        <text x="160" y="440" fill="#3d526b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0</text>
+
+        <line x1="480" y1="404" x2="480" y2="420" stroke="#3d526b" stroke-width="1"/>
+        <text x="480" y="440" fill="#3d526b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">40</text>
+
+        <line x1="520" y1="404" x2="520" y2="420" stroke="#3d526b" stroke-width="1"/>
+        <text x="520" y="440" fill="#3d526b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">45</text>
+
+        <line x1="760" y1="404" x2="760" y2="420" stroke="#3d526b" stroke-width="1"/>
+        <text x="760" y="440" fill="#3d526b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">75</text>
+
+        <line x1="840" y1="404" x2="840" y2="420" stroke="#3d526b" stroke-width="1"/>
+        <text x="840" y="440" fill="#3d526b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">85</text>
+
+        <line x1="880" y1="404" x2="880" y2="420" stroke="#3d526b" stroke-width="1"/>
+        <text x="880" y="440" fill="#3d526b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">90</text>
+
+        <line x1="1120" y1="404" x2="1120" y2="420" stroke="#3d526b" stroke-width="1"/>
+        <text x="1120" y="440" fill="#3d526b" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">120</text>
+        <text x="1152" y="440" fill="#4d6078" font-size="12" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="start">s</text>
+
+        <!-- SUMMARY INVARIANT STRIP -->
+        <rect x="160" y="488" width="960" height="68" rx="6" fill="#ffffff" stroke="rgba(20,38,61,0.16)" stroke-width="1"/>
+        <text x="184" y="516" fill="#14263d" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">Canonical Distance Equation:</text>
+        <text x="388" y="516" fill="#17688a" font-size="14" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">D = d1(GPS) + d2(Pedometer) + d3(GPS)</text>
+        <text x="184" y="540" fill="#3d526b" font-size="12" font-family="'Geist', system-ui, sans-serif">Each credited interval has exactly one owner (zero overlap). Cycling uses GPS / Unavailable only.</text>
+
+        <!-- LEGEND STRIP -->
+        <line x1="40" y1="600" x2="1240" y2="600" stroke="rgba(20,38,61,0.12)" stroke-width="1"/>
+        <text x="40" y="632" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="120" y="620" width="24" height="16" rx="3" fill="rgba(23,104,138,0.16)" stroke="#17688a" stroke-width="1.4"/>
+        <text x="152" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">GPS distance owner</text>
+
+        <rect x="308" y="620" width="24" height="16" rx="3" fill="rgba(20,38,61,0.09)" stroke="#14263d" stroke-width="1.2"/>
+        <text x="340" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Pedometer fallback (Walk/Run)</text>
+
+        <rect x="560" y="620" width="24" height="16" rx="3" fill="#eaedf2" stroke="#4d6078" stroke-width="1" stroke-dasharray="4,3"/>
+        <text x="592" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Zero-credit dwell / pause / anchor</text>
+
+        <rect x="836" y="620" width="24" height="16" rx="3" fill="#ffffff" stroke="rgba(20,38,61,0.28)" stroke-width="1"/>
+        <text x="868" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Environment context (no credit)</text>
+
+        <text x="1240" y="684" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.12em">© AETRON</text>
+        <text x="40" y="684" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">Illustrative 120 s proportional scale (8 px/s) · Source arbitration per Thesis Ch. 3 §3.5–3.6</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

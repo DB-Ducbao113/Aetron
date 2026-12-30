@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" data-diagram="architecture-delta" role="img" aria-labelledby="step-delta-title step-delta-desc" id="d-05-backup20-step-gating-delta-root">
+        <title id="step-delta-title">Pedestrian step gating before and after revision</title>
+        <desc id="step-delta-desc">Hard hardware pedometer sanity guards replace the legacy 20 Hz IMU autocorrelation veto, raising archived indoor iPhone step retention from 19.05–26.36% to 98.10–100.00% while preserving the pedometer input, stride model, and exclusive ledger.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-05-backup20-step-gating-delta-root { --color-paper:   #ffffff;
+      --color-ink:     #0a0f1a;
+      --color-muted:   #475569;
+      --color-soft:    #526074;
+      --color-rule:    rgba(10,15,26,0.12);
+      --color-accent:  #0060e6;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Geist', system-ui, sans-serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #d-05-backup20-step-gating-delta-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-05-backup20-step-gating-delta-root .diagram-container { width: 100%; overflow-x: auto; }
+      #d-05-backup20-step-gating-delta-root .diagram-container:focus-visible { outline: 2px solid var(--color-muted); outline-offset: 4px; }
+      #d-05-backup20-step-gating-delta-root .scroll-hint { display: none; margin: 1rem 0 0; font-size: 0.8125rem; color: var(--color-muted); }
+      @media (max-width: 700px) {
+#d-05-backup20-step-gating-delta-root .scroll-hint { display: block; }
+}
+      @media print {
+#d-05-backup20-step-gating-delta-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="d-05-backup20-step-gating-delta-step-delta-arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+            <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+          </marker>
+        </defs>
+
+        <rect width="1280" height="720" fill="#ffffff"/>
+
+        <!-- Three panel titles -->
+        <text x="32" y="32" fill="#0a0f1a" font-size="16" font-family="'Geist', sans-serif" font-weight="600">Before</text>
+        <text x="32" y="54" fill="#475569" font-size="11" font-family="'Geist', sans-serif">Scalar autocorrelation veto · 19–26% kept</text>
+
+        <text x="444" y="32" fill="#0a0f1a" font-size="16" font-family="'Geist', sans-serif" font-weight="600">Changes</text>
+        <text x="444" y="54" fill="#475569" font-size="11" font-family="'Geist', sans-serif">Three components · three relationships</text>
+
+        <text x="888" y="32" fill="#0a0f1a" font-size="16" font-family="'Geist', sans-serif" font-weight="600">After</text>
+        <text x="888" y="54" fill="#0060e6" font-size="11" font-weight="600" font-family="'Geist', sans-serif">Native sanity guards v3 · 98–100% kept</text>
+
+        <!-- Vertical panel dividers -->
+        <path d="M 412 12 V 604 M 860 12 V 604" stroke="#0a0f1a" stroke-width="1" stroke-opacity="0.12"/>
+
+        <!-- BEFORE SNAPSHOT -->
+        <g data-snapshot="before" transform="translate(32 96)" data-grid="360 480 4">
+          <!-- Relationships (drawn before components, touching exact bounds) -->
+          <path data-kind="relationship" data-object-id="r1" data-status="rewired" data-signature="native-batches" data-from="pedometer" data-to="imu_veto" d="M 180 64 V 104" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="8 3 2 3" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r2" data-status="removed" data-signature="rhythm-check" data-from="imu_veto" data-to="gate" d="M 180 168 V 208" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r4" data-status="unchanged" data-signature="accepted-delta" data-from="gate" data-to="stride" d="M 180 272 V 312" fill="none" stroke="#475569" stroke-width="1.2" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r5" data-status="unchanged" data-signature="distance-proposal" data-from="stride" data-to="ledger" d="M 180 376 V 416" fill="none" stroke="#475569" stroke-width="1.2" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+
+          <!-- Relationship labels (clear of paths) -->
+          <rect x="192" y="76" width="108" height="16" rx="2" fill="#ffffff"/>
+          <text x="196" y="88" fill="#475569" font-size="9" font-family="'Geist Mono', monospace">r1 · REWIRED</text>
+          <rect x="192" y="180" width="108" height="16" rx="2" fill="#ffffff"/>
+          <text x="196" y="192" fill="#475569" font-size="9" font-family="'Geist Mono', monospace">r2 · REMOVED</text>
+          <rect x="192" y="284" width="100" height="16" rx="2" fill="#ffffff"/>
+          <text x="196" y="296" fill="#475569" font-size="9" font-family="'Geist Mono', monospace">r4 · DELTA</text>
+          <rect x="192" y="388" width="116" height="16" rx="2" fill="#ffffff"/>
+          <text x="196" y="400" fill="#475569" font-size="9" font-family="'Geist Mono', monospace">r5 · METRES</text>
+
+          <!-- Components -->
+          <g data-kind="component" data-object-id="pedometer" data-status="unchanged" data-signature="hardware-pedometer:v1">
+            <rect data-role="bounds" x="64" y="0" width="232" height="64" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            <text x="76" y="16" fill="#526074" font-size="8" font-family="'Geist Mono', monospace">= pedometer · UNCHANGED</text>
+            <text x="76" y="36" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Hardware Pedometer</text>
+            <text x="76" y="54" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">CMPedometer / StepCounter</text>
+          </g>
+
+          <g data-kind="component" data-object-id="imu_veto" data-status="removed" data-signature="imu-autocorr:20hz:r0.5">
+            <rect data-role="bounds" x="64" y="104" width="232" height="64" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 4"/>
+            <text x="76" y="120" fill="#526074" font-size="8" font-family="'Geist Mono', monospace">- imu_veto · REMOVED</text>
+            <text x="76" y="140" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">20 Hz IMU Autocorrelation</text>
+            <text x="76" y="158" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">rhythm &gt;= 0.5 · 3.5 s wait</text>
+          </g>
+
+          <g data-kind="component" data-object-id="gate" data-status="changed" data-signature="step-motion-gate:legacy">
+            <rect data-role="bounds" x="64" y="208" width="232" height="64" rx="6" fill="#0068fe" stroke="#0060e6" stroke-width="1.4" fill-opacity="0.07"/>
+            <path d="M 65 220 V 260" fill="none" stroke="#0060e6" stroke-width="3"/>
+            <text x="76" y="224" fill="#0060e6" font-size="8" font-family="'Geist Mono', monospace">~ gate · CHANGED</text>
+            <text x="76" y="244" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">StepMotionGate</text>
+            <text x="76" y="262" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">29/110 (26%) · 20/105 (19%)</text>
+          </g>
+
+          <g data-kind="component" data-object-id="stride" data-status="unchanged" data-signature="stride-model:v1">
+            <rect data-role="bounds" x="64" y="312" width="232" height="64" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            <text x="76" y="328" fill="#526074" font-size="8" font-family="'Geist Mono', monospace">= stride · UNCHANGED</text>
+            <text x="76" y="348" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Step-Length Model</text>
+            <text x="76" y="366" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">Walk 0.415H · Run cadence</text>
+          </g>
+
+          <g data-kind="component" data-object-id="ledger" data-status="unchanged" data-signature="exclusive-ledger:v1">
+            <rect data-role="bounds" x="64" y="416" width="232" height="64" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            <text x="76" y="432" fill="#526074" font-size="8" font-family="'Geist Mono', monospace">= ledger · UNCHANGED</text>
+            <text x="76" y="452" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Exclusive Distance Ledger</text>
+            <text x="76" y="470" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">disjoint interval credit</text>
+          </g>
+        </g>
+
+        <!-- CENTER CHANGE LEDGER (exact 6 entries matching 6 changed/added/removed/rewired IDs) -->
+        <text x="444" y="116" fill="#526074" font-size="10" font-family="'Geist Mono', monospace">01</text>
+        <text x="476" y="114" data-change="REMOVED" data-target="imu_veto" fill="#526074" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">REMOVED · imu_veto<tspan x="476" y="138" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" letter-spacing="0">Retire 20 Hz autocorrelation veto</tspan></text>
+        <path d="M 476 156 H 832" stroke="#0a0f1a" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="444" y="184" fill="#526074" font-size="10" font-family="'Geist Mono', monospace">02</text>
+        <text x="476" y="182" data-change="ADDED" data-target="sanity" fill="#526074" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ADDED · sanity<tspan x="476" y="206" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" letter-spacing="0">Add rate, GPS &amp; flat-table guards</tspan></text>
+        <path d="M 476 224 H 832" stroke="#0a0f1a" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="444" y="252" fill="#0060e6" font-size="10" font-weight="600" font-family="'Geist Mono', monospace">03</text>
+        <text x="476" y="250" data-change="CHANGED" data-target="gate" fill="#0060e6" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.06em">CHANGED · gate<tspan x="476" y="274" fill="#0a0f1a" font-size="13" font-weight="600" font-family="'Geist', sans-serif" letter-spacing="0">Retention: 19–26% → 98–100%</tspan></text>
+        <path d="M 476 292 H 832" stroke="#0a0f1a" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="444" y="320" fill="#526074" font-size="10" font-family="'Geist Mono', monospace">04</text>
+        <text x="476" y="318" data-change="REWIRED" data-target="r1" fill="#526074" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">REWIRED · r1<tspan x="476" y="342" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" letter-spacing="0">Pedometer: imu_veto → sanity</tspan></text>
+        <path d="M 476 360 H 832" stroke="#0a0f1a" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="444" y="388" fill="#526074" font-size="10" font-family="'Geist Mono', monospace">05</text>
+        <text x="476" y="386" data-change="REMOVED" data-target="r2" fill="#526074" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">REMOVED · r2<tspan x="476" y="410" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" letter-spacing="0">Drop imu_veto → gate path</tspan></text>
+        <path d="M 476 428 H 832" stroke="#0a0f1a" stroke-width="0.8" stroke-opacity="0.12"/>
+
+        <text x="444" y="456" fill="#526074" font-size="10" font-family="'Geist Mono', monospace">06</text>
+        <text x="476" y="454" data-change="ADDED" data-target="r3" fill="#526074" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.06em">ADDED · r3<tspan x="476" y="478" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" letter-spacing="0">Connect sanity → gate verdict</tspan></text>
+
+        <text x="444" y="544" fill="#526074" font-size="9" font-family="'Geist Mono', monospace" letter-spacing="0.14em">PRESERVED</text>
+        <text x="444" y="566" fill="#475569" font-size="11" font-family="'Geist', sans-serif">Pedometer · stride · ledger · r4 · r5</text>
+        <text x="444" y="586" fill="#526074" font-size="10" font-family="'Geist Mono', monospace">Flat-table &amp; 4.6 stp/s shake: 0 kept</text>
+
+        <!-- AFTER SNAPSHOT -->
+        <g data-snapshot="after" transform="translate(888 96)" data-grid="360 480 4">
+          <path data-kind="relationship" data-object-id="r1" data-status="rewired" data-signature="native-batches" data-from="pedometer" data-to="sanity" d="M 180 64 V 104" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="8 3 2 3" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r3" data-status="added" data-signature="guard-verdict" data-from="sanity" data-to="gate" d="M 180 168 V 208" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r4" data-status="unchanged" data-signature="accepted-delta" data-from="gate" data-to="stride" d="M 180 272 V 312" fill="none" stroke="#475569" stroke-width="1.2" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+          <path data-kind="relationship" data-object-id="r5" data-status="unchanged" data-signature="distance-proposal" data-from="stride" data-to="ledger" d="M 180 376 V 416" fill="none" stroke="#475569" stroke-width="1.2" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+
+          <rect x="192" y="76" width="108" height="16" rx="2" fill="#ffffff"/>
+          <text x="196" y="88" fill="#475569" font-size="9" font-family="'Geist Mono', monospace">r1 · REWIRED</text>
+          <rect x="192" y="180" width="96" height="16" rx="2" fill="#ffffff"/>
+          <text x="196" y="192" fill="#475569" font-size="9" font-family="'Geist Mono', monospace">r3 · ADDED</text>
+          <rect x="192" y="284" width="100" height="16" rx="2" fill="#ffffff"/>
+          <text x="196" y="296" fill="#475569" font-size="9" font-family="'Geist Mono', monospace">r4 · DELTA</text>
+          <rect x="192" y="388" width="116" height="16" rx="2" fill="#ffffff"/>
+          <text x="196" y="400" fill="#475569" font-size="9" font-family="'Geist Mono', monospace">r5 · METRES</text>
+
+          <g data-kind="component" data-object-id="pedometer" data-status="unchanged" data-signature="hardware-pedometer:v1">
+            <rect data-role="bounds" x="64" y="0" width="232" height="64" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            <text x="76" y="16" fill="#526074" font-size="8" font-family="'Geist Mono', monospace">= pedometer · UNCHANGED</text>
+            <text x="76" y="36" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Hardware Pedometer</text>
+            <text x="76" y="54" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">CMPedometer / StepCounter</text>
+          </g>
+
+          <g data-kind="component" data-object-id="sanity" data-status="added" data-signature="sanity-guards:v3">
+            <rect data-role="bounds" x="64" y="104" width="232" height="64" rx="6" fill="#ffffff" stroke="#0a0f1a" stroke-width="1.2"/>
+            <rect x="68" y="108" width="224" height="56" rx="4" fill="none" stroke="#475569" stroke-width="0.8"/>
+            <text x="76" y="120" fill="#0a0f1a" font-size="8" font-family="'Geist Mono', monospace">+ sanity · ADDED</text>
+            <text x="76" y="140" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Hard Sanity Guards</text>
+            <text x="76" y="158" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">&lt;= 4.5 stp/s · GPS · flat</text>
+          </g>
+
+          <g data-kind="component" data-object-id="gate" data-status="changed" data-signature="step-motion-gate:sanity-v3">
+            <rect data-role="bounds" x="64" y="208" width="232" height="64" rx="6" fill="#0068fe" stroke="#0060e6" stroke-width="1.4" fill-opacity="0.07"/>
+            <path d="M 65 220 V 260" fill="none" stroke="#0060e6" stroke-width="3"/>
+            <text x="76" y="224" fill="#0060e6" font-size="8" font-family="'Geist Mono', monospace">~ gate · CHANGED</text>
+            <text x="76" y="244" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">StepMotionGate</text>
+            <text x="76" y="262" fill="#0060e6" font-size="9.5" font-family="'Geist Mono', monospace">110/110 (100%) · 103/105 (98%)</text>
+          </g>
+
+          <g data-kind="component" data-object-id="stride" data-status="unchanged" data-signature="stride-model:v1">
+            <rect data-role="bounds" x="64" y="312" width="232" height="64" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            <text x="76" y="328" fill="#526074" font-size="8" font-family="'Geist Mono', monospace">= stride · UNCHANGED</text>
+            <text x="76" y="348" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Step-Length Model</text>
+            <text x="76" y="366" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">Walk 0.415H · Run cadence</text>
+          </g>
+
+          <g data-kind="component" data-object-id="ledger" data-status="unchanged" data-signature="exclusive-ledger:v1">
+            <rect data-role="bounds" x="64" y="416" width="232" height="64" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            <text x="76" y="432" fill="#526074" font-size="8" font-family="'Geist Mono', monospace">= ledger · UNCHANGED</text>
+            <text x="76" y="452" fill="#0a0f1a" font-size="13" font-family="'Geist', sans-serif" font-weight="600">Exclusive Distance Ledger</text>
+            <text x="76" y="470" fill="#475569" font-size="9.5" font-family="'Geist Mono', monospace">disjoint interval credit</text>
+          </g>
+        </g>
+
+        <!-- LEGEND STRIP -->
+        <path d="M 32 620 H 1248" stroke="#0a0f1a" stroke-width="1" stroke-opacity="0.12"/>
+        <rect x="32" y="636" width="20" height="16" rx="3" fill="none" stroke="#475569" stroke-width="1"/>
+        <text x="64" y="648" fill="#475569" font-size="11" font-family="'Geist', sans-serif">= Unchanged</text>
+
+        <rect x="208" y="636" width="20" height="16" rx="3" fill="none" stroke="#0a0f1a" stroke-width="1"/>
+        <rect x="212" y="640" width="12" height="8" rx="1" fill="none" stroke="#475569" stroke-width="0.8"/>
+        <text x="240" y="648" fill="#475569" font-size="11" font-family="'Geist', sans-serif">+ Added</text>
+
+        <rect x="364" y="636" width="20" height="16" rx="3" fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="4 4"/>
+        <text x="396" y="648" fill="#475569" font-size="11" font-family="'Geist', sans-serif">- Removed</text>
+
+        <rect x="536" y="636" width="20" height="16" rx="3" fill="#0068fe" stroke="#0060e6" stroke-width="1.2" fill-opacity="0.07"/>
+        <path d="M 537 640 V 648" stroke="#0060e6" stroke-width="3"/>
+        <text x="568" y="648" fill="#475569" font-size="11" font-family="'Geist', sans-serif">~ Changed</text>
+
+        <path d="M 708 644 H 732" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="8 3 2 3" marker-end="url(#d-05-backup20-step-gating-delta-step-delta-arrow)"/>
+        <text x="744" y="648" fill="#475569" font-size="11" font-family="'Geist', sans-serif">Rewired</text>
+
+        <text x="32" y="688" fill="#526074" font-size="10" font-family="'Geist Mono', monospace">Archived indoor iPhone 15 Pro Max recordings (Indoor A: +73.64 pp, Indoor B: +79.05 pp) · Thesis Ch. 4 §4.3.2</text>
+        <text x="1248" y="688" fill="#526074" font-size="10" font-family="'Geist Mono', monospace" text-anchor="end" letter-spacing="0.12em">© AETRON</text>
+      </svg>

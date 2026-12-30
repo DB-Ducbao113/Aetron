@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Local-First Finalization &amp; Cloud Sync · Sequence</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f6f8;
+      --color-ink:     #14263d;
+      --color-muted:   #3d526b;
+      --color-soft:    #4d6078;
+      --color-accent:  #17688a;
+      --color-link:    #14375e;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1280px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 2.6vw + 0.75rem, 2.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    svg { width: 100%; min-width: 1280px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Sequence · Persistence &amp; Validation · Slide 16:9</p>
+    <h1>Local-First Finalization &amp; Asynchronous Cloud Validation</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="aetron-seq-title aetron-seq-desc">
+        <title id="aetron-seq-title">Local-first workout finalization and asynchronous cloud validation</title>
+        <desc id="aetron-seq-desc">The Recording Controller freezes the active session via the Session Finalizer, persists the canonical snapshot locally in Isar to enter Finished immediately, and asynchronously uploads to the Supabase worker with an alternate retry branch on network failure or snapshot mismatch.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#3d526b"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#17688a"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#14375e"/>
+          </marker>
+          <marker id="arrow-open" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polyline points="0 0, 8 3, 0 6" fill="none" stroke="#14375e" stroke-width="1.2"/>
+          </marker>
+        </defs>
+
+        <rect width="1280" height="720" fill="#f5f6f8"/>
+
+        <!-- LIFELINES (drawn behind activation bars and messages) -->
+        <line x1="184" y1="112" x2="184" y2="592" stroke="rgba(20,38,61,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="472" y1="112" x2="472" y2="592" stroke="rgba(20,38,61,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="760" y1="112" x2="760" y2="592" stroke="rgba(20,38,61,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="1088" y1="112" x2="1088" y2="592" stroke="rgba(20,38,61,0.22)" stroke-width="1" stroke-dasharray="3,3"/>
+
+        <!-- COMBINED FRAGMENT: ALT (spans Local Isar Store and Supabase Worker only) -->
+        <rect x="704" y="400" width="440" height="184" rx="4" fill="rgba(20,38,61,0.02)" stroke="rgba(20,38,61,0.24)" stroke-width="1"/>
+        <rect x="704" y="400" width="48" height="20" rx="2" fill="#f5f6f8" stroke="rgba(20,38,61,0.24)" stroke-width="1"/>
+        <text x="728" y="414" fill="#3d526b" font-size="9" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.12em">ALT</text>
+
+        <!-- ALT Region 1 guard -->
+        <text x="776" y="436" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.03em">[online · replay passes &amp; snapshot matches]</text>
+
+        <!-- ALT Divider -->
+        <line x1="712" y1="492" x2="1136" y2="492" stroke="rgba(20,38,61,0.22)" stroke-width="1" stroke-dasharray="4,3"/>
+
+        <!-- ALT Region 2 guard -->
+        <text x="776" y="516" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.03em">[offline · retry or verdict withheld]</text>
+
+        <!-- ACTIVATION BARS (w=8, centered on lifelines) -->
+        <rect x="180" y="140" width="8" height="188" fill="rgba(20,38,61,0.07)" stroke="#3d526b" stroke-width="0.8"/>
+        <rect x="468" y="152" width="8" height="68" fill="rgba(20,38,61,0.07)" stroke="#3d526b" stroke-width="0.8"/>
+        <rect x="756" y="252" width="8" height="320" fill="rgba(23,104,138,0.12)" stroke="#17688a" stroke-width="0.8"/>
+        <rect x="1084" y="364" width="8" height="116" fill="rgba(20,55,94,0.08)" stroke="#14375e" stroke-width="0.8"/>
+
+        <!-- MESSAGES (top -> down, opaque masks 6-10px above arrows, zero lifeline collision) -->
+        <!-- 1. Controller -> Finalizer (sync call) -->
+        <line x1="188" y1="160" x2="468" y2="160" stroke="#3d526b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="232" y="132" width="192" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="328" y="146" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.05em">FREEZE SESSION</text>
+
+        <!-- 2. Finalizer -> Controller (dashed return) -->
+        <line x1="468" y1="212" x2="188" y2="212" stroke="#3d526b" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <rect x="224" y="184" width="208" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="328" y="198" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.05em">CANONICAL SNAPSHOT</text>
+
+        <!-- 3. Controller -> Isar (sync call, label centered in open gap 472..760) -->
+        <line x1="188" y1="264" x2="756" y2="264" stroke="#3d526b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <rect x="524" y="236" width="184" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="616" y="250" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.05em">PERSIST WORKOUT</text>
+
+        <!-- 4. Isar -> Controller (HEADLINE SUCCESS: solid accent) -->
+        <line x1="756" y1="316" x2="188" y2="316" stroke="#17688a" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+        <rect x="516" y="288" width="200" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="616" y="302" fill="#17688a" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.05em">FINISHED (SAVED)</text>
+
+        <!-- 5. Isar -> Supabase (async fire-and-forget: dashed + open arrowhead) -->
+        <line x1="764" y1="372" x2="1084" y2="372" stroke="#14375e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <rect x="820" y="344" width="208" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="924" y="358" fill="#14375e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.05em">UPLOAD SUMMARY+RAW</text>
+
+        <!-- 6. ALT Region 1: Supabase -> Isar (dashed return) -->
+        <line x1="1084" y1="472" x2="764" y2="472" stroke="#14375e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-link)"/>
+        <rect x="828" y="444" width="192" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="924" y="458" fill="#14375e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.05em">VERDICT + SYNCED</text>
+
+        <!-- 7. ALT Region 2: Isar self-message (retain local & queue retry) -->
+        <path d="M 764,536 H 804 Q 812,536 812,544 V 556 Q 812,564 804,564 H 764" fill="none" stroke="#3d526b" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#arrow)"/>
+        <rect x="824" y="540" width="224" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="936" y="554" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.05em">RETAIN LOCAL · RETRY</text>
+
+        <!-- Editorial callout card in open lower-left space (opaque paper fill keeps text clear of lifeline) -->
+        <rect x="64" y="424" width="380" height="120" rx="6" fill="#f5f6f8" stroke="rgba(20,38,61,0.12)" stroke-width="1"/>
+        <text x="84" y="452" fill="#17688a" font-size="15" font-style="italic" font-family="'Instrument Serif', serif">Local save never waits on network.</text>
+        <text x="84" y="478" fill="#3d526b" font-size="12" font-family="'Geist', system-ui, sans-serif">Q3 verified 126/126 field parity across</text>
+        <text x="84" y="498" fill="#3d526b" font-size="12" font-family="'Geist', system-ui, sans-serif">Final State, Isar, History &amp; Details.</text>
+        <text x="84" y="526" fill="#4d6078" font-size="11" font-family="'Geist Mono', ui-monospace, monospace">Verdict never mutates recorded values.</text>
+
+        <!-- ACTORS (drawn last so boxes sit crisply above lifelines) -->
+        <!-- Actor 1: Record Controller -->
+        <rect x="72" y="44" width="224" height="68" rx="6" fill="#f5f6f8"/>
+        <rect x="72" y="44" width="224" height="68" rx="6" fill="#ffffff" stroke="#14263d" stroke-width="1.2"/>
+        <text x="184" y="76" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Record Controller</text>
+        <text x="184" y="98" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">Pause · Resume · Stop</text>
+
+        <!-- Actor 2: Session Finalizer -->
+        <rect x="360" y="44" width="224" height="68" rx="6" fill="#f5f6f8"/>
+        <rect x="360" y="44" width="224" height="68" rx="6" fill="#ffffff" stroke="#14263d" stroke-width="1.2"/>
+        <text x="472" y="76" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Session Finalizer</text>
+        <text x="472" y="98" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">parity + compact ledger</text>
+
+        <!-- Actor 3: Local Isar Store (focal) -->
+        <rect x="648" y="44" width="224" height="68" rx="6" fill="#f5f6f8"/>
+        <rect x="648" y="44" width="224" height="68" rx="6" fill="rgba(23,104,138,0.09)" stroke="#17688a" stroke-width="1.4"/>
+        <text x="760" y="76" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Local Isar Store</text>
+        <text x="760" y="98" fill="#17688a" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">local source of truth</text>
+
+        <!-- Actor 4: Supabase Worker -->
+        <rect x="976" y="44" width="224" height="68" rx="6" fill="#f5f6f8"/>
+        <rect x="976" y="44" width="224" height="68" rx="6" fill="rgba(20,38,61,0.04)" stroke="#14375e" stroke-width="1.2"/>
+        <text x="1088" y="76" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Supabase Worker</text>
+        <text x="1088" y="98" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">deterministic replay</text>
+
+        <!-- LEGEND STRIP -->
+        <line x1="40" y1="612" x2="1240" y2="612" stroke="rgba(20,38,61,0.12)" stroke-width="1"/>
+        <text x="40" y="644" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <line x1="120" y1="640" x2="160" y2="640" stroke="#3d526b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <text x="172" y="644" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Sync call</text>
+
+        <line x1="264" y1="640" x2="304" y2="640" stroke="#3d526b" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+        <text x="316" y="644" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Return / retry</text>
+
+        <line x1="436" y1="640" x2="476" y2="640" stroke="#14375e" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow-open)"/>
+        <text x="488" y="644" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Async upload</text>
+
+        <line x1="604" y1="640" x2="644" y2="640" stroke="#17688a" stroke-width="1.6" marker-end="url(#arrow-accent)"/>
+        <text x="656" y="644" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Headline local completion</text>
+
+        <text x="1240" y="688" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.12em">© AETRON</text>
+        <text x="40" y="688" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">Lifecycle &amp; backend credit contract · Thesis Ch. 3 §3.8</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

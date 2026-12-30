@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Research Questions to Verification Evidence (Q1–Q4) · Requirement Traceability</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f6f8;
+      --color-ink:     #14263d;
+      --color-muted:   #3d526b;
+      --color-soft:    #4d6078;
+      --color-accent:  #17688a;
+      --color-link:    #14375e;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1280px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 2.6vw + 0.75rem, 2.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    svg { width: 100%; min-width: 1280px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Requirement Traceability · Four-Layer Evaluation · Slide 16:9</p>
+    <h1>From Research Questions (Q1–Q4) to Verified Evidence</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" data-diagram-type="requirement-traceability" aria-labelledby="aetron-trace-title aetron-trace-desc">
+        <title id="aetron-trace-title">Research questions Q1 to Q4 verification traceability</title>
+        <desc id="aetron-trace-desc">Four thesis research questions trace across their chapter objectives, implementing system components, and empirical verification layers, highlighting physical iPhone reference bounds on Q4.</desc>
+
+        <rect width="1280" height="720" fill="#f5f6f8"/>
+
+        <!-- Fixed 4-column headers -->
+        <text x="48" y="52" fill="#3d526b" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">SOURCE</text>
+        <text x="232" y="52" fill="#3d526b" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">REQUIREMENT</text>
+        <text x="536" y="52" fill="#3d526b" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">SATISFIED BY</text>
+        <text x="840" y="52" fill="#3d526b" font-size="14" font-weight="600" font-family="'Geist', system-ui, sans-serif">VERIFIED BY</text>
+        <line x1="48" y1="68" x2="1232" y2="68" stroke="#b8c2cf" stroke-width="1.5"/>
+
+        <!-- ROW 1: Q1 -->
+        <g data-trace-row="REQ-Q1" data-trace-source="Ch. 1 · RO1">
+          <g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-Q1" data-source-ref="Ch. 1 · RO1" data-trace-rel="derives" data-trace-from="SRC-Q1" data-trace-to="REQ-Q1">
+            <rect x="48" y="88" width="168" height="112" rx="4" fill="#ffffff" stroke="#b8c2cf" stroke-width="1.4"/>
+            <text x="64" y="116" fill="#3d526b" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">SRC-Q1</text>
+            <text x="64" y="148" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Ch. 1 · RO1</text>
+            <text x="64" y="180" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">SOURCE</text>
+          </g>
+          <g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-Q1">
+            <rect x="232" y="88" width="288" height="112" rx="4" fill="#ffffff" stroke="#b8c2cf" stroke-width="1.4"/>
+            <text x="248" y="116" fill="#3d526b" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">REQ-Q1</text>
+            <text x="248" y="148" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Core math &amp; ownership rules</text>
+            <text x="248" y="180" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">DERIVED FROM SRC-Q1</text>
+          </g>
+          <g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-Q1" data-trace-rel="satisfies" data-trace-from="DES-Q1" data-trace-to="REQ-Q1">
+            <rect x="536" y="88" width="288" height="112" rx="4" fill="#ffffff" stroke="#14375e" stroke-width="1.4"/>
+            <text x="552" y="116" fill="#14375e" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">DES-Q1</text>
+            <text x="552" y="148" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">EKF, NIS, Gate &amp; Ledger</text>
+            <text x="552" y="180" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">SATISFIES · CH. 3</text>
+          </g>
+          <g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-Q1" data-trace-rel="verifies" data-trace-from="TST-Q1" data-trace-to="REQ-Q1">
+            <rect x="840" y="88" width="392" height="112" rx="4" fill="#ffffff" stroke="#14375e" stroke-width="1.4"/>
+            <text x="856" y="116" fill="#14375e" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">TST-Q1 · DETERMINISTIC</text>
+            <text x="856" y="148" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">11 analytic + 8 EKF probe checks</text>
+            <text x="856" y="180" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">VERIFIES · 100% EXACT MATCH</text>
+          </g>
+        </g>
+
+        <!-- ROW 2: Q2 -->
+        <g data-trace-row="REQ-Q2" data-trace-source="Ch. 1 · RO2">
+          <g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-Q2" data-source-ref="Ch. 1 · RO2" data-trace-rel="derives" data-trace-from="SRC-Q2" data-trace-to="REQ-Q2">
+            <rect x="48" y="216" width="168" height="112" rx="4" fill="#ffffff" stroke="#b8c2cf" stroke-width="1.4"/>
+            <text x="64" y="244" fill="#3d526b" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">SRC-Q2</text>
+            <text x="64" y="276" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Ch. 1 · RO2</text>
+            <text x="64" y="308" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">SOURCE</text>
+          </g>
+          <g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-Q2">
+            <rect x="232" y="216" width="288" height="112" rx="4" fill="#ffffff" stroke="#b8c2cf" stroke-width="1.4"/>
+            <text x="248" y="244" fill="#3d526b" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">REQ-Q2</text>
+            <text x="248" y="276" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">GNSS &amp; step-gate comparisons</text>
+            <text x="248" y="308" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">DERIVED FROM SRC-Q2</text>
+          </g>
+          <g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-Q2" data-trace-rel="satisfies" data-trace-from="DES-Q2" data-trace-to="REQ-Q2">
+            <rect x="536" y="216" width="288" height="112" rx="4" fill="#ffffff" stroke="#14375e" stroke-width="1.4"/>
+            <text x="552" y="244" fill="#14375e" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">DES-Q2</text>
+            <text x="552" y="276" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Adaptive EKF &amp; Sanity v3</text>
+            <text x="552" y="308" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">SATISFIES · CH. 3–4</text>
+          </g>
+          <g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-Q2" data-trace-rel="verifies" data-trace-from="TST-Q2" data-trace-to="REQ-Q2">
+            <rect x="840" y="216" width="392" height="112" rx="4" fill="#ffffff" stroke="#14375e" stroke-width="1.4"/>
+            <text x="856" y="244" fill="#14375e" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">TST-Q2 · OPEN DATA &amp; REPLAY</text>
+            <text x="856" y="276" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">TU Wien · 98–100% steps · replay</text>
+            <text x="856" y="308" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">VERIFIES · TRADE-OFFS RETAINED</text>
+          </g>
+        </g>
+
+        <!-- ROW 3: Q3 -->
+        <g data-trace-row="REQ-Q3" data-trace-source="Ch. 1 · RO3">
+          <g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-Q3" data-source-ref="Ch. 1 · RO3" data-trace-rel="derives" data-trace-from="SRC-Q3" data-trace-to="REQ-Q3">
+            <rect x="48" y="344" width="168" height="112" rx="4" fill="#ffffff" stroke="#b8c2cf" stroke-width="1.4"/>
+            <text x="64" y="372" fill="#3d526b" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">SRC-Q3</text>
+            <text x="64" y="404" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Ch. 1 · RO3</text>
+            <text x="64" y="436" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">SOURCE</text>
+          </g>
+          <g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-Q3">
+            <rect x="232" y="344" width="288" height="112" rx="4" fill="#ffffff" stroke="#b8c2cf" stroke-width="1.4"/>
+            <text x="248" y="372" fill="#3d526b" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">REQ-Q3</text>
+            <text x="248" y="404" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Workflow parity &amp; 60 Hz UI</text>
+            <text x="248" y="436" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">DERIVED FROM SRC-Q3</text>
+          </g>
+          <g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-Q3" data-trace-rel="satisfies" data-trace-from="DES-Q3" data-trace-to="REQ-Q3">
+            <rect x="536" y="344" width="288" height="112" rx="4" fill="#ffffff" stroke="#14375e" stroke-width="1.4"/>
+            <text x="552" y="372" fill="#14375e" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">DES-Q3</text>
+            <text x="552" y="404" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Local-First Isar &amp; Flutter</text>
+            <text x="552" y="436" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">SATISFIES · CH. 3 §3.8</text>
+          </g>
+          <g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-Q3" data-trace-rel="verifies" data-trace-from="TST-Q3" data-trace-to="REQ-Q3">
+            <rect x="840" y="344" width="392" height="112" rx="4" fill="#ffffff" stroke="#14375e" stroke-width="1.4"/>
+            <text x="856" y="372" fill="#14375e" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">TST-Q3 · 9 JOURNEYS</text>
+            <text x="856" y="404" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">126/126 parity · 43,220 frames</text>
+            <text x="856" y="436" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">VERIFIES · P95 &lt;= 2.85 MS (SIM)</text>
+          </g>
+        </g>
+
+        <!-- ROW 4: Q4 (FOCAL ROW: Physical iPhone field trials + explicit scope boundary) -->
+        <g data-trace-row="REQ-Q4" data-trace-source="Ch. 1 · RO4">
+          <g data-diagram-role="source" data-trace-kind="source" data-trace-id="SRC-Q4" data-source-ref="Ch. 1 · RO4" data-trace-rel="derives" data-trace-from="SRC-Q4" data-trace-to="REQ-Q4">
+            <rect x="48" y="472" width="168" height="116" rx="4" fill="rgba(23,104,138,0.06)" stroke="#17688a" stroke-width="1.6"/>
+            <text x="64" y="500" fill="#17688a" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">SRC-Q4</text>
+            <text x="64" y="532" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Ch. 1 · RO4</text>
+            <text x="64" y="564" fill="#17688a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">FOCAL SOURCE</text>
+          </g>
+          <g data-diagram-role="requirement" data-trace-kind="requirement" data-trace-id="REQ-Q4">
+            <rect x="232" y="472" width="288" height="116" rx="4" fill="rgba(23,104,138,0.06)" stroke="#17688a" stroke-width="1.6"/>
+            <text x="248" y="500" fill="#17688a" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">REQ-Q4</text>
+            <text x="248" y="532" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">Physical phone &amp; fraud check</text>
+            <text x="248" y="564" fill="#17688a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">DERIVED FROM SRC-Q4</text>
+          </g>
+          <g data-diagram-role="design-element" data-trace-kind="design" data-trace-id="DES-Q4" data-trace-rel="satisfies" data-trace-from="DES-Q4" data-trace-to="REQ-Q4">
+            <rect x="536" y="472" width="288" height="116" rx="4" fill="rgba(23,104,138,0.06)" stroke="#17688a" stroke-width="1.6"/>
+            <text x="552" y="500" fill="#17688a" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">DES-Q4</text>
+            <text x="552" y="532" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">iOS Build + Server Verdicts</text>
+            <text x="552" y="564" fill="#17688a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">SATISFIES · END-TO-END</text>
+          </g>
+          <g data-diagram-role="verification" data-trace-kind="test" data-trace-id="TST-Q4" data-trace-rel="verifies" data-trace-from="TST-Q4" data-trace-to="REQ-Q4">
+            <rect x="840" y="472" width="392" height="116" rx="4" fill="rgba(23,104,138,0.09)" stroke="#17688a" stroke-width="1.8"/>
+            <text x="856" y="500" fill="#17688a" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">TST-Q4 · IPHONE 15 PRO MAX</text>
+            <text x="856" y="532" fill="#14263d" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif">10 outdoor · 5x100 steps (MAE 3)</text>
+            <text x="856" y="564" fill="#17688a" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">VERIFIES · MOTO REJECTED (BOUNDED)</text>
+          </g>
+        </g>
+
+        <!-- FOOTER / SCOPE BOUNDARY -->
+        <line x1="48" y1="628" x2="1232" y2="628" stroke="#b8c2cf" stroke-width="1"/>
+        <text x="48" y="656" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Explicit scope bounds: Q3 frame pacing measured on debug simulator; Q4 single-device sample (indoor wheel &amp; Android field trials are future work).</text>
+        <text x="48" y="684" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">4 RESEARCH QUESTIONS · 4 EVIDENCE LAYERS · THESIS CH. 4 &amp; CH. 5</text>
+        <text x="1232" y="684" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.12em">© AETRON</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

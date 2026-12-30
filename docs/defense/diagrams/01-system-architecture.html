@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aetron Unified Workout Engine · Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper:   #f5f6f8;
+      --color-ink:     #14263d;
+      --color-muted:   #3d526b;
+      --color-soft:    #4d6078;
+      --color-accent:  #17688a;
+      --color-link:    #14375e;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Instrument Serif', serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+    }
+
+    .frame { max-width: 1280px; width: 100%; min-width: 0; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 2.6vw + 0.75rem, 2.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--color-ink);
+      margin-bottom: 1.25rem;
+    }
+
+    svg { width: 100%; min-width: 1280px; display: block; }
+
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Architecture · Aetron Thesis Defense · Slide 16:9</p>
+    <h1>Unified Workout Engine &amp; Local-First Persistence</h1>
+
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="aetron-arch-title aetron-arch-desc">
+        <title id="aetron-arch-title">Aetron Unified Workout Engine architecture</title>
+        <desc id="aetron-arch-desc">Platform GNSS, native pedometer, and environmental sensors feed three parallel processing lanes that converge at the Source Arbiter and Exclusive Interval Ledger before local-first Isar persistence and asynchronous cloud validation.</desc>
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#3d526b"/>
+          </marker>
+          <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#17688a"/>
+          </marker>
+          <marker id="arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#14375e"/>
+          </marker>
+        </defs>
+
+        <!-- Background -->
+        <rect width="1280" height="720" fill="#f5f6f8"/>
+
+        <!-- ZONES (painted first) -->
+        <rect x="40" y="56" width="252" height="480" rx="8" fill="rgba(20,38,61,0.02)" stroke="rgba(20,38,61,0.12)" stroke-width="1"/>
+        <rect x="56" y="60" width="144" height="16" rx="2" fill="#f5f6f8"/>
+        <text x="128" y="72" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">PLATFORM SENSORS</text>
+
+        <rect x="336" y="56" width="588" height="480" rx="8" fill="rgba(20,38,61,0.02)" stroke="rgba(20,38,61,0.12)" stroke-width="1"/>
+        <rect x="352" y="60" width="212" height="16" rx="2" fill="#f5f6f8"/>
+        <text x="458" y="72" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">UNIFIED MEASUREMENT ENGINE</text>
+
+        <rect x="968" y="56" width="272" height="480" rx="8" fill="rgba(20,38,61,0.02)" stroke="rgba(20,38,61,0.12)" stroke-width="1"/>
+        <rect x="984" y="60" width="176" height="16" rx="2" fill="#f5f6f8"/>
+        <text x="1072" y="72" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">PERSISTENCE &amp; SYNC</text>
+
+        <!-- ARROWS (painted before nodes, orthogonal only, zero crossings) -->
+        <!-- Sensor -> Processor straight horizontal arrows -->
+        <line x1="268" y1="152" x2="360" y2="152" stroke="#3d526b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="268" y1="300" x2="360" y2="300" stroke="#3d526b" stroke-width="1.2" marker-end="url(#arrow)"/>
+        <line x1="268" y1="448" x2="360" y2="448" stroke="#3d526b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- GNSS Adaptive EKF -> Source Arbiter (primary, accent) -->
+        <path d="M 592,152 H 620 Q 628,152 628,160 V 172 Q 628,180 636,180 H 664" fill="none" stroke="#17688a" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+
+        <!-- Step Sanity Gate -> Source Arbiter (fallback, muted) -->
+        <path d="M 592,300 H 604 Q 612,300 612,292 V 216 Q 612,208 620,208 H 664" fill="none" stroke="#3d526b" stroke-width="1.2" marker-end="url(#arrow)"/>
+
+        <!-- Scene Classifier -> Source Arbiter (context hint, dashed) -->
+        <path d="M 592,448 H 632 Q 640,448 640,440 V 244 Q 640,236 648,236 H 664" fill="none" stroke="#3d526b" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+
+        <!-- Source Arbiter -> Exclusive Ledger (headline vertical accent) -->
+        <line x1="780" y1="260" x2="780" y2="356" stroke="#17688a" stroke-width="1.4" marker-end="url(#arrow-accent)"/>
+        <rect x="792" y="296" width="104" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="844" y="310" fill="#17688a" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">OWNER LANE</text>
+
+        <!-- Exclusive Ledger -> Local Isar & Sync (straight horizontal) -->
+        <line x1="900" y1="408" x2="992" y2="408" stroke="#14375e" stroke-width="1.4" marker-end="url(#arrow-link)"/>
+        <rect x="908" y="376" width="76" height="20" rx="2" fill="#f5f6f8"/>
+        <text x="946" y="390" fill="#14375e" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.06em">FINALIZE</text>
+
+        <!-- NODES (9 total, 4px grid, presentation type ramp) -->
+        <!-- N1: GNSS Provider (input) -->
+        <rect x="64" y="104" width="204" height="96" rx="6" fill="#f5f6f8"/>
+        <rect x="64" y="104" width="204" height="96" rx="6" fill="rgba(61,82,107,0.08)" stroke="#4d6078" stroke-width="1"/>
+        <rect x="76" y="114" width="52" height="16" rx="2" fill="transparent" stroke="rgba(77,96,120,0.40)" stroke-width="0.8"/>
+        <text x="102" y="125" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+        <text x="166" y="156" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">GNSS Provider</text>
+        <text x="166" y="180" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">coords · acc · speed</text>
+
+        <!-- N2: Native Pedometer (input) -->
+        <rect x="64" y="252" width="204" height="96" rx="6" fill="#f5f6f8"/>
+        <rect x="64" y="252" width="204" height="96" rx="6" fill="rgba(61,82,107,0.08)" stroke="#4d6078" stroke-width="1"/>
+        <rect x="76" y="262" width="52" height="16" rx="2" fill="transparent" stroke="rgba(77,96,120,0.40)" stroke-width="0.8"/>
+        <text x="102" y="273" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+        <text x="166" y="304" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Native Pedometer</text>
+        <text x="166" y="328" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">CMPedometer / Step</text>
+
+        <!-- N3: Environment Cues (input) -->
+        <rect x="64" y="400" width="204" height="96" rx="6" fill="#f5f6f8"/>
+        <rect x="64" y="400" width="204" height="96" rx="6" fill="rgba(61,82,107,0.08)" stroke="#4d6078" stroke-width="1"/>
+        <rect x="76" y="410" width="52" height="16" rx="2" fill="transparent" stroke="rgba(77,96,120,0.40)" stroke-width="0.8"/>
+        <text x="102" y="421" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">INPUT</text>
+        <text x="166" y="452" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Environment Cues</text>
+        <text x="166" y="476" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">mag · GPS acc · lux</text>
+
+        <!-- N4: GNSS Adaptive EKF (backend) -->
+        <rect x="360" y="104" width="232" height="96" rx="6" fill="#f5f6f8"/>
+        <rect x="360" y="104" width="232" height="96" rx="6" fill="#ffffff" stroke="#14263d" stroke-width="1"/>
+        <rect x="372" y="114" width="56" height="16" rx="2" fill="transparent" stroke="rgba(20,38,61,0.35)" stroke-width="0.8"/>
+        <text x="400" y="125" fill="#3d526b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">FILTER</text>
+        <text x="476" y="156" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Adaptive 4-State EKF</text>
+        <text x="476" y="180" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">admission · spatial NIS</text>
+
+        <!-- N5: Step Sanity Gate (backend) -->
+        <rect x="360" y="252" width="232" height="96" rx="6" fill="#f5f6f8"/>
+        <rect x="360" y="252" width="232" height="96" rx="6" fill="#ffffff" stroke="#14263d" stroke-width="1"/>
+        <rect x="372" y="262" width="52" height="16" rx="2" fill="transparent" stroke="rgba(20,38,61,0.35)" stroke-width="0.8"/>
+        <text x="398" y="273" fill="#3d526b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">GUARD</text>
+        <text x="476" y="304" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Step Sanity Gate</text>
+        <text x="476" y="328" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">&lt;= 4.5 stp/s · stride</text>
+
+        <!-- N6: Scene Classifier (backend) -->
+        <rect x="360" y="400" width="232" height="96" rx="6" fill="#f5f6f8"/>
+        <rect x="360" y="400" width="232" height="96" rx="6" fill="#ffffff" stroke="#14263d" stroke-width="1"/>
+        <rect x="372" y="410" width="60" height="16" rx="2" fill="transparent" stroke="rgba(20,38,61,0.35)" stroke-width="0.8"/>
+        <text x="402" y="421" fill="#3d526b" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">CONTEXT</text>
+        <text x="476" y="452" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Scene Classifier</text>
+        <text x="476" y="476" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">10 s mag var · abstains</text>
+
+        <!-- N7: Source Arbiter (focal #1) -->
+        <rect x="664" y="156" width="236" height="104" rx="6" fill="#f5f6f8"/>
+        <rect x="664" y="156" width="236" height="104" rx="6" fill="rgba(23,104,138,0.09)" stroke="#17688a" stroke-width="1.4"/>
+        <rect x="676" y="166" width="60" height="16" rx="2" fill="transparent" stroke="rgba(23,104,138,0.50)" stroke-width="0.8"/>
+        <text x="706" y="177" fill="#17688a" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">ARBITER</text>
+        <text x="782" y="212" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Source Arbiter</text>
+        <text x="782" y="236" fill="#17688a" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">GPS-first · 5 s dwell</text>
+
+        <!-- N8: Exclusive Interval Ledger (focal #2) -->
+        <rect x="664" y="356" width="236" height="104" rx="6" fill="#f5f6f8"/>
+        <rect x="664" y="356" width="236" height="104" rx="6" fill="rgba(23,104,138,0.09)" stroke="#17688a" stroke-width="1.4"/>
+        <rect x="676" y="366" width="56" height="16" rx="2" fill="transparent" stroke="rgba(23,104,138,0.50)" stroke-width="0.8"/>
+        <text x="704" y="377" fill="#17688a" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">LEDGER</text>
+        <text x="782" y="412" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Exclusive Ledger</text>
+        <text x="782" y="436" fill="#17688a" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">disjoint D &amp; MET kcal</text>
+
+        <!-- N9: Local Isar & Cloud Validation (store) -->
+        <rect x="992" y="356" width="224" height="104" rx="6" fill="#f5f6f8"/>
+        <rect x="992" y="356" width="224" height="104" rx="6" fill="rgba(20,38,61,0.05)" stroke="#14375e" stroke-width="1.2"/>
+        <rect x="1004" y="366" width="56" height="16" rx="2" fill="transparent" stroke="rgba(20,55,94,0.45)" stroke-width="0.8"/>
+        <text x="1032" y="377" fill="#14375e" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.08em">STORAGE</text>
+        <text x="1104" y="412" fill="#14263d" font-size="16" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Isar &amp; Cloud Worker</text>
+        <text x="1104" y="436" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">local-first · async sync</text>
+
+        <!-- Editorial annotation callout (1 of max 2) in open Zone 3 upper space -->
+        <text x="996" y="152" fill="#3d526b" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Three decoupled states:</text>
+        <text x="996" y="176" fill="#3d526b" font-size="11" font-family="'Geist Mono', ui-monospace, monospace">Activity · Scene · Source</text>
+        <text x="996" y="216" fill="#3d526b" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">Display route geometry</text>
+        <text x="996" y="236" fill="#3d526b" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">stays isolated from</text>
+        <text x="996" y="256" fill="#3d526b" font-size="14" font-style="italic" font-family="'Instrument Serif', serif">canonical distance.</text>
+
+        <!-- LEGEND STRIP -->
+        <line x1="40" y1="600" x2="1240" y2="600" stroke="rgba(20,38,61,0.12)" stroke-width="1"/>
+        <text x="40" y="632" fill="#4d6078" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="120" y="620" width="20" height="16" rx="3" fill="rgba(61,82,107,0.08)" stroke="#4d6078" stroke-width="1"/>
+        <text x="148" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Sensor input</text>
+
+        <rect x="268" y="620" width="20" height="16" rx="3" fill="#ffffff" stroke="#14263d" stroke-width="1"/>
+        <text x="296" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Domain lane</text>
+
+        <rect x="416" y="620" width="20" height="16" rx="3" fill="rgba(23,104,138,0.09)" stroke="#17688a" stroke-width="1.4"/>
+        <text x="444" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Focal arbitration &amp; ledger</text>
+
+        <rect x="640" y="620" width="20" height="16" rx="3" fill="rgba(20,38,61,0.05)" stroke="#14375e" stroke-width="1.2"/>
+        <text x="668" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Persistence &amp; sync</text>
+
+        <line x1="828" y1="628" x2="860" y2="628" stroke="#3d526b" stroke-width="1.2" stroke-dasharray="5,4"/>
+        <text x="868" y="632" fill="#3d526b" font-size="11" font-family="'Geist', system-ui, sans-serif">Context hint (no credit)</text>
+
+        <!-- Non-obstructive AETRON rights watermark (works offline & in print) -->
+        <text x="1240" y="684" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.12em">© AETRON</text>
+        <text x="40" y="684" fill="#4d6078" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">Flutter + Riverpod · Walking / Running (GPS + Pedometer) · Cycling (GPS only)</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

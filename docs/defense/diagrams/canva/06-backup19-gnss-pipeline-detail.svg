@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="aetron-gnss-title aetron-gnss-desc" id="d-06-backup19-gnss-pipeline-detail-root">
+        <title id="aetron-gnss-title">Causal GNSS filtering, NIS gating and display isolation</title>
+        <desc id="aetron-gnss-desc">Raw GNSS fixes pass through causal streaming admission, four-state EKF prediction, and spatial NIS gating into either a Joseph EKF update feeding the Exclusive Ledger and isolated solid route display, or an outlier hold and four-strike re-anchor path.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #d-06-backup19-gnss-pipeline-detail-root { --color-paper:   #ffffff;
+      --color-ink:     #0a0f1a;
+      --color-muted:   #475569;
+      --color-soft:    #526074;
+      --color-accent:  #0060e6;
+      --color-link:    #0052cc;
+      --font-sans:     'Geist', system-ui, sans-serif;
+      --font-serif:    'Geist', system-ui, sans-serif;
+      --font-mono:     'Geist Mono', ui-monospace, monospace; }
+      #d-06-backup19-gnss-pipeline-detail-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #d-06-backup19-gnss-pipeline-detail-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#d-06-backup19-gnss-pipeline-detail-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="d-06-backup19-gnss-pipeline-detail-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+          </marker>
+          <marker id="d-06-backup19-gnss-pipeline-detail-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#0060e6"/>
+          </marker>
+          <marker id="d-06-backup19-gnss-pipeline-detail-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#0052cc"/>
+          </marker>
+        </defs>
+
+        <rect width="1280" height="720" fill="#ffffff"/>
+
+        <!-- ZONES (painted before arrows and nodes) -->
+        <rect x="40" y="64" width="1148" height="184" rx="8" fill="#0068fe" stroke="#0a0f1a" stroke-width="1" fill-opacity="0.025" stroke-opacity="0.12"/>
+        <rect x="56" y="68" width="212" height="16" rx="2" fill="#ffffff"/>
+        <text x="162" y="80" fill="#526074" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">CAUSAL ESTIMATION SPINE</text>
+
+        <rect x="940" y="292" width="300" height="296" rx="8" fill="#0068fe" stroke="#0a0f1a" stroke-width="1" fill-opacity="0.025" stroke-opacity="0.12"/>
+        <rect x="956" y="296" width="168" height="16" rx="2" fill="#ffffff"/>
+        <text x="1040" y="308" fill="#526074" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle" letter-spacing="0.14em">ISOLATED CONSUMERS</text>
+
+        <!-- ARROWS (painted before nodes, strictly orthogonal, zero crossings) -->
+        <!-- 1. Raw GNSS -> Stream Admission -->
+        <line x1="204" y1="164" x2="244" y2="164" stroke="#475569" stroke-width="1.2" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow)"/>
+
+        <!-- 2. Stream Admission -> 4-State EKF Predict -->
+        <line x1="420" y1="164" x2="460" y2="164" stroke="#475569" stroke-width="1.2" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow)"/>
+
+        <!-- 3. 4-State EKF Predict -> Spatial NIS Gate -->
+        <line x1="644" y1="164" x2="684" y2="164" stroke="#475569" stroke-width="1.2" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow)"/>
+
+        <!-- 4. Spatial NIS Gate -> Joseph EKF Update (wide 84px gap for unclipped label) -->
+        <line x1="876" y1="164" x2="960" y2="164" stroke="#0060e6" stroke-width="1.4" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow-accent)"/>
+        <rect x="882" y="132" width="72" height="20" rx="2" fill="#ffffff"/>
+        <text x="918" y="146" fill="#0060e6" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">q &lt;= 13.82</text>
+
+        <!-- 5. Spatial NIS Gate -> Outlier Hold / Re-anchor (critical q > 13.82, right port x=812) -->
+        <line x1="812" y1="212" x2="812" y2="336" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow)"/>
+        <rect x="824" y="264" width="84" height="20" rx="2" fill="#ffffff"/>
+        <text x="866" y="278" fill="#475569" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">q &gt; 13.82</text>
+
+        <!-- 6. Outlier Hold -> 4-State EKF Predict (routed cleanly ABOVE NIS reference box at y=292) -->
+        <path d="M 744,336 V 300 Q 744,292 736,292 H 560 Q 552,292 552,284 V 212" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow)"/>
+        <rect x="596" y="264" width="108" height="20" rx="2" fill="#ffffff"/>
+        <text x="650" y="278" fill="#475569" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">4x RE-ANCHOR</text>
+
+        <!-- 7. Joseph EKF Update -> Exclusive Ledger (straight V accent) -->
+        <line x1="1064" y1="212" x2="1064" y2="336" stroke="#0060e6" stroke-width="1.4" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow-accent)"/>
+        <rect x="1076" y="264" width="108" height="20" rx="2" fill="#ffffff"/>
+        <text x="1130" y="278" fill="#0060e6" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">ACCEPTED EDGE</text>
+
+        <!-- 8. Joseph EKF Update -> Solid Route Map (isolated outer right corridor, dashed) -->
+        <path d="M 1168,164 H 1204 Q 1212,164 1212,172 V 516 Q 1212,524 1204,524 H 1168" fill="none" stroke="#0052cc" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow-link)"/>
+
+        <!-- NODES (8 total, 4px grid) -->
+        <!-- N1: Raw GNSS Fix -->
+        <rect x="48" y="116" width="156" height="96" rx="6" fill="#ffffff"/>
+        <rect x="48" y="116" width="156" height="96" rx="6" fill="#475569" stroke="#526074" stroke-width="1" fill-opacity="0.06"/>
+        <rect x="60" y="126" width="48" height="16" rx="2" fill="none" stroke="#526074" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="84" y="137" fill="#526074" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">INPUT</text>
+        <text x="126" y="168" fill="#0a0f1a" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Raw GNSS Fix</text>
+        <text x="126" y="192" fill="#475569" font-size="10.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">lat/lon · acc · t</text>
+
+        <!-- N2: Stream Admission -->
+        <rect x="244" y="116" width="176" height="96" rx="6" fill="#ffffff"/>
+        <rect x="244" y="116" width="176" height="96" rx="6" fill="#ffffff" stroke="#0a0f1a" stroke-width="1"/>
+        <rect x="256" y="126" width="52" height="16" rx="2" fill="none" stroke="#0a0f1a" stroke-width="0.8" stroke-opacity="0.30"/>
+        <text x="282" y="137" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">STAGE 1</text>
+        <text x="332" y="168" fill="#0a0f1a" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Stream Admission</text>
+        <text x="332" y="192" fill="#475569" font-size="10.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">bounds · &gt;5 s reset</text>
+
+        <!-- N3: 4-State EKF Predict -->
+        <rect x="460" y="116" width="184" height="96" rx="6" fill="#ffffff"/>
+        <rect x="460" y="116" width="184" height="96" rx="6" fill="#ffffff" stroke="#0a0f1a" stroke-width="1"/>
+        <rect x="472" y="126" width="52" height="16" rx="2" fill="none" stroke="#0a0f1a" stroke-width="0.8" stroke-opacity="0.30"/>
+        <text x="498" y="137" fill="#475569" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">STAGE 2</text>
+        <text x="552" y="168" fill="#0a0f1a" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">4-State EKF Predict</text>
+        <text x="552" y="192" fill="#475569" font-size="10.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">[pE, pN, v, theta]</text>
+
+        <!-- N4: Spatial NIS Gate (focal #1) -->
+        <rect x="684" y="116" width="192" height="96" rx="6" fill="#ffffff"/>
+        <rect x="684" y="116" width="192" height="96" rx="6" fill="#0068fe" stroke="#0060e6" stroke-width="1.4" fill-opacity="0.07"/>
+        <rect x="696" y="126" width="52" height="16" rx="2" fill="none" stroke="#0068fe" stroke-width="0.8" stroke-opacity="0.45"/>
+        <text x="722" y="137" fill="#0060e6" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">STAGE 3</text>
+        <text x="780" y="168" fill="#0a0f1a" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Spatial NIS Gate</text>
+        <text x="780" y="192" fill="#0060e6" font-size="10.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">q = yT S^-1 y</text>
+
+        <!-- N5: Joseph EKF Update (focal #2) -->
+        <rect x="960" y="116" width="208" height="96" rx="6" fill="#ffffff"/>
+        <rect x="960" y="116" width="208" height="96" rx="6" fill="#0068fe" stroke="#0060e6" stroke-width="1.4" fill-opacity="0.07"/>
+        <rect x="972" y="126" width="52" height="16" rx="2" fill="none" stroke="#0068fe" stroke-width="0.8" stroke-opacity="0.45"/>
+        <text x="998" y="137" fill="#0060e6" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">STAGE 4</text>
+        <text x="1064" y="168" fill="#0a0f1a" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Joseph EKF Update</text>
+        <text x="1064" y="192" fill="#0060e6" font-size="10.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">2/3/4-comp · deadband</text>
+
+        <!-- N6: Outlier Hold / Re-anchor (optional dashed) -->
+        <rect x="708" y="336" width="192" height="96" rx="6" fill="#ffffff"/>
+        <rect x="708" y="336" width="192" height="96" rx="6" fill="#0068fe" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3" fill-opacity="0.025"/>
+        <rect x="720" y="346" width="56" height="16" rx="2" fill="none" stroke="#475569" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="748" y="357" fill="#526074" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">OUTLIER</text>
+        <text x="804" y="388" fill="#0a0f1a" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Hold &amp; Re-anchor</text>
+        <text x="804" y="412" fill="#475569" font-size="10.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0 m · 0 speed · 4x</text>
+
+        <!-- N7: Exclusive Ledger (store) -->
+        <rect x="960" y="336" width="208" height="96" rx="6" fill="#ffffff"/>
+        <rect x="960" y="336" width="208" height="96" rx="6" fill="#0068fe" stroke="#0052cc" stroke-width="1.2" fill-opacity="0.045"/>
+        <rect x="972" y="346" width="60" height="16" rx="2" fill="none" stroke="#0052cc" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="1002" y="357" fill="#0052cc" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">METRICS</text>
+        <text x="1064" y="388" fill="#0a0f1a" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Exclusive Ledger</text>
+        <text x="1064" y="412" fill="#475569" font-size="10.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">0 m on reject/anchor</text>
+
+        <!-- N8: Solid Route Map (external/display isolated) -->
+        <rect x="960" y="476" width="208" height="92" rx="6" fill="#ffffff"/>
+        <rect x="960" y="476" width="208" height="92" rx="6" fill="#0a0f1a" stroke="#0a0f1a" stroke-width="1.2" fill-opacity="0.025" stroke-opacity="0.30"/>
+        <rect x="972" y="486" width="60" height="16" rx="2" fill="none" stroke="#526074" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="1002" y="497" fill="#526074" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">DISPLAY</text>
+        <text x="1064" y="528" fill="#0a0f1a" font-size="15" font-weight="600" font-family="'Geist', system-ui, sans-serif" text-anchor="middle">Solid Route Map</text>
+        <text x="1064" y="550" fill="#475569" font-size="10.5" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="middle">&lt;= 2,000 m · Start/End</text>
+
+        <!-- NIS DECISION BAND REFERENCE BOX (open lower-left area) -->
+        <rect x="48" y="336" width="616" height="232" rx="6" fill="#ffffff" stroke="#0a0f1a" stroke-width="1" stroke-opacity="0.14"/>
+        <text x="72" y="368" fill="#0060e6" font-size="11" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.10em">SPATIAL NIS BANDS (CHI-SQUARE, 2 DOF)</text>
+        <line x1="72" y1="382" x2="640" y2="382" stroke="#0a0f1a" stroke-width="1" stroke-opacity="0.10"/>
+
+        <text x="72" y="410" fill="#0a0f1a" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">q &lt;= 5.991</text>
+        <text x="236" y="410" fill="#475569" font-size="12" font-family="'Geist', system-ui, sans-serif">Nominal accept (a_eff = a, floor r &gt;= 2.25 m^2)</text>
+
+        <text x="72" y="446" fill="#0060e6" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">5.991 &lt; q &lt;= 13.816</text>
+        <text x="236" y="446" fill="#475569" font-size="12" font-family="'Geist', system-ui, sans-serif">Inflate a_eff = max(1.5, a) * sqrt(q / 5.991)</text>
+
+        <text x="72" y="482" fill="#0a0f1a" font-size="12" font-weight="600" font-family="'Geist Mono', ui-monospace, monospace">q &gt; 13.816</text>
+        <text x="236" y="482" fill="#475569" font-size="12" font-family="'Geist', system-ui, sans-serif">Critical outlier: hold pred, 0 m, 0 speed</text>
+
+        <line x1="72" y1="504" x2="640" y2="504" stroke="#0a0f1a" stroke-width="1" stroke-opacity="0.10"/>
+        <text x="72" y="532" fill="#526074" font-size="12" font-style="italic" font-family="'Geist', system-ui, sans-serif">Heading deadbands: 0.8 (Walk), 1.2 (Run), 1.8 m/s (Cycle); 2 m bearing anchor.</text>
+        <text x="72" y="554" fill="#526074" font-size="11" font-family="'Geist Mono', ui-monospace, monospace">Display route never writes back to measurement state or ledger.</text>
+
+        <!-- LEGEND STRIP -->
+        <line x1="40" y1="612" x2="1240" y2="612" stroke="#0a0f1a" stroke-width="1" stroke-opacity="0.12"/>
+        <text x="40" y="644" fill="#526074" font-size="8" font-family="'Geist Mono', ui-monospace, monospace" letter-spacing="0.14em">LEGEND</text>
+
+        <rect x="120" y="632" width="20" height="16" rx="3" fill="#0068fe" stroke="#0060e6" stroke-width="1.4" fill-opacity="0.07"/>
+        <text x="148" y="644" fill="#475569" font-size="11" font-family="'Geist', system-ui, sans-serif">Adaptive NIS &amp; Joseph update</text>
+
+        <rect x="364" y="632" width="20" height="16" rx="3" fill="#0068fe" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3" fill-opacity="0.025"/>
+        <text x="392" y="644" fill="#475569" font-size="11" font-family="'Geist', system-ui, sans-serif">Outlier hold &amp; 4-strike reset</text>
+
+        <line x1="596" y1="640" x2="628" y2="640" stroke="#0052cc" stroke-width="1.2" stroke-dasharray="5,4" marker-end="url(#d-06-backup19-gnss-pipeline-detail-arrow-link)"/>
+        <text x="640" y="644" fill="#475569" font-size="11" font-family="'Geist', system-ui, sans-serif">Isolated display geometry (read-only)</text>
+
+        <text x="1240" y="688" fill="#526074" font-size="10" font-family="'Geist Mono', ui-monospace, monospace" text-anchor="end" letter-spacing="0.12em">© AETRON</text>
+        <text x="40" y="688" fill="#526074" font-size="10" font-family="'Geist Mono', ui-monospace, monospace">Algorithm 1 · Causal GNSS admission, adaptive filtering &amp; distance boundary · Thesis Ch. 3 §3.3</text>
+      </svg>
